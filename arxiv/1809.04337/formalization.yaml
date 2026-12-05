@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1809.04337"
+  description: "Lean 4 formalization of \"Adaptive Newton-Type Schemes Based on Projections\" (arXiv:1809.04337v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Adaptive Newton-Type Schemes Based on Projections"
+    authors:
+      - "Mario Amrein"
+    id: "https://arxiv.org/abs/1809.04337"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1809.04337"
+    source_category: "arxiv"
+    arxiv: "1809.04337"
+    arxiv_version: "v2"
+    submitted_date: "2018-10-23"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=055df62f3708f970a2f047cded8356b60f3b5d48250500865174d4030e5101a7"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

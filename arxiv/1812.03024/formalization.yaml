@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1812.03024"
+  description: "Lean 4 formalization of \"Dickson's Lemma, Higman's Theorem and Beyond: a survey of some basic results in order theory\" (arXiv:1812.03024)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Dickson's Lemma, Higman's Theorem and Beyond: a survey of some basic results in order theory"
+    authors:
+      - "Erhard Aichinger"
+      - "Florian Aichinger"
+    id: "https://arxiv.org/abs/1812.03024"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1812.03024"
+    source_category: "arxiv"
+    arxiv: "1812.03024"
+    submitted_date: "2018-12-07"
+    doi: "10.1016/j.exmath.2019.05.003"
+    venue: "Expositiones Mathematicae 38 (2020), 537-547"
+
+classification:
+  arxiv:
+    - "math.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

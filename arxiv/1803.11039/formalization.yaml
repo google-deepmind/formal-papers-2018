@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1803.11039"
+  description: "Lean 4 formalization of \"Lévy Area Analysis and Parameter Estimation for fOU Processes via Non-Geometric Rough Path Theory\" (arXiv:1803.11039)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lévy Area Analysis and Parameter Estimation for fOU Processes via Non-Geometric Rough Path Theory"
+    authors:
+      - "Zhongmin Qian"
+      - "Xingcheng Xu"
+    id: "https://arxiv.org/abs/1803.11039"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1803.11039"
+    source_category: "arxiv"
+    arxiv: "1803.11039"
+    arxiv_version: "v3"
+    updated_date: "2024-07-19"
+    doi: "10.1007/s10473-024-0501-8"
+    venue: "Acta Mathematica Sci, 44, 1609-1638 (2024)"
+    note: "source_tarball_sha256=b1e4191bf26b2892187c0e16a0210cdbf6c39d86c52a7d07eb6339be0d5ec70e"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

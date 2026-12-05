@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1805.09939"
+  description: "Lean 4 formalization of \"An application of normaloid operators\" (arXiv:1805.09939v3)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An application of normaloid operators"
+    authors:
+      - "Abderrahim Baghdad"
+      - "Mohamed Chraibi Kaadoud"
+    id: "https://arxiv.org/abs/1805.09939"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1805.09939v3"
+    source_category: "arxiv"
+    arxiv: "1805.09939"
+    arxiv_version: "v3"
+    submitted_date: "2018-05-24"
+    updated_date: "2019-01-24"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None for theorem statements (standing nontrivial-space convention made explicit); two minor proof-step notes are documented in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

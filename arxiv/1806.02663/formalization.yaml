@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1806.02663"
+  description: "Lean 4 formalization of \"Partial b_{v}(s) and b_{v}({\\theta}) metric spaces and related fixed point theorems\" (arXiv:1806.02663v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Partial b_{v}(s) and b_{v}({\\theta}) metric spaces and related fixed point theorems"
+    authors:
+      - "Ibrahim Karahan"
+      - "Irfan Isik"
+    id: "https://arxiv.org/abs/1806.02663v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1806.02663v1"
+    source_category: "arxiv"
+    arxiv: "1806.02663"
+    arxiv_version: "v1"
+    submitted_date: "2018-05-31"
+    doi: "10.22190/FUMI2003621K"
+    venue: "FACTA UNIVERSITATIS (NIS), Ser. Math. Inform., Vol. 35, No 3 (2020), 621-640"
+
+classification:
+  arxiv:
+    - "math.GN"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See ## Formalization Notes in README.md"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.lipics-itcs-2018-1"
+  description: "Lean 4 formalization of \"Barriers for Rank Methods in Arithmetic Complexity\" (doi:10.4230/LIPIcs.ITCS.2018.1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Barriers for Rank Methods in Arithmetic Complexity"
+    authors:
+      - "Klim Efremenko"
+      - "Ankit Garg"
+      - "Rafael Oliveira"
+      - "Avi Wigderson"
+    id: "doi:10.4230/LIPIcs.ITCS.2018.1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-3.0"
+    license_url: "https://creativecommons.org/licenses/by/3.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITCS.2018.1"
+    source_category: "other"
+    doi: "10.4230/LIPIcs.ITCS.2018.1"
+    venue: "LIPIcs ITCS 2018"
+    language: "en"
+    note: "Published open-access under CC-BY-3.0 (LIPIcs ITCS 2018)."
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

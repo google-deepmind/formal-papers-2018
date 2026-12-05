@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1807.03563"
+  description: "Lean 4 formalization of \"An adaptive IGA-BEM with hierarchical B-splines based on quasi-interpolation quadrature schemes\" (arXiv:1807.03563)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An adaptive IGA-BEM with hierarchical B-splines based on quasi-interpolation quadrature schemes"
+    authors:
+      - "Antonella Falini"
+      - "Carlotta Giannelli"
+      - "Tadej Kanduc"
+      - "Maria Lucia Sampoli"
+      - "Alessandra Sestini"
+    id: "https://arxiv.org/abs/1807.03563"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1807.03563"
+    source_category: "arxiv"
+    arxiv: "1807.03563"
+    arxiv_version: "v1"
+    submitted_date: "2018-07-12"
+    doi: "10.1002/nme.5990"
+    venue: "Int. J. Numer. Meth. Eng. 117 (2019) 1038-1058"
+    note: "source_tarball_sha256=e285c4f6e9f802ecef184806eb5a8d49662e0aa131d07ea20fab1209e914e49a"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

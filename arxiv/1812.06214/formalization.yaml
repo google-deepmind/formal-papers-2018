@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1812.06214"
+  description: "Lean 4 formalization of \"An efficient characterization of complex-balanced, detailed-balanced, and weakly reversible systems\" (arXiv:1812.06214)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "An efficient characterization of complex-balanced, detailed-balanced, and weakly reversible systems"
+    authors:
+      - "Gheorghe Craciun"
+      - "Jiaxin Jin"
+      - "Polly Y. Yu"
+    id: "https://arxiv.org/abs/1812.06214"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1812.06214"
+    source_category: "arxiv"
+    arxiv: "1812.06214"
+    arxiv_version: "v4"
+    submitted_date: "2018-12-14"
+    updated_date: "2019-12-27"
+    note: "source_tarball_sha256=a2ae9d4f67801057d53441e3f38e449c2dab4753432c972ddbeb8d96d795cd0f"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

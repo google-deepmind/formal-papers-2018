@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1807.02838"
+  description: "Lean 4 formalization of \"Ground state of a bosonic massive charged particle in the presence of external fields in a G\\\"odel-type spacetime\" (arXiv:1807.02838)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Ground state of a bosonic massive charged particle in the presence of external fields in a G\\\"odel-type spacetime"
+    authors:
+      - "Edilberto O. Silva"
+    id: "https://arxiv.org/abs/1807.02838"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1807.02838"
+    source_category: "arxiv"
+    arxiv: "1807.02838"
+    arxiv_version: "v1"
+    submitted_date: "2018-07-08"
+    updated_date: "2018-07-08"
+    doi: "10.1140/epjp/i2018-12356-7"
+    venue: "Eur. Phys. J. Plus (2018) 133: 530"
+
+classification:
+  arxiv:
+    - "hep-th"
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

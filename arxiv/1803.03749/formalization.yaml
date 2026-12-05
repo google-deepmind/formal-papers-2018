@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1803.03749"
+  description: "Lean 4 formalization of \"Counting trees in a graph\" (arXiv:1803.03749)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Counting trees in a graph"
+    authors:
+      - "Anton Petrunin"
+    id: "https://arxiv.org/abs/1803.03749"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1803.03749"
+    source_category: "arxiv"
+    arxiv: "1803.03749"
+    arxiv_version: "v1"
+    submitted_date: "2018-03-09"
+    doi: "10.4213/kvant20180902"
+    venue: "Kvant, 2018, no. 9, 9--13"
+
+classification:
+  arxiv:
+    - "math.HO"
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

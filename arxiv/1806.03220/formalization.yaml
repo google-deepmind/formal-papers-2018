@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1806.03220"
+  description: "Lean 4 formalization of \"A Scenario Decomposition Algorithm for Strategic Time Window Assignment Vehicle Routing Problems\" (arXiv:1806.03220v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Scenario Decomposition Algorithm for Strategic Time Window Assignment Vehicle Routing Problems"
+    authors:
+      - "Anirudh Subramanyam"
+      - "Akang Wang"
+      - "Chrysanthos E. Gounaris"
+    id: "https://arxiv.org/abs/1806.03220"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1806.03220"
+    source_category: "arxiv"
+    arxiv: "1806.03220"
+    arxiv_version: "v2"
+    submitted_date: "2018-06-08"
+    updated_date: "2018-10-09"
+    doi: "10.1016/j.trb.2018.09.008"
+    venue: "Transportation Research Part B: Methodological, 117:296-317, 2018"
+
+classification:
+  arxiv:
+    - "math.OC"
+    - "cs.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

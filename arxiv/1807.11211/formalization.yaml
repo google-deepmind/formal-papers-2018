@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-1807.11211"
+  description: "Complete sorry-free Lean 4 formalization of András Gyárfás, \"The Turán number of Berge-K_4 in triple systems\" (arXiv:1807.11211v1, 2018), proving Theorem 1 (ex_3(n, B(K_4)) = floor(n/3) * floor((n+1)/3) * floor((n+2)/3) for all n >= 6, together with exact small-n values for n <= 5), Corollary 2 (ex_3(n, B(K_4) \\ {B*}) = ex_3(n, B(K_4)) for n >= 6), Theorem 10 (n = 5, 6), all supporting trace-multigraph and Berge-triangle propositions, concrete extremal witnesses, and compiled counterexamples with sharp repairs for three source discrepancies under standard Lean axioms."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "The Turán number of Berge-K_4 in triple systems"
+    authors:
+      - "András Gyárfás"
+    id: "arxiv:1807.11211"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1807.11211"
+    source_category: "arxiv"
+    arxiv: "1807.11211"
+    arxiv_version: "v1"
+    submitted_date: "2018-07-30"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
+  notes: "Whole-paper zero-sorry, zero-megatheorem formalization grounded on TauCeti.UniformHypergraph (BergeExtremalNumber, TuranNumber, SimpleGraph.uniformExpansion). Includes compiled counterexamples and sharp repairs on the shared carriers for Observation 3 (main.tex:161), Lemma 8 / Subclaim 3 (main.tex:244-295), and the trace degree-sum display (main.tex:364-365), documented in Papers/arxiv-1807.11211/README.md."

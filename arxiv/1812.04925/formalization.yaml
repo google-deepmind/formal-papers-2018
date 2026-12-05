@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-1812.04925"
+  description: "Lean 4 formalization of \"On Bohr's theorem for general Dirichlet series\" (arxiv:1812.04925)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On Bohr's theorem for general Dirichlet series"
+    authors:
+      - "Ingo Schoolmann"
+    id: "arxiv:1812.04925"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1812.04925"
+    source_category: "arxiv"
+    arxiv: "1812.04925"
+    arxiv_version: "v1"
+    submitted_date: "2018-12-12"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Proposition 3.4 / Eq. (10) (main.tex:346) omits a factor (k + 1) in its upper bound; formalized sharp repaired bound and counterexample, documented in README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

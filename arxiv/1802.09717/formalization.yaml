@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1802.09717"
+  description: "Lean 4 formalization of \"A multi-step approximant for fixed point problem and convex optimization problem in Hadamard spaces\" (arXiv:1802.09717v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A multi-step approximant for fixed point problem and convex optimization problem in Hadamard spaces"
+    authors:
+      - "Muhammad Aqeel Ahmad Khan"
+      - "Hafiza Arham Maqbool"
+    id: "https://arxiv.org/abs/1802.09717"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1802.09717"
+    source_category: "arxiv"
+    arxiv: "1802.09717"
+    arxiv_version: "v1"
+    submitted_date: "2018-02-27"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Repairs three source statement discrepancies (Lemma 2.2 unbound μ → η; uniform lower bound k_n ≥ k_min > 0 in Theorems 3.2/3.5 and Remarks 3.3/3.6; total asymptotic nonexpansiveness vs. quasi-nonexpansiveness in Lemma 3.1(iii), Theorems 3.2/3.5, and Remarks 3.3/3.6), each paired with a Lean counterexample; see README.md (## Formalization Notes)."
+
+review:
+  status: "agent-reviewed"

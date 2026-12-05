@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1803.03142"
+  description: "Lean 4 formalization of \"Local automorphisms on finite-dimensional Lie and Leibniz algebras\" (arXiv:1803.03142v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Local automorphisms on finite-dimensional Lie and Leibniz algebras"
+    authors:
+      - "Shavkat Ayupov"
+      - "Karimbergen Kudaybergenov"
+    id: "https://arxiv.org/abs/1803.03142v2"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1803.03142v2"
+    source_category: "arxiv"
+    arxiv: "1803.03142"
+    arxiv_version: "v2"
+    submitted_date: "2018-03-07"
+    updated_date: "2018-03-10"
+    venue: "arXiv math.RA (2018)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

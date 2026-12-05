@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1806.01560"
+  description: "Lean 4 formalization of \"Sharp quadrature error bounds for the nearest-neighbor discretization of the regularized stokeslet boundary integral equation\" (arXiv:1806.01560)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sharp quadrature error bounds for the nearest-neighbor discretization of the regularized stokeslet boundary integral equation"
+    authors:
+      - "Meurig T. Gallagher"
+      - "Debajyoti Choudhuri"
+      - "David J. Smith"
+    id: "https://arxiv.org/abs/1806.01560"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1806.01560"
+    source_category: "arxiv"
+    arxiv: "1806.01560"
+    arxiv_version: "v1"
+    submitted_date: "2018-06-05"
+    updated_date: "2018-06-05"
+    note: "source_tarball_sha256=6d3fc7e5c5d4c258186479a376ca02b6bab18deaea382aaa24e74ba075b7e068"
+
+classification:
+  arxiv:
+    - "physics.flu-dyn"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See ## Formalization Notes in README.md"
+
+review:
+  status: "agent-reviewed"

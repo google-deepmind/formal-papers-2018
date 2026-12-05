@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv-1805.07335"
+  description: "Lean 4 formalization of \"A new construction of the degree of maximal monotone maps\" (arXiv:1805.07335)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A new construction of the degree of maximal monotone maps"
+    authors:
+      - "Mohammad Niksirat"
+    id: "https://arxiv.org/abs/1805.07335"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1805.07335"
+    source_category: "arxiv"
+    arxiv: "1805.07335"
+    arxiv_version: "v1"
+    submitted_date: "2018-05-18"
+    updated_date: "2019-04-01"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.AP"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1803.03606"
+  description: "Lean 4 formalization of \"A Simple proof of Johnson-Lindenstrauss extension theorem\" (arXiv:1803.03606)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Simple proof of Johnson-Lindenstrauss extension theorem"
+    authors:
+      - "Manor Mendel"
+    id: "https://arxiv.org/abs/1803.03606"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1803.03606"
+    source_category: "arxiv"
+    arxiv: "1803.03606"
+    submitted_date: "2018-03-11"
+    updated_date: "2019-04-24"
+    doi: "10.1080/00029890.2019.1642071"
+    venue: "American Mathematical Monthly 126 (2019) no. 9, 838-840"
+
+classification:
+  arxiv:
+    - "math.MG"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

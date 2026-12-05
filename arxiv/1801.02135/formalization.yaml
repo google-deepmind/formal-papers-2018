@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1801.02135"
+  description: "Lean 4 formalization of \"A Consumer Behavior Based Approach to Multi-Stage EV Charging Station Placement\" (arXiv:1801.02135)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Consumer Behavior Based Approach to Multi-Stage EV Charging Station Placement"
+    authors:
+      - "Chao Luo"
+      - "Yih-Fang Huang"
+      - "Vijay Gupta"
+    id: "https://arxiv.org/abs/1801.02135"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1801.02135"
+    source_category: "arxiv"
+    arxiv: "1801.02135"
+    arxiv_version: "v1"
+    submitted_date: "2018-01-07"
+    doi: "10.1109/VTCSpring.2015.7145593"
+
+classification:
+  arxiv:
+    - "eess.SP"
+    - "cs.GT"
+    - "econ.EM"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

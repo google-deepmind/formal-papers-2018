@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1809.05607"
+  description: "Lean 4 formalization of \"Indefinite Integration Operators Identities and their Approximations\" (arXiv:1809.05607)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Indefinite Integration Operators Identities and their Approximations"
+    authors:
+      - "Frank Stenger"
+    id: "https://arxiv.org/abs/1809.05607"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1809.05607"
+    source_category: "arxiv"
+    arxiv: "1809.05607"
+    arxiv_version: "v2"
+    submitted_date: "2018-10-17"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=3e939b894597dc0850ce2df868b4981b5a8e964bdc8d1b309701564d682ade4b"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes)"
+
+review:
+  status: "agent-reviewed"
