@@ -67,7 +67,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
     `mem_genCorules_iff_exists_proofTree_forall_approxProofTreeCorules`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -120,7 +120,7 @@ def map {Lbl₁ Lbl₂ : Type*} (f : Lbl₁ → Lbl₂) (t : CITree Lbl₁) : CI
 
 /-- Root of `t.map f`. -/
 @[simp, grind =] theorem root_map {Lbl₁ Lbl₂ : Type*} (f : Lbl₁ → Lbl₂) (t : CITree Lbl₁) :
-    (t.map f).root = f t.root := rfl
+    (t.map f).root = f t.root := by rfl
 
 /-- Path membership in `t.map f`. -/
 @[simp, grind =] theorem mem_paths_map {Lbl₁ Lbl₂ : Type*} (f : Lbl₁ → Lbl₂) (t : CITree Lbl₁)
@@ -205,9 +205,9 @@ variable {A U : Type*}
 
 namespace CITree
 
-/-- A canonical children-injective tree `t` is a **proof tree** in `I` when every node `α`
-satisfies `⟨t.children α, t.nodeLabel α⟩ ∈ I`. -/
-def IsProofTree (I : InferenceSystem U) (t : CITree U) : Prop :=
+/-- **Definition 4.4** (`proof-trees.tex:13-16`): a canonical children-injective tree `t` is a
+**proof tree** in `I` when every node `α` satisfies `⟨t.children α, t.nodeLabel α⟩ ∈ I`. -/
+@[expose] def IsProofTree (I : InferenceSystem U) (t : CITree U) : Prop :=
   ∀ α ∈ t.paths, ⟨t.children α, t.nodeLabel α⟩ ∈ I
 
 /-- Unfolding lemma for `CITree.IsProofTree`. -/
@@ -262,7 +262,7 @@ theorem isProofTree_iff_directSubtrees {I : InferenceSystem U} {t : CITree U} :
 
 /-- Stack a rule conclusion `c` above a set of subtrees `T`, building the `CITree` with root `c`
 and direct subtrees given by `T`. -/
-def ruleStack (c : U) (T : Set (CITree U)) : CITree U where
+@[expose] def ruleStack (c : U) (T : Set (CITree U)) : CITree U where
   root := c
   paths :=
     { toTree :=
@@ -280,7 +280,7 @@ def ruleStack (c : U) (T : Set (CITree U)) : CITree U where
 
 /-- Root label of `CITree.ruleStack c T`. -/
 @[simp, grind =] theorem root_ruleStack (c : U) (T : Set (CITree U)) :
-    (ruleStack c T).root = c := rfl
+    (ruleStack c T).root = c := by rfl
 
 /-- Path membership in `CITree.ruleStack c T`. -/
 @[simp, grind =] theorem mem_paths_ruleStack (c : U) (T : Set (CITree U)) (α : List U) :
@@ -308,6 +308,7 @@ theorem singleton_root_mem_paths_ruleStack {c : U} {T : Set (CITree U)} {s : CIT
 /-- Node labels along `s.root :: β` in `ruleStack c T` agree with `s.nodeLabel β`. -/
 @[simp] theorem nodeLabel_ruleStack_cons (c : U) (T : Set (CITree U)) (s : CITree U)
     (β : List U) : (ruleStack c T).nodeLabel (s.root :: β) = s.nodeLabel β := by
+  cases s
   cases β using List.reverseRecOn with
   | nil => simp
   | append_singleton β b =>
@@ -521,8 +522,9 @@ theorem mem_childrenLabels_iff_exists_symbol {Lbl : Type*} {t : AlphabetTree A L
     rw [label_mapAlphabet]
     exact congrArg t.label (Subtype.ext (by simp))
 
-/-- An `AlphabetTree A U` is a **proof tree** in `I` when it is children-injective and every node
-`α ∈ t.dom` satisfies `⟨t.childrenLabels α, t.label ⟨α, hα⟩⟩ ∈ I`. -/
+/-- **Definition 4.4** (`proof-trees.tex:13-16`): an `AlphabetTree A U` is a **proof tree** in `I`
+when it is children-injective and every node `α ∈ t.dom` satisfies
+`⟨t.childrenLabels α, t.label ⟨α, hα⟩⟩ ∈ I`. -/
 def IsProofTree (I : InferenceSystem U) (t : AlphabetTree A U) : Prop :=
   t.IsChildrenInjective ∧
     ∀ α (hα : α ∈ t.dom), ⟨t.childrenLabels α, t.label ⟨α, hα⟩⟩ ∈ I
@@ -589,7 +591,7 @@ theorem IsProofTree.of_equiv {A' : Type*} {I : InferenceSystem U} {t₁ : Alphab
 theorem nodeLabel_canonicalOfCI_labelPath {Lbl : Type*} (t : AlphabetTree A Lbl) {α : List A}
     (hα : α ∈ t.dom) : t.canonicalOfCI.nodeLabel (t.labelPath α) = t.label ⟨α, hα⟩ := by
   cases α using List.reverseRecOn with
-  | nil => rfl
+  | nil => rw [t.labelPath_nil, CITree.nodeLabel_nil, root_canonicalOfCI, AlphabetTree.root_def]
   | append_singleton α a =>
     rw [t.labelPath_append_singleton hα, CITree.nodeLabel_append_singleton]
 
@@ -711,8 +713,8 @@ theorem mem_ind_iff_exists_wf_proofTree (I : InferenceSystem U) (j : U) :
     obtain ⟨n, hn⟩ := hwf f
     exact hn ((hseq_eq n).symm ▸ (seq n).2.1)
 
-/-- For any `I`-consistent set `S` and any `j ∈ S`, there exists a proof tree for `j` in `I` whose
-nodes are all labelled in `S`. -/
+/-- **Lemma 4.5** (`proof-trees.tex:41-43`): for any `I`-consistent set `S` and any `j ∈ S`,
+there exists a proof tree for `j` in `I` whose nodes are all labelled in `S`. -/
 theorem exists_proofTree_of_isConsistent {I : InferenceSystem U} {S : Set U}
     (hS : I.IsConsistent S) {j : U} (hj : j ∈ S) :
     ∃ t : CITree U, t.IsProofTree I ∧ t.root = j ∧ ∀ α ∈ t.paths, t.nodeLabel α ∈ S := by
@@ -743,8 +745,9 @@ theorem exists_proofTree_of_isConsistent {I : InferenceSystem U} {S : Set U}
     rw [CITree.nodeLabel_map]
     exact (p.nodeLabel α).2
 
-/-- A judgement `j` belongs to `Order.interiorFixedPoint (InferenceSystem.op I) β` iff it has a
-proof tree in `I` whose nodes are all labelled in `β`. -/
+/-- **Theorem 4.6** (`proof-trees.tex:65-72`): a judgement `j` belongs to
+`Order.interiorFixedPoint (InferenceSystem.op I) β` iff it has a proof tree in `I` whose nodes
+are all labelled in `β`. -/
 theorem mem_interiorFixedPoint_op_iff_exists_proofTree (I : InferenceSystem U) (β : Set U)
     (j : U) :
     j ∈ Order.interiorFixedPoint (InferenceSystem.op I) β ↔
@@ -778,8 +781,9 @@ theorem mem_coind_iff_exists_proofTree (I : InferenceSystem U) (j : U) :
   rw [hcoind, mem_interiorFixedPoint_op_iff_exists_proofTree]
   simp
 
-/-- First proof-theoretic characterization of `I.gen γ`: `j ∈ I.gen γ` iff `j` has a proof tree
-in `I` whose every node has a well-founded proof tree in `I.extendWith γ`. -/
+/-- **Corollary 4.7** (`proof-trees.tex:92-99`): first proof-theoretic characterization of
+`I.gen γ`: `j ∈ I.gen γ` iff `j` has a proof tree in `I` whose every node has a well-founded
+proof tree in `I.extendWith γ`. -/
 theorem mem_gen_iff_exists_proofTree_wf (I : InferenceSystem U) (γ : Set U) (j : U) :
     j ∈ I.gen γ ↔
       ∃ t : CITree U, t.IsProofTree I ∧ t.root = j ∧
@@ -812,10 +816,11 @@ section ApproximatedProofTrees
 
 variable {U : Type*}
 
-/-- Approximated proof trees of level `n` in an inference system with corules `(I, J)`:
-at level `0`, well-founded proof trees in `I ∪ J`; at level `n + 1`, rule stackings of a rule
-in `I` over approximated proof trees of level `n`. -/
-def IsApproxProofTreeCorules (I J : InferenceSystem U) : ℕ → CITree U → Prop
+/-- **Definition 4.8** (`proof-trees.tex:109-117`, generalized to corules per `corules.tex:43`):
+approximated proof trees of level `n` in `(I, J)`: at level `0`, well-founded proof trees in
+`I ∪ J`; at level `n + 1`, rule stackings of a rule in `I` over level-`n` approximated proof
+trees. -/
+@[expose] def IsApproxProofTreeCorules (I J : InferenceSystem U) : ℕ → CITree U → Prop
   | 0, t => t.IsProofTree (I ∪ J) ∧ t.IsWellFounded
   | n + 1, t =>
     ∃ r ∈ I, ∃ T : Set (CITree U),
@@ -824,15 +829,15 @@ def IsApproxProofTreeCorules (I J : InferenceSystem U) : ℕ → CITree U → Pr
 
 /-- Level-`0` characterization of `IsApproxProofTreeCorules`. -/
 theorem isApproxProofTreeCorules_zero (I J : InferenceSystem U) (t : CITree U) :
-    IsApproxProofTreeCorules I J 0 t ↔ t.IsProofTree (I ∪ J) ∧ t.IsWellFounded := Iff.rfl
+    IsApproxProofTreeCorules I J 0 t ↔ t.IsProofTree (I ∪ J) ∧ t.IsWellFounded := by rfl
 
 /-- Successor-level characterization of `IsApproxProofTreeCorules`. -/
 theorem isApproxProofTreeCorules_succ (I J : InferenceSystem U) (n : ℕ) (t : CITree U) :
     IsApproxProofTreeCorules I J (n + 1) t ↔
       ∃ r ∈ I, ∃ T : Set (CITree U),
         Set.InjOn CITree.root T ∧ CITree.root '' T = r.premises ∧
-          (∀ s ∈ T, IsApproxProofTreeCorules I J n s) ∧ t = CITree.ruleStack r.conclusion T :=
-  Iff.rfl
+          (∀ s ∈ T, IsApproxProofTreeCorules I J n s) ∧ t = CITree.ruleStack r.conclusion T := by
+  cases t; rfl
 
 /-- Indexed-family characterization of the successor level of `IsApproxProofTreeCorules`. -/
 theorem isApproxProofTreeCorules_succ_iff_exists_fun (I J : InferenceSystem U) (n : ℕ)
@@ -923,8 +928,8 @@ theorem IsApproxProofTreeCorules.mono {I J : InferenceSystem U} {k n : ℕ} (hk 
     ⟨isApproxProofTreeCorules_isProofTree_union ht, isApproxProofTreeCorules_isWellFounded ht,
       fun _ hα hlen => isApproxProofTreeCorules_rule_lt ht hα (lt_of_lt_of_le hlen hk)⟩
 
-/-- Subtree stability for `IsApproxProofTreeCorules`: if `t` has level `n` and `α ∈ t.paths` has
-`α.length ≤ n`, then `t.subtree α hα` has level `n - α.length`. -/
+/-- **Proposition 4.9** (`proof-trees.tex:127-129`, corules form): if `t` has level `n` and
+`α ∈ t.paths` has `α.length ≤ n`, then `t.subtree α hα` has level `n - α.length`. -/
 theorem IsApproxProofTreeCorules.subtree {I J : InferenceSystem U} {n : ℕ} {t : CITree U}
     (ht : IsApproxProofTreeCorules I J n t) (α : List U) (hα : α ∈ t.paths)
     (hle : α.length ≤ n) : IsApproxProofTreeCorules I J (n - α.length) (t.subtree α hα) := by
@@ -935,24 +940,25 @@ theorem IsApproxProofTreeCorules.subtree {I J : InferenceSystem U} {n : ℕ} {t 
   have hlt : (α ++ β).length < n := by rw [List.length_append]; omega
   exact isApproxProofTreeCorules_rule_lt ht (by simpa [CITree.paths_subtree] using hβ) hlt
 
-/-- Approximated proof trees of level `n` in an inference system with coaxioms `(I, γ)`. -/
-def IsApproxProofTree (I : InferenceSystem U) (γ : Set U) : ℕ → CITree U → Prop :=
+/-- **Definition 4.8** (`proof-trees.tex:109-117`): approximated proof trees of level `n` in an
+inference system with coaxioms `(I, γ)`. -/
+@[expose] def IsApproxProofTree (I : InferenceSystem U) (γ : Set U) : ℕ → CITree U → Prop :=
   IsApproxProofTreeCorules I (InferenceRule.axiom '' γ)
 
 /-- Connection between `IsApproxProofTree` and `IsApproxProofTreeCorules`. -/
 theorem isApproxProofTree_def_corules (I : InferenceSystem U) (γ : Set U) :
-    IsApproxProofTree I γ = IsApproxProofTreeCorules I (InferenceRule.axiom '' γ) := rfl
+    IsApproxProofTree I γ = IsApproxProofTreeCorules I (InferenceRule.axiom '' γ) := by rfl
 
 /-- Level-`0` characterization of `IsApproxProofTree`. -/
 theorem isApproxProofTree_zero (I : InferenceSystem U) (γ : Set U) (t : CITree U) :
-    IsApproxProofTree I γ 0 t ↔ t.IsProofTree (I.extendWith γ) ∧ t.IsWellFounded := Iff.rfl
+    IsApproxProofTree I γ 0 t ↔ t.IsProofTree (I.extendWith γ) ∧ t.IsWellFounded := by rfl
 
 /-- Successor-level characterization of `IsApproxProofTree`. -/
 theorem isApproxProofTree_succ (I : InferenceSystem U) (γ : Set U) (n : ℕ) (t : CITree U) :
     IsApproxProofTree I γ (n + 1) t ↔
       ∃ r ∈ I, ∃ T : Set (CITree U),
         Set.InjOn CITree.root T ∧ CITree.root '' T = r.premises ∧
-          (∀ s ∈ T, IsApproxProofTree I γ n s) ∧ t = CITree.ruleStack r.conclusion T := Iff.rfl
+          (∀ s ∈ T, IsApproxProofTree I γ n s) ∧ t = CITree.ruleStack r.conclusion T := by rfl
 
 /-- Indexed-family characterization of the successor level of `IsApproxProofTree`. -/
 theorem isApproxProofTree_succ_iff_exists_fun (I : InferenceSystem U) (γ : Set U) (n : ℕ)
@@ -992,7 +998,7 @@ theorem IsApproxProofTree.mono {I : InferenceSystem U} {γ : Set U} {k n : ℕ} 
     {t : CITree U} (ht : IsApproxProofTree I γ n t) : IsApproxProofTree I γ k t :=
   IsApproxProofTreeCorules.mono hk ht
 
-/-- Subtree property of approximated proof trees: if `t` has level `n`, `α ∈ t.paths`, and
+/-- **Proposition 4.9** (`proof-trees.tex:127-129`): if `t` has level `n`, `α ∈ t.paths`, and
 `α.length ≤ n`, then `t.subtree α hα` has level `n - α.length`. -/
 theorem IsApproxProofTree.subtree {I : InferenceSystem U} {γ : Set U} {n : ℕ} {t : CITree U}
     (ht : IsApproxProofTree I γ n t) (α : List U) (hα : α ∈ t.paths) (hle : α.length ≤ n) :
@@ -1028,16 +1034,17 @@ theorem mem_iterate_op_ind_union_iff_exists_approxProofTreeCorules
       obtain ⟨s, hs, rfl⟩ : p ∈ CITree.root '' T := hroot ▸ hp
       exact (ih s.root).mpr ⟨s, hsub s hs, rfl⟩
 
-/-- Iterative characterization for coaxioms: `j ∈ (op I)^[n] (I.extendWith γ).ind` iff `j` has
-an approximated proof tree of level `n` in `(I, γ)`. -/
+/-- **Theorem 4.10** (`proof-trees.tex:139-146`): `j ∈ (op I)^[n] (I.extendWith γ).ind` iff `j`
+has an approximated proof tree of level `n` in `(I, γ)`. -/
 theorem mem_iterate_op_ind_extendWith_iff_exists_approxProofTree
     (I : InferenceSystem U) (γ : Set U) (n : ℕ) (j : U) :
     j ∈ (InferenceSystem.op I)^[n] (I.extendWith γ).ind ↔
       ∃ t : CITree U, IsApproxProofTree I γ n t ∧ t.root = j :=
   mem_iterate_op_ind_union_iff_exists_approxProofTreeCorules I (InferenceRule.axiom '' γ) n j
 
-/-- Equivalence between membership in `(op I)^[n] (Order.closureFixedPoint (op I) γ)` and
-existence of an approximated proof tree of level `n` in `(I, γ)`. -/
+/-- **Theorem 4.10** (`proof-trees.tex:139-146`): equivalence between membership in
+`(op I)^[n] (Order.closureFixedPoint (op I) γ)` and existence of an approximated proof tree of
+level `n` in `(I, γ)`. -/
 theorem mem_iterate_op_closureFixedPoint_iff_exists_approxProofTree
     (I : InferenceSystem U) (γ : Set U) (n : ℕ) (j : U) :
     j ∈ (InferenceSystem.op I)^[n] (Order.closureFixedPoint (InferenceSystem.op I) γ) ↔
@@ -1086,8 +1093,9 @@ theorem mem_genCorules_iff_forall_approxProofTreeCorules_of_finite
   mem_genCorules_iff_forall_approxProofTreeCorules_of_downwardContinuous
     (InferenceSystem.isDownwardContinuous_op hfin) J j
 
-/-- Second proof-theoretic characterization of `I.gen γ`: `j ∈ I.gen γ` iff `j` has a proof tree
-in `I` whose every node has an approximated proof tree of level `n` for all `n : ℕ`. -/
+/-- **Corollary 4.11** (`proof-trees.tex:173-180`): second proof-theoretic characterization of
+`I.gen γ`: `j ∈ I.gen γ` iff `j` has a proof tree in `I` whose every node has an approximated
+proof tree of level `n` for all `n : ℕ`. -/
 theorem mem_gen_iff_exists_proofTree_forall_approxProofTree
     (I : InferenceSystem U) (γ : Set U) (j : U) :
     j ∈ I.gen γ ↔
@@ -1098,8 +1106,9 @@ theorem mem_gen_iff_exists_proofTree_forall_approxProofTree
   exact mem_genCorules_iff_exists_proofTree_forall_approxProofTreeCorules I
     (InferenceRule.axiom '' γ) j
 
-/-- Under downward continuity of `op I`, `j ∈ I.gen γ` iff `j` has an approximated proof tree of
-level `n` in `(I, γ)` for every `n : ℕ`. -/
+/-- **Corollary 4.12** (`proof-trees.tex:188-195`): under downward continuity of `op I`,
+`j ∈ I.gen γ` iff `j` has an approximated proof tree of level `n` in `(I, γ)` for every
+`n : ℕ`. -/
 theorem mem_gen_iff_forall_approxProofTree_of_downwardContinuous
     {I : InferenceSystem U} (hcont : IsDownwardContinuous (InferenceSystem.op I))
     (γ : Set U) (j : U) :
@@ -1107,8 +1116,9 @@ theorem mem_gen_iff_forall_approxProofTree_of_downwardContinuous
   rw [InferenceSystem.gen_eq_iInter_iterate hcont γ, Set.mem_iInter]
   simp_rw [mem_iterate_op_ind_extendWith_iff_exists_approxProofTree]
 
-/-- If every judgement is the conclusion of only finitely many rules in `I`, then `j ∈ I.gen γ`
-iff `j` has an approximated proof tree of level `n` in `(I, γ)` for every `n : ℕ`. -/
+/-- **Corollary 4.12** (`proof-trees.tex:188-195`, finiteness criterion): if every judgement is
+the conclusion of only finitely many rules in `I`, then `j ∈ I.gen γ` iff `j` has an
+approximated proof tree of level `n` in `(I, γ)` for every `n : ℕ`. -/
 theorem mem_gen_iff_forall_approxProofTree_of_finite
     {I : InferenceSystem U} (hfin : ∀ c : U, { r ∈ I | r.conclusion = c }.Finite)
     (γ : Set U) (j : U) :
@@ -1124,9 +1134,9 @@ section ApproximatingSequences
 
 variable {U : Type*}
 
-/-- A sequence `(t n)` of `CITree U` is an **approximating proof sequence** for `j` in `(I, γ)`
-when every `t n` is an approximated proof tree of level `n` rooted at `j` and satisfies
-`(t n).ApproxLe n (t (n + 1))`. -/
+/-- **Definition 4.16 (1)** (`proof-trees.tex:338-344`): a sequence `(t n)` of `CITree U` is an
+**approximating proof sequence** for `j` in `(I, γ)` when every `t n` is an approximated proof
+tree of level `n` rooted at `j` and satisfies `(t n).ApproxLe n (t (n + 1))`. -/
 def IsApproxSeq (I : InferenceSystem U) (γ : Set U) (j : U) (t : ℕ → CITree U) : Prop :=
   ∀ n : ℕ, IsApproxProofTree I γ n (t n) ∧ (t n).root = j ∧ (t n).ApproxLe n (t (n + 1))
 
@@ -1154,9 +1164,9 @@ theorem IsApproxSeq.approxLe {I : InferenceSystem U} {γ : Set U} {j : U} {t : �
 theorem IsApproxSeq.limSeq_root {I : InferenceSystem U} {γ : Set U} {j : U} {t : ℕ → CITree U}
     (ht : IsApproxSeq I γ j t) : (CITree.limSeq t).root = j := ht.root_eq 0
 
-/-- A sequence `(t n)` of `CITree U` is a **strongly approximating proof sequence** for `j` in
-`(I, γ)` when every `t n` is an approximated proof tree of level `n` rooted at `j` and satisfies
-`(t n).ApproxEq n (t (n + 1))`. -/
+/-- **Definition 4.16 (2)** (`proof-trees.tex:338-344`): a sequence `(t n)` of `CITree U` is a
+**strongly approximating proof sequence** for `j` in `(I, γ)` when every `t n` is an approximated
+proof tree of level `n` rooted at `j` and satisfies `(t n).ApproxEq n (t (n + 1))`. -/
 def IsStrongApproxSeq (I : InferenceSystem U) (γ : Set U) (j : U) (t : ℕ → CITree U) : Prop :=
   ∀ n : ℕ, IsApproxProofTree I γ n (t n) ∧ (t n).root = j ∧ (t n).ApproxEq n (t (n + 1))
 
@@ -1203,8 +1213,9 @@ private theorem nodeLabel_eq_limSeq {I : InferenceSystem U} {γ : Set U} {j : U}
   | nil => simp [ht.root_eq n, ht.root_eq 0]
   | append_singleton α a => simp
 
-/-- Three-way equivalence characterizing `I.gen γ` via strongly approximating proof sequences and
-approximating proof sequences whose limit tree is a proof tree in `I`. -/
+/-- **Theorem 4.17** (`proof-trees.tex:353-361`): three-way equivalence characterizing `I.gen γ`
+via strongly approximating proof sequences and approximating proof sequences whose limit tree is
+a proof tree in `I`. -/
 theorem mem_gen_tfae_approxSeq (I : InferenceSystem U) (γ : Set U) (j : U) :
     List.TFAE
       [j ∈ I.gen γ,
@@ -1321,8 +1332,9 @@ theorem mem_gen_tfae_approxSeq (I : InferenceSystem U) (γ : Set U) (j : U) :
     simpa [CITree.root_subtree] using nodeLabel_eq_limSeq ht (n + k) α
   tfae_finish
 
-/-- An inference system `I` is **bounded** if there is a finite uniform upper bound `b : ℕ` on
-the cardinality of premises of every rule in `I`. -/
+/-- **Proposition 4.18** (`proof-trees.tex:426-432`): an inference system `I` is **bounded** if
+there is a finite uniform upper bound `b : ℕ` on the cardinality of premises of every rule in
+`I`. -/
 def InferenceSystem.IsBounded (I : InferenceSystem U) : Prop :=
   ∃ b : ℕ, ∀ r ∈ I, r.premises.encard ≤ b
 
@@ -1336,8 +1348,8 @@ theorem InferenceSystem.IsBounded.mono {I₁ I₂ : InferenceSystem U} (hI : I�
   let ⟨b, hb⟩ := h₂
   ⟨b, fun r hr => hb r (hI hr)⟩
 
-/-- If `I` is bounded, the limit `CITree.limSeq t` of any approximating proof sequence is a proof
-tree in `I`. -/
+/-- **Proposition 4.18** (`proof-trees.tex:429-432`): if `I` is bounded, the limit
+`CITree.limSeq t` of any approximating proof sequence is a proof tree in `I`. -/
 theorem IsApproxSeq.limSeq_isProofTree_of_isBounded {I : InferenceSystem U}
     (hb : I.IsBounded) {γ : Set U} {j : U} {t : ℕ → CITree U} (ht : IsApproxSeq I γ j t) :
     (CITree.limSeq t).IsProofTree I := by
@@ -1390,8 +1402,9 @@ theorem IsApproxSeq.limSeq_isProofTree_of_isBounded {I : InferenceSystem U}
   rw [hchl_eq, ← nodeLabel_eq_limSeq ht (n + d₀) α]
   exact hrule_d₀
 
-/-- Boundedness equivalence: when `I` is bounded, `j ∈ I.gen γ` iff `j` has a strongly
-approximating proof sequence iff `j` has an approximating proof sequence. -/
+/-- **Corollary 4.19** (`proof-trees.tex:444-452`): boundedness equivalence: when `I` is bounded,
+`j ∈ I.gen γ` iff `j` has a strongly approximating proof sequence iff `j` has an approximating
+proof sequence. -/
 theorem mem_gen_tfae_approxSeq_of_isBounded {I : InferenceSystem U} (hb : I.IsBounded)
     (γ : Set U) (j : U) :
     List.TFAE

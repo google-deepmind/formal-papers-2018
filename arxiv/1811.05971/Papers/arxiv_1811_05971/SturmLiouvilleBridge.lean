@@ -28,8 +28,8 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Asymptotics
 # Sturm–Liouville Bridge for `L²(0, 1)` Potentials
 
 This module bridges the regular Sturm–Liouville initial-value problem
-`-φ''(x) + q(x) φ(x) = λ φ(x)`, `φ(0) = 0`, `φ'(0) = 1` (`eqn:phi_def` in
-`pot_paper.tex`) for `q ∈ L²(0, 1)` to the Savchuk–Shkalikov
+`-φ''(x) + q(x) φ(x) = λ φ(x)`, `φ(0) = 0`, `φ'(0) = 1` (Equation (16) in `pot_paper.tex`) for
+`q ∈ L²(0, 1)` to the Savchuk–Shkalikov
 Carathéodory fundamental solutions `SingularSturmLiouville.fundS` and `fundSQuasi` with
 primitive potential `σ_q(x) = ∫₀ˣ q(t) dt`.
 
@@ -53,7 +53,7 @@ primitive potential `σ_q(x) = ∫₀ˣ q(t) dt`.
 
 ## Source correspondence
 
-Corresponds to Section 3 (`eqn:phi_def`, `pot_paper.tex:373–496`) of Rundell–Yamamoto (2018),
+Corresponds to Section 3 (Equation (16), `pot_paper.tex:373–496`) of Rundell–Yamamoto (2018),
 establishing the analytic properties of `φ(x; q, λ)` needed for Borg's two-spectrum theorem and
 Gel'fand–Levitan endpoint-norming conversion under standard Lean axioms.
 -/
@@ -187,7 +187,7 @@ theorem ae_eq_of_potentialPrimitive_eq_add_const {q₁ q₂ : ℝ → ℝ}
 /-! ### 2. Sturm–Liouville Solution `φ(x; q, λ)` and Carathéodory ODE Bridge -/
 
 /-- Canonical Sturm–Liouville solution `φ(x; q, λ)` of `-φ'' + q φ = λ φ` with `φ(0) = 0`,
-`φ'(0) = 1`, defined via `SingularSturmLiouville.fundS 1 (potentialPrimitive q)`. -/
+`φ'(0) = 1` (Equation (16)), defined via `SingularSturmLiouville.fundS 1 (potentialPrimitive q)`. -/
 noncomputable def slSol (q : ℝ → ℝ) (x : ℝ) (lam : ℂ) : ℂ :=
   SingularSturmLiouville.fundS 1 (potentialPrimitive q) x lam
 
@@ -511,7 +511,7 @@ theorem isSturmLiouvilleSol_of_integral_ode {q : ℝ → ℝ}
     rw [← intervalIntegral.integral_neg]
     exact intervalIntegral.integral_congr fun t _ ↦ by ring
 
-/-- Uniqueness of `slSol` among `C¹([0, 1])` integral solutions of `eqn:phi_def`. -/
+/-- Uniqueness of `slSol` among `C¹([0, 1])` integral solutions of Equation (16). -/
 theorem eq_slSol_of_integral_ode {q : ℝ → ℝ}
     (hq : MemLp q 2 (volume.restrict (Ioc 0 1))) {lam : ℂ} {y y' : ℝ → ℂ}
     (hy' : ContinuousOn y' (Icc 0 1))
@@ -529,7 +529,7 @@ theorem eq_slSol_of_integral_ode {q : ℝ → ℝ}
   rw [slSolDeriv_apply, slSol_apply, ← hx1]
   exact sub_eq_iff_eq_add'.mp hx2
 
-/-- Uniqueness of `slSol` among classical `C²`-type solutions of `eqn:phi_def` on `[0, 1]`. -/
+/-- Uniqueness of `slSol` among classical `C²`-type solutions of Equation (16) on `[0, 1]`. -/
 theorem eq_slSol_of_hasDerivWithinAt {q : ℝ → ℝ}
     (hq : MemLp q 2 (volume.restrict (Ioc 0 1))) {lam : ℂ} {y y' : ℝ → ℂ}
     (hy' : ContinuousOn y' (Icc 0 1))

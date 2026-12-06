@@ -54,7 +54,7 @@ formalized in `Papers.arxiv_1808_02943.ExamplesCFG`.
   sets; see `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -69,11 +69,11 @@ def constSeq {α : Type*} (a : α) : Stream'.Seq α := Stream'.Seq.ofStream (Str
 
 /-- Unfolding lemma for `constSeq`. -/
 theorem constSeq_def {α : Type*} (a : α) :
-    constSeq a = Stream'.Seq.ofStream (Stream'.const a) := rfl
+    constSeq a = Stream'.Seq.ofStream (Stream'.const a) := by rfl
 
 /-- Every index of `constSeq a` holds `some a`. -/
 @[simp, grind =] lemma get?_constSeq {α : Type*} (a : α) (n : ℕ) :
-    (constSeq a).get? n = some a := rfl
+    (constSeq a).get? n = some a := by rfl
 
 /-- `constSeq a` satisfies `constSeq a = Stream'.Seq.cons a (constSeq a)`. -/
 theorem constSeq_eq_cons {α : Type*} (a : α) : constSeq a = Stream'.Seq.cons a (constSeq a) := by
@@ -91,7 +91,7 @@ theorem constSeq_eq_cons {α : Type*} (a : α) : constSeq a = Stream'.Seq.cons a
 def constOneSeq : Stream'.Seq ℤ := constSeq (1 : ℤ)
 
 /-- Unfolding lemma for `constOneSeq`. -/
-theorem constOneSeq_def : constOneSeq = constSeq (1 : ℤ) := rfl
+theorem constOneSeq_def : constOneSeq = constSeq (1 : ℤ) := by rfl
 
 /-- `constOneSeq` satisfies `constOneSeq = Stream'.Seq.cons 1 constOneSeq`. -/
 theorem constOneSeq_eq_cons : constOneSeq = Stream'.Seq.cons 1 constOneSeq :=
@@ -118,7 +118,7 @@ def memberPredRules : InferenceSystem (ℤ × Stream'.Seq ℤ) :=
 /-- Unfolding lemma for `memberPredRules`. -/
 theorem memberPredRules_def : memberPredRules =
     {r | (∃ x l, r = InferenceRule.axiom (x, Stream'.Seq.cons x l)) ∨
-         (∃ x y l, x ≠ y ∧ r = ⟨{(x, l)}, (x, Stream'.Seq.cons y l)⟩)} := rfl
+         (∃ x y l, x ≠ y ∧ r = ⟨{(x, l)}, (x, Stream'.Seq.cons y l)⟩)} := by rfl
 
 /-- Characterization of rule membership in `memberPredRules`. -/
 @[simp, grind =] lemma mem_memberPredRules_iff {r : InferenceRule (ℤ × Stream'.Seq ℤ)} :
@@ -157,7 +157,7 @@ def allPosPredRules : InferenceSystem (Stream'.Seq ℤ) :=
 /-- Unfolding lemma for `allPosPredRules`. -/
 theorem allPosPredRules_def : allPosPredRules =
     {r | r = InferenceRule.axiom Stream'.Seq.nil ∨
-         (∃ (x : ℤ) (l : Stream'.Seq ℤ), 0 < x ∧ r = ⟨{l}, Stream'.Seq.cons x l⟩)} := rfl
+         (∃ (x : ℤ) (l : Stream'.Seq ℤ), 0 < x ∧ r = ⟨{l}, Stream'.Seq.cons x l⟩)} := by rfl
 
 /-- Characterization of rule membership in `allPosPredRules`. -/
 @[simp, grind =] lemma mem_allPosPredRules_iff {r : InferenceRule (Stream'.Seq ℤ)} :
@@ -221,7 +221,7 @@ theorem memberRules_def : memberRules =
          (∃ (x : ℤ) (l : Stream'.Seq ℤ),
             r = InferenceRule.axiom (x, Stream'.Seq.cons x l, true)) ∨
          (∃ (x y : ℤ) (l : Stream'.Seq ℤ) (b : Bool),
-            x ≠ y ∧ r = ⟨{(x, l, b)}, (x, Stream'.Seq.cons y l, b)⟩)} := rfl
+            x ≠ y ∧ r = ⟨{(x, l, b)}, (x, Stream'.Seq.cons y l, b)⟩)} := by rfl
 
 /-- Characterization of rule membership in `memberRules`. -/
 @[simp, grind =] lemma mem_memberRules_iff {r : InferenceRule (ℤ × Stream'.Seq ℤ × Bool)} :
@@ -234,7 +234,7 @@ theorem memberRules_def : memberRules =
 def memberCoaxioms : Set (ℤ × Stream'.Seq ℤ × Bool) := {p | p.2.2 = false}
 
 /-- Unfolding lemma for `memberCoaxioms`. -/
-theorem memberCoaxioms_def : memberCoaxioms = {p | p.2.2 = false} := rfl
+theorem memberCoaxioms_def : memberCoaxioms = {p | p.2.2 = false} := by rfl
 
 /-- Membership in `memberCoaxioms`. -/
 @[simp, grind =] lemma mem_memberCoaxioms_iff {x : ℤ} {l : Stream'.Seq ℤ} {b : Bool} :
@@ -244,7 +244,7 @@ theorem memberCoaxioms_def : memberCoaxioms = {p | p.2.2 = false} := rfl
 def memberSpec : Set (ℤ × Stream'.Seq ℤ × Bool) := {p | p.2.2 = true ↔ p.1 ∈ p.2.1}
 
 /-- Unfolding lemma for `memberSpec`. -/
-theorem memberSpec_def : memberSpec = {p | p.2.2 = true ↔ p.1 ∈ p.2.1} := rfl
+theorem memberSpec_def : memberSpec = {p | p.2.2 = true ↔ p.1 ∈ p.2.1} := by rfl
 
 /-- Membership in `memberSpec`. -/
 @[simp, grind =] lemma mem_memberSpec_iff {x : ℤ} {l : Stream'.Seq ℤ} {b : Bool} :
@@ -361,7 +361,7 @@ theorem allPosRules_def : allPosRules =
          (∃ (x : ℤ) (l : Stream'.Seq ℤ),
             x ≤ 0 ∧ r = InferenceRule.axiom (Stream'.Seq.cons x l, false)) ∨
          (∃ (x : ℤ) (l : Stream'.Seq ℤ) (b : Bool),
-            0 < x ∧ r = ⟨{(l, b)}, (Stream'.Seq.cons x l, b)⟩)} := rfl
+            0 < x ∧ r = ⟨{(l, b)}, (Stream'.Seq.cons x l, b)⟩)} := by rfl
 
 /-- Characterization of rule membership in `allPosRules`. -/
 @[simp, grind =] lemma mem_allPosRules_iff {r : InferenceRule (Stream'.Seq ℤ × Bool)} :
@@ -375,7 +375,7 @@ theorem allPosRules_def : allPosRules =
 def allPosCoaxioms : Set (Stream'.Seq ℤ × Bool) := {p | p.2 = true}
 
 /-- Unfolding lemma for `allPosCoaxioms`. -/
-theorem allPosCoaxioms_def : allPosCoaxioms = {p | p.2 = true} := rfl
+theorem allPosCoaxioms_def : allPosCoaxioms = {p | p.2 = true} := by rfl
 
 /-- Membership in `allPosCoaxioms`. -/
 @[simp, grind =] lemma mem_allPosCoaxioms_iff {l : Stream'.Seq ℤ} {b : Bool} :
@@ -385,7 +385,7 @@ theorem allPosCoaxioms_def : allPosCoaxioms = {p | p.2 = true} := rfl
 def allPosSpec : Set (Stream'.Seq ℤ × Bool) := {p | p.2 = true ↔ ∀ x ∈ p.1, 0 < x}
 
 /-- Unfolding lemma for `allPosSpec`. -/
-theorem allPosSpec_def : allPosSpec = {p | p.2 = true ↔ ∀ x ∈ p.1, 0 < x} := rfl
+theorem allPosSpec_def : allPosSpec = {p | p.2 = true ↔ ∀ x ∈ p.1, 0 < x} := by rfl
 
 /-- Membership in `allPosSpec`. -/
 @[simp, grind =] lemma mem_allPosSpec_iff {l : Stream'.Seq ℤ} {b : Bool} :
@@ -555,7 +555,7 @@ def maxElemRules : InferenceSystem (Stream'.Seq ℤ × ℤ) :=
 theorem maxElemRules_def : maxElemRules =
     {r | (∃ x : ℤ, r = InferenceRule.axiom (Stream'.Seq.cons x Stream'.Seq.nil, x)) ∨
          (∃ (x y z : ℤ) (l : Stream'.Seq ℤ),
-            z = max x y ∧ r = ⟨{(l, y)}, (Stream'.Seq.cons x l, z)⟩)} := rfl
+            z = max x y ∧ r = ⟨{(l, y)}, (Stream'.Seq.cons x l, z)⟩)} := by rfl
 
 /-- Characterization of rule membership in `maxElemRules`. -/
 @[simp, grind =] lemma mem_maxElemRules_iff {r : InferenceRule (Stream'.Seq ℤ × ℤ)} :
@@ -569,7 +569,7 @@ def maxElemCoaxioms : Set (Stream'.Seq ℤ × ℤ) :=
 
 /-- Unfolding lemma for `maxElemCoaxioms`. -/
 theorem maxElemCoaxioms_def : maxElemCoaxioms =
-    {p | ∃ (x : ℤ) (l : Stream'.Seq ℤ), p = (Stream'.Seq.cons x l, x)} := rfl
+    {p | ∃ (x : ℤ) (l : Stream'.Seq ℤ), p = (Stream'.Seq.cons x l, x)} := by rfl
 
 /-- Membership in `maxElemCoaxioms`. -/
 @[simp, grind =] lemma mem_maxElemCoaxioms_iff {l : Stream'.Seq ℤ} {x : ℤ} :
@@ -580,7 +580,7 @@ theorem maxElemCoaxioms_def : maxElemCoaxioms =
 def maxElemSpec : Set (Stream'.Seq ℤ × ℤ) := {p | p.2 ∈ p.1 ∧ ∀ y ∈ p.1, y ≤ p.2}
 
 /-- Unfolding lemma for `maxElemSpec`. -/
-theorem maxElemSpec_def : maxElemSpec = {p | p.2 ∈ p.1 ∧ ∀ y ∈ p.1, y ≤ p.2} := rfl
+theorem maxElemSpec_def : maxElemSpec = {p | p.2 ∈ p.1 ∧ ∀ y ∈ p.1, y ≤ p.2} := by rfl
 
 /-- Membership in `maxElemSpec`. -/
 @[simp, grind =] lemma mem_maxElemSpec_iff {l : Stream'.Seq ℤ} {x : ℤ} :
@@ -705,7 +705,7 @@ def elemsRules : InferenceSystem (Stream'.Seq ℤ × Set ℤ) :=
 theorem elemsRules_def : elemsRules =
     {r | r = InferenceRule.axiom (Stream'.Seq.nil, (∅ : Set ℤ)) ∨
          (∃ (x : ℤ) (l : Stream'.Seq ℤ) (S : Set ℤ),
-            r = ⟨{(l, S)}, (Stream'.Seq.cons x l, insert x S)⟩)} := rfl
+            r = ⟨{(l, S)}, (Stream'.Seq.cons x l, insert x S)⟩)} := by rfl
 
 /-- Characterization of rule membership in `elemsRules`. -/
 @[simp, grind =] lemma mem_elemsRules_iff {r : InferenceRule (Stream'.Seq ℤ × Set ℤ)} :
@@ -717,7 +717,7 @@ theorem elemsRules_def : elemsRules =
 def elemsCoaxioms : Set (Stream'.Seq ℤ × Set ℤ) := {p | p.2 = ∅}
 
 /-- Unfolding lemma for `elemsCoaxioms`. -/
-theorem elemsCoaxioms_def : elemsCoaxioms = {p | p.2 = ∅} := rfl
+theorem elemsCoaxioms_def : elemsCoaxioms = {p | p.2 = ∅} := by rfl
 
 /-- Membership in `elemsCoaxioms`. -/
 @[simp, grind =] lemma mem_elemsCoaxioms_iff {l : Stream'.Seq ℤ} {S : Set ℤ} :
@@ -727,7 +727,7 @@ theorem elemsCoaxioms_def : elemsCoaxioms = {p | p.2 = ∅} := rfl
 def elemsSpec : Set (Stream'.Seq ℤ × Set ℤ) := {p | p.2.Finite ∧ p.2 = {x | x ∈ p.1}}
 
 /-- Unfolding lemma for `elemsSpec`. -/
-theorem elemsSpec_def : elemsSpec = {p | p.2.Finite ∧ p.2 = {x | x ∈ p.1}} := rfl
+theorem elemsSpec_def : elemsSpec = {p | p.2.Finite ∧ p.2 = {x | x ∈ p.1}} := by rfl
 
 /-- Membership in `elemsSpec`. -/
 @[simp, grind =] lemma mem_elemsSpec_iff {l : Stream'.Seq ℤ} {S : Set ℤ} :
@@ -881,15 +881,16 @@ private lemma getLast_cons_eq {V : Type*} (v : V) (p : List V) :
 
 namespace Digraph
 
-/-- The set of vertices reachable from `v` in `G` along nonempty `IsGraphPath`s. -/
+/-- The set of vertices reachable from `v` in `G` along nonempty `IsGraphPath`s, specifying
+`visit` reachability from **§2.1** (`coaxioms.tex:25-37`, distinct from Definition 4.2). -/
 def reachableSet {V : Type*} (G : _root_.Digraph V) (v : V) : Set V :=
   {u : V | ∃ p : List V, Digraph.IsGraphPath G (v :: p) ∧ p.getLast?.getD v = u}
 
-/-- Unfolding lemma for `Digraph.reachableSet`. -/
+/-- Unfolding lemma for `Digraph.reachableSet` (§2.1, `coaxioms.tex:25-37`). -/
 theorem reachableSet_def {V : Type*} (G : _root_.Digraph V) (v : V) : reachableSet G v =
-    {u : V | ∃ p : List V, Digraph.IsGraphPath G (v :: p) ∧ p.getLast?.getD v = u} := rfl
+    {u : V | ∃ p : List V, Digraph.IsGraphPath G (v :: p) ∧ p.getLast?.getD v = u} := by rfl
 
-/-- Membership in `Digraph.reachableSet`. -/
+/-- Membership in `Digraph.reachableSet` (§2.1, `coaxioms.tex:25-37`). -/
 @[simp, grind =] lemma mem_reachableSet_iff {V : Type*} {G : _root_.Digraph V} {v u : V} :
     u ∈ reachableSet G v ↔
       ∃ p : List V, Digraph.IsGraphPath G (v :: p) ∧ p.getLast?.getD v = u := Iff.rfl
@@ -904,7 +905,7 @@ theorem reachableSet_step {V : Type*} {G : _root_.Digraph V} {v w u : V}
   obtain ⟨p, hp, hlast⟩ := hwu
   exact ⟨w :: p, isGraphPath_cons_cons.mpr ⟨hvw, hp⟩, (getLast?_getD_cons v w p).trans hlast⟩
 
-/-- One-step decomposition of `Digraph.reachableSet`. -/
+/-- One-step decomposition of `Digraph.reachableSet` (§2.1, `coaxioms.tex:25-37`). -/
 theorem reachableSet_eq_insert_biUnion {V : Type*} (G : _root_.Digraph V) (v : V) :
     reachableSet G v = insert v (⋃ w ∈ adjSet G v, reachableSet G w) := by
   ext u
@@ -928,7 +929,7 @@ def visitRules {V : Type*} (G : _root_.Digraph V) : InferenceSystem (V × Set V)
 theorem visitRules_def {V : Type*} (G : _root_.Digraph V) : visitRules G =
     {r | ∃ (v : V) (f : V → Set V),
       r = ⟨(fun u ↦ (u, f u)) '' Digraph.adjSet G v,
-           (v, insert v (⋃ u ∈ Digraph.adjSet G v, f u))⟩} := rfl
+           (v, insert v (⋃ u ∈ Digraph.adjSet G v, f u))⟩} := by rfl
 
 /-- Characterization of rule membership in `visitRules`. -/
 @[simp, grind =] lemma mem_visitRules_iff {V : Type*} {G : _root_.Digraph V}
@@ -941,7 +942,7 @@ theorem visitRules_def {V : Type*} (G : _root_.Digraph V) : visitRules G =
 def visitCoaxioms (V : Type*) : Set (V × Set V) := {p | p.2 = ∅}
 
 /-- Unfolding lemma for `visitCoaxioms`. -/
-theorem visitCoaxioms_def (V : Type*) : visitCoaxioms V = {p | p.2 = ∅} := rfl
+theorem visitCoaxioms_def (V : Type*) : visitCoaxioms V = {p | p.2 = ∅} := by rfl
 
 /-- Membership in `visitCoaxioms`. -/
 @[simp, grind =] lemma mem_visitCoaxioms_iff {V : Type*} {v : V} {S : Set V} :
@@ -1132,7 +1133,7 @@ def concreteVisitRules : InferenceSystem (ConcreteNode × Set ConcreteNode) :=
 theorem concreteVisitRules_def : concreteVisitRules =
     {r | (∃ N : Set ConcreteNode, r = ⟨{(.b, N)}, (.a, insert .a N)⟩) ∨
          (∃ N : Set ConcreteNode, r = ⟨{(.a, N)}, (.b, insert .b N)⟩) ∨
-         r = InferenceRule.axiom (.c, ({.c} : Set ConcreteNode))} := rfl
+         r = InferenceRule.axiom (.c, ({.c} : Set ConcreteNode))} := by rfl
 
 /-- Characterization of rule membership in `concreteVisitRules`. -/
 @[simp, grind =] lemma mem_concreteVisitRules_iff
@@ -1326,6 +1327,7 @@ theorem concreteVisit_restrictTo_iterate_two :
 theorem concreteVisit_gen_eq :
     concreteVisitRules.gen concreteVisitCoaxioms =
       {(.c, {.c}), (.a, {.a, .b}), (.b, {.a, .b})} := by
+  rw [InferenceSystem.gen_def]
   let Ires := concreteVisitRules.restrictTo
     (concreteVisitRules.extendWith concreteVisitCoaxioms).ind
   let S₂ : Set (ConcreteNode × Set ConcreteNode) := {(.c, {.c}), (.a, {.a, .b}), (.b, {.a, .b})}

@@ -85,12 +85,11 @@ functional recovery, and measurement noise models from Motamed and Appelö (`arX
 * `Revised_paper.tex` (`arXiv:1807.09682v3`):
   * Section 2.1 (lines 184–228): Bayes' rule and product likelihood under independence.
   * Section 2.2 (lines 230–270): Gaussian likelihood, additive Gaussian noise, multiplicative
-    Gamma speckle noise, and combined noise (Eq. (1), `\eqref{noise_structure}`).
-  * Section 3 (lines 363–385): Wasserstein exponential likelihood (Eq. (5),
-    `\eqref{W2_likelihood}`), negative-log deterministic cost recovery, and trace-by-trace
-    multi-signal summation.
-  * Section 4 (lines 500–538): prior densities and uniform product priors (Eq. (6),
-    `\eqref{uniform_prior}`).
+    Gamma speckle noise, and combined noise (Eq. (1), lines 267–270).
+  * Section 3 (lines 363–385): Wasserstein exponential likelihood (Eq. (5), lines 364–367),
+    negative-log deterministic cost recovery, and trace-by-trace multi-signal summation.
+  * Section 4 (lines 500–538): prior densities and uniform product priors (Eq. (6), lines
+    533–536).
   * Section 5.1.1, Section 5.1.2, Section 5.2, Section 5.3 (lines 724–728, 766–803, 859–862,
     894–930, 1134–1138, 1157–1161, 1292–1296, 1316–1320): trace-by-trace Wasserstein and
     precision-parameterized Gaussian likelihoods and noise parameters.

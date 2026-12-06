@@ -188,7 +188,8 @@ private lemma threePt_nonneg (u : {x : ℝ // x = 0 ∨ x = 1 / 2 ∨ x = 1}) : 
   rcases threePt_cases u with rfl | rfl | rfl <;> norm_num
 
 /-- The weak partial ($b$-)metric
-$\sigma(u, v) = \frac{1}{2}|u - v|^2 + \frac{1}{2}\max\{u, v\}$ on $\{0, \frac{1}{2}, 1\}$. -/
+$\sigma(u, v) = \frac{1}{2}|u - v|^2 + \frac{1}{2}\max\{u, v\}$ on $\{0, \frac{1}{2}, 1\}$
+(Section 4, Example 4.1, `main.tex:306-384`). -/
 @[expose]
 noncomputable def threePointDist (u v : {x : ℝ // x = 0 ∨ x = 1 / 2 ∨ x = 1}) : ℝ :=
   (1 / 2 : ℝ) * |(u : ℝ) - (v : ℝ)| ^ 2 + (1 / 2 : ℝ) * max (u : ℝ) (v : ℝ)
@@ -292,7 +293,8 @@ theorem isWPBClosedBoundedSet_threePt_zero_half :
     threePtZero threePtHalf
 
 /-- The multivalued mapping $T : \{0, \frac{1}{2}, 1\} \to \mathcal{P}(\{0, \frac{1}{2}, 1\})$
-sending $0 \mapsto \{0\}$, $\frac{1}{2} \mapsto \{0, \frac{1}{2}\}$, and $1 \mapsto \{0, 1\}$. -/
+sending $0 \mapsto \{0\}$, $\frac{1}{2} \mapsto \{0, \frac{1}{2}\}$, and $1 \mapsto \{0, 1\}$
+(Section 4, Example 4.1, `main.tex:328-329`). -/
 @[expose]
 noncomputable def threePointMap (u : {x : ℝ // x = 0 ∨ x = 1 / 2 ∨ x = 1}) :
     Set {x : ℝ // x = 0 ∨ x = 1 / 2 ∨ x = 1} :=
@@ -351,14 +353,16 @@ private lemma hausdorffPlusDist_threePointMap_sdiff_eq_zero
   · rw [hu, hv, hausdorffPlusDist_singleton]
     norm_num
 
-/-- Every element $u \in \{0, \frac{1}{2}, 1\}$ is a multivalued fixed point of `threePointMap`. -/
+/-- Every element $u \in \{0, \frac{1}{2}, 1\}$ is a multivalued fixed point of `threePointMap`
+(Section 4, Example 4.1, `main.tex:383`). -/
 theorem isMultivaluedFixedPt_threePointMap (u : {x : ℝ // x = 0 ∨ x = 1 / 2 ∨ x = 1}) :
     IsMultivaluedFixedPt threePointMap u := by
   rw [isMultivaluedFixedPt_iff, threePointMap_eq_pair]
   exact mem_insert_of_mem _ (mem_singleton u)
 
 /-- For every Lipschitz constant $k \in (0, 1)$, `threePointMap` is an
-$\mathcal{H}_{\sigma_b}^+$-contraction with constant $k$ with respect to `threePointDist`. -/
+$\mathcal{H}_{\sigma_b}^+$-contraction with constant $k$ with respect to `threePointDist`
+(Section 4, Example 4.1, `main.tex:331-381`). -/
 theorem isHausdorffPlusContractionWith_threePointMap {k : ℝ} (hk : k ∈ Set.Ioo 0 1) :
     IsHausdorffPlusContractionWith threePointDist k threePointMap := by
   have hσ := isWeakPartialMetric_threePointDist.isWeakPartialBMetric
@@ -383,7 +387,7 @@ theorem isHausdorffPlusContractionWith_threePointMap {k : ℝ} (hk : k ∈ Set.I
       linarith
 
 /-- `threePointMap` is an $\mathcal{H}_{\sigma_b}^+$-contraction with respect to
-`threePointDist`. -/
+`threePointDist` (Section 4, Example 4.1). -/
 theorem isHausdorffPlusContraction_threePointMap :
     IsHausdorffPlusContraction threePointDist threePointMap :=
   (isHausdorffPlusContractionWith_threePointMap
@@ -423,7 +427,8 @@ theorem hausdorffPlusDist_threePointMap_one_zero :
 
 /-- On $\{0, \frac{1}{2}, 1\}$ under `threePointDist`, the values $U = T(\frac{1}{2})$ and
 $V = T(0)$ of `threePointMap` satisfy
-$\mathcal{H}_{\sigma_b}^+(U, V) < \mathcal{H}_{\sigma_b}^+(U, U)$. -/
+$\mathcal{H}_{\sigma_b}^+(U, V) < \mathcal{H}_{\sigma_b}^+(U, U)$, refuting literal
+Proposition 3.2 `(whb1)` (label: `P2`) on Section 4, Example 4.1. -/
 theorem hausdorffPlusDist_threePointMap_lt_self :
     hausdorffPlusDist threePointDist (threePointMap threePtHalf) (threePointMap threePtZero) <
       hausdorffPlusDist threePointDist (threePointMap threePtHalf) (threePointMap threePtHalf) := by
@@ -675,8 +680,9 @@ theorem isHausdorffPlusContraction_symmPairContractionMap :
 
 /-! ### Pointwise-$k$ Fixed-Point-Free Counterexample on $[2, \infty)$ -/
 
-/-- Pointwise variant of `IsHausdorffPlusContraction` in which the contraction factor
-$k \in (0, 1)$ is allowed to depend on each pair $(x, y) \in X \times X$. -/
+/-- Pointwise variant of `IsHausdorffPlusContraction` corresponding to the literal quantifier order
+in Section 3, Definition 3.5 `(1')` (label: `D3`, `main.tex:235`), in which $k \in (0, 1)$ is
+allowed to depend on each pair $(x, y) \in X \times X$. -/
 @[expose]
 def IsPointwiseHausdorffPlusContraction {X : Type*} (σ : X → X → ℝ) (T : X → Set X) : Prop :=
   IsWPBClosedBoundedMap σ T ∧
@@ -768,7 +774,9 @@ theorem isWeakPartialBComplete_distFromTwo : IsWeakPartialBComplete distFromTwo 
     simpa using hl.sub_const l
   simpa only [distFromTwo_apply, abs_zero] using hsub.abs
 
-/-- `addInvSingletonMap` admits no multivalued fixed point in $[2, \infty)$. -/
+/-- `addInvSingletonMap` admits no multivalued fixed point in $[2, \infty)$
+(refuting Section 4, Theorem 4.1, label: `TH1`, under literal Definition 3.5 `(1')`,
+label: `D3`). -/
 theorem not_exists_fixedPt_addInvSingletonMap :
     ¬ ∃ u : {r : ℝ // 2 ≤ r}, IsMultivaluedFixedPt addInvSingletonMap u := by
   rintro ⟨u, hu⟩
@@ -779,7 +787,7 @@ theorem not_exists_fixedPt_addInvSingletonMap :
   linarith
 
 /-- On $([2, \infty), \mathrm{distFromTwo})$, `addInvSingletonMap` satisfies
-`IsPointwiseHausdorffPlusContraction`. -/
+`IsPointwiseHausdorffPlusContraction` (literal Section 3, Definition 3.5 `(1')`, label: `D3`). -/
 theorem isPointwiseHausdorffPlusContraction_addInvSingletonMap :
     IsPointwiseHausdorffPlusContraction distFromTwo addInvSingletonMap := by
   let f : {r : ℝ // 2 ≤ r} → {r : ℝ // 2 ≤ r} := fun x ↦

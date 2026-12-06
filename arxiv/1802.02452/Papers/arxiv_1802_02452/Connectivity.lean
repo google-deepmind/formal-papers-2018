@@ -30,18 +30,20 @@ Lean axioms:
 * `two_le_degree_fibonacciSumSetGraph` and `no_pendant_vertices` (Theorem 2.1, `Thm-2.1`):
   for $n \ge 2$, every vertex of $G^F_{A^{(n)}}$ has degree at least $2$, and for all
   $n \in \mathbb{N}$ no vertex of $G^F_{A^{(n)}}$ is a pendant vertex (degree $1$).
-* `fibonacciSumSetGraph_connected` (Corollary 2.2, `Cor-2.2`): for $n \ge 1$, the Fibonacci-sum
-  set-graph $G^F_{A^{(n)}}$ is connected.
-* `poppedFibonacciSumSetGraph_isHamiltonian` (Corollary 2.3, `Cor-2.3`): for $n \ge 1$, the
-  popped Fibonacci-sum set-graph $G^{F^\backepsilon}_{A^{(n)}}$ is Hamiltonian.
+* `fibonacciSumSetGraph_connected` (Corollary 2.2, `Cor-2.2`): for $n \ge 1$, the
+  Fibonacci-sum set-graph $G^F_{A^{(n)}}$ is connected.
+* `poppedFibonacciSumSetGraph_isHamiltonian` (Corollary 2.3, `Cor-2.3`): for $n \ge 1$,
+  the popped Fibonacci-sum set-graph $G^{F^\backepsilon}_{A^{(n)}}$ is Hamiltonian.
 * `poppedFibonacciSumSetGraph_not_colorable_two` (Section 3, `main.tex:390`): for $n \ge 2$,
   $G^{F^\backepsilon}_{A^{(n)}}$ is not $2$-colorable.
 
 ## Source correspondence
 
-* Theorem 2.1 (`main.tex:238-253`): `two_le_degree_fibonacciSumSetGraph`, `no_pendant_vertices`.
-* Corollary 2.2 (`main.tex:257-259`): `fibonacciSumSetGraph_connected`.
-* Corollary 2.3 (`main.tex:261-263`): `poppedFibonacciSumSetGraph_isHamiltonian`.
+* Theorem 2.1 (`Thm-2.1`, `main.tex:238-253`): `two_le_degree_fibonacciSumSetGraph`,
+  `no_pendant_vertices`.
+* Corollary 2.2 (`Cor-2.2`, `main.tex:257-259`): `fibonacciSumSetGraph_connected`.
+* Corollary 2.3 (`Cor-2.3`, `main.tex:261-263`):
+  `poppedFibonacciSumSetGraph_isHamiltonian`.
 * Section 3 (`main.tex:390`): `poppedFibonacciSumSetGraph_not_colorable_two`.
 -/
 
@@ -275,8 +277,8 @@ theorem no_pendant_vertices (n : ℕ) (U : FibVertex n) :
   · have hge := two_le_degree_fibonacciSumSetGraph (n := n + 2) (by omega) U
     exact Nat.ne_of_gt (lt_of_lt_of_le (by decide : 1 < 2) hge)
 
-/-- Corollary 2.2 (`Cor-2.2`): For $n \ge 1$, the Fibonacci-sum set-graph $G^F_{A^{(n)}}$
-is connected. -/
+/-- Corollary 2.2 (`Cor-2.2`): For $n \ge 1$, the Fibonacci-sum set-graph
+$G^F_{A^{(n)}}$ is connected. -/
 theorem fibonacciSumSetGraph_connected {n : ℕ} (hn : 1 ≤ n) :
     (fibonacciSumSetGraph n).Connected := by
   by_cases hn1 : n = 1

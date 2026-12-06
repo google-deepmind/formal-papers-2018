@@ -47,14 +47,14 @@ positivity-preserving scaling transformations from `arXiv:1807.09682v3` (Section
 
 ## Source correspondence
 
-- `Revised_paper.tex` (`arXiv:1807.09682v3`, Section 3 `\label{sec:W2bayes}`, lines 301–444):
-  - Positivity shift and unit-mass normalization (Eq. (2), `\eqref{tilde_fg}`, lines 324–332):
+- `Revised_paper.tex` (`arXiv:1807.09682v3`, Section 3, lines 301–444):
+  - Positivity shift and unit-mass normalization (Eq. (2), lines 324–332):
     `signalMass`, `normalizeSignal`, `linearShiftNormalize`, `isWeightVec_linearShiftNormalize`,
     `exists_pos_add_const`.
-  - Discrete cumulative distribution functions (Eq. (3), `\eqref{FG}`, lines 335–342):
+  - Discrete cumulative distribution functions (Eq. (3), lines 335–342):
     `discreteCdf`, `prevDiscreteCdf`, `cdf_finiteProbMeasure_eq_discreteCdf`,
     `quantile_finiteProbMeasure_eq_iff`.
-  - Discrete quadratic Wasserstein distance (Eq. (4), `\eqref{W2_distance}`, lines 346–360):
+  - Discrete quadratic Wasserstein distance (Eq. (4), lines 346–360):
     `discreteW2Sq`, `discreteW2Sq_eq_integral_quantile_sub`, `discreteW2Sq_eq_sum_setIntegral_Ioc`,
     `discreteW2Sq_eq_sum_quantile`.
   - Convexity under shift translation (lines 391–393, 405–416):
@@ -1122,13 +1122,14 @@ theorem piecewiseLinExpScale_pos {c : ℝ} (hc : 0 < c) (x : ℝ) :
     have hx0 : 0 ≤ x := not_lt.1 hx
     positivity
 
-/-- `piecewiseLinExpScale c` is everywhere strictly positive if and only if `0 < c`. -/
-theorem forall_piecewiseLinExpScale_pos_iff (c : ℝ) :
+/-- `piecewiseLinExpScale c` is everywhere strictly positive (for `c ≠ 0`) if and only if
+`0 < c`. -/
+theorem forall_piecewiseLinExpScale_pos_iff {c : ℝ} (hc : c ≠ 0) :
     (∀ x, 0 < piecewiseLinExpScale c x) ↔ 0 < c := by
   refine ⟨fun h ↦ ?_, piecewiseLinExpScale_pos⟩
   have h0 := h 0
   rw [piecewiseLinExpScale_apply_of_nonneg c le_rfl, zero_add, one_div_pos] at h0
-  exact h0
+  exact (lt_or_gt_of_ne hc).resolve_left (not_lt.mpr h0.le)
 
 /-- `piecewiseLinExpScale c` is strictly increasing when `0 < c` and `c ≤ 1`. -/
 theorem strictMono_piecewiseLinExpScale {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) :
@@ -1153,35 +1154,32 @@ theorem strictMono_piecewiseLinExpScale {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) 
     rw [piecewiseLinExpScale_apply_of_nonneg c hx0, piecewiseLinExpScale_apply_of_nonneg c hy0]
     linarith
 
-/-- `piecewiseLinExpScale c` is strictly increasing if and only if `0 < c ∧ c ≤ 1`. -/
-theorem strictMono_piecewiseLinExpScale_iff (c : ℝ) :
+/-- `piecewiseLinExpScale c` is strictly increasing (for `c ≠ 0`) if and only if `0 < c ∧ c ≤ 1`.
+-/
+theorem strictMono_piecewiseLinExpScale_iff {c : ℝ} (hc : c ≠ 0) :
     StrictMono (piecewiseLinExpScale c) ↔ 0 < c ∧ c ≤ 1 := by
   refine ⟨fun hm ↦ ?_, fun h ↦ strictMono_piecewiseLinExpScale h.1 h.2⟩
-  rcases lt_trichotomy c 0 with hc | rfl | hc
+  rcases lt_or_gt_of_ne hc with hc_neg | hc_pos
   · have hlt : piecewiseLinExpScale c (-1) < piecewiseLinExpScale c 0 := hm (by norm_num)
     rw [piecewiseLinExpScale_apply_of_neg c (by norm_num),
       piecewiseLinExpScale_apply_of_nonneg c le_rfl] at hlt
     have hexp : 0 < Real.exp (c * (-1)) := Real.exp_pos _
     have hinv : 0 + 1 / c < 0 := by
       rw [zero_add, one_div]
-      exact inv_lt_zero.2 hc
+      exact inv_lt_zero.2 hc_neg
     linarith
-  · have hlt : piecewiseLinExpScale 0 (-1) < piecewiseLinExpScale 0 0 := hm (by norm_num)
-    rw [piecewiseLinExpScale_apply_of_neg 0 (by norm_num),
-      piecewiseLinExpScale_apply_of_nonneg 0 le_rfl] at hlt
-    norm_num at hlt
-  · refine ⟨hc, ?_⟩
+  · refine ⟨hc_pos, ?_⟩
     by_contra hc1
     have hgt : 1 < c := not_le.1 hc1
     let x : ℝ := -Real.log c / c
-    have hx : x < 0 := div_neg_of_neg_of_pos (neg_lt_zero.2 (Real.log_pos hgt)) hc
+    have hx : x < 0 := div_neg_of_neg_of_pos (neg_lt_zero.2 (Real.log_pos hgt)) hc_pos
     have hlt : piecewiseLinExpScale c x < piecewiseLinExpScale c 0 := hm hx
     rw [piecewiseLinExpScale_apply_of_neg c hx,
       piecewiseLinExpScale_apply_of_nonneg c le_rfl] at hlt
     have hmul : c * x = -Real.log c := by
       dsimp [x]
-      field_simp [hc.ne']
-    rw [hmul, Real.exp_neg, Real.exp_log hc, zero_add, one_div] at hlt
+      field_simp [hc_pos.ne']
+    rw [hmul, Real.exp_neg, Real.exp_log hc_pos, zero_add, one_div] at hlt
     exact lt_irrefl _ hlt
 
 /-- `piecewiseLinExpScale c` is injective when `0 < c` and `c ≤ 1`. -/
@@ -1189,15 +1187,15 @@ theorem injective_piecewiseLinExpScale {c : ℝ} (hc0 : 0 < c) (hc1 : c ≤ 1) :
     Function.Injective (piecewiseLinExpScale c) :=
   (strictMono_piecewiseLinExpScale hc0 hc1).injective
 
-/-- `piecewiseLinExpScale c` is injective if and only if `0 < c ∧ c ≤ 1`. -/
-theorem injective_piecewiseLinExpScale_iff (c : ℝ) :
+/-- `piecewiseLinExpScale c` is injective (for `c ≠ 0`) if and only if `0 < c ∧ c ≤ 1`. -/
+theorem injective_piecewiseLinExpScale_iff {c : ℝ} (hc : c ≠ 0) :
     Function.Injective (piecewiseLinExpScale c) ↔ 0 < c ∧ c ≤ 1 := by
   refine ⟨fun hinj ↦ ?_, fun h ↦ injective_piecewiseLinExpScale h.1 h.2⟩
-  rcases lt_trichotomy c 0 with hc | rfl | hc
+  rcases lt_or_gt_of_ne hc with hc_neg | hc_pos
   · let y : ℝ := Real.exp (-c) - 1 / c
     have hy : 0 ≤ y := by
       have hexp : 0 < Real.exp (-c) := Real.exp_pos (-c)
-      have hinv : 1 / c < 0 := div_neg_of_pos_of_neg one_pos hc
+      have hinv : 1 / c < 0 := div_neg_of_pos_of_neg one_pos hc_neg
       dsimp [y]
       linarith
     have heq : piecewiseLinExpScale c (-1) = piecewiseLinExpScale c y := by
@@ -1207,28 +1205,22 @@ theorem injective_piecewiseLinExpScale_iff (c : ℝ) :
       ring_nf
     have hne : (-1 : ℝ) ≠ y := by linarith
     exact absurd (hinj heq) hne
-  · have heq : piecewiseLinExpScale 0 (-1) = piecewiseLinExpScale 0 1 := by
-      rw [piecewiseLinExpScale_apply_of_neg 0 (by norm_num),
-        piecewiseLinExpScale_apply_of_nonneg 0 zero_le_one]
-      norm_num
-    have hne : (-1 : ℝ) ≠ 1 := by norm_num
-    exact absurd (hinj heq) hne
-  · refine ⟨hc, ?_⟩
+  · refine ⟨hc_pos, ?_⟩
     by_contra hc1
     have hgt : 1 < c := not_le.1 hc1
     let x : ℝ := -Real.log c / c
-    have hx : x < 0 := div_neg_of_neg_of_pos (neg_lt_zero.2 (Real.log_pos hgt)) hc
+    have hx : x < 0 := div_neg_of_neg_of_pos (neg_lt_zero.2 (Real.log_pos hgt)) hc_pos
     have heq : piecewiseLinExpScale c x = piecewiseLinExpScale c 0 := by
       rw [piecewiseLinExpScale_apply_of_neg c hx,
         piecewiseLinExpScale_apply_of_nonneg c le_rfl]
       have hmul : c * x = -Real.log c := by
         dsimp [x]
-        field_simp [hc.ne']
-      rw [hmul, Real.exp_neg, Real.exp_log hc, zero_add, one_div]
+        field_simp [hc_pos.ne']
+      rw [hmul, Real.exp_neg, Real.exp_log hc_pos, zero_add, one_div]
     exact absurd (hinj heq) hx.ne
 
-/-- `piecewiseLinExpScale c` is continuous on `ℝ` if and only if `c = 1`. -/
-theorem continuous_piecewiseLinExpScale_iff (c : ℝ) :
+/-- `piecewiseLinExpScale c` is continuous on `ℝ` (for `c ≠ 0`) if and only if `c = 1`. -/
+theorem continuous_piecewiseLinExpScale_iff {c : ℝ} (hc : c ≠ 0) :
     Continuous (piecewiseLinExpScale c) ↔ c = 1 := by
   constructor
   · intro hcont
@@ -1243,8 +1235,10 @@ theorem continuous_piecewiseLinExpScale_iff (c : ℝ) :
       filter_upwards [self_mem_nhdsWithin] with x hx
       exact (piecewiseLinExpScale_apply_of_neg c hx).symm
     have heq1 : piecewiseLinExpScale c 0 = 1 := tendsto_nhds_unique hleft hcongr
-    rw [piecewiseLinExpScale_apply_of_nonneg c le_rfl, zero_add, one_div, inv_eq_one] at heq1
-    exact heq1
+    rw [piecewiseLinExpScale_apply_of_nonneg c le_rfl, zero_add] at heq1
+    have hmul := congrArg (· * c) heq1
+    rw [one_div_mul_cancel hc, one_mul] at hmul
+    exact hmul.symm
   · rintro rfl
     rw [continuous_iff_isClosed]
     intro s hs

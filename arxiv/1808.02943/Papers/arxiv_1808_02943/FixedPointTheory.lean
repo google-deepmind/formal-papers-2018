@@ -105,7 +105,7 @@ portion of §7 (*From coaxioms to corules*, `corules.tex`).
     `boundedFixedPointFun_eq_boundedFixedPoint`, `boundedFixedPointFun_eq_boundedFixedPoint_self`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -114,16 +114,16 @@ section PrePostFixedPoints
 variable {L : Type*}
 
 /-- The set of pre-fixed points of `F : L → L`, namely `{x | F x ≤ x}`. -/
-def preFixedPoints [LE L] (F : L → L) : Set L := {x | F x ≤ x}
+@[expose] def preFixedPoints [LE L] (F : L → L) : Set L := {x | F x ≤ x}
 
 /-- The set of post-fixed points of `F : L → L`, namely `{x | x ≤ F x}`. -/
-def postFixedPoints [LE L] (F : L → L) : Set L := {x | x ≤ F x}
+@[expose] def postFixedPoints [LE L] (F : L → L) : Set L := {x | x ≤ F x}
 
 /-- Definitional formula for `preFixedPoints`. -/
-theorem preFixedPoints_def [LE L] (F : L → L) : preFixedPoints F = {x | F x ≤ x} := rfl
+theorem preFixedPoints_def [LE L] (F : L → L) : preFixedPoints F = {x | F x ≤ x} := by rfl
 
 /-- Definitional formula for `postFixedPoints`. -/
-theorem postFixedPoints_def [LE L] (F : L → L) : postFixedPoints F = {x | x ≤ F x} := rfl
+theorem postFixedPoints_def [LE L] (F : L → L) : postFixedPoints F = {x | x ≤ F x} := by rfl
 
 @[simp, grind =]
 lemma mem_preFixedPoints_iff [LE L] {F : L → L} {x : L} :
@@ -166,16 +166,16 @@ section CompleteLatticeFixedPoints
 variable {L : Type*} [CompleteLattice L]
 
 /-- Least pre-fixed point `sInf {t | F t ≤ t}` of `F : L → L`. -/
-def lfp (F : L → L) : L := sInf {t | F t ≤ t}
+noncomputable def lfp (F : L → L) : L := sInf {t | F t ≤ t}
 
 /-- Greatest post-fixed point `sSup {t | t ≤ F t}` of `F : L → L`. -/
-def gfp (F : L → L) : L := sSup {t | t ≤ F t}
+noncomputable def gfp (F : L → L) : L := sSup {t | t ≤ F t}
 
 /-- Definitional formula for `lfp`. -/
-theorem lfp_def (F : L → L) : lfp F = sInf {t | F t ≤ t} := rfl
+theorem lfp_def (F : L → L) : lfp F = sInf {t | F t ≤ t} := by rfl
 
 /-- Definitional formula for `gfp`. -/
-theorem gfp_def (F : L → L) : gfp F = sSup {t | t ≤ F t} := rfl
+theorem gfp_def (F : L → L) : gfp F = sSup {t | t ≤ F t} := by rfl
 
 lemma lfp_le {F : L → L} {x : L} (hx : F x ≤ x) : lfp F ≤ x :=
   sInf_le hx
@@ -213,9 +213,10 @@ section Collections
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- A subset `C ⊆ L` of a complete lattice is a *closure collection* (closure system) if it is
-closed under arbitrary infima: `X ⊆ C → sInf X ∈ C`. -/
-def IsClosureCollection (C : Set L) : Prop :=
+/-- **Definition 3.1** (`fixed-point.tex:34-40`): a subset `C ⊆ L` of a complete lattice is a
+*closure collection* (closure system) if it is closed under arbitrary infima:
+`X ⊆ C → sInf X ∈ C`. -/
+@[expose] def IsClosureCollection (C : Set L) : Prop :=
   ∀ ⦃X : Set L⦄, X ⊆ C → sInf X ∈ C
 
 /-- Definitional characterization of `IsClosureCollection`. -/
@@ -245,9 +246,10 @@ lemma IsClosureCollection.inf_mem {C : Set L} (hC : IsClosureCollection C) {a b 
     (ha : a ∈ C) (hb : b ∈ C) : a ⊓ b ∈ C := by
   simpa only [sInf_pair] using hC (Set.pair_subset ha hb)
 
-/-- A subset `K ⊆ L` of a complete lattice is a *kernel collection* (kernel system) if it is
-closed under arbitrary suprema: `X ⊆ K → sSup X ∈ K`. -/
-def IsKernelCollection (K : Set L) : Prop :=
+/-- **Definition 3.1** (`fixed-point.tex:34-40`): a subset `K ⊆ L` of a complete lattice is a
+*kernel collection* (kernel system) if it is closed under arbitrary suprema:
+`X ⊆ K → sSup X ∈ K`. -/
+@[expose] def IsKernelCollection (K : Set L) : Prop :=
   ∀ ⦃X : Set L⦄, X ⊆ K → sSup X ∈ K
 
 /-- Definitional characterization of `IsKernelCollection`. -/
@@ -298,8 +300,8 @@ theorem isKernelCollection_toDual_iff (K : Set Lᵒᵈ) :
     have hs : sInf (OrderDual.toDual ⁻¹' X) ∈ OrderDual.toDual ⁻¹' K := h hsub
     exact hs
 
-/-- For a monotone map `F : L → L`, the set of pre-fixed points `preFixedPoints F` is a closure
-collection. -/
+/-- **Proposition 3.2 (1)** (`fixed-point.tex:57-64`): for a monotone map `F : L → L`, the set of
+pre-fixed points `preFixedPoints F` is a closure collection. -/
 theorem isClosureCollection_preFixedPoints {F : L → L} (hF : Monotone F) :
     IsClosureCollection (preFixedPoints F) := by
   intro X hX
@@ -307,8 +309,8 @@ theorem isClosureCollection_preFixedPoints {F : L → L} (hF : Monotone F) :
   intro x hx
   exact (hF (sInf_le hx)).trans (hX hx)
 
-/-- For a monotone map `F : L → L`, the set of post-fixed points `postFixedPoints F` is a kernel
-collection. -/
+/-- **Proposition 3.2 (2)** (`fixed-point.tex:57-64`): for a monotone map `F : L → L`, the set of
+post-fixed points `postFixedPoints F` is a kernel collection. -/
 theorem isKernelCollection_postFixedPoints {F : L → L} (hF : Monotone F) :
     IsKernelCollection (postFixedPoints F) := by
   have hdual : Monotone (OrderDual.toDual ∘ F ∘ OrderDual.ofDual) :=
@@ -405,8 +407,9 @@ end CollectionExamples
 
 section Operators
 
-/-- A *kernel operator* (interior operator) on a preorder `L` is a monotone, deflationary
-(`k x ≤ x`), and idempotent (`k (k x) = k x`) self-map. -/
+/-- **Definition 3.3 (2)** (`fixed-point.tex:76-90`): a *kernel operator* (interior operator) on a
+preorder `L` is a monotone, deflationary (`k x ≤ x`), and idempotent (`k (k x) = k x`) self-map;
+the dual **Definition 3.3 (1)** closure operator is Mathlib's `ClosureOperator L`. -/
 structure KernelOperator (L : Type*) [Preorder L] extends L →o L where
   /-- Every element bounds its kernel from above. -/
   kernel_le' : ∀ x, toFun x ≤ x
@@ -460,7 +463,7 @@ def ofIdempotentPosetComonad {K : L → L} (hK : Order.IsIdempotentPosetComonad 
 
 @[simp, grind =]
 lemma ofIdempotentPosetComonad_apply {K : L → L} (hK : Order.IsIdempotentPosetComonad K)
-    (x : L) : ofIdempotentPosetComonad hK x = K x := rfl
+    (x : L) : ofIdempotentPosetComonad hK x = K x := by rfl
 
 /-- Package a `KernelOperator L` as a `ClosureOperator Lᵒᵈ` on the order dual. -/
 def toDualClosure (k : KernelOperator L) : ClosureOperator Lᵒᵈ where
@@ -471,7 +474,7 @@ def toDualClosure (k : KernelOperator L) : ClosureOperator Lᵒᵈ where
 
 @[simp, grind =]
 lemma toDualClosure_apply (k : KernelOperator L) (x : Lᵒᵈ) :
-    k.toDualClosure x = OrderDual.toDual (k (OrderDual.ofDual x)) := rfl
+    k.toDualClosure x = OrderDual.toDual (k (OrderDual.ofDual x)) := by rfl
 
 /-- Package a `ClosureOperator Lᵒᵈ` as a `KernelOperator L`. -/
 def ofDualClosure (c : ClosureOperator Lᵒᵈ) : KernelOperator L where
@@ -482,12 +485,12 @@ def ofDualClosure (c : ClosureOperator Lᵒᵈ) : KernelOperator L where
 
 @[simp, grind =]
 lemma ofDualClosure_apply (c : ClosureOperator Lᵒᵈ) (x : L) :
-    ofDualClosure c x = OrderDual.ofDual (c (OrderDual.toDual x)) := rfl
+    ofDualClosure c x = OrderDual.ofDual (c (OrderDual.toDual x)) := by rfl
 
 end Preorder
 
 /-- The identity function as a kernel operator. -/
-@[simps!]
+@[expose, simps!]
 def id (L : Type*) [Preorder L] : KernelOperator L where
   toOrderHom := OrderHom.id
   kernel_le' _ := le_rfl
@@ -504,11 +507,11 @@ def toDualEquiv (L : Type*) [Preorder L] : KernelOperator L ≃ ClosureOperator 
 
 @[simp, grind =]
 lemma toDualEquiv_apply {L : Type*} [Preorder L] (k : KernelOperator L) :
-    toDualEquiv L k = k.toDualClosure := rfl
+    toDualEquiv L k = k.toDualClosure := by rfl
 
 @[simp, grind =]
 lemma toDualEquiv_symm_apply {L : Type*} [Preorder L] (c : ClosureOperator Lᵒᵈ) :
-    (toDualEquiv L).symm c = ofDualClosure c := rfl
+    (toDualEquiv L).symm c = ofDualClosure c := by rfl
 
 end KernelOperator
 
@@ -528,7 +531,7 @@ private lemma toClosureOperator_isIdempotentPosetMonad [Preorder L] (c : Closure
 kernel operator. -/
 theorem ofIdempotentPosetComonad_isIdempotentPosetComonad [Preorder L] (k : KernelOperator L) :
     KernelOperator.ofIdempotentPosetComonad k.isIdempotentPosetComonad = k :=
-  KernelOperator.ext _ _ fun _ ↦ rfl
+  KernelOperator.ext _ k fun _ ↦ rfl
 
 /-- For a closure operator `c`, its pre-fixed points coincide with its fixed points. -/
 theorem preFixedPoints_closureOperator [PartialOrder L] (c : ClosureOperator L) :
@@ -564,8 +567,8 @@ section CanonicalOperators
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- The canonical closure operator induced by a closure collection `C ⊆ L`:
-`closureOfCollection C hC x = sInf {y ∈ C | x ≤ y}`. -/
+/-- **Theorem 3.4 (1)** (`fixed-point.tex:100-114`): the canonical closure operator induced by a
+closure collection `C ⊆ L`, given by `closureOfCollection C hC x = sInf {y ∈ C | x ≤ y}`. -/
 def closureOfCollection (C : Set L) (hC : IsClosureCollection C) : ClosureOperator L :=
   ClosureOperator.ofCompletePred (· ∈ C) fun _ hs ↦ hC hs
 
@@ -578,16 +581,18 @@ theorem closureOfCollection_apply (C : Set L) (hC : IsClosureCollection C) (x : 
   refine le_iInf fun y ↦ le_iInf fun hy ↦ ?_
   exact iInf_le (fun b : {b // x ≤ b ∧ b ∈ C} ↦ (b : L)) ⟨y, hy.2, hy.1⟩
 
-/-- The fixed points of `closureOfCollection C hC` are exactly `C`. -/
+/-- **Theorem 3.4 (1)** (`fixed-point.tex:100-114`): the fixed points of
+`closureOfCollection C hC` are exactly `C`. -/
 theorem fixedPoints_closureOfCollection (C : Set L) (hC : IsClosureCollection C) :
     Function.fixedPoints (closureOfCollection C hC) = C := by
   ext x
   rw [Function.mem_fixedPoints_iff]
   exact ((closureOfCollection C hC).isClosed_iff).symm
 
-/-- The canonical kernel operator induced by a kernel collection `K ⊆ L`:
-`kernelOfCollection K hK x = sSup {y ∈ K | y ≤ x}`. -/
-def kernelOfCollection (K : Set L) (hK : IsKernelCollection K) : KernelOperator L where
+/-- **Theorem 3.4 (2)** (`fixed-point.tex:100-114`): the canonical kernel operator induced by a
+kernel collection `K ⊆ L`, given by `kernelOfCollection K hK x = sSup {y ∈ K | y ≤ x}`. -/
+noncomputable def kernelOfCollection (K : Set L) (hK : IsKernelCollection K) :
+    KernelOperator L where
   toFun x := sSup {y ∈ K | y ≤ x}
   monotone' _ _ h := sSup_le_sSup fun _ ⟨hyK, hyx⟩ ↦ ⟨hyK, hyx.trans h⟩
   kernel_le' _ := sSup_le fun _ ⟨_, hyx⟩ ↦ hyx
@@ -600,9 +605,10 @@ def kernelOfCollection (K : Set L) (hK : IsKernelCollection K) : KernelOperator 
 /-- Evaluation formula `kernelOfCollection K hK x = sSup {y ∈ K | y ≤ x}`. -/
 @[simp, grind =]
 theorem kernelOfCollection_apply (K : Set L) (hK : IsKernelCollection K) (x : L) :
-    kernelOfCollection K hK x = sSup {y ∈ K | y ≤ x} := rfl
+    kernelOfCollection K hK x = sSup {y ∈ K | y ≤ x} := by rfl
 
-/-- The fixed points of `kernelOfCollection K hK` are exactly `K`. -/
+/-- **Theorem 3.4 (2)** (`fixed-point.tex:100-114`): the fixed points of
+`kernelOfCollection K hK` are exactly `K`. -/
 theorem fixedPoints_kernelOfCollection (K : Set L) (hK : IsKernelCollection K) :
     Function.fixedPoints (kernelOfCollection K hK) = K := by
   ext x
@@ -616,8 +622,8 @@ theorem isClosureCollection_fixedPoints_closureOperator (c : ClosureOperator L) 
   rw [← preFixedPoints_closureOperator c]
   exact isClosureCollection_preFixedPoints c.monotone
 
-/-- Every closure operator `c` is uniquely determined by its fixed points:
-`closureOfCollection (Function.fixedPoints c) ... = c`. -/
+/-- **Theorem 3.5 (1)** (`fixed-point.tex:132-138`): every closure operator `c` is uniquely
+determined by its fixed points: `closureOfCollection (Function.fixedPoints c) ... = c`. -/
 theorem closureOfCollection_fixedPoints (c : ClosureOperator L) :
     closureOfCollection (Function.fixedPoints c)
       (isClosureCollection_fixedPoints_closureOperator c) = c := by
@@ -632,8 +638,8 @@ theorem isKernelCollection_fixedPoints_kernelOperator (k : KernelOperator L) :
   rw [← postFixedPoints_kernelOperator k]
   exact isKernelCollection_postFixedPoints k.monotone
 
-/-- Every kernel operator `k` is uniquely determined by its fixed points:
-`kernelOfCollection (Function.fixedPoints k) ... = k`. -/
+/-- **Theorem 3.5 (2)** (`fixed-point.tex:132-138`): every kernel operator `k` is uniquely
+determined by its fixed points: `kernelOfCollection (Function.fixedPoints k) ... = k`. -/
 theorem kernelOfCollection_fixedPoints (k : KernelOperator L) :
     kernelOfCollection (Function.fixedPoints k)
       (isKernelCollection_fixedPoints_kernelOperator k) = k := by
@@ -697,7 +703,7 @@ def closureOfFun (F : L → L) (hF : Monotone F) : ClosureOperator L where
 
 @[simp, grind =]
 lemma closureOfFun_apply (F : L → L) (hF : Monotone F) (x : L) :
-    closureOfFun F hF x = Order.closureFixedPoint F x := rfl
+    closureOfFun F hF x = Order.closureFixedPoint F x := by rfl
 
 /-- `closureOfFun F hF` coincides with `closureOfCollection` on `preFixedPoints F`. -/
 theorem closureOfFun_eq_closureOfCollection (F : L → L) (hF : Monotone F) :
@@ -733,7 +739,7 @@ def kernelOfFun (F : L → L) (hF : Monotone F) : KernelOperator L where
 
 @[simp, grind =]
 lemma kernelOfFun_apply (F : L → L) (hF : Monotone F) (x : L) :
-    kernelOfFun F hF x = Order.interiorFixedPoint F x := rfl
+    kernelOfFun F hF x = Order.interiorFixedPoint F x := by rfl
 
 /-- `kernelOfFun F hF` coincides with `kernelOfCollection` on `postFixedPoints F`. -/
 theorem kernelOfFun_eq_kernelOfCollection (F : L → L) (hF : Monotone F) :
@@ -783,8 +789,8 @@ theorem interiorFixedPoint_top_eq_orderHom_gfp {F : L → L} (hF : Monotone F) :
     Order.interiorFixedPoint F ⊤ = (⟨F, hF⟩ : L →o L).gfp :=
   (interiorFixedPoint_top_eq_gfp F).trans (gfp_eq_orderHom_gfp hF)
 
-/-- If `β` is a pre-fixed point of a monotone map `F`, then `Order.interiorFixedPoint F β` is a
-fixed point of `F`. -/
+/-- **Proposition 3.6 (1)** (`fixed-point.tex:177-183`): if `β` is a pre-fixed point of a monotone
+map `F`, then `Order.interiorFixedPoint F β` is a fixed point of `F`. -/
 theorem isFixedPt_interiorFixedPoint_of_preFixed {F : L → L} (hF : Monotone F) {β : L}
     (hβ : F β ≤ β) : Function.IsFixedPt F (Order.interiorFixedPoint F β) := by
   have hpost : Order.interiorFixedPoint F β ≤ F (Order.interiorFixedPoint F β) :=
@@ -795,8 +801,8 @@ theorem isFixedPt_interiorFixedPoint_of_preFixed {F : L → L} (hF : Monotone F)
     hF hpost
   exact le_antisymm (coindPrinciple hpost' hle) hpost
 
-/-- If `β` is a pre-fixed point of a monotone map `F`, then `Order.interiorFixedPoint F β` is the
-greatest fixed point of `F` below `β`. -/
+/-- **Proposition 3.6 (1)** (`fixed-point.tex:177-183`): if `β` is a pre-fixed point of a monotone
+map `F`, then `Order.interiorFixedPoint F β` is the greatest fixed point of `F` below `β`. -/
 theorem isGreatest_interiorFixedPoint_of_preFixed {F : L → L} (hF : Monotone F) {β : L}
     (hβ : F β ≤ β) :
     IsGreatest {x ∈ Function.fixedPoints F | x ≤ β} (Order.interiorFixedPoint F β) :=
@@ -813,8 +819,8 @@ theorem interiorFixedPoint_eq_prevFixed {F : L → L} (hF : Monotone F) {β : L}
   · exact coindPrinciple ((⟨F, hF⟩ : L →o L).prevFixed β hβ).2.symm.le
       (OrderHom.prevFixed_le _ hβ)
 
-/-- If `γ` is a post-fixed point of a monotone map `F`, then `Order.closureFixedPoint F γ` is a
-fixed point of `F`. -/
+/-- **Proposition 3.6 (2)** (`fixed-point.tex:177-183`): if `γ` is a post-fixed point of a monotone
+map `F`, then `Order.closureFixedPoint F γ` is a fixed point of `F`. -/
 theorem isFixedPt_closureFixedPoint_of_postFixed {F : L → L} (hF : Monotone F) {γ : L}
     (hγ : γ ≤ F γ) : Function.IsFixedPt F (Order.closureFixedPoint F γ) := by
   have hpre : F (Order.closureFixedPoint F γ) ≤ Order.closureFixedPoint F γ :=
@@ -825,8 +831,8 @@ theorem isFixedPt_closureFixedPoint_of_postFixed {F : L → L} (hF : Monotone F)
     hF hpre
   exact le_antisymm hpre (indPrinciple hpre' hge)
 
-/-- If `γ` is a post-fixed point of a monotone map `F`, then `Order.closureFixedPoint F γ` is the
-least fixed point of `F` above `γ`. -/
+/-- **Proposition 3.6 (2)** (`fixed-point.tex:177-183`): if `γ` is a post-fixed point of a monotone
+map `F`, then `Order.closureFixedPoint F γ` is the least fixed point of `F` above `γ`. -/
 theorem isLeast_closureFixedPoint_of_postFixed {F : L → L} (hF : Monotone F) {γ : L}
     (hγ : γ ≤ F γ) :
     IsLeast {x ∈ Function.fixedPoints F | γ ≤ x} (Order.closureFixedPoint F γ) :=
@@ -842,33 +848,36 @@ theorem closureFixedPoint_eq_nextFixed {F : L → L} (hF : Monotone F) {γ : L} 
   · exact Subtype.coe_le_coe.mpr <| OrderHom.nextFixed_le _ hγ
       (y := ⟨_, isFixedPt_closureFixedPoint_of_postFixed hF hγ⟩) (Order.le_closureFixedPoint F γ)
 
-/-- The extended operator `extendOp F γ x := F x ⊔ γ`. -/
-def extendOp (F : L → L) (γ x : L) : L := F x ⊔ γ
+/-- **Proposition 3.13 (1)** (`fixed-point.tex:339-347`): the extended operator
+`extendOp F γ x := F x ⊔ γ`. -/
+noncomputable def extendOp (F : L → L) (γ x : L) : L := F x ⊔ γ
 
 /-- Definitional formula for `extendOp`. -/
-theorem extendOp_def (F : L → L) (γ x : L) : extendOp F γ x = F x ⊔ γ := rfl
+theorem extendOp_def (F : L → L) (γ x : L) : extendOp F γ x = F x ⊔ γ := by rfl
 
 @[simp, grind =]
-lemma extendOp_apply (F : L → L) (γ x : L) : extendOp F γ x = F x ⊔ γ := rfl
+lemma extendOp_apply (F : L → L) (γ x : L) : extendOp F γ x = F x ⊔ γ := by rfl
 
 /-- If `F` is monotone, then `extendOp F γ` is monotone. -/
 lemma monotone_extendOp {F : L → L} (hF : Monotone F) (γ : L) : Monotone (extendOp F γ) :=
   fun _ _ h ↦ sup_le_sup_right (hF h) γ
 
-/-- The restricted operator `restrictOp F β x := F x ⊓ β`. -/
-def restrictOp (F : L → L) (β x : L) : L := F x ⊓ β
+/-- **Proposition 3.13 (2)** (`fixed-point.tex:339-347`): the restricted operator
+`restrictOp F β x := F x ⊓ β`. -/
+noncomputable def restrictOp (F : L → L) (β x : L) : L := F x ⊓ β
 
 /-- Definitional formula for `restrictOp`. -/
-theorem restrictOp_def (F : L → L) (β x : L) : restrictOp F β x = F x ⊓ β := rfl
+theorem restrictOp_def (F : L → L) (β x : L) : restrictOp F β x = F x ⊓ β := by rfl
 
 @[simp, grind =]
-lemma restrictOp_apply (F : L → L) (β x : L) : restrictOp F β x = F x ⊓ β := rfl
+lemma restrictOp_apply (F : L → L) (β x : L) : restrictOp F β x = F x ⊓ β := by rfl
 
 /-- If `F` is monotone, then `restrictOp F β` is monotone. -/
 lemma monotone_restrictOp {F : L → L} (hF : Monotone F) (β : L) : Monotone (restrictOp F β) :=
   fun _ _ h ↦ inf_le_inf_right β (hF h)
 
-/-- `Order.closureFixedPoint F γ` equals the least fixed point `lfp (extendOp F γ)`. -/
+/-- **Proposition 3.13 (1)** (`fixed-point.tex:339-347`): `Order.closureFixedPoint F γ` equals the
+least fixed point `lfp (extendOp F γ)`. -/
 theorem closureFixedPoint_eq_lfp_extendOp (F : L → L) (γ : L) :
     Order.closureFixedPoint F γ = lfp (extendOp F γ) := by
   rw [Order.closureFixedPoint_def, lfp_def]
@@ -876,8 +885,8 @@ theorem closureFixedPoint_eq_lfp_extendOp (F : L → L) (γ : L) :
   ext t
   simp only [Set.mem_ofPred_eq, extendOp_apply, sup_le_iff, and_comm]
 
-/-- `Order.interiorFixedPoint F β` equals the greatest fixed point
-`gfp (restrictOp F β)`. -/
+/-- **Proposition 3.13 (2)** (`fixed-point.tex:339-347`): `Order.interiorFixedPoint F β` equals
+the greatest fixed point `gfp (restrictOp F β)`. -/
 theorem interiorFixedPoint_eq_gfp_restrictOp (F : L → L) (β : L) :
     Order.interiorFixedPoint F β = gfp (restrictOp F β) := by
   rw [Order.interiorFixedPoint_def, gfp_def]
@@ -891,14 +900,15 @@ section BoundedFixedPoint
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- The *bounded fixed point* of `F : L → L` generated by `γ : L`:
+/-- **Definition 3.7** (`fixed-point.tex:194-197`): the *bounded fixed point* of `F : L → L`
+generated by `γ : L`,
 `boundedFixedPoint F γ = Order.interiorFixedPoint F (Order.closureFixedPoint F γ)`. -/
 def boundedFixedPoint (F : L → L) (γ : L) : L :=
   Order.interiorFixedPoint F (Order.closureFixedPoint F γ)
 
 /-- Definitional formula for `boundedFixedPoint`. -/
 theorem boundedFixedPoint_def (F : L → L) (γ : L) :
-    boundedFixedPoint F γ = Order.interiorFixedPoint F (Order.closureFixedPoint F γ) := rfl
+    boundedFixedPoint F γ = Order.interiorFixedPoint F (Order.closureFixedPoint F γ) := by rfl
 
 /-- Every bounded fixed point `boundedFixedPoint F γ` lies below `Order.closureFixedPoint F γ`. -/
 theorem boundedFixedPoint_le_closureFixedPoint (F : L → L) (γ : L) :
@@ -923,7 +933,8 @@ theorem boundedCoinduction {F : L → L} {γ x : L} (hx_post : x ≤ F x)
     (hx_le : x ≤ Order.closureFixedPoint F γ) : x ≤ boundedFixedPoint F γ :=
   coindPrinciple hx_post hx_le
 
-/-- Every fixed point of `F` is its own bounded fixed point. -/
+/-- **Proposition 3.8 (1)** (`fixed-point.tex:209-214`): every fixed point of `F` is its own
+bounded fixed point. -/
 theorem boundedFixedPoint_eq_self_of_isFixedPt {F : L → L} {z : L}
     (hz : Function.IsFixedPt F z) : boundedFixedPoint F z = z := by
   have hcl : Order.closureFixedPoint F z = z :=
@@ -931,26 +942,28 @@ theorem boundedFixedPoint_eq_self_of_isFixedPt {F : L → L} {z : L}
   rw [boundedFixedPoint_def, hcl]
   exact le_antisymm (Order.interiorFixedPoint_le F z) (coindPrinciple hz.symm.le le_rfl)
 
-/-- The map `γ ↦ boundedFixedPoint F γ` is monotone in the generator `γ`. -/
+/-- **Proposition 3.8 (2)** (`fixed-point.tex:209-214`): the map `γ ↦ boundedFixedPoint F γ` is
+monotone in the generator `γ`. -/
 @[mono]
 theorem boundedFixedPoint_mono_gen (F : L → L) : Monotone (boundedFixedPoint F) :=
   (Order.interiorFixedPoint_mono F).comp (Order.closureFixedPoint_mono F)
 
-/-- For a monotone map `F : L → L`, the range of `boundedFixedPoint F` is
-`Function.fixedPoints F`. -/
+/-- **Proposition 3.8** (`fixed-point.tex:209-214, 224-226`): for a monotone map `F : L → L`, the
+range of `boundedFixedPoint F` is `Function.fixedPoints F`. -/
 theorem range_boundedFixedPoint {F : L → L} (hF : Monotone F) :
     Set.range (boundedFixedPoint F) = Function.fixedPoints F := by
   ext z
   exact ⟨fun ⟨γ, hγ⟩ ↦ hγ ▸ isFixedPt_boundedFixedPoint hF γ,
     fun hz ↦ ⟨z, boundedFixedPoint_eq_self_of_isFixedPt hz⟩⟩
 
-/-- `boundedFixedPoint F ⊤` equals the greatest fixed point `gfp F`. -/
+/-- **Proposition 3.9 (1)** (`fixed-point.tex:231-236`): `boundedFixedPoint F ⊤` equals the
+greatest fixed point `gfp F`. -/
 theorem boundedFixedPoint_top_eq_gfp (F : L → L) :
     boundedFixedPoint F ⊤ = gfp F := by
   rw [boundedFixedPoint_def, Order.closureFixedPoint_top, interiorFixedPoint_top_eq_gfp]
 
-/-- For a monotone map `F : L → L`, `boundedFixedPoint F ⊥` equals the least fixed point
-`lfp F`. -/
+/-- **Proposition 3.9 (2)** (`fixed-point.tex:231-236`): for a monotone map `F : L → L`,
+`boundedFixedPoint F ⊥` equals the least fixed point `lfp F`. -/
 theorem boundedFixedPoint_bot_eq_lfp {F : L → L} (hF : Monotone F) :
     boundedFixedPoint F ⊥ = lfp F := by
   have hlfp_fix : Function.IsFixedPt F (lfp F) :=
@@ -966,7 +979,7 @@ section ChainsAndContinuity
 variable {L : Type*}
 
 /-- A sequence `c : ℕ → L` is a *chain* (`IsChainSeq`) if any two terms are comparable. -/
-def IsChainSeq [LE L] (c : ℕ → L) : Prop :=
+@[expose] def IsChainSeq [LE L] (c : ℕ → L) : Prop :=
   ∀ i j : ℕ, c i ≤ c j ∨ c j ≤ c i
 
 /-- Definitional characterization of `IsChainSeq`. -/
@@ -989,7 +1002,7 @@ theorem isChainSeq_iff_isChain_range [Preorder L] (c : ℕ → L) :
     · exact hc ⟨i, rfl⟩ ⟨j, rfl⟩ h
 
 /-- A sequence `c : ℕ → L` is *ascending* if `c i ≤ c (i + 1)` for all `i : ℕ`. -/
-def IsAscendingSeq [LE L] (c : ℕ → L) : Prop :=
+@[expose] def IsAscendingSeq [LE L] (c : ℕ → L) : Prop :=
   ∀ i : ℕ, c i ≤ c (i + 1)
 
 /-- Definitional characterization of `IsAscendingSeq`. -/
@@ -1012,7 +1025,7 @@ theorem IsAscendingSeq.isChainSeq [Preorder L] {c : ℕ → L} (hc : IsAscending
   exact (le_total i j).imp (fun h ↦ hm h) (fun h ↦ hm h)
 
 /-- A sequence `c : ℕ → L` is *descending* if `c (i + 1) ≤ c i` for all `i : ℕ`. -/
-def IsDescendingSeq [LE L] (c : ℕ → L) : Prop :=
+@[expose] def IsDescendingSeq [LE L] (c : ℕ → L) : Prop :=
   ∀ i : ℕ, c (i + 1) ≤ c i
 
 /-- Definitional characterization of `IsDescendingSeq`. -/
@@ -1038,7 +1051,7 @@ theorem IsDescendingSeq.isChainSeq [Preorder L] {c : ℕ → L} (hc : IsDescendi
 
 /-- A map `F : L → L` on a complete lattice is *upward continuous* if it preserves suprema of all
 countable chains `c : ℕ → L`. -/
-def IsUpwardContinuous [CompleteLattice L] (F : L → L) : Prop :=
+@[expose] def IsUpwardContinuous [CompleteLattice L] (F : L → L) : Prop :=
   ∀ c : ℕ → L, IsChainSeq c → F (⨆ i, c i) = ⨆ i, F (c i)
 
 /-- Definitional characterization of `IsUpwardContinuous`. -/
@@ -1051,7 +1064,7 @@ lemma isUpwardContinuous_iff [CompleteLattice L] (F : L → L) :
 
 /-- A map `F : L → L` on a complete lattice is *downward continuous* if it preserves infima of all
 countable chains `c : ℕ → L`. -/
-def IsDownwardContinuous [CompleteLattice L] (F : L → L) : Prop :=
+@[expose] def IsDownwardContinuous [CompleteLattice L] (F : L → L) : Prop :=
   ∀ c : ℕ → L, IsChainSeq c → F (⨅ i, c i) = ⨅ i, F (c i)
 
 /-- Definitional characterization of `IsDownwardContinuous`. -/
@@ -1218,8 +1231,9 @@ section IterativeCharacterizations
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- For a monotone map `F` and a pre-fixed point `β`, `Order.interiorFixedPoint F (F^[n] β)` is
-constant in `n` and equals `Order.interiorFixedPoint F β`. -/
+/-- **Proposition 3.10 (1)** (`fixed-point.tex:258-264`): for a monotone map `F` and a pre-fixed
+point `β`, `Order.interiorFixedPoint F (F^[n] β)` is constant in `n` and equals
+`Order.interiorFixedPoint F β`. -/
 theorem interiorFixedPoint_iterate_eq {F : L → L} (hF : Monotone F) {β : L} (hβ : F β ≤ β)
     (n : ℕ) :
     Order.interiorFixedPoint F (F^[n] β) = Order.interiorFixedPoint F β := by
@@ -1239,8 +1253,8 @@ theorem interiorFixedPoint_iterate_eq {F : L → L} (hF : Monotone F) {β : L} (
       Order.interiorFixedPoint_mono F hle_step
     exact (le_antisymm h1 h2).symm.trans ih
 
-/-- For a monotone map `F` and a pre-fixed point `β`,
-`Order.interiorFixedPoint F (⨅ n : ℕ, F^[n] β) = Order.interiorFixedPoint F β`. -/
+/-- **Proposition 3.10 (2)** (`fixed-point.tex:258-264`): for a monotone map `F` and a pre-fixed
+point `β`, `Order.interiorFixedPoint F (⨅ n : ℕ, F^[n] β) = Order.interiorFixedPoint F β`. -/
 theorem interiorFixedPoint_iInf_iterate_eq {F : L → L} (hF : Monotone F) {β : L}
     (hβ : F β ≤ β) :
     Order.interiorFixedPoint F (⨅ n : ℕ, F^[n] β) = Order.interiorFixedPoint F β := by
@@ -1254,8 +1268,9 @@ theorem interiorFixedPoint_iInf_iterate_eq {F : L → L} (hF : Monotone F) {β :
     Order.interiorFixedPoint_mono F (iInf_le_of_le 0 le_rfl)
   exact le_antisymm h2 h1
 
-/-- Kleene-style iterative formula for `Order.closureFixedPoint`: if `F` is monotone and upward
-continuous and `γ ≤ F γ`, then `Order.closureFixedPoint F γ = ⨆ n : ℕ, F^[n] γ`. -/
+/-- **Proposition 3.11 (2)** (`fixed-point.tex:291-297`): Kleene-style iterative formula for
+`Order.closureFixedPoint`: if `F` is monotone and upward continuous and `γ ≤ F γ`, then
+`Order.closureFixedPoint F γ = ⨆ n : ℕ, F^[n] γ`. -/
 theorem closureFixedPoint_eq_iSup_iterate {F : L → L} (hF : Monotone F) {γ : L} (hγ : γ ≤ F γ)
     (hcont : IsUpwardContinuous F) :
     Order.closureFixedPoint F γ = ⨆ n : ℕ, F^[n] γ := by
@@ -1273,8 +1288,9 @@ theorem closureFixedPoint_eq_iSup_iterate {F : L → L} (hF : Monotone F) {γ : 
     rw [Function.iterate_succ_apply']
     exact (hF ih).trans (closureFixedPoint_preFixed hF γ)
 
-/-- Kleene-style iterative formula for `Order.interiorFixedPoint`: if `F` is monotone and downward
-continuous and `F β ≤ β`, then `Order.interiorFixedPoint F β = ⨅ n : ℕ, F^[n] β`. -/
+/-- **Proposition 3.11 (1)** (`fixed-point.tex:291-297`): Kleene-style iterative formula for
+`Order.interiorFixedPoint`: if `F` is monotone and downward continuous and `F β ≤ β`, then
+`Order.interiorFixedPoint F β = ⨅ n : ℕ, F^[n] β`. -/
 theorem interiorFixedPoint_eq_iInf_iterate {F : L → L} (hF : Monotone F) {β : L} (hβ : F β ≤ β)
     (hcont : IsDownwardContinuous F) :
     Order.interiorFixedPoint F β = ⨅ n : ℕ, F^[n] β := by
@@ -1308,8 +1324,9 @@ theorem gfp_eq_iInf_iterate {F : L → L} (hcont : IsDownwardContinuous F) :
   rw [gfp_eq_orderHom_gfp hcont.monotone]
   exact fixedPoints.gfp_eq_sInf_iterate ⟨F, hcont.monotone⟩ hω
 
-/-- Iterative characterization of the bounded fixed point: if `F` is monotone and downward
-continuous, then `boundedFixedPoint F γ = ⨅ n : ℕ, F^[n] (Order.closureFixedPoint F γ)`. -/
+/-- **Corollary 3.12** (`fixed-point.tex:309-312`): iterative characterization of the bounded
+fixed point: if `F` is monotone and downward continuous, then
+`boundedFixedPoint F γ = ⨅ n : ℕ, F^[n] (Order.closureFixedPoint F γ)`. -/
 theorem boundedFixedPoint_eq_iInf_iterate {F : L → L} (hF : Monotone F)
     (hcont : IsDownwardContinuous F) (γ : L) :
     boundedFixedPoint F γ = ⨅ n : ℕ, F^[n] (Order.closureFixedPoint F γ) :=
@@ -1321,16 +1338,18 @@ section Corules
 
 variable {L : Type*} [CompleteLattice L]
 
-/-- The *bounded fixed point of `F` generated by a monotone map `G`* (modeling corules):
+/-- Lattice-level *bounded fixed point of `F` generated by a monotone map `G`* from **§7**
+(`corules.tex:32-58`, distinct from Definition 7.1 `InferenceSystem.genCorules`):
 `boundedFixedPointFun F G = Order.interiorFixedPoint F (lfp (F ⊔ G))`. -/
-def boundedFixedPointFun (F G : L → L) : L :=
+noncomputable def boundedFixedPointFun (F G : L → L) : L :=
   Order.interiorFixedPoint F (lfp (F ⊔ G))
 
 /-- Definitional formula for `boundedFixedPointFun`. -/
 theorem boundedFixedPointFun_def (F G : L → L) :
-    boundedFixedPointFun F G = Order.interiorFixedPoint F (lfp (F ⊔ G)) := rfl
+    boundedFixedPointFun F G = Order.interiorFixedPoint F (lfp (F ⊔ G)) := by rfl
 
-/-- For monotone maps `F, G : L → L`, `boundedFixedPointFun F G` is a fixed point of `F`. -/
+/-- For monotone maps `F, G : L → L`, `boundedFixedPointFun F G` is a fixed point of `F`
+(`corules.tex:32-40`). -/
 theorem isFixedPt_boundedFixedPointFun {F G : L → L} (hF : Monotone F) (hG : Monotone G) :
     Function.IsFixedPt F (boundedFixedPointFun F G) := by
   have hlfp : (F ⊔ G) (lfp (F ⊔ G)) = lfp (F ⊔ G) :=
@@ -1348,8 +1367,9 @@ theorem isGreatest_boundedFixedPointFun {F G : L → L} (hF : Monotone F) (hG : 
     le_sup_left.trans (apply_lfp (hF.sup hG)).le
   exact isGreatest_interiorFixedPoint_of_preFixed hF hpre
 
-/-- Bounded coinduction principle for corules: if `x ≤ F x` and `x ≤ lfp (F ⊔ G)`, then
-`x ≤ boundedFixedPointFun F G`. -/
+/-- Lattice-level bounded coinduction principle for monotone maps `(F, G)` (`corules.tex:45-52`,
+distinct from Definition 7.1 `InferenceSystem.genCorules`): if `x ≤ F x` and `x ≤ lfp (F ⊔ G)`,
+then `x ≤ boundedFixedPointFun F G`. -/
 theorem boundedCoinductionFun {F G : L → L} {x : L} (hx_post : x ≤ F x)
     (hx_le : x ≤ lfp (F ⊔ G)) : x ≤ boundedFixedPointFun F G :=
   coindPrinciple hx_post hx_le

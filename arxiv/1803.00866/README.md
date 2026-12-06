@@ -14,7 +14,7 @@
 
 This package formalizes Xiaobing Sheng's paper *Quasi-isometric embeddings from the generalised Thompson's group $T_n$ to $T$* (`arXiv:1803.00866v1`, `paper00.tex`) in Lean 4 under the namespace `Papers.arxiv_1803_00866`.
 
-To match the paper's diagrammatic left-to-right composition of tree pairs and interval/circle maps (`paper00.tex:310-313, 609, 632, 691, 904`), the groups `FnGroup n` and `TnGroup n` are modeled as `(ThompsonGroupVn.thompsonFn (Fin n))ᵐᵒᵖ` and `(ThompsonGroupVn.thompsonTn (Fin n))ᵐᵒᵖ`, respectively, and proved multiplicatively equivalent to the explicit piecewise-linear interval and circle homeomorphism subgroups `ThompsonFInterval n hn` and `ThompsonTCircle n hn` (`fnGroup_mulEquiv_thompsonFInterval`, `tnGroup_mulEquiv_thompsonTCircle`, and `mulEquivThompsonT : ThompsonT ≃* (ThompsonGroupV.thompsonT)ᵐᵒᵖ`).
+To match the paper's diagrammatic left-to-right composition of tree pairs and interval/circle maps (`paper00.tex:310-313, 609, 632, 691, 904`), the groups `FnGroup n` and `TnGroup n` are modeled as `(ThompsonGroupVn.thompsonFn (Fin n))ᵐᵒᵖ` and `(ThompsonGroupVn.thompsonTn (Fin n))ᵐᵒᵖ`, respectively, and proved multiplicatively equivalent to the explicit piecewise-linear interval and circle homeomorphism subgroups `ThompsonFInterval n hn` and `ThompsonTCircle n hn` (`fnGroupMulEquivThompsonFInterval`, `tnGroupMulEquivThompsonTCircle`, and `mulEquivThompsonT : ThompsonT ≃* (ThompsonGroupV.thompsonT)ᵐᵒᵖ`).
 
 ### Module Structure
 
@@ -29,8 +29,8 @@ Underlying general $n$-ary Thompson group foundations are formalized in the pape
 
 | Source Claim (`paper00.tex`) | Lean Declaration (`Papers.arxiv_1803_00866`) |
 | --- | --- |
-| §2.1 Dyadic / $n$-adic subdivisions & $F, F_n$ (`L142-214`) | `IsDyadicSubdiv`, `IsNAdicSubdiv`, `FnGroup`, `ThompsonFInterval`, `fnGroup_mulEquiv_thompsonFInterval` |
-| §2.2 Dyadic circle & $T, T_n$ (`L336-416`) | `TnGroup`, `ThompsonT`, `mulEquivThompsonT`, `ThompsonTCircle`, `tnGroup_mulEquiv_thompsonTCircle` |
+| §2.1 Dyadic / $n$-adic subdivisions & $F, F_n$ (`L142-214`) | `IsDyadicSubdiv`, `IsNAdicSubdiv`, `FnGroup`, `ThompsonFInterval`, `fnGroupMulEquivThompsonFInterval` |
+| §2.2 Dyadic circle & $T, T_n$ (`L336-416`) | `TnGroup`, `ThompsonT`, `mulEquivThompsonT`, `ThompsonTCircle`, `tnGroupMulEquivThompsonTCircle` |
 | Lemma 2.1 (`L441-444`): $F_n \hookrightarrow F_2$ | `lemma_2_1_fn_embed_f2`, `psiStar_injective` |
 | Theorem 3.1 (`L495-499`): Torsion reps in $T_2$ | `theorem_3_1_torsion_rep_t2`, `theorem_3_1_iff` |
 | Proposition 3.1.1 (`L505-508`): Torsion reps in $T_n$ | `prop_3_1_1_torsion_rep_tn`, `prop_3_1_1_iff` |

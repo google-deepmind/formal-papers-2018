@@ -25,29 +25,26 @@ conversion identities from Section 3 of Rundell and Yamamoto (`pot_paper.tex`, l
   Dirichlet–Neumann eigenvalue sequences of `slSol q` (`-φ'' + q φ = λ φ`, `φ(0) = 0`, `φ'(0) = 1`)
   for `q ∈ L²(0, 1)`.
 * `slNormingConstant`: endpoint-normalized norming constants `ρ_n = ∫₀¹ φ(x; q, λ_n)² dx`.
-* `eqn_rh_data_mul`, `eqn_rh_data_div`, `eqn_rh_data_div_complex` (`eqn:rh_data`,
-  `eqn:rho_endpt`): exact conversion between norming constants `ρ_n` and right-endpoint flux
-  values `φ'(1; q, λ_n)` via `ρ_n = ∂_λ φ(1; q, λ_n) · φ'(1; q, λ_n)`, where `∂_λ φ(1; q, λ_n)`
-  is determined by the Dirichlet spectrum alone (`deriv_slSol_end_eq_of_same_dirichlet_spectrum`).
-* `lem_isl_nc_endpt_part2`, `lem_isl_nc_endpt_part1`, `lem_isl_nc_endpt` (`lem:isl_nc_endpt`):
-  unique recovery of `q ∈ L²(0, 1)` a.e. on `(0, 1]` from `{λ_n, ρ_n}` (via the allowlisted
-  `SingularSturmLiouville.hrynivMykytyuk_dirichlet_uniqueness` pillar) and from
-  `{λ_n, φ'(1; q, λ_n)}`.
-* `cor_isl_nc_endpt` (`cor:isl_nc_endpt`): unique recovery of `q ∈ L²(0, 1)` a.e. from the
-  Dirichlet spectrum `{λ_n}` together with `[φ'(1; q, λ_n)]² / ρ_n`.
-* `lem_isl_two_spec`, `lem_isl_two_spec_of_neumann_zeros` (`lem:isl_two_spec`, Borg 1946): unique
-  recovery of `q ∈ L²(0, 1)` a.e. from the Dirichlet spectrum `{λ_n}` and Neumann spectrum
-  `{μ_n}`.
+* `eqn_rh_data_mul`, `eqn_rh_data_div`, `eqn_rh_data_div_complex` (Equations (20)–(21)): exact
+  conversion between norming constants `ρ_n` and right-endpoint flux values `φ'(1; q, λ_n)` via
+  `ρ_n = ∂_λ φ(1; q, λ_n) · φ'(1; q, λ_n)`, where `∂_λ φ(1; q, λ_n)` is determined by the
+  Dirichlet spectrum alone (`deriv_slSol_end_eq_of_same_dirichlet_spectrum`).
+* `lem_isl_nc_endpt_part2`, `lem_isl_nc_endpt_part1`, `lem_isl_nc_endpt` (Lemma 3.2): unique
+  recovery of `q ∈ L²(0, 1)` a.e. on `(0, 1]` from `{λ_n, ρ_n}` (via `PaperLib`'s proved theorem
+  `SingularSturmLiouville.hrynivMykytyuk_dirichlet_uniqueness`) and from `{λ_n, φ'(1; q, λ_n)}`.
+* `cor_isl_nc_endpt` (Corollary 3.1): unique recovery of `q ∈ L²(0, 1)` a.e. from the Dirichlet
+  spectrum `{λ_n}` together with `[φ'(1; q, λ_n)]² / ρ_n`.
+* `lem_isl_two_spec`, `lem_isl_two_spec_of_neumann_zeros` (Lemma 3.1, Borg 1946): unique recovery
+  of `q ∈ L²(0, 1)` a.e. from the Dirichlet spectrum `{λ_n}` and Neumann spectrum `{μ_n}`.
 * `reflectedPotential`, `remark_leftmost_reflection`: spatial reflection duality
   `q*(x) = q(1 - x)` reducing leftmost-boundary flux measurements to right-boundary spectral
-  data (`pot_paper.tex:519-522`).
+  data (Remark 3.1, `pot_paper.tex:519-522`).
 * `isl_joint_nonvacuity`: constructive joint non-vacuity witness (`q = 0`) realizing both
-  eigenvalue sequences, `eqn:rh_data`, reflection duality, and all uniqueness hypotheses.
+  eigenvalue sequences, Equation (20), reflection duality, and all uniqueness hypotheses.
 
-All declarations live in `namespace Papers.arxiv_1811_05971`. `slNormingConstant` and
-`eqn:rh_data` rely only on standard Lean axioms; inverse uniqueness theorems (`lem_isl_*`,
-`cor_isl_nc_endpt`, `remark_leftmost_reflection`) additionally depend on the allowlisted
-`SingularSturmLiouville.hrynivMykytyuk_dirichlet_uniqueness` megatheorem.
+All declarations live in `namespace Papers.arxiv_1811_05971` and rely only on standard Lean
+axioms (including `PaperLib`'s proved theorem
+`SingularSturmLiouville.hrynivMykytyuk_dirichlet_uniqueness`).
 -/
 
 namespace Papers.arxiv_1811_05971
@@ -161,9 +158,9 @@ theorem slNormingConstant_pos {q : ℝ → ℝ}
   exact SingularSturmLiouville.dirichletNormingConstant_pos zero_lt_one
     (memLp_potentialPrimitive hq) ν
 
-/-! ### 2. Gel'fand–Levitan Norming-to-Endpoint Conversion (`eqn:rh_data`, `eqn:rho_endpt`) -/
+/-! ### 2. Gel'fand–Levitan Norming-to-Endpoint Conversion (Equations (20)–(21)) -/
 
-/-- Complex product form of `eqn:rh_data` at a Dirichlet eigenvalue `ν`:
+/-- Complex product form of Equation (20) at a Dirichlet eigenvalue `ν`:
 `(ρ(ν) : ℂ) = ∂_λ φ(1; q, ν) · φ'(1; q, ν)`. -/
 theorem slNormingConstant_coe_eq_deriv_mul_slSolDeriv {q : ℝ → ℝ}
     (hq : MemLp q 2 (volume.restrict (Ioc 0 1))) {ν : ℝ} (hz : slSol q 1 ν = 0) :
@@ -179,8 +176,7 @@ theorem slNormingConstant_coe_eq_deriv_mul_slSolDeriv {q : ℝ → ℝ}
     SingularSturmLiouville.dirichletNormingConstant_coe_eq_deriv_mul_fundSQuasi
       zero_le_one (memLp_potentialPrimitive hq) hS
 
-/-- Equation (`eqn:rh_data`): `ρ_n = Re(∂_λ φ(1; q, ν)) · Re(φ'(1; q, ν))` at a Dirichlet
-eigenvalue `ν`. -/
+/-- Equation (20): `ρ_n = Re(∂_λ φ(1; q, ν)) · Re(φ'(1; q, ν))` at a Dirichlet eigenvalue `ν`. -/
 theorem eqn_rh_data_mul {q : ℝ → ℝ}
     (hq : MemLp q 2 (volume.restrict (Ioc 0 1))) {ν : ℝ} (hz : slSol q 1 ν = 0) :
     slNormingConstant q ν =
@@ -223,7 +219,7 @@ theorem deriv_slSol_end_im_eq_zero_of_eq_zero {q : ℝ → ℝ}
   refine ⟨hd_im, fun hr ↦ ?_⟩
   exact (deriv_slSol_end_ne_zero_of_eq_zero hq hz) (Complex.ext hr hd_im)
 
-/-- Equation (`eqn:rh_data`) quotient form: `φ'(1; q, ν) = ρ_n / ∂_λ φ(1; q, ν)` in `ℂ`. -/
+/-- Equation (20) quotient form: `φ'(1; q, ν) = ρ_n / ∂_λ φ(1; q, ν)` in `ℂ`. -/
 theorem eqn_rh_data_div_complex {q : ℝ → ℝ}
     (hq : MemLp q 2 (volume.restrict (Ioc 0 1))) {ν : ℝ} (hz : slSol q 1 ν = 0) :
     slSolDeriv q 1 ν =
@@ -232,7 +228,7 @@ theorem eqn_rh_data_div_complex {q : ℝ → ℝ}
   have hid := slNormingConstant_coe_eq_deriv_mul_slSolDeriv hq hz
   exact eq_div_of_mul_eq hd_ne (by rw [mul_comm]; exact hid.symm)
 
-/-- Real quotient form of `eqn:rh_data`: `(φ'(1; q, ν)).re = ρ_n / (∂_λ φ(1; q, ν)).re`. -/
+/-- Real quotient form of Equation (20): `(φ'(1; q, ν)).re = ρ_n / (∂_λ φ(1; q, ν)).re`. -/
 theorem eqn_rh_data_div {q : ℝ → ℝ}
     (hq : MemLp q 2 (volume.restrict (Ioc 0 1))) {ν : ℝ} (hz : slSol q 1 ν = 0) :
     (slSolDeriv q 1 ν).re =
@@ -250,7 +246,7 @@ theorem deriv_slSol_end_eq_of_same_dirichlet_spectrum {q₁ q₂ : ℝ → ℝ}
     funext (slSol_end_eq_of_same_dirichlet_spectrum hq₁ hq₂ hz)
   rw [hfun]
 
-/-- Quantitative Gel'fand–Levitan endpoint-to-norming conversion (`eqn:rho_endpt`): equal Dirichlet
+/-- Quantitative Gel'fand–Levitan endpoint-to-norming conversion (Equation (21)): equal Dirichlet
 spectra and equal `φ'(1; q, ν n)` imply equal norming constants `ρ_n`. -/
 theorem slNormingConstant_eq_of_same_dirichlet_endpt_deriv {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
@@ -264,8 +260,8 @@ theorem slNormingConstant_eq_of_same_dirichlet_endpt_deriv {q₁ q₂ : ℝ → 
   rw [eqn_rh_data_mul hq₁ (hν₁.apply_eq_zero n), eqn_rh_data_mul hq₂ (hν₂.apply_eq_zero n),
     hd_eq, hderiv n]
 
-/-- Quantitative norming-to-endpoint conversion (`eqn:rho_endpt`): equal Dirichlet spectra and
-equal norming constants `ρ_n` imply equal endpoint derivatives `φ'(1; q, ν n)`. -/
+/-- Quantitative norming-to-endpoint conversion (Equation (21)): equal Dirichlet spectra and equal
+norming constants `ρ_n` imply equal endpoint derivatives `φ'(1; q, ν n)`. -/
 theorem slSolDeriv_end_eq_of_same_dirichlet_norming {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -278,11 +274,10 @@ theorem slSolDeriv_end_eq_of_same_dirichlet_norming {q₁ q₂ : ℝ → ℝ}
   rw [eqn_rh_data_div_complex hq₁ (hν₁.apply_eq_zero n),
     eqn_rh_data_div_complex hq₂ (hν₂.apply_eq_zero n), hd_eq, hρ n]
 
-/-! ### 3. Main Inverse Sturm–Liouville Theorems (`lem:isl_nc_endpt`, `cor:isl_nc_endpt`,
-`lem:isl_two_spec`) -/
+/-! ### 3. Main Inverse Sturm–Liouville Theorems (Lemma 3.2, Corollary 3.1, Lemma 3.1) -/
 
-/-- Lemma (`lem:isl_nc_endpt`, part 2): the Dirichlet spectrum `{λ_n}` together with the norming
-constants `{ρ_n}` uniquely determines `q ∈ L²(0, 1)` almost everywhere on `(0, 1]`. -/
+/-- Lemma 3.2 (part 2): the Dirichlet spectrum `{λ_n}` together with the norming constants `{ρ_n}`
+uniquely determines `q ∈ L²(0, 1)` almost everywhere on `(0, 1]`. -/
 theorem lem_isl_nc_endpt_part2 {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -300,8 +295,8 @@ theorem lem_isl_nc_endpt_part2 {q₁ q₂ : ℝ → ℝ}
   exact ae_eq_of_potentialPrimitive_eq_add_const hq₁ hq₂
     (SingularSturmLiouville.hrynivMykytyuk_dirichlet_uniqueness_unit hσ₁ hσ₂ hν₁' hν₂' hβ)
 
-/-- Lemma (`lem:isl_nc_endpt`, part 1): the Dirichlet spectrum `{λ_n}` together with the endpoint
-derivatives `{φ'(1; q, λ_n)}` uniquely determines `q ∈ L²(0, 1)` almost everywhere on `(0, 1]`. -/
+/-- Lemma 3.2 (part 1): the Dirichlet spectrum `{λ_n}` together with the endpoint derivatives
+`{φ'(1; q, λ_n)}` uniquely determines `q ∈ L²(0, 1)` almost everywhere on `(0, 1]`. -/
 theorem lem_isl_nc_endpt_part1 {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -311,8 +306,8 @@ theorem lem_isl_nc_endpt_part1 {q₁ q₂ : ℝ → ℝ}
   lem_isl_nc_endpt_part2 hq₁ hq₂ hν₁ hν₂
     (slNormingConstant_eq_of_same_dirichlet_endpt_deriv hq₁ hq₂ hν₁ hν₂ hderiv)
 
-/-- Lemma (`lem:isl_nc_endpt`, `pot_paper.tex:499-510`): either `{λ_n, φ'(1; q, λ_n)}` or
-`{λ_n, ρ_n}` uniquely determines `q ∈ L²(0, 1)` almost everywhere on `(0, 1]`. -/
+/-- Lemma 3.2 (`pot_paper.tex:499-510`): either `{λ_n, φ'(1; q, λ_n)}` or `{λ_n, ρ_n}` uniquely
+determines `q ∈ L²(0, 1)` almost everywhere on `(0, 1]`. -/
 theorem lem_isl_nc_endpt {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -324,9 +319,9 @@ theorem lem_isl_nc_endpt {q₁ q₂ : ℝ → ℝ}
   · exact lem_isl_nc_endpt_part1 hq₁ hq₂ hν₁ hν₂ hderiv
   · exact lem_isl_nc_endpt_part2 hq₁ hq₂ hν₁ hν₂ hρ
 
-/-- Corollary (`cor:isl_nc_endpt`, `pot_paper.tex:513-517`): the Dirichlet spectrum `{λ_n}`
-together with the quotients `[φ'(1; q, λ_n)]² / ρ_n` uniquely determines `q ∈ L²(0, 1)` almost
-everywhere on `(0, 1]`. -/
+/-- Corollary 3.1 (`pot_paper.tex:513-517`): the Dirichlet spectrum `{λ_n}` together with the
+quotients `[φ'(1; q, λ_n)]² / ρ_n` uniquely determines `q ∈ L²(0, 1)` almost everywhere on
+`(0, 1]`. -/
 theorem cor_isl_nc_endpt {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -364,7 +359,7 @@ theorem cor_isl_nc_endpt {q₁ q₂ : ℝ → ℝ}
     (mul_right_cancel₀ (inv_ne_zero hd2_ne) (by simpa [div_eq_mul_inv] using hratio_n))
     (hs1_im.trans hs2_im.symm)
 
-/-- Complex quotient variant of `cor_isl_nc_endpt` matching `[φ'(1)]² / ρ_n` in `ℂ`. -/
+/-- Complex quotient variant of Corollary 3.1 matching `[φ'(1)]² / ρ_n` in `ℂ`. -/
 theorem cor_isl_nc_endpt_complex {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -385,9 +380,9 @@ theorem cor_isl_nc_endpt_complex {q₁ q₂ : ℝ → ℝ}
     ← Complex.ofReal_div, Complex.ofReal_re, Complex.ofReal_re] at hre
   exact hre
 
-/-- Lemma (`lem:isl_two_spec`, Borg 1946, zero-set Neumann form): if `q₁, q₂ ∈ L²(0, 1)` share
-the Dirichlet eigenvalue sequence `{ν_n}` and the same Neumann zeros of `φ'(1; q, μ) = 0`, then
-`q₁ = q₂` almost everywhere on `(0, 1]`. -/
+/-- Lemma 3.1 (Borg 1946, zero-set Neumann form): if `q₁, q₂ ∈ L²(0, 1)` share the Dirichlet
+eigenvalue sequence `{ν_n}` and the same Neumann zeros of `φ'(1; q, μ) = 0`, then `q₁ = q₂` almost
+everywhere on `(0, 1]`. -/
 theorem lem_isl_two_spec_of_neumann_zeros {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -397,9 +392,9 @@ theorem lem_isl_two_spec_of_neumann_zeros {q₁ q₂ : ℝ → ℝ}
   lem_isl_nc_endpt_part1 hq₁ hq₂ hν₁ hν₂ fun n ↦
     slSolDeriv_end_eq_of_same_real_neumann_spectrum hq₁ hq₂ hμ (ν n)
 
-/-- Lemma (`lem:isl_two_spec`, Borg 1946, `pot_paper.tex:384-392`): if `q₁, q₂ ∈ L²(0, 1)` share
-both the Dirichlet eigenvalue sequence `{λ_n}` and the Dirichlet–Neumann eigenvalue sequence
-`{μ_n}`, then `q₁ = q₂` almost everywhere on `(0, 1]`. -/
+/-- Lemma 3.1 (Borg 1946, `pot_paper.tex:384-392`): if `q₁, q₂ ∈ L²(0, 1)` share both the
+Dirichlet eigenvalue sequence `{λ_n}` and the Dirichlet–Neumann eigenvalue sequence `{μ_n}`, then
+`q₁ = q₂` almost everywhere on `(0, 1]`. -/
 theorem lem_isl_two_spec {q₁ q₂ : ℝ → ℝ}
     (hq₁ : MemLp q₁ 2 (volume.restrict (Ioc 0 1)))
     (hq₂ : MemLp q₂ 2 (volume.restrict (Ioc 0 1)))
@@ -409,7 +404,7 @@ theorem lem_isl_two_spec {q₁ q₂ : ℝ → ℝ}
   lem_isl_two_spec_of_neumann_zeros hq₁ hq₂ hν₁ hν₂ fun lam ↦
     (hμ₁.2 (lam : ℂ)).trans (hμ₂.2 (lam : ℂ)).symm
 
-/-! ### 4. Spatial Reflection Duality (`Remark`, `pot_paper.tex:519-522`) -/
+/-! ### 4. Spatial Reflection Duality (Remark 3.1, `pot_paper.tex:519-522`) -/
 
 /-- Spatially reflected potential `q*(x) = q(1 - x)` swapping the leftmost (`x = 0`) and
 rightmost (`x = 1`) lateral boundaries. -/

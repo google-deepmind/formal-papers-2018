@@ -23,51 +23,42 @@ Francesco Dagnino's paper *Coaxioms: flexible coinductive definitions by inferen
 
 ## Main declarations
 
-- **Weighted graphs, paths, and graph distance**: `IsPathFromTo`, `Reachable`,
-  `IsFirstArrivalPath`, `pathWeight`, `graphDist`, `iInf_adjSet_eq_finsetInf'`, and
-  `graphDist_eq_iInf`.
-- **Distance system (`dist`)**: `DistJudgement`, `distRules`, `distCoaxioms`, `distSpec`,
-  `dist_completeness`, `dist_soundness`, and `mem_gen_distRules_iff`.
-- **5-node graph (Figure 2)**: `FiveNode`, `fiveNodeGraph`, `fiveNodeWeight`,
-  `fiveNode_c_e_nat_mem_coind`, `fiveNode_a_d_mem_coind`, `fiveNode_c_e_notMem_gen`, and
-  `fiveNode_a_d_notMem_gen`.
-- **Proof-tree facts, Fact 6.1 counterexamples, and adjusted equivalence**:
-  `starOneCounterGraph`, `starOneCounterTree`, `fact_starone_counterexample`,
-  `fact_starone_counterexample_all`, `fact_starone_counterexample_ne`, `fact_starone_left`,
-  `fact_starone_right_of_firstArrival`, `fact_starone_repaired_iff`,
-  `exists_node_zero_of_reachable`, `fact_startwo_exists`, `fact_startwo`, `fact_starthree`, and
-  `fact_starfour`.
+- **Weighted graphs and distances**: `IsPathFromTo`, `Reachable`, `IsFirstArrivalPath`,
+  `pathWeight`, `graphDist`, `iInf_adjSet_eq_finsetInf'`, `graphDist_eq_iInf`.
+- **Distance system (`dist`) & 5-node graph (Fig. 2)**: `DistJudgement`, `distRules`,
+  `distCoaxioms`, `distSpec`, `dist_completeness`, `dist_soundness`, `mem_gen_distRules_iff`;
+  `FiveNode`, `fiveNodeGraph`, `fiveNodeWeight`, `fiveNode_c_e_nat_mem_coind`,
+  `fiveNode_a_d_mem_coind`, `fiveNode_c_e_notMem_gen`, `fiveNode_a_d_notMem_gen`.
+- **Facts 6.1–6.4**: `starOneCounterGraph`, `starOneCounterTree`, `fact_starone_counterexample`,
+  `fact_starone_counterexample_all`, `fact_starone_counterexample_ne`,
+  `starOneCounter_exists_proofTree_ne`, `fact_starone_left`, `fact_starone_right_of_firstArrival`,
+  `fact_starone_repaired_iff`, `exists_node_zero_of_reachable`, `fact_startwo_exists`,
+  `fact_startwo`, `fact_starthree`, `fact_starfour`.
 - **Minimum-weight paths (`minPath`)**: `MinPathJudgement`, `minPathRules`, `minPathCoaxioms`,
   `minPath_soundness_some`, `minPath_soundness_top`, `minPath_soundness_none`,
   `minPath_completeness_self`, `minPath_completeness_not_reachable`,
-  `minPath_completeness_of_firstArrival`, `minPath_completeness_reachable`, and
+  `minPath_completeness_of_firstArrival`, `minPath_completeness_reachable`,
   `mem_gen_minPathRules_iff`.
 
 ## Source correspondence
 
-- `examples.tex` (`arXiv:1808.02943v4`, §6.3):
-  weighted graphs (`examples.tex:271-280`), `dist` (`examples.tex:281-305`), 5-node example
-  (`examples.tex:306-339`, Figure 2), completeness (`examples.tex:343-364`),
-  Facts 6.1–6.4 and soundness (`examples.tex:365-435`), and `minPath` (`examples.tex:439-474`,
-  Figure 3).
+- `examples.tex` (`arXiv:1808.02943v4`, §6.3): weighted graphs (`271-280`), `dist` (`281-305`),
+  5-node graph (`306-339`, Fig. 2), completeness (`343-364`), Facts 6.1–6.4 and soundness
+  (`365-435`), and `minPath` (`439-474`, Fig. 3).
 
 ## Formalization notes
 
-- **Fact 6.1 (`examples.tex:368` in `arXiv:1808.02943v4`)**: The forward implication states
-  that if `α` is a path from `v` to `u` of edge-length `n`, then every proof tree `t` for
-  `dist(v, u, δ)` has a node at depth `n` labelled `dist(u, u, 0)`. The proof
-  (`examples.tex:378-379`) assumes `dist(v, u, δ)` was derived by the recursive rule when
-  `‖α‖ = n + 1`, which fails whenever `v = u` or an intermediate vertex on `α` reaches `u`
-  before the end (since `dist(u, u, 0)` uses a premise-free axiom). On `Fin 2` (`0 ↔ 1`, unit
-  weight), `starOneCounterTree` is a proof tree for `(0, 0, 0)` of depth `0` while `[0, 1, 0]`
-  has edge-length `2` (`fact_starone_counterexample`, `fact_starone_counterexample_all`); with
-  `v ≠ u`, `[0, 1, 0, 1]` has edge-length `3` while no proof tree for `(0, 1, δ)` has depth
-  `≥ 2` (`fact_starone_counterexample_ne`). Restricting the forward direction to
-  `IsFirstArrivalPath u p` gives an exact equivalence (`fact_starone_repaired_iff`) and preserves
-  the reachability corollary (`exists_node_zero_of_reachable`). See `README.md`.
+- **Fact 6.1 (`examples.tex:368` in `arXiv:1808.02943v4`)**: The forward direction fails when
+  `v = u` or an intermediate vertex visits `u` early (since `dist(u, u, 0)` terminates proof
+  trees). On `Fin 2` (`0 ↔ 1`, unit weight), `starOneCounterTree` has depth `0` while `[0, 1, 0]`
+  has length `2` (`fact_starone_counterexample`, `fact_starone_counterexample_all`), and for
+  `v ≠ u` no proof tree for `(0, 1, δ)` reaches `(1, 1, 0)` at depth `3`
+  (`fact_starone_counterexample_ne`, witness `starOneCounter_exists_proofTree_ne`). Restricting
+  forward paths to `IsFirstArrivalPath u p` gives `fact_starone_repaired_iff` and
+  `exists_node_zero_of_reachable`. See `README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -219,14 +210,14 @@ def pathWeight (w : V → V → ℕ) : List V → ℕ
   | v :: u :: p => w v u + pathWeight w (u :: p)
 
 /-- `pathWeight` of `[]` is `0`. -/
-@[simp] theorem pathWeight_nil (w : V → V → ℕ) : pathWeight w [] = 0 := rfl
+@[simp] theorem pathWeight_nil (w : V → V → ℕ) : pathWeight w [] = 0 := by rfl
 
 /-- `pathWeight` of `[v]` is `0`. -/
-@[simp] theorem pathWeight_singleton (w : V → V → ℕ) (v : V) : pathWeight w [v] = 0 := rfl
+@[simp] theorem pathWeight_singleton (w : V → V → ℕ) (v : V) : pathWeight w [v] = 0 := by rfl
 
 /-- Step formula for `pathWeight` on `v :: u :: p`. -/
 @[simp, grind =] theorem pathWeight_cons_cons (w : V → V → ℕ) (v u : V) (p : List V) :
-    pathWeight w (v :: u :: p) = w v u + pathWeight w (u :: p) := rfl
+    pathWeight w (v :: u :: p) = w v u + pathWeight w (u :: p) := by rfl
 
 /-- Step formula for `pathWeight` when prepending a vertex onto a path from `v'`. -/
 theorem pathWeight_cons_of_isPathFromTo {G : _root_.Digraph V} (w : V → V → ℕ)
@@ -291,7 +282,7 @@ noncomputable def graphDist (G : _root_.Digraph V) (w : V → V → ℕ) (v u : 
 
 /-- Unfolding lemma for `graphDist`. -/
 theorem graphDist_def (G : _root_.Digraph V) (w : V → V → ℕ) (v u : V) :
-    graphDist G w v u = ⨅ (p : List V) (_ : IsPathFromTo G v u p), (pathWeight w p : ℕ∞) := rfl
+    graphDist G w v u = ⨅ (p : List V) (_ : IsPathFromTo G v u p), (pathWeight w p : ℕ∞) := by rfl
 
 /-- Modifying `w` off edges of `G` does not change `graphDist`. -/
 theorem graphDist_congr_adj {G : _root_.Digraph V} {w₁ w₂ : V → V → ℕ}
@@ -430,7 +421,7 @@ theorem distRules_def (G : _root_.Digraph V) (w : V → V → ℕ) :
       (∃ v u : V, v ≠ u ∧ Digraph.adjSet G v = ∅ ∧ r = InferenceRule.axiom (v, u, ⊤)) ∨
       (∃ (v u : V) (f : V → ℕ∞), v ≠ u ∧ (Digraph.adjSet G v).Nonempty ∧
         r = ⟨(fun v' => (v', u, f v')) '' Digraph.adjSet G v,
-             (v, u, ⨅ v' ∈ Digraph.adjSet G v, (w v v' : ℕ∞) + f v')⟩) } := rfl
+             (v, u, ⨅ v' ∈ Digraph.adjSet G v, (w v v' : ℕ∞) + f v')⟩) } := by rfl
 
 /-- Characterization of rule membership in `distRules`. -/
 @[simp, grind =] lemma mem_distRules_iff {G : _root_.Digraph V} {w : V → V → ℕ}
@@ -495,7 +486,7 @@ private lemma distRules_ne_of_adj {G : _root_.Digraph V} {w : V → V → ℕ}
 def distCoaxioms (V : Type*) : Set (DistJudgement V) := { j | j.1 ≠ j.2.1 ∧ j.2.2 = ⊤ }
 
 /-- Unfolding lemma for `distCoaxioms`. -/
-theorem distCoaxioms_def (V : Type*) : distCoaxioms V = { j | j.1 ≠ j.2.1 ∧ j.2.2 = ⊤ } := rfl
+theorem distCoaxioms_def (V : Type*) : distCoaxioms V = { j | j.1 ≠ j.2.1 ∧ j.2.2 = ⊤ } := by rfl
 
 /-- Membership characterization for `distCoaxioms`. -/
 @[simp, grind =] lemma mem_distCoaxioms_iff {v u : V} {δ : ℕ∞} :
@@ -507,7 +498,7 @@ noncomputable def distSpec (G : _root_.Digraph V) (w : V → V → ℕ) : Set (D
 
 /-- Unfolding lemma for `distSpec`. -/
 theorem distSpec_def (G : _root_.Digraph V) (w : V → V → ℕ) :
-    distSpec G w = { j | j.2.2 = graphDist G w j.1 j.2.1 } := rfl
+    distSpec G w = { j | j.2.2 = graphDist G w j.1 j.2.1 } := by rfl
 
 /-- Membership characterization for `distSpec`. -/
 @[simp, grind =] lemma mem_distSpec_iff {G : _root_.Digraph V} {w : V → V → ℕ}
@@ -754,21 +745,22 @@ def starOneCounterWeight : Fin 2 → Fin 2 → ℕ := fun _ _ => 1
 theorem starOneCounterGraph_finite (v : Fin 2) :
     (Digraph.adjSet starOneCounterGraph v).Finite := Set.toFinite _
 
+private lemma singleton_dist_isProofTree {G : _root_.Digraph V} {w : V → V → ℕ} (v : V) :
+    (⟨(v, v, 0), default⟩ : CITree (DistJudgement V)).IsProofTree (distRules G w) := by
+  intro α hα; obtain rfl : α = [] := hα
+  have hch : (⟨(v, v, 0), default⟩ : CITree (DistJudgement V)).children [] = ∅ := by
+    ext x; simp only [CITree.mem_children, List.nil_append, Set.mem_empty_iff_false, iff_false]
+    exact fun hx => by have := congrArg List.length (hx : [x] = []); simp at this
+  change ⟨(⟨(v, v, 0), default⟩ : CITree _).children [], _⟩ ∈ distRules G w
+  rw [hch]; exact Or.inl ⟨v, rfl⟩
+
 /-- The unique proof tree for `(0, 0, 0)` in `starOneCounterGraph`: a single root node `[]`. -/
-def starOneCounterTree : CITree (DistJudgement (Fin 2)) where
-  root := (0, 0, 0)
-  paths := default
+def starOneCounterTree : CITree (DistJudgement (Fin 2)) := ⟨(0, 0, 0), default⟩
 
 /-- `starOneCounterTree` is a valid proof tree in `distRules`. -/
 theorem starOneCounterTree_isProofTree :
-    starOneCounterTree.IsProofTree (distRules starOneCounterGraph starOneCounterWeight) := by
-  intro α hα; obtain rfl : α = [] := hα
-  have hch : starOneCounterTree.children [] = ∅ := by
-    ext x; simp only [CITree.mem_children, List.nil_append, Set.mem_empty_iff_false, iff_false]
-    exact fun hx => by have := congrArg List.length (hx : [x] = []); simp at this
-  change ⟨starOneCounterTree.children [], starOneCounterTree.root⟩ ∈
-    distRules starOneCounterGraph starOneCounterWeight
-  rw [hch]; exact Or.inl ⟨0, rfl⟩
+    starOneCounterTree.IsProofTree (distRules starOneCounterGraph starOneCounterWeight) :=
+  singleton_dist_isProofTree 0
 
 /-- `[0, 1, 0]` is a path from `0` to `0` of edge-length `2` in `starOneCounterGraph`. -/
 theorem starOneCounterPath_isPathFromTo :
@@ -794,9 +786,9 @@ theorem fact_starone_counterexample_all (t : CITree (DistJudgement (Fin 2)))
   have hr := ht.root_rule_mem; rw [hroot, distRules_self_rule_iff] at hr
   rw [hr.1] at ha; exact ha
 
-/-- Non-diagonal counterexample (`v ≠ u`) to unguarded Fact 6.1: `[0, 1, 0, 1]` is a path from `0`
-to `1` of edge-length `3` in `starOneCounterGraph`, yet *no* proof tree `t` for `(0, 1, δ)` has a
-node at depth `3` labelled `(1, 1, 0)`. -/
+/-- Non-diagonal counterexample (`v ≠ u`) to unguarded **Fact 6.1** (`examples.tex:367-369`):
+`[0, 1, 0, 1]` is a path from `0` to `1` of edge-length `3` in `starOneCounterGraph`, yet *no*
+proof tree `t` for `(0, 1, δ)` has a node at depth `3` labelled `(1, 1, 0)`. -/
 theorem fact_starone_counterexample_ne (δ : ℕ∞) (t : CITree (DistJudgement (Fin 2)))
     (ht : t.IsProofTree (distRules starOneCounterGraph starOneCounterWeight))
     (hroot : t.root = (0, 1, δ)) :
@@ -818,7 +810,21 @@ theorem fact_starone_counterexample_ne (δ : ℕ∞) (t : CITree (DistJudgement 
     simpa [CITree.mem_children, CITree.paths_subtree, TreeLanguage.mem_subAt] using hab
   rw [hr1.1] at hb_ch; exact hb_ch
 
-/-- Backward implication of Fact 6.1 (producing a first-arrival path). -/
+/-- Non-vacuity witness for `fact_starone_counterexample_ne`: `(0, 1, 1)` admits a valid proof
+tree in `distRules starOneCounterGraph starOneCounterWeight`. -/
+theorem starOneCounter_exists_proofTree_ne :
+    ∃ t : CITree (DistJudgement (Fin 2)),
+      t.IsProofTree (distRules starOneCounterGraph starOneCounterWeight) ∧ t.root = (0, 1, 1) := by
+  let s : CITree (DistJudgement (Fin 2)) := ⟨(1, 1, 0), default⟩
+  refine ⟨CITree.ruleStack (0, 1, 1) {s}, CITree.ruleStack_isProofTree (Set.injOn_singleton _ _)
+    ?_ (fun _ hx => (Set.mem_singleton_iff.mp hx) ▸ singleton_dist_isProofTree 1), rfl⟩
+  have hadj : Digraph.adjSet starOneCounterGraph 0 = {1} := by
+    ext x; fin_cases x <;> simp [starOneCounterGraph]
+  refine Or.inr (Or.inr ⟨0, 1, fun _ => 0, by decide, ⟨1, by simp [hadj]⟩, ?_⟩)
+  simp [hadj, s, starOneCounterWeight]
+
+/-- Backward implication of **Fact 6.1** (`examples.tex:367-369`), producing a first-arrival
+path. -/
 theorem fact_starone_left {G : _root_.Digraph V} {w : V → V → ℕ} :
     ∀ {n : ℕ} {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)} {α : List (DistJudgement V)},
       t.IsProofTree (distRules G w) → t.root = (v, u, δ) →
@@ -843,7 +849,7 @@ theorem fact_starone_left {G : _root_.Digraph V} {w : V → V → ℕ} :
       exact ⟨v :: q, isPathFromTo_cons_of_adj hv' hq_path, by simp [hq_len],
         isFirstArrivalPath_cons_of_ne hne hq_path.ne_nil hq_fa⟩
 
-/-- Unrestricted backward implication of Fact 6.1. -/
+/-- Unrestricted backward implication of **Fact 6.1** (`examples.tex:367-369`). -/
 theorem fact_starone_left' {G : _root_.Digraph V} {w : V → V → ℕ}
     {n : ℕ} {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)}
     (ht : t.IsProofTree (distRules G w)) (hroot : t.root = (v, u, δ))
@@ -852,7 +858,8 @@ theorem fact_starone_left' {G : _root_.Digraph V} {w : V → V → ℕ}
   let ⟨_, hα, hlen, hlab⟩ := hnode
   let ⟨p, hp, hplen, _⟩ := fact_starone_left ht hroot hα hlen hlab; ⟨p, hp, hplen⟩
 
-/-- Repaired forward implication of Fact 6.1 for first-arrival paths. -/
+/-- Repaired forward implication of **Fact 6.1** (`examples.tex:367-369`) for first-arrival
+paths. -/
 theorem fact_starone_right_of_firstArrival {G : _root_.Digraph V} {w : V → V → ℕ} :
     ∀ {n : ℕ} {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)} {p : List V},
       t.IsProofTree (distRules G w) → t.root = (v, u, δ) →
@@ -878,7 +885,7 @@ theorem fact_starone_right_of_firstArrival {G : _root_.Digraph V} {w : V → V �
       exact ⟨(v', u, f v') :: β, by simpa [CITree.paths_subtree, TreeLanguage.mem_subAt] using hβ,
         by simp [hβ_len], by simpa [CITree.nodeLabel_subtree] using hβ_lab⟩
 
-/-- Sharp equivalence repairing Fact 6.1. -/
+/-- Sharp equivalence repairing **Fact 6.1** (`examples.tex:367-369`). -/
 theorem fact_starone_repaired_iff {G : _root_.Digraph V} {w : V → V → ℕ}
     {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)} (n : ℕ)
     (ht : t.IsProofTree (distRules G w)) (hroot : t.root = (v, u, δ)) :
@@ -887,7 +894,7 @@ theorem fact_starone_repaired_iff {G : _root_.Digraph V} {w : V → V → ℕ}
   ⟨fun ⟨_, hp, hlen, hfa⟩ => fact_starone_right_of_firstArrival ht hroot hp hlen hfa,
    fun ⟨_, hα, hlen, hlab⟩ => fact_starone_left ht hroot hα hlen hlab⟩
 
-/-- Reachability corollary of repaired Fact 6.1. -/
+/-- Reachability corollary of repaired **Fact 6.1** (`examples.tex:367-369`). -/
 theorem exists_node_zero_of_reachable {G : _root_.Digraph V} {w : V → V → ℕ}
     {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)}
     (ht : t.IsProofTree (distRules G w)) (hroot : t.root = (v, u, δ))
@@ -915,16 +922,16 @@ private lemma fact_startwo_aux {G : _root_.Digraph V} {w : V → V → ℕ} :
       (by simpa [CITree.paths_subtree, TreeLanguage.mem_subAt] using hα)
     exact ⟨v'', by simpa [CITree.nodeLabel_subtree] using hv''⟩
 
-/-- Existence-form of Fact 6.2: `t` is rooted at some `(v, u, ⊤)` iff all nodes in `t` have
-the form `(v', u, ⊤)`. -/
+/-- Existence-form of **Fact 6.2** (`examples.tex:390-392`): `t` is rooted at some `(v, u, ⊤)` iff
+all nodes in `t` have the form `(v', u, ⊤)`. -/
 theorem fact_startwo_exists {G : _root_.Digraph V} {w : V → V → ℕ}
     {u : V} {t : CITree (DistJudgement V)} (ht : t.IsProofTree (distRules G w)) :
     (∃ v : V, t.root = (v, u, ⊤)) ↔ ∀ α ∈ t.paths, ∃ v' : V, t.nodeLabel α = (v', u, ⊤) :=
   ⟨fun ⟨_, hroot⟩ α hα => fact_startwo_aux ht hroot hα,
    fun hall => by simpa using hall [] t.paths.root_mem⟩
 
-/-- Fact 6.2: for any proof tree `t` for `(v, u, δ)`, `δ = ⊤` iff every node in `t` has
-label `(v', u, ⊤)` for some `v'`. -/
+/-- **Fact 6.2** (`examples.tex:390-392`): for any proof tree `t` for `(v, u, δ)`, `δ = ⊤` iff
+every node in `t` has label `(v', u, ⊤)` for some `v'`. -/
 theorem fact_startwo {G : _root_.Digraph V} {w : V → V → ℕ}
     {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)}
     (ht : t.IsProofTree (distRules G w)) (hroot : t.root = (v, u, δ)) :
@@ -934,8 +941,8 @@ theorem fact_startwo {G : _root_.Digraph V} {w : V → V → ℕ}
      obtain ⟨v', hv'⟩ := hall [] t.paths.root_mem
      rw [CITree.nodeLabel_nil, hroot] at hv'; exact congrArg (·.2.2) hv'⟩
 
-/-- Fact 6.3: if `(v, u, d)` with `d : ℕ` has an approximated proof tree, then there
-exists a path `p` from `v` to `u` with weight `d`. -/
+/-- **Fact 6.3** (`examples.tex:406-408`): if `(v, u, d)` with `d : ℕ` has an approximated proof
+tree, then there exists a path `p` from `v` to `u` with weight `d`. -/
 theorem fact_starthree {G : _root_.Digraph V} {w : V → V → ℕ}
     {n : ℕ} {v u : V} {d : ℕ} {t : CITree (DistJudgement V)}
     (ht : IsApproxProofTree (distRules G w) (distCoaxioms V) n t)
@@ -974,8 +981,8 @@ theorem fact_starthree {G : _root_.Digraph V} {w : V → V → ℕ}
   · intro d₀ hd0; rw [(mem_distCoaxioms_iff.mp hc).2] at hd0
     exact absurd hd0 (ENat.top_ne_natCast d₀)
 
-/-- Fact 6.4: if `(v, u, δ)` has an approximated proof tree of level `n`, then `δ` is at
-most the weight of any path `p` from `v` to `u` with `p.length ≤ n + 1`. -/
+/-- **Fact 6.4** (`examples.tex:416-418`): if `(v, u, δ)` has an approximated proof tree of level
+`n`, then `δ` is at most the weight of any path `p` from `v` to `u` with `p.length ≤ n + 1`. -/
 theorem fact_starfour {G : _root_.Digraph V} {w : V → V → ℕ} :
     ∀ {n : ℕ} {v u : V} {δ : ℕ∞} {t : CITree (DistJudgement V)} {p : List V},
       IsApproxProofTree (distRules G w) (distCoaxioms V) n t →
@@ -1089,7 +1096,7 @@ theorem minPathRules_def (G : _root_.Digraph V) (w : V → V → ℕ) :
         v ≠ u ∧ (Digraph.adjSet G v).Nonempty ∧ vᵢ ∈ Digraph.adjSet G v ∧
         (w v vᵢ : ℕ∞) + δ vᵢ = ⨅ v' ∈ Digraph.adjSet G v, (w v v' : ℕ∞) + δ v' ∧
         r = ⟨(fun v' => (v', u, α v', δ v')) '' Digraph.adjSet G v,
-             (v, u, (α vᵢ).map (v :: ·), (w v vᵢ : ℕ∞) + δ vᵢ)⟩) } := rfl
+             (v, u, (α vᵢ).map (v :: ·), (w v vᵢ : ℕ∞) + δ vᵢ)⟩) } := by rfl
 
 /-- Characterization of rule membership in `minPathRules`. -/
 @[simp, grind =] lemma mem_minPathRules_iff {G : _root_.Digraph V} {w : V → V → ℕ}
@@ -1154,7 +1161,7 @@ def minPathCoaxioms (V : Type*) : Set (MinPathJudgement V) := { j | j.2.2.1 = no
 
 /-- Unfolding lemma for `minPathCoaxioms`. -/
 theorem minPathCoaxioms_def (V : Type*) :
-    minPathCoaxioms V = { j | j.2.2.1 = none ∧ j.2.2.2 = ⊤ } := rfl
+    minPathCoaxioms V = { j | j.2.2.1 = none ∧ j.2.2.2 = ⊤ } := by rfl
 
 /-- Membership characterization for `minPathCoaxioms`. -/
 @[simp, grind =] lemma mem_minPathCoaxioms_iff {v u : V} {α : Option (List V)} {δ : ℕ∞} :
@@ -1174,7 +1181,7 @@ theorem minPathSpec_def (G : _root_.Digraph V) (w : V → V → ℕ) :
       { j | (j.2.2.1 = none ∧ j.2.2.2 = ⊤ ∧ ¬ Reachable G j.1 j.2.1) ∨
             (∃ p : List V, j.2.2.1 = some p ∧ IsPathFromTo G j.1 j.2.1 p ∧
               IsFirstArrivalPath j.2.1 p ∧ j.2.2.2 = (pathWeight w p : ℕ∞) ∧
-              j.2.2.2 = graphDist G w j.1 j.2.1) } := rfl
+              j.2.2.2 = graphDist G w j.1 j.2.1) } := by rfl
 
 /-- Membership characterization for `minPathSpec`. -/
 @[simp, grind =] lemma mem_minPathSpec_iff {G : _root_.Digraph V} {w : V → V → ℕ}

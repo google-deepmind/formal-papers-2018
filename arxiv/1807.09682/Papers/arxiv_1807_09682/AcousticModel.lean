@@ -50,7 +50,7 @@ from Section 5.3 of Motamed and Appelö (`arXiv:1807.09682v3`):
 ## Source correspondence
 
 * Section 5.3 (lines 1210–1370 of `Revised_paper.tex`, `arXiv:1807.09682v3`): Eq. (14)
-  (`\eqref{wave_2D}`), Ricker wavelet `F_s`, 10-subdomain wave speed `a(x; θ)`, `N_s = 5` sources,
+  (lines 1222–1232), Ricker wavelet `F_s`, 10-subdomain wave speed `a(x; θ)`, `N_s = 5` sources,
   `N_r = 201` boundary receivers, and `N_s N_r = 1005` traces.
 -/
 

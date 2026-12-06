@@ -119,7 +119,7 @@ namespace Papers.arxiv_1811_07313
 /-! ### Closed Bounded Real Intervals -/
 
 /-- The span distance $q([a, b], [c, d]) = \max\{b, d\} - \min\{a, c\}$ on nonempty closed bounded
-real intervals `NonemptyInterval ℝ`. -/
+real intervals `NonemptyInterval ℝ` (Section 2, Example 2.1, `main.tex:80-83`). -/
 @[expose]
 noncomputable def intervalMaxMinDist (I J : NonemptyInterval ℝ) : ℝ :=
   max I.snd J.snd - min I.fst J.fst
@@ -137,7 +137,8 @@ private lemma intervalMaxMinDist_self (I : NonemptyInterval ℝ) :
 
 /-- On `NonemptyInterval ℝ`, `intervalMaxMinDist` is a Matthews strong partial metric: it is
 nonnegative, satisfies $(q(I, I) = q(I, J) \wedge q(J, J) = q(I, J)) \iff I = J$, obeys small
-self-distance and symmetry, and satisfies $q(I, J) \le q(I, K) + q(K, J) - q(K, K)$. -/
+self-distance and symmetry, and satisfies $q(I, J) \le q(I, K) + q(K, J) - q(K, K)$
+(repaired Section 2, Example 2.1). -/
 theorem isStrongPartialMetric_intervalMaxMinDist : IsStrongPartialMetric intervalMaxMinDist := by
   refine isStrongPartialMetric_iff.mpr ⟨fun I J ↦ ?_, fun I J ↦ ?_, fun I J ↦ ?_, fun I J ↦ ?_,
     fun I J K ↦ ?_⟩
@@ -180,7 +181,7 @@ theorem intervalMaxMinDist_triangle (I J K : NonemptyInterval ℝ) :
 
 /-- `intervalMaxMinDist` is not a weak partial metric on unrestricted `NonemptyInterval ℝ`, since
 nested distinct intervals such as $[0, 3]$ and $[1, 2]$ violate one-sided separation
-$q(I, I) = q(I, J) \iff I = J$. -/
+$q(I, I) = q(I, J) \iff I = J$ (refuting literal Section 2, Example 2.1). -/
 theorem not_isWeakPartialMetric_intervalMaxMinDist : ¬ IsWeakPartialMetric intervalMaxMinDist := by
   intro h
   rw [isWeakPartialMetric_iff] at h
@@ -236,7 +237,8 @@ private lemma exists_tendsto_nonnegReal_of_cauchy_sq {x : ℕ → {r : ℝ // 0 
   rcases cauchySeq_tendsto_of_complete hcauchy with ⟨l, hl⟩
   exact ⟨⟨l, ge_of_tendsto' hl fun n ↦ (x n).2⟩, hl⟩
 
-/-- The shifted squared distance $\sigma(x, y) = |x - y|^2 + 1$ on $\mathbb{R}^+ = [0, \infty)$. -/
+/-- The shifted squared distance $\sigma(x, y) = |x - y|^2 + 1$ on $\mathbb{R}^+ = [0, \infty)$
+(Section 3, Example 3.1 (i), `main.tex:145-146`). -/
 @[expose]
 noncomputable def sqAddOneDist (x y : {r : ℝ // 0 ≤ r}) : ℝ :=
   |(x : ℝ) - (y : ℝ)| ^ 2 + 1
@@ -254,7 +256,7 @@ private lemma sqAddOneDist_eq_add_one :
   simp [sq_abs]
 
 /-- On $[0, \infty)$, $\sigma(x, y) = |x - y|^2 + 1$ is a weak partial $b$-metric with constant
-$s = 2$. -/
+$s = 2$ (Section 3, Example 3.1 (i)). -/
 theorem isWeakPartialBMetric_two_sqAddOneDist : IsWeakPartialBMetric 2 sqAddOneDist := by
   rw [sqAddOneDist_eq_add_one]
   exact isBMetric_two_sub_sq_nonnegReal.isWeakPartialBMetric_add_const zero_le_one
@@ -302,7 +304,7 @@ theorem isWeakPartialBComplete_sqAddOneDist : IsWeakPartialBComplete sqAddOneDis
   simpa only [symmDist_sqAddOneDist_eq, zero_pow (by decide : 2 ≠ 0)] using hsub.pow 2
 
 /-- The distance $\sigma(x, y) = \frac{1}{2}|x - y|^2 + \max\{x, y\}$ on
-$\mathbb{R}^+ = [0, \infty)$. -/
+$\mathbb{R}^+ = [0, \infty)$ (Section 3, Example 3.1 (ii), `main.tex:147-148`). -/
 @[expose]
 noncomputable def halfSqAddMaxDist (x y : {r : ℝ // 0 ≤ r}) : ℝ :=
   (1 / 2 : ℝ) * |(x : ℝ) - (y : ℝ)| ^ 2 + max (x : ℝ) (y : ℝ)
@@ -578,7 +580,7 @@ theorem convergesTo_symmDist_succ_hubWeakPartialMetric :
   exact tendsto_one_div_add_atTop_nhds_zero_nat.comp (tendsto_add_atTop_nat 1)
 
 /-- The symmetrized distance `symmDist hubWeakPartialMetric` is not a $b$-metric on $\mathbb{N}$
-for any constant $s \in \mathbb{R}$. -/
+for any constant $s \in \mathbb{R}$ (refuting Section 3, Remark 3.1, label: `E1`). -/
 theorem not_isBMetric_symmDist_hubWeakPartialMetric (s : ℝ) :
     ¬ IsBMetric s (symmDist hubWeakPartialMetric) := by
   intro hd
@@ -594,7 +596,8 @@ theorem not_isBMetric_symmDist_hubWeakPartialMetric (s : ℝ) :
   exact zero_ne_one (tendsto_nhds_unique hsucc tendsto_const_nhds)
 
 /-- Although $\sigma^s(n + 1, 0) \to 0$ in `hubWeakPartialMetric`, the double sequence
-$(p_1, p_2) \mapsto \sigma(p_1 + 1, p_2 + 1)$ does not converge to $\sigma(0, 0) = 1$. -/
+$(p_1, p_2) \mapsto \sigma(p_1 + 1, p_2 + 1)$ does not converge to $\sigma(0, 0) = 1$
+(refuting Section 3, Remark 3.1, Eq. (1), label: `E1`). -/
 theorem not_tendsto_pair_succ_hubWeakPartialMetric :
     ¬ Tendsto (fun p : ℕ × ℕ ↦ hubWeakPartialMetric (p.1 + 1) (p.2 + 1)) atTop
         (nhds (hubWeakPartialMetric 0 0)) := by
@@ -726,7 +729,7 @@ theorem nonempty_treeLeafSet : treeLeafSet.Nonempty :=
   ⟨some (0, 1), 0, 0, rfl⟩
 
 /-- The root `none` belongs to the closure of `treeLeafSet` in
-`wpbTopology treeWeakPartialMetric`. -/
+`wpbTopology treeWeakPartialMetric` (Section 2, Remark 2.1; Section 3, Remark 3.2, label: `R1`). -/
 theorem mem_closure_wpbTopology_none_treeLeafSet :
     none ∈ @closure _ (wpbTopology treeWeakPartialMetric) treeLeafSet := by
   rw [@mem_closure_iff (Option (ℕ × ℕ)) (wpbTopology treeWeakPartialMetric)]
@@ -775,7 +778,7 @@ theorem ptSetDist_none_treeLeafSet_eq :
 /-- Point-to-set distance from `none` to `treeLeafSet` strictly exceeds the self-distance
 $\sigma(\mathrm{none}, \mathrm{none}) = 1$, refuting the converse of
 $\sigma(u, U) = \sigma(u, u) \implies u \in \overline{U}$ for general complete weak partial
-($b$-)metric spaces. -/
+($b$-)metric spaces (Section 2, Remark 2.1; Section 3, Remark 3.2, label: `R1`). -/
 theorem ptSetDist_none_treeLeafSet_ne_self :
     ptSetDist treeWeakPartialMetric none treeLeafSet ≠ treeWeakPartialMetric none none := by
   rw [ptSetDist_none_treeLeafSet_eq, treeWeakPartialMetric_self]

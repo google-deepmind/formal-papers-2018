@@ -16,7 +16,7 @@
 
 ## Formalization Notes
 
-The notes below record two minor statement adjustments made during formalization of Alexandr Valyuzhenich and Konstantin Vorob'ev, *Minimum supports of functions on the Hamming graphs with spectral constraints* (`arXiv:1807.09139v3`, submitted `2018-07-24`, updated `2021-11-25`, DOI `10.1016/j.disc.2019.01.015`, LaTeX source `MSV2.tex`). Both reflect the authors' intended statements and match the paper's proofs.
+The notes below record three minor statement adjustments made during formalization of Alexandr Valyuzhenich and Konstantin Vorob'ev, *Minimum supports of functions on the Hamming graphs with spectral constraints* (`arXiv:1807.09139v3`, submitted `2018-07-24`, updated `2021-11-25`, DOI `10.1016/j.disc.2019.01.015`, LaTeX source `MSV2.tex`). All three reflect the authors' intended statements and match the paper's proofs.
 
 ---
 
@@ -25,6 +25,8 @@ The notes below record two minor statement adjustments made during formalization
 - **Source location**: Section 3, definitions of $F_1(n, q, i, j)$ and $F_2(n, q, i, j)$ (`MSV2.tex`, lines 171 and 173) and Lemma 2 (`MSV2.tex`, lines 174–183) in `arXiv:1807.09139v3`.
 - **Source statement**: Lines 171 and 173 define $F_1(n, q, i, j)$ and $F_2(n, q, i, j)$ as scalar multiples $c \cdot \prod \cdots$ *"where $c$ is a constant"*, without explicitly writing $c \ne 0$, and Lemma 2 states that $|f| = 2^i (q - 1)^i q^{n - i - j}$ for $f \in F_1(n, q, i, j)$ ($i + j \le n$) and $|f| = 2^i (q - 1)^{n - j}$ for $f \in F_2(n, q, i, j)$ ($i + j > n$).
 - **Note**: Allowing $c = 0$ would place the identically zero function in $F_1(n, q, i, j)$ and $F_2(n, q, i, j)$ with support cardinality $|0| = 0$, contradicting both support formulas whenever $q \ge 2$ (where $2^i (q - 1)^i q^{n - i - j} > 0$ and $2^i (q - 1)^{n - j} > 0$), as well as the nonzero extremal characterizations in Theorem 1 and Theorem 3.
+- **Lean witness** (`Examples.lean`):
+  - `Papers.arxiv_1807_09139.constructions_literal_c_zero_counterexample`: for any $q \ge 2$ and $i \le j$, taking $c = 0$ in either product expression gives the zero function in $U_{[i, j]}(n, q)$ with support $0$, violating both Lemma 2 formulas.
 - **Formalization** (`Constructions.lean`):
   - `Papers.arxiv_1807_09139.funcClassF1` and `Papers.arxiv_1807_09139.funcClassF2` require `c ≠ 0`, under which Lemma 2 (`constructions_of_eigenfunctions`, `constructions_of_eigenfunctions_one`, `constructions_of_eigenfunctions_two`) and the characterizations in Theorem 1, Corollary 2, Theorem 3, and Corollary 3 hold as stated.
 
@@ -40,11 +42,21 @@ The notes below record two minor statement adjustments made during formalization
 - **Amended theorem** (`Reduction.lean`):
   - `Papers.arxiv_1807_09139.lemma_reduction_3`: for `2 ≤ q`, `f ∈ SimpleGraph.uniformHammingEigenspaceSum (n + 1) q i j`, `r : Fin (n + 1)`, and `m : Fin q` with `∀ k ≠ m, SimpleGraph.uniformHammingSlice f r k = 0`, proves `SimpleGraph.uniformHammingSlice f r m ∈ SimpleGraph.uniformHammingEigenspaceSum n q i (j - 1)`.
 
+---
+
+### 3. Alphabet-size guard in Lemma 6 (Section 4)
+
+- **Source location**: Section 4, Lemma 6 (`MSV2.tex`, line 240; proof at line 243) in `arXiv:1807.09139v3`.
+- **Source statement**: For $f : \Sigma_q^n \to \mathbb{R}$ and $r \in \{1, 2, \ldots, n\}$ with $f_0^r = f_1^r = \cdots = f_{q-2}^r$, Lemma 6 states $|f| \ge (q - 2)|f_0^r| + |f_{q-2}^r - f_{q-1}^r|$.
+- **Note**: Both the hypothesis $f_0^r = \cdots = f_{q-2}^r$ and the proof's sum splitting $\sum_{k=0}^{q-1} |f_k^r| = (q - 2)|f_0^r| + |f_{q-2}^r| + |f_{q-1}^r|$ (`MSV2.tex`, line 243) use distinct slice indices $0, \ldots, q - 2, q - 1 \in \Sigma_q$, which implicitly requires $q \ge 2$.
+- **Formalization** (`Reduction.lean`):
+  - `Papers.arxiv_1807_09139.lemma_nizhnya_ocenka` makes the implicit guard `2 ≤ q` explicit.
+
 ## Scope
 
 This formalization covers all definitions, elementary constructions, slice-reduction lemmas, support lower bounds, equality characterizations, and discussion examples in Sections 2–7 of `MSV2.tex` (`arXiv:1807.09139v3`), proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms:
 
-- Spectral theory of uniform $q$-ary Hamming graphs $H(n, q)$ (`SimpleGraph.uniformHammingGraph n q`), Cartesian box-product tensor eigenfunctions (Lemma 1 and Corollary 1), eigenvalue band subspaces $U_{[i, j]}(n, q)$, mutual orthogonality, spectral completeness, band intersections, and coordinate-slice reduction identities in `PaperLib.Combinatorics.SpectralGraph.HammingSpectrum`.
+- Spectral theory of uniform $q$-ary Hamming graphs $H(n, q)$ (`SimpleGraph.uniformHammingGraph n q`), Cartesian box-product tensor eigenfunctions (Lemma 1 `eigenvectors_of_product` and Corollary 1 `product_of_functions`, backed by `SimpleGraph.boxProdTensorFun_mem_eigenspace` and `SimpleGraph.uniformHammingTensorFun_mem_uniformHammingEigenspace`), eigenvalue band subspaces $U_{[i, j]}(n, q)$, mutual orthogonality, spectral completeness, band intersections, and coordinate-slice reduction identities in `PaperLib.Combinatorics.SpectralGraph.HammingSpectrum`.
 - Elementary eigenfunction families $A_1, A_2, A_3, A_4$ (defined directly from their explicit piecewise rules in Section 3, alongside the paper's schematic figures `A1.pdf`, `A2.pdf`, `A4.pdf`), constructed classes $F_1(n, q, i, j)$ and $F_2(n, q, i, j)$, and exact support formulas (Lemma 2: `constructions_of_eigenfunctions`).
 - Coordinate-slice uniformity (`IsUniform`), reduction lemmas (Lemma 3 `lemma_reduction_1`, Lemma 4 `lemma_reduction_2`, Lemma 5 `lemma_reduction_3`), and slice support lower bound (Lemma 6 `lemma_nizhnya_ocenka`).
 - Sharp support lower bounds and $F_1$ characterization in Section 5 (Case $i + j \le n$, $q \ge 3$: Theorem 1 `theorem_1_1`, Lemma 7 `lemma_1_1`, Lemma 8 `lemma_o_ravnomernosti_1`, Lemma 9 `lemma_o_tom_cto_mozno_induction_delat_1`, Corollary 2 `corollary_1_1`), including a self-contained elementary proof of the $n = 2, i = j = 1$ base case (`base_case_two_one_one`) cited from Valyuzhenich (2017).
@@ -64,12 +76,12 @@ All constructions operate on genuine graph-theoretic and linear-algebraic carrie
 | Module | Manuscript Sections & Results (`MSV2.tex`) | Principal Formalized Content |
 |:--- |:--- |:--- |
 | `PaperLib.Combinatorics.SpectralGraph.HammingSpectrum` | Sec. 2–4 (Lemma 1, Corollary 1, slice-reduction identities) | Hamming eigenvalues $\lambda_i(n, q)$, eigenspaces $U_i(n, q)$ and $U_{[i, j]}(n, q)$, box-product Kronecker eigenvectors, spectral completeness & orthogonality, band intersection formula, coordinate-slice reduction |
-| `Papers.arxiv_1807_09139.Constructions` | Sec. 3 ($A_1$–$A_4$, $F_1$, $F_2$, Lemma 2) | Elementary functions `elemA1`–`elemA4`, sets `setA1`–`setA4`, iterated tensor products, classes `funcClassF1` and `funcClassF2`, spectral membership and exact support size (`constructions_of_eigenfunctions`), inductive append/split closure lemmas |
+| `Papers.arxiv_1807_09139.Constructions` | Sec. 3 (Lemma 1, Corollary 1, $A_1$–$A_4$, $F_1$, $F_2$, Lemma 2) | Recalls `eigenvectors_of_product` and `product_of_functions`, elementary functions `elemA1`–`elemA4`, sets `setA1`–`setA4`, iterated tensor products, classes `funcClassF1` and `funcClassF2`, spectral membership and exact support size (`constructions_of_eigenfunctions`), inductive append/split closure lemmas |
 | `Papers.arxiv_1807_09139.Reduction` | Sec. 2 (uniform functions), Sec. 4 (Lemma 3, Lemma 4, Lemma 5, Lemma 6) | Coordinate-slice uniformity `IsUniform`, slice swaps `coordSwap`, reduction lemmas `lemma_reduction_1`–`lemma_reduction_3`, literal dimension-typo witness `reduction_3_literal_counterexample`, slice lower bound `lemma_nizhnya_ocenka` |
 | `Papers.arxiv_1807_09139.SmallRangeBase` | Sec. 5, Case $i + j \le n$ (base case $n = 2, i = j = 1$, Lemma 7) | Coordinate-slice normalization and `liftLastPerm`, self-contained proof of `base_case_two_one_one`, `lemma_1_1` ($i = 0$ bound and $F_1(n, q, 0, j)$ characterization) |
-| `Papers.arxiv_1807_09139.SmallRange` | Sec. 5, Case $i + j \le n$ (Theorem 1, Lemma 7 re-export, Lemma 8, Lemma 9, Corollary 2) | Small-range minimum support bound $|f| \ge 2^i (q - 1)^i q^{n - i - j}$ and $F_1(n, q, i, j)$ characterization (`theorem_1_1`), non-uniformity strict bound (`lemma_o_ravnomernosti_1`), inductive-step strict bound (`lemma_o_tom_cto_mozno_induction_delat_1`), single-eigenspace `corollary_1_1` |
+| `Papers.arxiv_1807_09139.SmallRange` | Sec. 5, Case $i + j \le n$ (Theorem 1, Lemma 8, Lemma 9, Corollary 2) | Small-range minimum support bound $|f| \ge 2^i (q - 1)^i q^{n - i - j}$ and $F_1(n, q, i, j)$ characterization (`theorem_1_1`), non-uniformity strict bound (`lemma_o_ravnomernosti_1`), inductive-step strict bound (`lemma_o_tom_cto_mozno_induction_delat_1`), single-eigenspace `corollary_1_1` |
 | `Papers.arxiv_1807_09139.LargeRange` | Sec. 6, Case $i + j > n$ (Theorem 2, Lemma 10, Theorem 3, Lemma 11, Corollary 3) | Boundary case $j = n$ (`lemma_case_n_eq_j`), uniform lower bound (`theorem_for_uniform`), large-range minimum support bound $|f| \ge 2^i (q - 1)^{n - j}$ and $i = j, q \ge 5$ characterization (`theorem_2_1`), slice-nonvanishing bound (`lemma_o_ravnomernosti_2`), single-eigenspace `corollary_2_1` |
-| `Papers.arxiv_1807_09139.Examples` | Sec. 7, Discussion (Remarks 1–3) | Explicit constructions `exampleG` ($U_{[1, 2]}(2, q)$), `exampleH` ($U_2(3, 4)$), and `exampleV` ($U_2(3, 3)$), spectral membership, exact support counts, non-membership of permutations in `funcClassF2`, and `< 8` counterexample for $q = 3$ |
+| `Papers.arxiv_1807_09139.Examples` | Sec. 7, Discussion (Remarks 1–3) | Explicit constructions `exampleG` ($U_{[1, 2]}(2, q)$), `exampleH` ($U_2(3, 4)$), and `exampleV` ($U_2(3, 3)$), spectral membership, exact support counts, non-membership of permutations in `funcClassF2`, `< 8` counterexample for $q = 3$, literal-$c=0$ counterexample `constructions_literal_c_zero_counterexample` |
 
 ## Verification
 

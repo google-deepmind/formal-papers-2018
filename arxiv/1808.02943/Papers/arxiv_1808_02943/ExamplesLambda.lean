@@ -51,7 +51,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
     `deltaTerm_val_notMem_gen`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -83,15 +83,15 @@ def shift (d c : ℕ) : LambdaTerm → LambdaTerm
 
 /-- Unfolding lemma for `LambdaTerm.shift` on variables. -/
 @[simp, grind =] theorem shift_var (d c n : ℕ) :
-    shift d c (.var n) = if c ≤ n then .var (n + d) else .var n := rfl
+    shift d c (.var n) = if c ≤ n then .var (n + d) else .var n := by rfl
 
 /-- Unfolding lemma for `LambdaTerm.shift` on abstractions. -/
 @[simp, grind =] theorem shift_lam (d c : ℕ) (body : LambdaTerm) :
-    shift d c (.lam body) = .lam (shift d (c + 1) body) := rfl
+    shift d c (.lam body) = .lam (shift d (c + 1) body) := by rfl
 
 /-- Unfolding lemma for `LambdaTerm.shift` on applications. -/
 @[simp, grind =] theorem shift_app (d c : ℕ) (fn arg : LambdaTerm) :
-    shift d c (.app fn arg) = .app (shift d c fn) (shift d c arg) := rfl
+    shift d c (.app fn arg) = .app (shift d c fn) (shift d c arg) := by rfl
 
 /-- Shifting by `0` leaves every term unchanged. -/
 @[simp] theorem shift_zero (c : ℕ) : ∀ e : LambdaTerm, shift 0 c e = e
@@ -111,29 +111,29 @@ def subst (k : ℕ) (s : LambdaTerm) : LambdaTerm → LambdaTerm
 
 /-- Unfolding lemma for `LambdaTerm.subst` on variables. -/
 @[simp, grind =] theorem subst_var (k : ℕ) (s : LambdaTerm) (n : ℕ) :
-    subst k s (.var n) = if n = k then s else if k < n then .var (n - 1) else .var n := rfl
+    subst k s (.var n) = if n = k then s else if k < n then .var (n - 1) else .var n := by rfl
 
 /-- Unfolding lemma for `LambdaTerm.subst` on abstractions. -/
 @[simp, grind =] theorem subst_lam (k : ℕ) (s body : LambdaTerm) :
-    subst k s (.lam body) = .lam (subst (k + 1) (shift 1 0 s) body) := rfl
+    subst k s (.lam body) = .lam (subst (k + 1) (shift 1 0 s) body) := by rfl
 
 /-- Unfolding lemma for `LambdaTerm.subst` on applications. -/
 @[simp, grind =] theorem subst_app (k : ℕ) (s fn arg : LambdaTerm) :
-    subst k s (.app fn arg) = .app (subst k s fn) (subst k s arg) := rfl
+    subst k s (.app fn arg) = .app (subst k s fn) (subst k s arg) := by rfl
 
 /-- Top-level capture-avoiding substitution `body[0 ← s]` used in β-reduction. -/
 def subst0 (body s : LambdaTerm) : LambdaTerm :=
   subst 0 s body
 
 /-- Definitional formula for `LambdaTerm.subst0`. -/
-theorem subst0_def (body s : LambdaTerm) : subst0 body s = subst 0 s body := rfl
+theorem subst0_def (body s : LambdaTerm) : subst0 body s = subst 0 s body := by rfl
 
 /-- Substituting for variable `0` in `.var 0` returns the replacement term. -/
-@[simp] theorem subst0_var_zero (s : LambdaTerm) : subst0 (.var 0) s = s := rfl
+@[simp] theorem subst0_var_zero (s : LambdaTerm) : subst0 (.var 0) s = s := by rfl
 
 /-- Top-level substitution distributes over application. -/
 @[simp] theorem subst0_app (fn arg s : LambdaTerm) :
-    subst0 (.app fn arg) s = .app (subst0 fn s) (subst0 arg s) := rfl
+    subst0 (.app fn arg) s = .app (subst0 fn s) (subst0 arg s) := by rfl
 
 /-- Substituting for a freshly shifted-away index `k` leaves the term unchanged. -/
 theorem subst_shift_cancel (k : ℕ) (s : LambdaTerm) :
@@ -237,7 +237,7 @@ theorem ClosedBelow.subst :
 /-- Capture-avoidance sanity check: `(λx. λy. x) y` reduces to `λz. y`, preserving the outer
 free variable `y` at index `0` without capture. -/
 theorem subst0_capture_avoiding_example :
-    subst0 (.lam (.var 1)) (.var 0) = .lam (.var 1) := rfl
+    subst0 (.lam (.var 1)) (.var 0) = .lam (.var 1) := by rfl
 
 end LambdaTerm
 
@@ -279,7 +279,7 @@ theorem evalRules_def : evalRules =
                  (.app e₁ e₂, v_inf)⟩) ∨
           (∃ e₁ e₂ : LambdaTerm, r = ⟨{(e₁, .div)}, (.app e₁ e₂, .div)⟩) ∨
           (∃ (e₁ e₂ body : LambdaTerm),
-            r = ⟨{(e₁, .val body), (e₂, .div)}, (.app e₁ e₂, .div)⟩) } := rfl
+            r = ⟨{(e₁, .val body), (e₂, .div)}, (.app e₁ e₂, .div)⟩) } := by rfl
 
 /-- Characterization of rule membership in `evalRules`. -/
 @[simp, grind =] lemma mem_evalRules_iff {r : InferenceRule EvalJudgement} :
@@ -297,7 +297,7 @@ theorem evalRules_def : evalRules =
 def evalCoaxioms : Set EvalJudgement := { j : EvalJudgement | j.2 = .div }
 
 /-- Unfolding lemma for `evalCoaxioms`. -/
-theorem evalCoaxioms_def : evalCoaxioms = { j : EvalJudgement | j.2 = .div } := rfl
+theorem evalCoaxioms_def : evalCoaxioms = { j : EvalJudgement | j.2 = .div } := by rfl
 
 /-- Membership characterization for `evalCoaxioms`. -/
 @[simp, grind =] lemma mem_evalCoaxioms_iff {e : LambdaTerm} {v_inf : LambdaOutcome} :
@@ -409,10 +409,10 @@ def omegaTerm : LambdaTerm := .lam (.app (.var 0) (.var 0))
 def deltaTerm : LambdaTerm := .app omegaTerm omegaTerm
 
 /-- Definitional formula for `omegaTerm`. -/
-theorem omegaTerm_def : omegaTerm = .lam (.app (.var 0) (.var 0)) := rfl
+theorem omegaTerm_def : omegaTerm = .lam (.app (.var 0) (.var 0)) := by rfl
 
 /-- Definitional formula for `deltaTerm`. -/
-theorem deltaTerm_def : deltaTerm = .app omegaTerm omegaTerm := rfl
+theorem deltaTerm_def : deltaTerm = .app omegaTerm omegaTerm := by rfl
 
 /-- Both `omegaTerm` and `deltaTerm` are closed terms (`ClosedBelow 0`). -/
 theorem omegaTerm_closedBelow : LambdaTerm.ClosedBelow 0 omegaTerm := by
@@ -424,7 +424,7 @@ theorem deltaTerm_closedBelow : LambdaTerm.ClosedBelow 0 deltaTerm := by
 
 /-- Substituting `omegaTerm` for variable `0` in the body `x x` yields `deltaTerm`. -/
 theorem subst0_selfApp_omegaTerm :
-    LambdaTerm.subst0 (.app (.var 0) (.var 0)) omegaTerm = deltaTerm := rfl
+    LambdaTerm.subst0 (.app (.var 0) (.var 0)) omegaTerm = deltaTerm := by rfl
 
 private lemma omegaTerm_ne_deltaTerm : omegaTerm ≠ deltaTerm := by
   decide
@@ -458,7 +458,7 @@ def deltaProofTree (v_inf : LambdaOutcome) : CITree EvalJudgement where
 
 /-- Root label of `deltaProofTree v_inf`. -/
 @[simp, grind =] theorem root_deltaProofTree (v_inf : LambdaOutcome) :
-    (deltaProofTree v_inf).root = (deltaTerm, v_inf) := rfl
+    (deltaProofTree v_inf).root = (deltaTerm, v_inf) := by rfl
 
 /-- Path membership characterization for `deltaProofTree v_inf`. -/
 @[simp, grind =] theorem mem_paths_deltaProofTree (v_inf : LambdaOutcome)
@@ -805,7 +805,7 @@ theorem not_div_mem_gen_of_val_mem_ind {e body : LambdaTerm}
       ⟨b₀, rfl⟩ | ⟨e₁, e₂, b₁, b₂, v, rfl⟩ | ⟨e₁, e₂, rfl⟩ | ⟨e₁, e₂, b₀, rfl⟩
     · intro b _ hdiv
       rw [← InferenceSystem.isFixedPt_gen evalRules evalCoaxioms] at hdiv
-      dsimp only [InferenceRule.conclusion_axiom] at hdiv
+      simp only [InferenceRule.conclusion_axiom] at hdiv
       rw [lam_mem_op_evalRules_iff] at hdiv
       cases hdiv
     · intro b hv hdiv

@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_1808_02943.ProofTrees
-public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Stream.Defs
 
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Data.Stream.Init
 
 /-!
@@ -61,7 +61,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
     approximated proof trees, and `c ∈ ℤ` unsoundness (`examples.tex:130-262`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -71,7 +71,8 @@ open Function Set
 
 section MutualRecursionTrees
 
-/-- An infinite `ℕ`-branching tree with node labels in `Fin 2`. -/
+/-- Concrete infinite `ℕ`-branching tree with node labels in `Fin 2` from **§6.1**
+(`examples.tex:26-43`, distinct from the general trees of Definition 4.1). -/
 @[ext]
 structure ZeroOneTree : Type where
   ofNodeLabel ::
@@ -80,24 +81,24 @@ structure ZeroOneTree : Type where
 
 namespace ZeroOneTree
 
-/-- The root label of a `ZeroOneTree`. -/
+/-- The root label of a `ZeroOneTree` (§6.1, `examples.tex:26-43`). -/
 def root (t : ZeroOneTree) : Fin 2 :=
   t.nodeLabel []
 
 /-- Definitional formula for `ZeroOneTree.root`. -/
-theorem root_def (t : ZeroOneTree) : t.root = t.nodeLabel [] := rfl
+theorem root_def (t : ZeroOneTree) : t.root = t.nodeLabel [] := by rfl
 
-/-- The infinite stream of direct subtrees of `t`. -/
+/-- The infinite stream of direct subtrees of a `ZeroOneTree` (§6.1, `examples.tex:26-43`). -/
 def subtrees (t : ZeroOneTree) : Stream' ZeroOneTree :=
   fun n => ⟨fun α => t.nodeLabel (n :: α)⟩
 
 /-- Definitional formula for `ZeroOneTree.subtrees`. -/
 theorem subtrees_def (t : ZeroOneTree) (n : ℕ) (α : List ℕ) :
-    (t.subtrees n).nodeLabel α = t.nodeLabel (n :: α) := rfl
+    (t.subtrees n).nodeLabel α = t.nodeLabel (n :: α) := by rfl
 
 @[simp, grind =]
 lemma nodeLabel_subtrees (t : ZeroOneTree) (n : ℕ) (α : List ℕ) :
-    (t.subtrees n).nodeLabel α = t.nodeLabel (n :: α) := rfl
+    (t.subtrees n).nodeLabel α = t.nodeLabel (n :: α) := by rfl
 
 /-- Construct a `ZeroOneTree` from a root label `r : Fin 2` and an infinite stream of direct
 subtrees `sub : Stream' ZeroOneTree`. -/
@@ -109,17 +110,18 @@ def mk (r : Fin 2) (sub : Stream' ZeroOneTree) : ZeroOneTree where
 /-- Root label of `ZeroOneTree.mk r sub`. -/
 @[simp, grind =]
 theorem mk_root (r : Fin 2) (sub : Stream' ZeroOneTree) :
-    (ZeroOneTree.mk r sub).root = r := rfl
+    (ZeroOneTree.mk r sub).root = r := by rfl
 
 /-- Direct subtrees of `ZeroOneTree.mk r sub`. -/
 @[simp, grind =]
 theorem mk_subtrees (r : Fin 2) (sub : Stream' ZeroOneTree) :
-    (ZeroOneTree.mk r sub).subtrees = sub := rfl
+    (ZeroOneTree.mk r sub).subtrees = sub := by rfl
 
 /-- Eta rule for `ZeroOneTree`: reconstructing a tree from its root and direct subtrees yields the
 original tree. -/
 @[simp]
 theorem eta (t : ZeroOneTree) : ZeroOneTree.mk t.root t.subtrees = t := by
+  cases t
   ext α
   cases α <;> rfl
 
@@ -139,7 +141,7 @@ def HasZeroPath (t : ZeroOneTree) : Prop :=
 /-- Definitional characterization of `ZeroOneTree.HasZeroPath`. -/
 theorem hasZeroPath_def (t : ZeroOneTree) :
     t.HasZeroPath ↔
-      ∃ f : ℕ → ℕ, ∀ n : ℕ, t.nodeLabel (List.ofFn fun i : Fin n => f i) = 0 := Iff.rfl
+      ∃ f : ℕ → ℕ, ∀ n : ℕ, t.nodeLabel (List.ofFn fun i : Fin n => f i) = 0 := by rfl
 
 /-- Sequence characterization of `ZeroOneTree.HasZeroPath` via consecutive direct subtrees. -/
 theorem hasZeroPath_iff_exists_seq (t : ZeroOneTree) :
@@ -318,7 +320,7 @@ theorem naiveZeroPathRules_def :
         (∃ (t : ZeroOneTree) (l : Stream' ZeroOneTree),
           ru = ⟨{.pathZero t}, .isinZero (Stream'.cons t l)⟩) ∨
         (∃ (t : ZeroOneTree) (l : Stream' ZeroOneTree),
-          ru = ⟨{.isinZero l}, .isinZero (Stream'.cons t l)⟩) } := rfl
+          ru = ⟨{.isinZero l}, .isinZero (Stream'.cons t l)⟩) } := by rfl
 
 /-- Coaxioms for the naive system: every judgement of shape `pathZero t` is a coaxiom. -/
 def naiveZeroPathCoaxioms : Set ZeroPathNaiveJudgement :=
@@ -327,7 +329,7 @@ def naiveZeroPathCoaxioms : Set ZeroPathNaiveJudgement :=
 /-- Definitional characterization of `naiveZeroPathCoaxioms`. -/
 theorem naiveZeroPathCoaxioms_def :
     naiveZeroPathCoaxioms =
-      { j : ZeroPathNaiveJudgement | ∃ t : ZeroOneTree, j = .pathZero t } := rfl
+      { j : ZeroPathNaiveJudgement | ∃ t : ZeroOneTree, j = .pathZero t } := by rfl
 
 private def naiveZeroPathWitnessSet : Set ZeroPathNaiveJudgement :=
   { j : ZeroPathNaiveJudgement |
@@ -449,7 +451,7 @@ theorem zeroPathRules_def :
         (∃ (t : ZeroOneTree) (l : Stream' ZeroOneTree),
           ru = InferenceRule.axiom (.isin t (Stream'.cons t l))) ∨
         (∃ (t t' : ZeroOneTree) (l : Stream' ZeroOneTree),
-          ru = ⟨{.isin t l}, .isin t (Stream'.cons t' l)⟩) } := rfl
+          ru = ⟨{.isin t l}, .isin t (Stream'.cons t' l)⟩) } := by rfl
 
 /-- Coaxioms for the stratified-free system: every judgement of shape `pathZero t` is a coaxiom. -/
 def zeroPathCoaxioms : Set ZeroPathJudgement :=
@@ -458,7 +460,7 @@ def zeroPathCoaxioms : Set ZeroPathJudgement :=
 /-- Definitional characterization of `zeroPathCoaxioms`. -/
 theorem zeroPathCoaxioms_def :
     zeroPathCoaxioms =
-      { j : ZeroPathJudgement | ∃ t : ZeroOneTree, j = .pathZero t } := rfl
+      { j : ZeroPathJudgement | ∃ t : ZeroOneTree, j = .pathZero t } := by rfl
 
 /-- Intended specification of `zeroPathRules` with `zeroPathCoaxioms`. -/
 def zeroPathSpec : Set ZeroPathJudgement :=
@@ -471,7 +473,8 @@ theorem zeroPathSpec_def :
     zeroPathSpec =
       { j : ZeroPathJudgement |
         (∃ t : ZeroOneTree, j = .pathZero t ∧ t.HasZeroPath) ∨
-        (∃ (t : ZeroOneTree) (l : Stream' ZeroOneTree), j = .isin t l ∧ ∃ k : ℕ, l k = t) } := rfl
+        (∃ (t : ZeroOneTree) (l : Stream' ZeroOneTree),
+          j = .isin t l ∧ ∃ k : ℕ, l k = t) } := by rfl
 
 /-- `zeroPathSpec` is consistent with respect to `zeroPathRules`. -/
 theorem isConsistent_zeroPathSpec : zeroPathRules.IsConsistent zeroPathSpec := by
@@ -626,6 +629,7 @@ path. -/
 theorem mem_gen_zeroPath_pathZero_iff (t : ZeroOneTree) :
     ZeroPathJudgement.pathZero t ∈ InferenceSystem.gen zeroPathRules zeroPathCoaxioms ↔
       t.HasZeroPath := by
+  cases t
   rw [mem_gen_zeroPath_iff, zeroPathSpec_def]
   simp
 
@@ -633,6 +637,7 @@ theorem mem_gen_zeroPath_pathZero_iff (t : ZeroOneTree) :
 theorem mem_gen_zeroPath_isin_iff (t : ZeroOneTree) (l : Stream' ZeroOneTree) :
     ZeroPathJudgement.isin t l ∈ InferenceSystem.gen zeroPathRules zeroPathCoaxioms ↔
       ∃ k : ℕ, l k = t := by
+  cases t
   rw [mem_gen_zeroPath_iff, zeroPathSpec_def]
   simp [eq_comm]
 
@@ -664,7 +669,7 @@ noncomputable def realVal (r : DigitSeq) : ℝ :=
 
 /-- Definitional formula for `realVal`. -/
 theorem realVal_def (r : DigitSeq) :
-    realVal r = ∑' i : ℕ, (10 : ℝ) ^ (-(i + 1 : ℤ)) * ((r i : ℕ) : ℝ) := rfl
+    realVal r = ∑' i : ℕ, (10 : ℝ) ^ (-(i + 1 : ℤ)) * ((r i : ℕ) : ℝ) := by rfl
 
 private lemma zpow_neg_nat_add_one (i : ℕ) :
     (10 : ℝ) ^ (-(i + 1 : ℤ)) = (10 : ℝ)⁻¹ * (10 : ℝ)⁻¹ ^ i := by
@@ -772,7 +777,7 @@ def addValidCarries : Set ℤ :=
   {-1, 0, 1, 2}
 
 /-- Definitional formula for `addValidCarries`. -/
-theorem addValidCarries_def : addValidCarries = ({-1, 0, 1, 2} : Set ℤ) := rfl
+theorem addValidCarries_def : addValidCarries = ({-1, 0, 1, 2} : Set ℤ) := by rfl
 
 /-- Inference system for decimal digit-stream addition with carries. -/
 def addRules : InferenceSystem AddJudgement :=
@@ -793,7 +798,7 @@ theorem addRules_def :
           ru =
             ⟨{⟨r₁, r₂, r, c⟩},
               ⟨Stream'.cons d₁ r₁, Stream'.cons d₂ r₂,
-                Stream'.cons ⟨(s % 10).toNat, by omega⟩ r, s / 10⟩⟩ } := rfl
+                Stream'.cons ⟨(s % 10).toNat, by omega⟩ r, s / 10⟩⟩ } := by rfl
 
 /-- Coaxioms for `addRules`: judgements whose carry lies in `{-1, 0, 1, 2}`. -/
 def addCoaxioms : Set AddJudgement :=
@@ -801,7 +806,7 @@ def addCoaxioms : Set AddJudgement :=
 
 /-- Definitional characterization of `addCoaxioms`. -/
 theorem addCoaxioms_def :
-    addCoaxioms = { j : AddJudgement | j.carry ∈ addValidCarries } := rfl
+    addCoaxioms = { j : AddJudgement | j.carry ∈ addValidCarries } := by rfl
 
 /-- `addCoaxioms` is closed under `addRules.extendWith addCoaxioms`. -/
 theorem isClosed_addCoaxioms_extendWith :
@@ -860,7 +865,7 @@ theorem addSpec_def :
     addSpec =
       { j : AddJudgement |
         j.carry ∈ addValidCarries ∧
-          realVal j.lhs + realVal j.rhs = realVal j.sum + (j.carry : ℝ) } := rfl
+          realVal j.lhs + realVal j.rhs = realVal j.sum + (j.carry : ℝ) } := by rfl
 
 /-- Any valid real-addition equation `⟦r₁⟧ + ⟦r₂⟧ = ⟦r⟧ + c` forces `c ∈ {-1, 0, 1, 2}`. -/
 theorem carry_mem_addValidCarries_of_realVal_eq {r₁ r₂ r : DigitSeq} {c : ℤ}
@@ -949,11 +954,12 @@ noncomputable def addErr (j : AddJudgement) : ℝ :=
 
 /-- Definitional formula for `addErr`. -/
 theorem addErr_def (j : AddJudgement) :
-    addErr j = |realVal j.sum + (j.carry : ℝ) - realVal j.lhs - realVal j.rhs| := rfl
+    addErr j = |realVal j.sum + (j.carry : ℝ) - realVal j.lhs - realVal j.rhs| := by rfl
 
 /-- `addErr j = 0` iff the real-addition equation holds for `j`. -/
 theorem addErr_eq_zero_iff (j : AddJudgement) :
     addErr j = 0 ↔ realVal j.lhs + realVal j.rhs = realVal j.sum + (j.carry : ℝ) := by
+  cases j
   rw [addErr_def, abs_eq_zero]
   constructor <;> intro h <;> linarith
 

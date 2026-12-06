@@ -187,16 +187,14 @@ def SatisfiesRelSet {C : Type u} {S : Type v} [SemilatticeSup S] [OrderBot S]
 lemma SatisfiesRelSet_def {C : Type u} {S : Type v} [SemilatticeSup S] [OrderBot S]
     (eval : C → S) (R : RelSet C) :
     SatisfiesRelSet eval R =
-      ((∀ r ∈ R.pos, SatisfiesPos eval r) ∧ (∀ r ∈ R.neg, SatisfiesNeg eval r)) := by
-  unfold SatisfiesRelSet
-  rfl
+      ((∀ r ∈ R.pos, SatisfiesPos eval r) ∧ (∀ r ∈ R.neg, SatisfiesNeg eval r)) := by rfl
 
 @[simp, grind =]
 lemma satisfiesRelSet_iff {C : Type u} {S : Type v} [SemilatticeSup S] [OrderBot S]
     (eval : C → S) (R : RelSet C) :
     SatisfiesRelSet eval R ↔
-      (∀ r ∈ R.pos, SatisfiesPos eval r) ∧ (∀ r ∈ R.neg, SatisfiesNeg eval r) :=
-  Iff.rfl
+      (∀ r ∈ R.pos, SatisfiesPos eval r) ∧ (∀ r ∈ R.neg, SatisfiesNeg eval r) := by
+  rw [SatisfiesRelSet_def eval R]
 
 /-- Consistency (satisfiability) of a relation set `R`: existence of a bounded join-semilattice
 model satisfying `R`. -/
@@ -205,9 +203,7 @@ def RelSet.Consistent {C : Type u} (R : RelSet C) : Prop :=
 
 lemma RelSet.consistent_def {C : Type u} (R : RelSet C) :
     R.Consistent = ∃ (S : Type u) (_ : SemilatticeSup S) (_ : OrderBot S) (eval : C → S),
-      SatisfiesRelSet eval R := by
-  unfold RelSet.Consistent
-  rfl
+      SatisfiesRelSet eval R := by rfl
 
 /-- Semantic entailment of a positive relation `q` by a relation set `R` across bounded
 join-semilattices. -/
@@ -218,9 +214,7 @@ def EntailsPos {C : Type u} (R : RelSet C) (q : OrderRel C) : Prop :=
 lemma EntailsPos_def {C : Type u} (R : RelSet C) (q : OrderRel C) :
     EntailsPos R q =
       (∀ (S : Type u) [SemilatticeSup S] [OrderBot S] (eval : C → S),
-        SatisfiesRelSet eval R → SatisfiesPos eval q) := by
-  unfold EntailsPos
-  rfl
+        SatisfiesRelSet eval R → SatisfiesPos eval q) := by rfl
 
 private def evalKer {C : Type u} {S : Type v} [SemilatticeSup S] [OrderBot S]
     (eval : C → S) : Setoid (FreeSemilatSup C) where
@@ -391,9 +385,7 @@ def FinAtomizedModel.toAtomizedModel {C : Type u} {A : Type v}
 @[simp, grind =]
 lemma FinAtomizedModel.toAtomizedModel_constAtoms {C : Type u} {A : Type v}
     (M : FinAtomizedModel C A) (c : C) :
-    M.toAtomizedModel.constAtoms c = (M.constAtoms c : Set A) := by
-  unfold FinAtomizedModel.toAtomizedModel
-  rfl
+    M.toAtomizedModel.constAtoms c = (M.constAtoms c : Set A) := by rfl
 
 /-- The set of atoms ${\bf GL}^a(t)$ of a term `t : FreeSemilatSup C` in an atomized model `M`,
 equal to the union of the atom sets of its component constants. -/
@@ -479,9 +471,7 @@ def AtomizedModel.Models {C : Type u} {A : Type v} (M : AtomizedModel C A)
 
 lemma AtomizedModel.models_def {C : Type u} {A : Type v} (M : AtomizedModel C A)
     (R : RelSet C) :
-    M.Models R = SatisfiesRelSet M.constAtoms R := by
-  unfold AtomizedModel.Models
-  rfl
+    M.Models R = SatisfiesRelSet M.constAtoms R := by rfl
 
 @[simp, grind =]
 lemma AtomizedModel.models_iff {C : Type u} {A : Type v} (M : AtomizedModel C A)
@@ -661,7 +651,7 @@ theorem idealAtomizedModel_termAtoms {C : Type u} {S : Type v} [SemilatticeSup S
 theorem idealAtomizedModel_satisfiesRelSet_iff {C : Type u} {S : Type v} [SemilatticeSup S]
     [OrderBot S] (eval : C → S) (R : RelSet C) :
     (idealAtomizedModel eval).Models R ↔ SatisfiesRelSet eval R := by
-  simp only [AtomizedModel.models_iff, AtomizedModel.modelLe_iff,
+  simp only [AtomizedModel.models_iff (R := R), AtomizedModel.modelLe_iff,
     idealAtomizedModel_termAtoms, idealAtomSet_subset_iff, satisfiesRelSet_iff,
     satisfiesPos_iff, satisfiesNeg_iff]
 
@@ -791,15 +781,11 @@ def AlgebraGraphSystem.dReach {C : Type u} {A : Type v} {B : Type w}
 
 lemma AlgebraGraphSystem.mReach_def {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (x y : MasterVertex C A) :
-    S.mReach x y = Relation.ReflTransGen S.masterGraph.Adj x y := by
-  unfold AlgebraGraphSystem.mReach
-  rfl
+    S.mReach x y = Relation.ReflTransGen S.masterGraph.Adj x y := by rfl
 
 lemma AlgebraGraphSystem.dReach_def {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (u v : DualVertex C A B) :
-    S.dReach u v = Relation.ReflTransGen S.dualGraph.Adj u v := by
-  unfold AlgebraGraphSystem.dReach
-  rfl
+    S.dReach u v = Relation.ReflTransGen S.dualGraph.Adj u v := by rfl
 
 /-- Graph lower segment ${\bf GL}(x) = \{y \mid y \to^* x\}$ in $M$. -/
 def AlgebraGraphSystem.GL {C : Type u} {A : Type v} {B : Type w}
@@ -885,9 +871,7 @@ def AlgebraGraphSystem.toAtomizedModel {C : Type u} {A : Type v} {B : Type w}
 @[simp, grind =]
 lemma AlgebraGraphSystem.toAtomizedModel_constAtoms {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (c : C) :
-    S.toAtomizedModel.constAtoms c = S.GLa (.const c) := by
-  unfold AlgebraGraphSystem.toAtomizedModel
-  rfl
+    S.toAtomizedModel.constAtoms c = S.GLa (.const c) := by rfl
 
 theorem AlgebraGraphSystem.toAtomizedModel_termAtoms {C : Type u} {A : Type v} {B : Type w}
     {S : AlgebraGraphSystem C A B} (hS : S.IsValid) (t : FreeSemilatSup C) :
@@ -903,9 +887,7 @@ def AlgebraGraphSystem.trace {C : Type u} {A : Type v} {B : Type w}
 
 lemma AlgebraGraphSystem.trace_def {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (x : MasterVertex C A) :
-    S.trace x = ⋂ φ ∈ S.GLa x, S.dualGLa (.dual (.atom φ)) := by
-  unfold AlgebraGraphSystem.trace
-  rfl
+    S.trace x = ⋂ φ ∈ S.GLa x, S.dualGLa (.dual (.atom φ)) := by rfl
 
 @[simp, grind =]
 lemma AlgebraGraphSystem.mem_trace {C : Type u} {A : Type v} {B : Type w}
@@ -983,23 +965,17 @@ def AlgebraGraphSystem.HasTraceConstraints {C : Type u} {A : Type v} {B : Type w
 lemma AlgebraGraphSystem.hasPosTraceConstraints_def {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (R : RelSet C) :
     S.HasPosTraceConstraints R =
-      ∀ r ∈ R.pos, S.trace (.term r.2) ⊆ S.trace (.term r.1) := by
-  unfold AlgebraGraphSystem.HasPosTraceConstraints
-  rfl
+      ∀ r ∈ R.pos, S.trace (.term r.2) ⊆ S.trace (.term r.1) := by rfl
 
 lemma AlgebraGraphSystem.hasNegTraceConstraints_def {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (R : RelSet C) :
     S.HasNegTraceConstraints R =
-      ∀ r ∈ R.neg, ¬ (S.trace (.term r.2) ⊆ S.trace (.term r.1)) := by
-  unfold AlgebraGraphSystem.HasNegTraceConstraints
-  rfl
+      ∀ r ∈ R.neg, ¬ (S.trace (.term r.2) ⊆ S.trace (.term r.1)) := by rfl
 
 lemma AlgebraGraphSystem.hasTraceConstraints_def {C : Type u} {A : Type v} {B : Type w}
     (S : AlgebraGraphSystem C A B) (R : RelSet C) :
     S.HasTraceConstraints R =
-      (S.HasPosTraceConstraints R ∧ S.HasNegTraceConstraints R) := by
-  unfold AlgebraGraphSystem.HasTraceConstraints
-  rfl
+      (S.HasPosTraceConstraints R ∧ S.HasNegTraceConstraints R) := by rfl
 
 /-- Negative trace constraints prevent any trace-preserving model from validating a negative
 training relation (`main.tex` Section 2.6). -/

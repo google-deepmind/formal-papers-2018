@@ -10,7 +10,9 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1807_09139.SmallRangeBase
+public import Papers.arxiv_1807_09139.Constructions
+public import Papers.arxiv_1807_09139.Reduction
+import Papers.arxiv_1807_09139.SmallRangeBase
 
 /-!
 # Minimum Supports in the Small Range $i + j \le n$
@@ -18,7 +20,7 @@ public import Papers.arxiv_1807_09139.SmallRangeBase
 Formalizes Section 5 (Case $i + j \le n$) of *Minimum supports of functions on the Hamming graphs
 with spectral constraints* (`arXiv:1807.09139v3`), establishing the sharp support lower bound and
 structural characterization for nonzero functions in $U_{[i, j]}(n, q)$ when $i \le j$,
-$i + j \le n$, and $q \ge 3$ (re-exporting Lemma 7, `lemma_1_1`, from `SmallRangeBase`).
+$i + j \le n$, and $q \ge 3$ (building on Lemma 7, `lemma_1_1`, from `SmallRangeBase`).
 
 ## Main declarations
 
@@ -1036,9 +1038,9 @@ private theorem theorem_1_1_aux (n : ℕ) :
         have heq := (hle_impl hlt.le).1
         omega
 
-/-- **Theorem 1** (sharp lower bound and structural characterization for `i + j ≤ n`): for
-`i ≤ j`, `i + j ≤ n`, `3 ≤ q`, and any nonzero `f ∈ U_{[i, j]}(n, q)`, the support cardinality
-satisfies `|f| ≥ 2^i (q - 1)^i q^{n - i - j}`, with equality if and only if
+/-- **Theorem 1** (`MSV2.tex:250-252`): sharp lower bound and structural characterization for
+`i + j ≤ n`: for `i ≤ j`, `i + j ≤ n`, `3 ≤ q`, and any nonzero `f ∈ U_{[i, j]}(n, q)`, the support
+cardinality satisfies `|f| ≥ 2^i (q - 1)^i q^{n - i - j}`, with equality if and only if
 `f_σ ∈ F₁(n, q, i, j)` for some coordinate permutation `σ`. -/
 theorem theorem_1_1 {n q i j : ℕ} (hij : i ≤ j) (hn : i + j ≤ n) (hq : 3 ≤ q)
     {f : (Fin n → Fin q) → ℝ} (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j)
@@ -1054,8 +1056,9 @@ end SmallRangeMain
 
 section Corollaries
 
-/-- **Lemma 8** (uniformity strict-inequality lemma): if `i ≤ j`, `i + j ≤ n`, `1 ≤ i`, `3 ≤ q`,
-and `f ∈ U_{[i, j]}(n, q)` is not uniform, then `|f| > 2^i (q - 1)^i q^{n - i - j}`. -/
+/-- **Lemma 8** (`MSV2.tex:289-291`): uniformity strict-inequality lemma: if `i ≤ j`, `i + j ≤ n`,
+`1 ≤ i`, `3 ≤ q`, and `f ∈ U_{[i, j]}(n, q)` is not uniform, then
+`|f| > 2^i (q - 1)^i q^{n - i - j}`. -/
 theorem lemma_o_ravnomernosti_1 {n q i j : ℕ} (hij : i ≤ j) (hn : i + j ≤ n)
     (hi : 1 ≤ i) (hq : 3 ≤ q) {f : (Fin n → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j) (hnu : ¬ IsUniform f) :
@@ -1064,9 +1067,9 @@ theorem lemma_o_ravnomernosti_1 {n q i j : ℕ} (hij : i ≤ j) (hn : i + j ≤ 
   exact uniform_strict_gt_of_ih hij hn hi hq hf hnu fun g hg hgne ↦
     (theorem_1_1 (by omega) (by omega) hq hg hgne).1
 
-/-- **Lemma 9** (inductive-step strict-inequality lemma): if `i ≤ j`, `i + j ≤ n + 1`, `1 ≤ i`,
-`3 ≤ q`, `f ∈ U_{[i, j]}(n + 1, q)` satisfies `f_0^r = ⋯ = f_{q-2}^r ≠ f_{q-1}^r` and
-`|f_0^r| > 2^{i-1} (q - 1)^{i-1} q^{n + 1 - i - j}`, then
+/-- **Lemma 9** (`MSV2.tex:304-306`): inductive-step strict-inequality lemma: if `i ≤ j`,
+`i + j ≤ n + 1`, `1 ≤ i`, `3 ≤ q`, `f ∈ U_{[i, j]}(n + 1, q)` satisfies
+`f_0^r = ⋯ = f_{q-2}^r ≠ f_{q-1}^r` and `|f_0^r| > 2^{i-1} (q - 1)^{i-1} q^{n + 1 - i - j}`, then
 `|f| > 2^i (q - 1)^i q^{n + 1 - i - j}`. -/
 theorem lemma_o_tom_cto_mozno_induction_delat_1 {n q i j : ℕ} (hij : i ≤ j)
     (hn : i + j ≤ n + 1) (hi : 1 ≤ i) (hq : 3 ≤ q)
@@ -1084,9 +1087,10 @@ theorem lemma_o_tom_cto_mozno_induction_delat_1 {n q i j : ℕ} (hij : i ≤ j)
   equal_slices_strict_gt_of_ih hij hn hi hq hf r hconst hne_last hgt fun g hg hgne ↦
     (theorem_1_1 (by omega) (by omega) hq hg hgne).1
 
-/-- **Corollary 2** (single-eigenspace specialization): for `i ≤ ⌊n / 2⌋`, `3 ≤ q`, and any
-nonzero `f ∈ U_i(n, q)`, the support cardinality satisfies `|f| ≥ 2^i (q - 1)^i q^{n - 2i}`,
-with equality if and only if `f_σ ∈ F₁(n, q, i, i)` for some coordinate permutation `σ`. -/
+/-- **Corollary 2** (`MSV2.tex:353-355`): single-eigenspace specialization: for `i ≤ ⌊n / 2⌋`,
+`3 ≤ q`, and any nonzero `f ∈ U_i(n, q)`, the support cardinality satisfies
+`|f| ≥ 2^i (q - 1)^i q^{n - 2i}`, with equality if and only if `f_σ ∈ F₁(n, q, i, i)` for some
+coordinate permutation `σ`. -/
 theorem corollary_1_1 {n q i : ℕ} (hi : i ≤ n / 2) (hq : 3 ≤ q) {f : (Fin n → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspace n q i) (hne : f ≠ 0) :
     2 ^ i * (q - 1) ^ i * q ^ (n - 2 * i) ≤ (Function.support f).ncard ∧

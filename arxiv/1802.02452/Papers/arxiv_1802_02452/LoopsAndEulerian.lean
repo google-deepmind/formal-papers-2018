@@ -25,34 +25,36 @@ This module formalizes the loop-count, degree-parity, and Eulerianity theorems f
 Fibonacci-sum set-graph $G^F_{A^{(n)}}$ from Mphako-Banda, Kok, and Naduvath
 (*Some Properties of Fibonacci-Sum Set-Graphs*, `arXiv:1802.02452v1`) under standard Lean axioms:
 
-* `fibLoopCount_lt_of_ne_topFibVertex` and `existsUnique_max_loop_vertex`: Lemma 2.4 (`Lem-2.4`),
-  showing that $v_{2^n-1, 1} \mapsto A^{(n)}$ is the unique vertex of $G^F_{A^{(n)}}$ attaining the
-  maximum loop count $\varepsilon(G^F_n)$.
+* `fibLoopCount_lt_of_ne_topFibVertex` and `existsUnique_max_loop_vertex`: Lemma 2.4
+  (`Lem-2.4`), showing that $v_{2^n-1, 1} \mapsto A^{(n)}$ is the unique vertex of
+  $G^F_{A^{(n)}}$ attaining the maximum loop count $\varepsilon(G^F_n)$.
 * `even_fib_succ_sub_four_mul_div_three`, `theorem2_5_closed_form`, and
   `theorem2_5_boundary_counterexample`: Theorem 2.5 (`main.tex:281-290`, via Corollary 16 of
   Arman--Gunderson--Li), establishing the closed-form formula for $l(v_{2^n-1, 1})$ on each
   half-open Fibonacci interval $[f_k, f_{k+1})$ ($k \ge 2$), together with a boundary
   counterexample at $n = f_{k+1}$ ($n = 2, k = 2$).
-* `expectedLoopValues` and `loopSequence_contains_expectedLoopValues`: Theorem 2.6 (`Thm-2.6`),
-  proving that every entry of $\mathcal{L}_n = (\varepsilon(G^F_1), \dots, \varepsilon(G^F_n))$
-  appears in the loop sequence of $G^F_{A^{(n)}}$.
+* `expectedLoopValues` and `loopSequence_contains_expectedLoopValues`: Theorem 2.6
+  (`Thm-2.6`), proving that every entry of
+  $\mathcal{L}_n = (\varepsilon(G^F_1), \dots, \varepsilon(G^F_n))$ appears in the loop sequence
+  of $G^F_{A^{(n)}}$.
 * `fibonacciSumSetGraph_degree_eq`, `fibonacciSumSetGraph_even_degree`, and
-  `fibonacciSumSetGraph_isEven`: Theorem 2.7 (`Thm-2.7`), computing the exact degree of every
-  vertex in $G^F_{A^{(n)}}$ and proving that all vertex degrees are even.
+  `fibonacciSumSetGraph_isEven`: Theorem 2.7 (`Thm-2.7`), computing the exact degree of
+  every vertex in $G^F_{A^{(n)}}$ and proving that all vertex degrees are even.
 * `fibonacciSumSetGraph_hasEulerianCircuit`: Corollary 2.8 (`Cor-2.8`), proving that
   $G^F_{A^{(n)}}$ admits an Eulerian circuit for every $n \ge 1$.
 
 ## Source correspondence
 
-* Lemma 2.4 (`main.tex:265-270`): `fibLoopCount_lt_of_ne_topFibVertex`,
+* Lemma 2.4 (`Lem-2.4`, `main.tex:265-270`): `fibLoopCount_lt_of_ne_topFibVertex`,
   `existsUnique_max_loop_vertex`.
 * Theorem 2.5 (`main.tex:281-290` & `[AGL]` Corollary 16): `theorem2_5_closed_form`,
   `theorem2_5_boundary_counterexample`.
-* Theorem 2.6 (`main.tex:300-311`): `expectedLoopValues`, `expectedLoopValues_def`,
-  `loopSequence_contains_expectedLoopValues`.
-* Theorem 2.7 (`main.tex:313-322`): `fibonacciSumSetGraph_degree_eq`,
+* Theorem 2.6 (`Thm-2.6`, `main.tex:300-311`): `expectedLoopValues`,
+  `expectedLoopValues_def`, `loopSequence_contains_expectedLoopValues`.
+* Theorem 2.7 (`Thm-2.7`, `main.tex:313-322`): `fibonacciSumSetGraph_degree_eq`,
   `fibonacciSumSetGraph_even_degree`, `fibonacciSumSetGraph_isEven`.
-* Corollary 2.8 (`main.tex:324-329`): `fibonacciSumSetGraph_hasEulerianCircuit`.
+* Corollary 2.8 (`Cor-2.8`, `main.tex:324-329`):
+  `fibonacciSumSetGraph_hasEulerianCircuit`.
 
 ## Formalization Notes
 
@@ -612,8 +614,8 @@ theorem expectedLoopValues_def (n : ℕ) :
     expectedLoopValues n = (List.Ico 1 (n + 1)).map fibSumGraphEdgeCount := by
   rfl
 
-/-- **Theorem 2.6** (`Thm-2.6`): for $n \ge 1$ and any vertex listing `vs` of $G^F_{A^{(n)}}$,
-every entry of $\mathcal{L}_n$ appears at least once in
+/-- **Theorem 2.6** (`Thm-2.6`): for $n \ge 1$ and any vertex listing `vs` of
+$G^F_{A^{(n)}}$, every entry of $\mathcal{L}_n$ appears at least once in
 `loopSequence (fibonacciSumSetGraph n) vs`. -/
 theorem loopSequence_contains_expectedLoopValues {n : ℕ} (_hn : 1 ≤ n)
     (vs : List (FibVertex n)) (hvs : ∀ U : FibVertex n, U ∈ vs) :

@@ -29,6 +29,7 @@ Learning* by Fernando Martin-Maroto and Gonzalo G. de Polavieja; pinned to
 - Section 2 (Full Crossing & Theorem 6): `FullCrossAtom`, `fullCrossingModel`,
   `crossingFree_strictlyLessFree`, `crossingFree_models_iff_entailsPos`.
 - Section 3 (Algorithm 3 & Freest Model): `IsSparseCrossingCover`, `sparseCrossingModel`,
+  `sparseCrossingModel_isFreer`, `sparseCrossingFree_strictlyLessFree`,
   `sparseCrossingSystem`, `sparseCrossing_preserves_neg`, `sparseCrossingGreedyList`,
   `CrossIterAtom`, `initialFreeModel`, `freestPosModel`, `freestPosModel_models_iff_entailsPos`,
   `freestPosModel_isFreer`, `freestPosModel_models_of_consistent`.
@@ -287,8 +288,8 @@ theorem fullCrossGraphStep_dualGLa_crossed (S : AlgebraGraphSystem C A B) (a b :
 theorem fullCrossGraphStep_trace_primed (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C)
     {ε : A} (hε : ε ∈ S.GLa (.term b)) :
     (fullCrossGraphStep S a b).trace (.atom (.primed ε)) = S.dualGLa (.dual (.atom ε)) := by
-  rw [AlgebraGraphSystem.trace_atom_of_no_pred _
-    (fun ψ h ↦ mReach_no_pred_new S a b ψ (.primed ε) (fun _ hc ↦ by cases hc) h)]
+  rw [AlgebraGraphSystem.trace_atom_of_no_pred _ (fun ψ h ↦
+    mReach_no_pred_new S a b ψ (.primed ε) (fun _ hc ↦ by cases hc) h)]
   exact fullCrossGraphStep_dualGLa_primed S a b hε
 
 /-- The trace of a crossed atom `ψ_{φ, ε}` in `fullCrossGraphStep` equals
@@ -297,8 +298,8 @@ theorem fullCrossGraphStep_trace_crossed (S : AlgebraGraphSystem C A B) (a b : F
     {φ ε : A} (hφ : φ ∈ S.GLa (.term a) \ S.GLa (.term b)) (hε : ε ∈ S.GLa (.term b)) :
     (fullCrossGraphStep S a b).trace (.atom (.crossed φ ε)) =
       S.dualGLa (.dual (.atom φ)) ∪ S.dualGLa (.dual (.atom ε)) := by
-  rw [AlgebraGraphSystem.trace_atom_of_no_pred _
-    (fun ψ h ↦ mReach_no_pred_new S a b ψ (.crossed φ ε) (fun _ hc ↦ by cases hc) h)]
+  rw [AlgebraGraphSystem.trace_atom_of_no_pred _ (fun ψ h ↦
+    mReach_no_pred_new S a b ψ (.crossed φ ε) (fun _ hc ↦ by cases hc) h)]
   exact fullCrossGraphStep_dualGLa_crossed S a b hφ hε
 
 /-- Replacement atoms in `fullCrossGraphStep S a b` for an atom `φ` involved in crossing `a` into
@@ -315,8 +316,7 @@ lemma fullCrossReplacements_def (S : AlgebraGraphSystem C A B) (a b : FreeSemila
       { ψ |
         (φ ∈ S.GLa (.term b) ∧
           (ψ = .primed φ ∨ ∃ α ∈ S.GLa (.term a) \ S.GLa (.term b), ψ = .crossed α φ)) ∨
-        (φ ∉ S.GLa (.term b) ∧ ∃ ε ∈ S.GLa (.term b), ψ = .crossed φ ε) } := by
-  unfold fullCrossReplacements; rfl
+        (φ ∉ S.GLa (.term b) ∧ ∃ ε ∈ S.GLa (.term b), ψ = .crossed φ ε) } := by rfl
 
 /-- Post-crossing trace ${\bf Tr}(\odot_j \varphi_j)$ of the replacement atoms for `φ`. -/
 def fullCrossReplacementTrace (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C)
@@ -324,10 +324,8 @@ def fullCrossReplacementTrace (S : AlgebraGraphSystem C A B) (a b : FreeSemilatS
   ⋂ ψ ∈ fullCrossReplacements S a b φ, (fullCrossGraphStep S a b).trace (.atom ψ)
 
 lemma fullCrossReplacementTrace_def (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C)
-    (φ : A) :
-    fullCrossReplacementTrace S a b φ =
-      ⋂ ψ ∈ fullCrossReplacements S a b φ, (fullCrossGraphStep S a b).trace (.atom ψ) := by
-  unfold fullCrossReplacementTrace; rfl
+    (φ : A) : fullCrossReplacementTrace S a b φ =
+      ⋂ ψ ∈ fullCrossReplacements S a b φ, (fullCrossGraphStep S a b).trace (.atom ψ) := by rfl
 
 /-- Crossing `φ ∈ GL^a(a) \ GL^a(b)` into `b` yields trace `dualGLa [φ] ∪ trace b`
 (`main.tex:6788-6795`). -/
@@ -362,9 +360,10 @@ theorem fullCrossReplacementTrace_of_mem_b (S : AlgebraGraphSystem C A B) (a b :
     · rw [fullCrossGraphStep_trace_crossed S a b hα hφ]; exact Or.inr hζ
     · exact False.elim (hn hφ)
 
-/-- **Theorem 1** (Appendix B, `main.tex:6751-6798`): under Full Crossing of `a`
-into `b` in `S`, all involved minimal atoms `Φ = (GL^a(a) \ GL^a(b)) ∪ (GL^a(b) \ GL^a(a))`
-remain trace-invariant if and only if `S.trace (.term b) ⊆ S.trace (.term a)`. -/
+/-- **Theorem 1** (Appendix B, `main.tex:6751-6798`, `label: crossingTheorem`): under Full Crossing
+of `a` into `b` in `S`, all involved minimal atoms
+`Φ = (GL^a(a) \ GL^a(b)) ∪ (GL^a(b) \ GL^a(a))` remain trace-invariant if and only if
+`S.trace (.term b) ⊆ S.trace (.term a)`. -/
 theorem crossingTheorem (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C)
     (hmin : ∀ φ ∈ (S.GLa (.term a) \ S.GLa (.term b)) ∪ (S.GLa (.term b) \ S.GLa (.term a)),
       ∀ ψ : A, S.mReach (.atom ψ) (.atom φ) → ψ = φ) :
@@ -412,31 +411,27 @@ def fullCrossingModel (M : AtomizedModel C A) (a b : FreeSemilatSup C) :
           φ ∈ M.discriminant a b ∧ ε ∈ M.termAtoms b ∧
             (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) }
 
-lemma fullCrossingModel_constAtoms_def (M : AtomizedModel C A) (a b : FreeSemilatSup C)
-    (c : C) :
+lemma fullCrossingModel_constAtoms_def (M : AtomizedModel C A) (a b : FreeSemilatSup C) (c : C) :
     (fullCrossingModel M a b).constAtoms c =
       { ψ : FullCrossAtom A |
         match ψ with
         | .untouched γ => γ ∉ M.discriminant a b ∧ γ ∈ M.constAtoms c
-        | .crossed φ ε =>
-            φ ∈ M.discriminant a b ∧ ε ∈ M.termAtoms b ∧
-              (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) } := by
+        | .crossed φ ε => φ ∈ M.discriminant a b ∧ ε ∈ M.termAtoms b ∧
+            (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) } := by
   unfold fullCrossingModel; rfl
 
 @[simp, grind =]
 lemma mem_fullCrossingModel_constAtoms_untouched {M : AtomizedModel C A}
     {a b : FreeSemilatSup C} {c : C} {γ : A} :
     .untouched γ ∈ (fullCrossingModel M a b).constAtoms c ↔
-      γ ∉ M.discriminant a b ∧ γ ∈ M.constAtoms c := by
-  rw [fullCrossingModel_constAtoms_def]; rfl
+      γ ∉ M.discriminant a b ∧ γ ∈ M.constAtoms c := by rw [fullCrossingModel_constAtoms_def]; rfl
 
 @[simp, grind =]
 lemma mem_fullCrossingModel_constAtoms_crossed {M : AtomizedModel C A}
     {a b : FreeSemilatSup C} {c : C} {φ ε : A} :
     .crossed φ ε ∈ (fullCrossingModel M a b).constAtoms c ↔
       φ ∈ M.discriminant a b ∧ ε ∈ M.termAtoms b ∧
-        (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) := by
-  rw [fullCrossingModel_constAtoms_def]; rfl
+        (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) := by rw [fullCrossingModel_constAtoms_def]; rfl
 
 @[grind =]
 lemma mem_fullCrossingModel_termAtoms_untouched {M : AtomizedModel C A}
@@ -476,12 +471,11 @@ theorem fullCrossingModel_le (M : AtomizedModel C A) (d e : FreeSemilatSup C) :
 /-- `M` is always as free or freer than `fullCrossingModel M d e`. -/
 theorem fullCrossingModel_isFreer (M : AtomizedModel C A) (d e : FreeSemilatSup C) :
     IsFreer M.constAtoms (fullCrossingModel M d e).constAtoms := by
-  rw [isFreer_iff_pos]; intro a b hab
-  rw [← AtomizedModel.modelLe_iff_satisfiesPos] at hab ⊢
+  rw [isFreer_iff_pos]; intro a b hab; rw [← AtomizedModel.modelLe_iff_satisfiesPos] at hab ⊢
   exact fullCrossingModel_preserves_pos M hab
 
-/-- **Theorem 6(i)** (Appendix B, `main.tex:6870`): if `¬ M.modelLe d e`, then
-`fullCrossingModel M d e` is strictly less free than `M`. -/
+/-- **Theorem 6(i)** (Appendix B, `main.tex:6867-6870`, `label: crossingFree`): if
+`¬ M.modelLe d e`, then `fullCrossingModel M d e` is strictly less free than `M`. -/
 theorem crossingFree_strictlyLessFree (M : AtomizedModel C A) {d e : FreeSemilatSup C}
     (hne : ¬ M.modelLe d e) :
     IsStrictlyFreer M.constAtoms (fullCrossingModel M d e).constAtoms := by
@@ -526,8 +520,9 @@ theorem fullCrossingModel_le_iff (M : AtomizedModel C A) (d e a b : FreeSemilatS
       rw [AtomizedModel.modelLe_iff] at heb' hde' ⊢
       exact fun ψ hψa ↦ (had' (Or.inl hψa)).elim id (fun h ↦ heb' (hde' h))
 
-/-- **Theorem 6(ii)** (Appendix B, `main.tex:6872`): `(fullCrossingModel M d e)`
-models `a ≤ b` if and only if `T⁺(M) ∪ {(d, e)}` semantically entails `a ≤ b`. -/
+/-- **Theorem 6(ii)** (Appendix B, `main.tex:6867-6874`, `label: crossingFree`):
+`(fullCrossingModel M d e)` models `a ≤ b` if and only if `T⁺(M) ∪ {(d, e)}` semantically entails
+`a ≤ b`. -/
 theorem crossingFree_models_iff_entailsPos (M : AtomizedModel C A)
     (d e a b : FreeSemilatSup C) :
     (fullCrossingModel M d e).modelLe a b ↔
@@ -567,16 +562,13 @@ def IsSparseCrossingCover (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C
         S.dualGLa (.dual (.atom φ))
 
 lemma isSparseCrossingCover_def (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C)
-    (U : A → Set A) :
-    IsSparseCrossingCover S a b U =
-      (∀ φ ∈ S.GLa (.term a) \ S.GLa (.term b),
-        U φ ⊆ S.GLa (.term b) ∧
-          (⋂ ε ∈ U φ, (S.dualGLa (.dual (.atom φ)) ∪ S.dualGLa (.dual (.atom ε)))) =
-            S.dualGLa (.dual (.atom φ))) := by
-  unfold IsSparseCrossingCover; rfl
+    (U : A → Set A) : IsSparseCrossingCover S a b U =
+      (∀ φ ∈ S.GLa (.term a) \ S.GLa (.term b), U φ ⊆ S.GLa (.term b) ∧
+        (⋂ ε ∈ U φ, (S.dualGLa (.dual (.atom φ)) ∪ S.dualGLa (.dual (.atom ε)))) =
+          S.dualGLa (.dual (.atom φ))) := by rfl
 
 /-- Sparse Crossing of `a` into `b` on an atomized model `M` using cover `U : A → Set A`
-(`main.tex:7009-7032`). -/
+(Algorithm 3, `main.tex:7009-7032`). -/
 def sparseCrossingModel (M : AtomizedModel C A) (a b : FreeSemilatSup C) (U : A → Set A) :
     AtomizedModel C (FullCrossAtom A) where
   constAtoms c :=
@@ -588,29 +580,26 @@ def sparseCrossingModel (M : AtomizedModel C A) (a b : FreeSemilatSup C) (U : A 
             (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) }
 
 lemma sparseCrossingModel_constAtoms_def (M : AtomizedModel C A) (a b : FreeSemilatSup C)
-    (U : A → Set A) (c : C) :
-    (sparseCrossingModel M a b U).constAtoms c =
+    (U : A → Set A) (c : C) : (sparseCrossingModel M a b U).constAtoms c =
       { ψ : FullCrossAtom A |
         match ψ with
         | .untouched γ => γ ∉ M.discriminant a b ∧ γ ∈ M.constAtoms c
-        | .crossed φ ε =>
-            φ ∈ M.discriminant a b ∧ ε ∈ U φ ∧
-              (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) } := by
+        | .crossed φ ε => φ ∈ M.discriminant a b ∧ ε ∈ U φ ∧
+            (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) } := by
   unfold sparseCrossingModel; rfl
 
 @[simp, grind =]
 lemma mem_sparseCrossingModel_constAtoms_untouched {M : AtomizedModel C A}
     {a b : FreeSemilatSup C} {U : A → Set A} {c : C} {γ : A} :
     .untouched γ ∈ (sparseCrossingModel M a b U).constAtoms c ↔
-      γ ∉ M.discriminant a b ∧ γ ∈ M.constAtoms c := by
-  rw [sparseCrossingModel_constAtoms_def]; rfl
+      γ ∉ M.discriminant a b ∧ γ ∈ M.constAtoms c := by rw [sparseCrossingModel_constAtoms_def]; rfl
 
 @[simp, grind =]
 lemma mem_sparseCrossingModel_constAtoms_crossed {M : AtomizedModel C A}
     {a b : FreeSemilatSup C} {U : A → Set A} {c : C} {φ ε : A} :
     .crossed φ ε ∈ (sparseCrossingModel M a b U).constAtoms c ↔
-      φ ∈ M.discriminant a b ∧ ε ∈ U φ ∧ (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) := by
-  rw [sparseCrossingModel_constAtoms_def]; rfl
+      φ ∈ M.discriminant a b ∧ ε ∈ U φ ∧
+        (φ ∈ M.constAtoms c ∨ ε ∈ M.constAtoms c) := by rw [sparseCrossingModel_constAtoms_def]; rfl
 
 @[grind =]
 lemma mem_sparseCrossingModel_termAtoms_untouched {M : AtomizedModel C A}
@@ -648,6 +637,23 @@ theorem sparseCrossingModel_le (M : AtomizedModel C A) {a b : FreeSemilatSup C} 
   · rw [mem_sparseCrossingModel_termAtoms_crossed] at hψ ⊢
     exact ⟨hψ.1, hψ.2.1, Or.inr (hsub φ hψ.1 hψ.2.1)⟩
 
+/-- `M` is always as free or freer than `sparseCrossingModel M d e U`. -/
+theorem sparseCrossingModel_isFreer (M : AtomizedModel C A) (d e : FreeSemilatSup C)
+    (U : A → Set A) : IsFreer M.constAtoms (sparseCrossingModel M d e U).constAtoms := by
+  rw [isFreer_iff_pos]; intro a b hab; rw [← AtomizedModel.modelLe_iff_satisfiesPos] at hab ⊢
+  exact sparseCrossingModel_preserves_pos M U hab
+
+/-- **Theorem 6(i) (Sparse Crossing)** (Appendix B, `main.tex:6867-6870`,
+`label: crossingFree`): if `¬ M.modelLe d e` and each `U φ ⊆ M.termAtoms e` for
+`φ ∈ M.discriminant d e`, then `sparseCrossingModel M d e U` is strictly less free than `M`. -/
+theorem sparseCrossingFree_strictlyLessFree (M : AtomizedModel C A) {d e : FreeSemilatSup C}
+    {U : A → Set A} (hne : ¬ M.modelLe d e)
+    (hsub : ∀ φ ∈ M.discriminant d e, U φ ⊆ M.termAtoms e) :
+    IsStrictlyFreer M.constAtoms (sparseCrossingModel M d e U).constAtoms := by
+  rw [IsStrictlyFreer_def]; refine ⟨sparseCrossingModel_isFreer M d e U, d, e, ?_, ?_⟩
+  · rwa [satisfiesNeg_iff, ← SatisfiesPos_def, ← AtomizedModel.modelLe_iff_satisfiesPos]
+  · rw [← AtomizedModel.modelLe_iff_satisfiesPos]; exact sparseCrossingModel_le M hsub
+
 private def sparseMasterAdj (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C)
     (U : A → Set A) : MasterVertex C (FullCrossAtom A) → MasterVertex C (FullCrossAtom A) → Prop
   | .term s, .term t => S.mReach (.term s) (.term t)
@@ -675,7 +681,7 @@ private def sparseDualAdj (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C
   | _, _ => False
 
 /-- Post-deletion `AlgebraGraphSystem` induced by Sparse Crossing of `a` into `b` with cover `U`
-(`main.tex:7009-7032`). -/
+(Algorithm 3, `main.tex:7009-7032`). -/
 def sparseCrossingSystem (S : AlgebraGraphSystem C A B) (a b : FreeSemilatSup C) (U : A → Set A) :
     AlgebraGraphSystem C (FullCrossAtom A) B where
   masterGraph := { Adj := sparseMasterAdj S a b U }
@@ -817,9 +823,9 @@ theorem sparseCrossingSystem_preserves_traceConstraints {S : AlgebraGraphSystem 
     (hS : S.IsValid) {a b : FreeSemilatSup C} {U : A → Set A}
     (hU : IsSparseCrossingCover S a b U) (R : RelSet C) :
     (sparseCrossingSystem S a b U).HasTraceConstraints R ↔ S.HasTraceConstraints R := by
-  simp only [AlgebraGraphSystem.hasTraceConstraints_def,
-    AlgebraGraphSystem.hasPosTraceConstraints_def,
-    AlgebraGraphSystem.hasNegTraceConstraints_def, sparseCrossingSystem_preserves_trace hS hU]
+  simp only [AlgebraGraphSystem.hasTraceConstraints_def _ R,
+    AlgebraGraphSystem.hasPosTraceConstraints_def _ R,
+    AlgebraGraphSystem.hasNegTraceConstraints_def _ R, sparseCrossingSystem_preserves_trace hS hU]
 
 /-- Sparse Crossing with a trace-preserving cover preserves all negative relations protected by
 negative trace constraints (`main.tex:2880`, `2897`). -/
@@ -833,8 +839,8 @@ theorem sparseCrossing_preserves_neg {S : AlgebraGraphSystem C A B} (hS : S.IsVa
   simpa only [AlgebraGraphSystem.hasNegTraceConstraints_def,
     sparseCrossingSystem_preserves_trace hS hU] using hneg
 
-/-- Greedy loop of Algorithm 3 (Appendix C, `main.tex:7012-7023`) for a single
-discriminant atom `φ`, filtering candidates from `bList` until `Δ` empties. -/
+/-- Greedy loop of Algorithm 3 (Appendix C, `main.tex:7012-7023`) for a single discriminant atom
+`φ`, filtering candidates from `bList` until `Δ` empties. -/
 noncomputable def sparseCrossingGreedyList (S : AlgebraGraphSystem C A B) (φ : A)
     (U : Finset A) : List A → Finset A
   | [] => U
@@ -1046,13 +1052,13 @@ def restrictMasterAtoms (S : AlgebraGraphSystem C A B) (Q : Set A) :
   dualGraph := { Adj u v := S.dReach (liftDualSub u) (liftDualSub v) }
 
 private lemma restrictMasterAtoms_mReach_iff (S : AlgebraGraphSystem C A B) (Q : Set A)
-    (x y : MasterVertex C {φ : A // φ ∈ Q}) :
-    (restrictMasterAtoms S Q).mReach x y ↔ S.mReach (liftMasterSub x) (liftMasterSub y) := by
+    (x y : MasterVertex C {φ : A // φ ∈ Q}) : (restrictMasterAtoms S Q).mReach x y ↔
+      S.mReach (liftMasterSub x) (liftMasterSub y) := by
   rw [AlgebraGraphSystem.mReach_def]; exact mReach_pullback S liftMasterSub
 
 private lemma restrictMasterAtoms_dReach_iff (S : AlgebraGraphSystem C A B) (Q : Set A)
-    (u v : DualVertex C {φ : A // φ ∈ Q} B) :
-    (restrictMasterAtoms S Q).dReach u v ↔ S.dReach (liftDualSub u) (liftDualSub v) := by
+    (u v : DualVertex C {φ : A // φ ∈ Q} B) : (restrictMasterAtoms S Q).dReach u v ↔
+      S.dReach (liftDualSub u) (liftDualSub v) := by
   rw [AlgebraGraphSystem.dReach_def]; exact dReach_pullback S liftDualSub
 
 /-- `restrictMasterAtoms` preserves `AlgebraGraphSystem.IsValid`. -/
@@ -1071,8 +1077,7 @@ def subModelTrace (S : AlgebraGraphSystem C A B) (Q : Set A) (x : MasterVertex C
   ⋂ φ ∈ S.GLa x ∩ Q, S.dualGLa (.dual (.atom φ))
 
 lemma subModelTrace_def (S : AlgebraGraphSystem C A B) (Q : Set A) (x : MasterVertex C A) :
-    subModelTrace S Q x = ⋂ φ ∈ S.GLa x ∩ Q, S.dualGLa (.dual (.atom φ)) := by
-  unfold subModelTrace; rfl
+    subModelTrace S Q x = ⋂ φ ∈ S.GLa x ∩ Q, S.dualGLa (.dual (.atom φ)) := by rfl
 
 private lemma trace_subset_subModelTrace (S : AlgebraGraphSystem C A B) (Q : Set A)
     (x : MasterVertex C A) : S.trace x ⊆ subModelTrace S Q x := fun _ hζ ↦
@@ -1121,12 +1126,12 @@ theorem restrictMasterAtoms_preserves_trace_of_const {S : AlgebraGraphSystem C A
 /-- Constant-trace preservation entails full trace-constraint preservation in
 `restrictMasterAtoms S Q`. -/
 theorem restrictMasterAtoms_preserves_traceConstraints {S : AlgebraGraphSystem C A B}
-    (hS : S.IsValid) {Q : Set A}
-    (hconst : ∀ c : C, subModelTrace S Q (.const c) = S.trace (.const c)) (R : RelSet C) :
-    (restrictMasterAtoms S Q).HasTraceConstraints R ↔ S.HasTraceConstraints R := by
-  simp only [AlgebraGraphSystem.hasTraceConstraints_def,
-    AlgebraGraphSystem.hasPosTraceConstraints_def, AlgebraGraphSystem.hasNegTraceConstraints_def,
-    restrictMasterAtoms_preserves_trace_of_const hS hconst]
+    (hS : S.IsValid) {Q : Set A} (hc : ∀ c : C, subModelTrace S Q (.const c) = S.trace (.const c))
+    (R : RelSet C) : (restrictMasterAtoms S Q).HasTraceConstraints R ↔ S.HasTraceConstraints R := by
+  simp only [AlgebraGraphSystem.hasTraceConstraints_def _ R,
+    AlgebraGraphSystem.hasPosTraceConstraints_def _ R,
+    AlgebraGraphSystem.hasNegTraceConstraints_def _ R,
+    restrictMasterAtoms_preserves_trace_of_const hS hc]
 
 private noncomputable def traceExcess [Finite B] (S : AlgebraGraphSystem C A B) (c : C)
     (Q : Finset A) : Finset B := by
@@ -1143,8 +1148,7 @@ private lemma mem_traceExcess_iff [Finite B] (S : AlgebraGraphSystem C A B) (c :
   unfold traceExcess; rw [subModelTrace_def]
   simp only [Finset.mem_filter, Set.Finite.mem_toFinset, Set.mem_univ, true_and, Set.mem_iInter₂]
 
-/-- Inner greedy loop of Algorithm 4 (Appendix C, `main.tex:7047-7052`) for a
-constant `c`. -/
+/-- Inner greedy loop of Algorithm 4 (Appendix C, `main.tex:7047-7052`) for a constant `c`. -/
 noncomputable def traceReductionConst [Finite B] (S : AlgebraGraphSystem C A B) (c : C)
     (Q : Finset A) : Finset A :=
   if hne : (traceExcess S c Q).Nonempty then
@@ -1209,8 +1213,8 @@ private lemma traceReductionList_spec [Finite B] (S : AlgebraGraphSystem C A B) 
       exact fun φ ⟨hφc, hφQ⟩ ↦ hζ φ ⟨hφc, traceReductionList_mono S _ rest hφQ⟩
     · exact ih (traceReductionConst S c₀ Q) c hc
 
-/-- Algorithm 4 (Appendix C, `main.tex:7036-7057`): greedy trace-preserving atom-set
-reduction over finite constants `C` and finite dual atoms `B`. -/
+/-- Algorithm 4 (Appendix C, `main.tex:7036-7057`): greedy trace-preserving atom-set reduction
+over finite constants `C` and finite dual atoms `B`. -/
 noncomputable def traceReduction [Finite C] [Finite B] (S : AlgebraGraphSystem C A B) :
     Finset A := traceReductionList S ∅ Set.finite_univ.toFinset.toList
 
@@ -1219,8 +1223,8 @@ private lemma traceReduction_const [Finite C] [Finite B] (S : AlgebraGraphSystem
   traceReductionList_spec S ∅ Set.finite_univ.toFinset.toList c
     (Finset.mem_toList.mpr (Set.finite_univ.mem_toFinset.mpr (Set.mem_univ c)))
 
-/-- Loop invariant and postcondition of Algorithm 4 (`main.tex:7047-7054`): `W_c = Tr(c)` for
-all `c : C`, so `restrictMasterAtoms S (traceReduction S)` preserves all term traces. -/
+/-- Invariant & postcondition of Algorithm 4 (`main.tex:7047-7054`): `W_c = Tr(c)` for all `c`,
+so `restrictMasterAtoms S (traceReduction S)` preserves term traces. -/
 theorem traceReduction_preserves_trace [Finite C] [Finite B] {S : AlgebraGraphSystem C A B}
     (hS : S.IsValid) (t : FreeSemilatSup C) :
     (restrictMasterAtoms S (traceReduction S : Set A)).trace (.term t) = S.trace (.term t) :=
@@ -1239,8 +1243,7 @@ def dualDiscriminant (S : AlgebraGraphSystem C A B) (u v : FreeSemilatSup C) : S
   S.dualGLa (.dual (.term u)) \ S.dualGLa (.dual (.term v))
 
 lemma dualDiscriminant_def (S : AlgebraGraphSystem C A B) (u v : FreeSemilatSup C) :
-    dualDiscriminant S u v = S.dualGLa (.dual (.term u)) \ S.dualGLa (.dual (.term v)) := by
-  unfold dualDiscriminant; rfl
+    dualDiscriminant S u v = S.dualGLa (.dual (.term u)) \ S.dualGLa (.dual (.term v)) := by rfl
 
 private def liftDualAtomSub {Q : Set B} : DualVertex C A {ζ : B // ζ ∈ Q} → DualVertex C A B
   | .dual x => .dual x | .atom ζ => .atom ζ.1
@@ -1257,8 +1260,8 @@ private lemma restrictDualAtoms_mReach_iff (S : AlgebraGraphSystem C A B) (Q : S
   rw [AlgebraGraphSystem.mReach_def, AlgebraGraphSystem.mReach_def]; rfl
 
 private lemma restrictDualAtoms_dReach_iff (S : AlgebraGraphSystem C A B) (Q : Set B)
-    (u v : DualVertex C A {ζ : B // ζ ∈ Q}) :
-    (restrictDualAtoms S Q).dReach u v ↔ S.dReach (liftDualAtomSub u) (liftDualAtomSub v) := by
+    (u v : DualVertex C A {ζ : B // ζ ∈ Q}) : (restrictDualAtoms S Q).dReach u v ↔
+      S.dReach (liftDualAtomSub u) (liftDualAtomSub v) := by
   rw [AlgebraGraphSystem.dReach_def]; exact dReach_pullback S liftDualAtomSub
 
 /-- `restrictDualAtoms` preserves `AlgebraGraphSystem.IsValid`. -/
@@ -1273,8 +1276,8 @@ theorem restrictDualAtoms_isValid {S : AlgebraGraphSystem C A B} (hS : S.IsValid
 theorem restrictDualAtoms_preserves_dual_pos (S : AlgebraGraphSystem C A B) (Q : Set B)
     {u v : FreeSemilatSup C} (huv : S.dualGLa (.dual (.term v)) ⊆ S.dualGLa (.dual (.term u))) :
     (restrictDualAtoms S Q).dualGLa (.dual (.term v)) ⊆
-      (restrictDualAtoms S Q).dualGLa (.dual (.term u)) := by
-  intro ζ hζ; rw [AlgebraGraphSystem.mem_dualGLa, restrictDualAtoms_dReach_iff] at hζ ⊢
+      (restrictDualAtoms S Q).dualGLa (.dual (.term u)) := fun ζ hζ ↦ by
+  rw [AlgebraGraphSystem.mem_dualGLa, restrictDualAtoms_dReach_iff S Q] at hζ ⊢
   exact AlgebraGraphSystem.mem_dualGLa.mp (huv (AlgebraGraphSystem.mem_dualGLa.mpr hζ))
 
 private noncomputable def dualReductionAux (S : AlgebraGraphSystem C A B) (Q : Finset B) :
@@ -1325,15 +1328,15 @@ private lemma dualReductionAux_hits (S : AlgebraGraphSystem C A B) (Q : Finset B
       · exact absurd hne hex
     · rw [dualReductionAux.eq_2]; split_ifs <;> exact ih _ r hr hne
 
-/-- Algorithm 5 (Appendix C, `main.tex:7061-7071`): greedy dual atom-set reduction
-selecting at most one dual atom per negative relation in `Rneg`. -/
+/-- Algorithm 5 (Appendix C, `main.tex:7061-7071`): greedy dual atom-set reduction selecting at
+most one dual atom per negative relation in `Rneg`. -/
 noncomputable def dualReduction (S : AlgebraGraphSystem C A B) (Rneg : Finset (OrderRel C)) :
     Finset B := dualReductionAux S ∅ Rneg.toList
 
 /-- Cardinality bound of Algorithm 5 (`main.tex:5129`): `|Q| ≤ |R⁻|`. -/
 theorem dualReduction_card_le (S : AlgebraGraphSystem C A B) (Rneg : Finset (OrderRel C)) :
     (dualReduction S Rneg).card ≤ Rneg.card := by
-  have h := dualReductionAux_card_le S ∅ Rneg.toList; simpa [dualReduction] using h
+  simpa [dualReduction] using dualReductionAux_card_le S ∅ Rneg.toList
 
 /-- The reduced dual atom set `dualReduction S Rneg` hits every nonempty dual discriminant
 `dis_{M*}([r.2], [r.1])` for `r ∈ Rneg`. -/
@@ -1342,7 +1345,7 @@ theorem dualReduction_hits_nonempty (S : AlgebraGraphSystem C A B) (Rneg : Finse
     ((dualDiscriminant S r.2 r.1) ∩ (dualReduction S Rneg : Set B)).Nonempty :=
   dualReductionAux_hits S ∅ Rneg.toList r (Finset.mem_toList.mpr hr) hne
 
-/-- Algorithm 5 preserves every negative relation `r ∈ Rneg` in the reduced dual graph. -/
+/-- Algorithm 5 preserves negative relations `r ∈ Rneg`. -/
 theorem dualReduction_preserves_neg (S : AlgebraGraphSystem C A B) (Rneg : Finset (OrderRel C))
     {r : OrderRel C} (hr : r ∈ Rneg) (hne : (dualDiscriminant S r.2 r.1).Nonempty) :
     (dualDiscriminant (restrictDualAtoms S (dualReduction S Rneg : Set B)) r.2 r.1).Nonempty := by
@@ -1353,7 +1356,7 @@ theorem dualReduction_preserves_neg (S : AlgebraGraphSystem C A B) (Rneg : Finse
   · exact AlgebraGraphSystem.mem_dualGLa.mp hζd.1
   · exact fun h ↦ hζd.2 (AlgebraGraphSystem.mem_dualGLa.mpr h)
 
-/-- Algorithm 5 preserves all dual positive relations `R.pos` in the reduced dual graph. -/
+/-- Algorithm 5 preserves dual positive relations `R.pos`. -/
 theorem dualReduction_preserves_dual_pos (S : AlgebraGraphSystem C A B)
     (Rneg : Finset (OrderRel C)) {u v : FreeSemilatSup C}
     (huv : S.dualGLa (.dual (.term v)) ⊆ S.dualGLa (.dual (.term u))) :
@@ -1391,8 +1394,8 @@ def AtomizedModel.IsLiterallyRedundant (M : AtomizedModel C A) (φ : A) : Prop :
   ∀ c : C, φ ∈ M.constAtoms c → ∃ η : A, η ∈ M.constAtoms c ∧ M.AtomLarger φ η
 
 lemma AtomizedModel.isLiterallyRedundant_def (M : AtomizedModel C A) (φ : A) :
-    M.IsLiterallyRedundant φ =
-      (∀ c : C, φ ∈ M.constAtoms c → ∃ η : A, η ∈ M.constAtoms c ∧ M.AtomLarger φ η) := by
+    M.IsLiterallyRedundant φ = (∀ c : C, φ ∈ M.constAtoms c →
+      ∃ η : A, η ∈ M.constAtoms c ∧ M.AtomLarger φ η) := by
   unfold AtomizedModel.IsLiterallyRedundant; rfl
 
 /-- Repaired redundancy predicate matching the proof of Theorem 5 (`main.tex:6863`, `"some other
@@ -1401,14 +1404,13 @@ def AtomizedModel.IsProperlyRedundant (M : AtomizedModel C A) (φ : A) : Prop :=
   ∀ c : C, φ ∈ M.constAtoms c → ∃ η : A, η ≠ φ ∧ η ∈ M.constAtoms c ∧ M.AtomLarger φ η
 
 lemma AtomizedModel.isProperlyRedundant_def (M : AtomizedModel C A) (φ : A) :
-    M.IsProperlyRedundant φ =
-      (∀ c : C, φ ∈ M.constAtoms c →
-        ∃ η : A, η ≠ φ ∧ η ∈ M.constAtoms c ∧ M.AtomLarger φ η) := by
+    M.IsProperlyRedundant φ = (∀ c : C, φ ∈ M.constAtoms c →
+      ∃ η : A, η ≠ φ ∧ η ∈ M.constAtoms c ∧ M.AtomLarger φ η) := by
   unfold AtomizedModel.IsProperlyRedundant; rfl
 
 /-- Counterexample to the literal wording of Theorem 5 (Appendix B, `main.tex:6856`): omitting
-`η ≠ φ` makes the sole atom `()` in a 2-constant non-degenerate model
-satisfy `IsLiterallyRedundant`, even though eliminating `()` alters `modelLe`. -/
+`η ≠ φ` makes the sole atom `()` in a 2-constant non-degenerate model satisfy
+`IsLiterallyRedundant`, even though eliminating `()` alters `modelLe`. -/
 theorem literallyRedundant_elim_counterexample :
     ∃ (M : AtomizedModel Bool Unit) (φ : Unit),
       M.constAtoms true ≠ M.constAtoms false ∧
@@ -1445,9 +1447,9 @@ private lemma properlyRedundant_of_pinning [Finite C] (M : AtomizedModel C A) (�
   refine ⟨η, hne, hηc, (AtomizedModel.atomLarger_iff M).mpr fun d hηd ↦ by_contra fun hφd ↦ ?_⟩
   exact hnot_pin ⟨(AtomizedModel.mem_termAtoms M).mpr ⟨d, mem_pinningTerm_iff.mpr hφd, hηd⟩, hne⟩
 
-/-- **Theorem 5** (Appendix B, `main.tex:6855-6863`): in a finite-constant
-atomized model `M`, an atom `φ` can be eliminated without altering `M.modelLe` if and only if
-`M.IsProperlyRedundant φ`. -/
+/-- **Theorem 5** (Appendix B, `main.tex:6855-6863`, `label: redundantAtom`): in a
+finite-constant atomized model `M`, an atom `φ` can be eliminated without altering `M.modelLe` if
+and only if `M.IsProperlyRedundant φ`. -/
 theorem redundantAtom_iff [Finite C] (M : AtomizedModel C A) (φ : A) :
     M.IsProperlyRedundant φ ↔
       ∀ a b : FreeSemilatSup C, (M.removeAtom φ).modelLe a b ↔ M.modelLe a b := by
@@ -1468,8 +1470,9 @@ theorem redundantAtom_iff [Finite C] (M : AtomizedModel C A) (φ : A) :
         AtomizedModel.removeAtom_termAtoms]; exact fun ψ hψ ↦ ⟨hle hψ.1, hψ.2⟩
   · exact fun heq c hφc ↦ properlyRedundant_of_pinning M φ c hφc (heq _ _).mp
 
-/-- Nonempty-term variant of Theorem 5 (`main.tex:6855-6863`): when at least one constant `d`
-omits `φ`, preserving `modelLe` on nonempty terms suffices for `M.IsProperlyRedundant φ`. -/
+/-- Nonempty-term variant of Theorem 5 (`main.tex:6855-6863`, `label: redundantAtom`): when at
+least one constant `d` omits `φ`, preserving `modelLe` on nonempty terms suffices for
+`M.IsProperlyRedundant φ`. -/
 theorem redundantAtom_nonempty_iff [Finite C] (M : AtomizedModel C A) (φ : A)
     (hd : ∃ d : C, φ ∉ M.constAtoms d) :
     M.IsProperlyRedundant φ ↔

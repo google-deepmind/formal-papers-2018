@@ -1,0 +1,13 @@
+✔ [8830/8854] Built Papers.arxiv_1809_00828.MultiLevelHpDefs (3.6s)
+✔ [8832/8854] Built Papers.arxiv_1809_00828.SchwarzOverlapBounds (4.2s)
+✔ [8834/8854] Built Papers.arxiv_1809_00828.ParallelGhostAssembly (4.0s)
+✔ [8836/8854] Built Papers.arxiv_1809_00828.MultiLevelHpBlocks (3.4s)
+✔ [8838/8854] Built Papers.arxiv_1809_00828.MultiLevelHpBasis (4.7s)
+✔ [8840/8854] Built Papers.arxiv_1809_00828.MultiLevelHpCartesianD (2.7s)
+✔ [8842/8854] Built Papers.arxiv_1809_00828.KrylovRangeAnalysis (13s)
+✔ [8844/8854] Built Papers.arxiv_1809_00828.CutCellConditioning (20s)
+✔ [8846/8854] Built Papers.arxiv_1809_00828.MultiLevelHpOverlay (7.1s)
+✔ [8848/8854] Built Papers.arxiv_1809_00828.FiniteCellSobolevBridge (18s)
+✔ [8850/8854] Built Papers.arxiv_1809_00828.CutCellGaussSeidel (2.9s)
+✔ [8852/8854] Built Papers.arxiv_1809_00828.MultiLevelHpHangingNode (3.0s)
+Build completed successfully (8854 jobs).

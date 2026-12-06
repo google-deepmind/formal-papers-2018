@@ -37,7 +37,7 @@ Dagnino's paper *Coaxioms: flexible coinductive definitions by inference systems
   `README.md` `## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -117,7 +117,7 @@ def firstSet (α : List (T ⊕ N)) : Set T :=
 
 /-- Unfolding lemma for `CFG.firstSet`. -/
 theorem firstSet_def (α : List (T ⊕ N)) :
-    G.firstSet α = {σ : T | ∃ β : List (T ⊕ N), G.Derives α (Sum.inl σ :: β)} := rfl
+    G.firstSet α = {σ : T | ∃ β : List (T ⊕ N), G.Derives α (Sum.inl σ :: β)} := by rfl
 
 /-- Membership in `CFG.firstSet`. -/
 @[simp, grind =] lemma mem_firstSet_iff {α : List (T ⊕ N)} {σ : T} :
@@ -288,7 +288,7 @@ theorem firstRules_def {T N : Type*} (G : CFG T N) : firstRules G =
          r = InferenceRule.axiom (([], (∅ : Set T))) ∨
          (∃ (A : N) (f : List (T ⊕ N) → Set T),
             r = ⟨(fun β ↦ (β, f β)) '' G.productions A,
-                 ([Sum.inr A], ⋃ β ∈ G.productions A, f β)⟩)} := rfl
+                 ([Sum.inr A], ⋃ β ∈ G.productions A, f β)⟩)} := by rfl
 
 /-- Characterization of rule membership in `firstRules`. -/
 @[simp, grind =] lemma mem_firstRules_iff {T N : Type*} {G : CFG T N}
@@ -310,7 +310,7 @@ def firstCoaxioms (T N : Type*) : Set (List (T ⊕ N) × Set T) := {p | ∃ A : 
 
 /-- Unfolding lemma for `firstCoaxioms`. -/
 theorem firstCoaxioms_def (T N : Type*) :
-    firstCoaxioms T N = {p | ∃ A : N, p = ([Sum.inr A], ∅)} := rfl
+    firstCoaxioms T N = {p | ∃ A : N, p = ([Sum.inr A], ∅)} := by rfl
 
 /-- Membership in `firstCoaxioms`. -/
 @[simp, grind =] lemma mem_firstCoaxioms_iff {T N : Type*} {α : List (T ⊕ N)} {F : Set T} :

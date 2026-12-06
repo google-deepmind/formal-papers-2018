@@ -27,6 +27,8 @@ slice/tensor closure lemmas used in the inductive characterizations.
 - `Papers.arxiv_1807_09139.elemA2`, `Papers.arxiv_1807_09139.setA2`
 - `Papers.arxiv_1807_09139.elemA3`, `Papers.arxiv_1807_09139.setA3`
 - `Papers.arxiv_1807_09139.elemA4`, `Papers.arxiv_1807_09139.setA4`
+- `Papers.arxiv_1807_09139.eigenvectors_of_product`,
+  `Papers.arxiv_1807_09139.product_of_functions`
 - `Papers.arxiv_1807_09139.funcClassF1`, `Papers.arxiv_1807_09139.funcClassF2`
 - `Papers.arxiv_1807_09139.constructions_of_eigenfunctions_one`
 - `Papers.arxiv_1807_09139.constructions_of_eigenfunctions_two`
@@ -39,9 +41,10 @@ slice/tensor closure lemmas used in the inductive characterizations.
   - `a_2(k, m)`, `A_2`: `elemA2`, `setA2`.
   - `A_3`: `elemA3`, `setA3`.
   - `a_4(m)`, `A_4`: `elemA4`, `setA4`.
-  - Lemma 1 (lines 157–160): `SimpleGraph.boxProdTensorFun_mem_eigenspace`.
-  - Corollary 1 (lines 163–166):
-    `SimpleGraph.uniformHammingTensorFun_mem_uniformHammingEigenspace`.
+  - Lemma 1 (lines 157–160): `eigenvectors_of_product`
+    (from `SimpleGraph.boxProdTensorFun_mem_eigenspace`).
+  - Corollary 1 (lines 163–166): `product_of_functions`
+    (from `SimpleGraph.uniformHammingTensorFun_mem_uniformHammingEigenspace`).
   - `F_1(n, q, i, j)`, `F_2(n, q, i, j)` (lines 171, 173): `funcClassF1`, `funcClassF2`.
   - Lemma 2 (lines 174–183): `constructions_of_eigenfunctions_one`,
     `constructions_of_eigenfunctions_two`, `constructions_of_eigenfunctions`.
@@ -51,10 +54,11 @@ slice/tensor closure lemmas used in the inductive characterizations.
 In `MSV2.tex` (lines 171 and 173), the definitions of $F_1(n, q, i, j)$ and $F_2(n, q, i, j)$
 describe $c$ simply as a constant without stating $c \ne 0$. Both `funcClassF1` and `funcClassF2`
 enforce `c ≠ 0` so that the zero function is excluded and the support formulas in Lemma 2 hold for
-$q \ge 2$. See `README.md` (`Formalization Notes`).
+$q \ge 2$ (witnessed by `Papers.arxiv_1807_09139.constructions_literal_c_zero_counterexample` in
+`Examples.lean`). See `README.md` (`Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -66,7 +70,7 @@ section Elementary
 
 /-- Elementary function `a₁(k, m)` on `Fin 2 → Fin q`: `1` when `x 0 = k ∧ x 1 ≠ m`, `-1` when
 `x 1 = m ∧ x 0 ≠ k`, and `0` otherwise. -/
-def elemA1 (q : ℕ) (k m : Fin q) : (Fin 2 → Fin q) → ℝ :=
+@[expose, nolint defsWithUnderscore] def elemA1 (q : ℕ) (k m : Fin q) : (Fin 2 → Fin q) → ℝ :=
   fun x ↦ if x 0 = k ∧ x 1 ≠ m then 1 else if x 1 = m ∧ x 0 ≠ k then -1 else 0
 
 /-- Definitional expansion of `elemA1`. -/
@@ -80,7 +84,7 @@ theorem elemA1_apply (q : ℕ) (k m : Fin q) (x : Fin 2 → Fin q) :
       if x 0 = k ∧ x 1 ≠ m then 1 else if x 1 = m ∧ x 0 ≠ k then -1 else 0 := rfl
 
 /-- The set `A₁` of elementary functions `elemA1 q k m` for `k, m : Fin q`. -/
-def setA1 (q : ℕ) : Set ((Fin 2 → Fin q) → ℝ) :=
+@[expose, nolint defsWithUnderscore] def setA1 (q : ℕ) : Set ((Fin 2 → Fin q) → ℝ) :=
   {f | ∃ k m : Fin q, f = elemA1 q k m}
 
 /-- Definitional expansion of `setA1`. -/
@@ -252,7 +256,7 @@ theorem ncard_support_elemA1 (q : ℕ) (k m : Fin q) :
   omega
 
 /-- Elementary function `a₂(k, m)` on `Fin 1 → Fin q`: `1` at `k`, `-1` at `m`, `0` elsewhere. -/
-def elemA2 (q : ℕ) (k m : Fin q) : (Fin 1 → Fin q) → ℝ :=
+@[expose, nolint defsWithUnderscore] def elemA2 (q : ℕ) (k m : Fin q) : (Fin 1 → Fin q) → ℝ :=
   fun x ↦ if x 0 = k then 1 else if x 0 = m then -1 else 0
 
 /-- Definitional expansion of `elemA2`. -/
@@ -264,7 +268,7 @@ theorem elemA2_apply (q : ℕ) (k m : Fin q) (x : Fin 1 → Fin q) :
     elemA2 q k m x = if x 0 = k then 1 else if x 0 = m then -1 else 0 := rfl
 
 /-- The set `A₂` of elementary functions `elemA2 q k m` with `k ≠ m`. -/
-def setA2 (q : ℕ) : Set ((Fin 1 → Fin q) → ℝ) :=
+@[expose, nolint defsWithUnderscore] def setA2 (q : ℕ) : Set ((Fin 1 → Fin q) → ℝ) :=
   {f | ∃ k m : Fin q, k ≠ m ∧ f = elemA2 q k m}
 
 /-- Definitional expansion of `setA2`. -/
@@ -338,7 +342,7 @@ theorem ncard_support_elemA2 (q : ℕ) {k m : Fin q} (hkm : k ≠ m) :
   rw [hsupp, Set.ncard_coe_finset, Finset.card_pair hne]
 
 /-- Constant-`1` function `a₃` on `Fin 1 → Fin q`. -/
-def elemA3 (q : ℕ) : (Fin 1 → Fin q) → ℝ := fun _ ↦ 1
+@[expose, nolint defsWithUnderscore] def elemA3 (q : ℕ) : (Fin 1 → Fin q) → ℝ := fun _ ↦ 1
 
 /-- Definitional expansion of `elemA3`. -/
 theorem elemA3_def (q : ℕ) : elemA3 q = fun _ ↦ 1 := rfl
@@ -347,7 +351,7 @@ theorem elemA3_def (q : ℕ) : elemA3 q = fun _ ↦ 1 := rfl
 theorem elemA3_apply (q : ℕ) (x : Fin 1 → Fin q) : elemA3 q x = 1 := rfl
 
 /-- The singleton set `A₃ = {elemA3 q}`. -/
-def setA3 (q : ℕ) : Set ((Fin 1 → Fin q) → ℝ) := {elemA3 q}
+@[expose, nolint defsWithUnderscore] def setA3 (q : ℕ) : Set ((Fin 1 → Fin q) → ℝ) := {elemA3 q}
 
 /-- Definitional expansion of `setA3`. -/
 theorem setA3_def (q : ℕ) : setA3 q = {elemA3 q} := rfl
@@ -379,7 +383,7 @@ theorem ncard_support_elemA3 (q : ℕ) :
     Fintype.card_fin, pow_one]
 
 /-- Elementary indicator function `a₄(m)` on `Fin 1 → Fin q`: `1` at `m`, `0` elsewhere. -/
-def elemA4 (q : ℕ) (m : Fin q) : (Fin 1 → Fin q) → ℝ :=
+@[expose, nolint defsWithUnderscore] def elemA4 (q : ℕ) (m : Fin q) : (Fin 1 → Fin q) → ℝ :=
   fun x ↦ if x 0 = m then 1 else 0
 
 /-- Definitional expansion of `elemA4`. -/
@@ -391,7 +395,7 @@ theorem elemA4_apply (q : ℕ) (m : Fin q) (x : Fin 1 → Fin q) :
     elemA4 q m x = if x 0 = m then 1 else 0 := rfl
 
 /-- The set `A₄` of elementary functions `elemA4 q m` for `m : Fin q`. -/
-def setA4 (q : ℕ) : Set ((Fin 1 → Fin q) → ℝ) :=
+@[expose, nolint defsWithUnderscore] def setA4 (q : ℕ) : Set ((Fin 1 → Fin q) → ℝ) :=
   {f | ∃ m : Fin q, f = elemA4 q m}
 
 /-- Definitional expansion of `setA4`. -/
@@ -434,6 +438,7 @@ end Elementary
 section Classes
 
 /-- Recast a function on `Fin m → Fin q` to `Fin n → Fin q` along an equality `m = n`. -/
+@[expose, nolint defsWithUnderscore]
 def recastFun {m n q : ℕ} (h : m = n) (f : (Fin m → Fin q) → ℝ) :
     (Fin n → Fin q) → ℝ :=
   fun x ↦ f (fun i ↦ x (i.cast h))
@@ -467,7 +472,7 @@ theorem recastFun_mem_uniformHammingEigenspaceSum {m n q : ℕ} (h : m = n)
   subst h; rfl
 
 /-- Iterated Hamming tensor product of `k` two-variable functions on `Fin 2 → Fin q`. -/
-def tensorProdTwo {q : ℕ} :
+@[expose, nolint defsWithUnderscore] def tensorProdTwo {q : ℕ} :
     (k : ℕ) → (Fin k → (Fin 2 → Fin q) → ℝ) → (Fin (2 * k) → Fin q) → ℝ
   | 0, _ => fun _ ↦ 1
   | k + 1, g =>
@@ -475,7 +480,7 @@ def tensorProdTwo {q : ℕ} :
       (g (Fin.last k))
 
 /-- Iterated Hamming tensor product of `k` one-variable functions on `Fin 1 → Fin q`. -/
-def tensorProdOne {q : ℕ} :
+@[expose, nolint defsWithUnderscore] def tensorProdOne {q : ℕ} :
     (k : ℕ) → (Fin k → (Fin 1 → Fin q) → ℝ) → (Fin k → Fin q) → ℝ
   | 0, _ => fun _ ↦ 1
   | k + 1, h =>
@@ -654,10 +659,29 @@ private lemma ncard_support_tensorProdOne_of_setA4 {q : ℕ} (k : ℕ)
     obtain ⟨m, hm⟩ := (mem_setA4_iff q _).mp (hv (Fin.last k))
     rw [hm, ncard_support_elemA4, mul_one]
 
+/-- **Lemma 1** (`MSV2.tex:157-160`): if `f₁` and `f₂` are `λ`- and `μ`-eigenfunctions of finite
+graphs `G₁` and `G₂`, then `f₁ · f₂` is a `(λ + μ)`-eigenfunction of `G₁ □ G₂`. -/
+theorem eigenvectors_of_product {V W : Type*} [Fintype V] [DecidableEq V]
+    [Fintype W] [DecidableEq W] {G₁ : SimpleGraph V} {G₂ : SimpleGraph W}
+    [DecidableRel G₁.Adj] [DecidableRel G₂.Adj] {μ₁ μ₂ : ℝ} {f₁ : V → ℝ} {f₂ : W → ℝ}
+    (hf₁ : f₁ ∈ G₁.eigenspace μ₁) (hf₂ : f₂ ∈ G₂.eigenspace μ₂) :
+    SimpleGraph.boxProdTensorFun f₁ f₂ ∈ (G₁ □ G₂).eigenspace (μ₁ + μ₂) :=
+  SimpleGraph.boxProdTensorFun_mem_eigenspace hf₁ hf₂
+
+/-- **Corollary 1** (`MSV2.tex:163-166`): if `f₁ ∈ U_i(m, q)` and `f₂ ∈ U_j(n, q)`, then
+`f₁ · f₂ ∈ U_{i + j}(m + n, q)`. -/
+theorem product_of_functions {m n q : ℕ} {i j : ℤ}
+    {f₁ : (Fin m → Fin q) → ℝ} {f₂ : (Fin n → Fin q) → ℝ}
+    (hf₁ : f₁ ∈ SimpleGraph.uniformHammingEigenspace m q i)
+    (hf₂ : f₂ ∈ SimpleGraph.uniformHammingEigenspace n q j) :
+    SimpleGraph.uniformHammingTensorFun f₁ f₂ ∈
+      SimpleGraph.uniformHammingEigenspace (m + n) q (i + j) :=
+  SimpleGraph.uniformHammingTensorFun_mem_uniformHammingEigenspace hf₁ hf₂
+
 /-- The class `F₁(n, q, i, j)` for `n ≥ i + j` (with `i ≤ j`): nonzero scalar multiples of
 tensor products of `i` factors from `setA1 q`, `n - i - j` factors from `setA3 q`, and `j - i`
 factors from `setA4 q`. -/
-def funcClassF1 (n q i j : ℕ) : Set ((Fin n → Fin q) → ℝ) :=
+@[expose, nolint defsWithUnderscore] def funcClassF1 (n q i j : ℕ) : Set ((Fin n → Fin q) → ℝ) :=
   {f | ∃ (hij : i ≤ j) (hn : i + j ≤ n) (c : ℝ)
       (g : Fin i → (Fin 2 → Fin q) → ℝ)
       (h : Fin (n - i - j) → (Fin 1 → Fin q) → ℝ)
@@ -685,7 +709,7 @@ theorem funcClassF1_def (n q i j : ℕ) :
 /-- The class `F₂(n, q, i, j)` for `i + j > n` (with `i ≤ j ≤ n`): nonzero scalar multiples of
 tensor products of `n - j` factors from `setA1 q`, `i + j - n` factors from `setA2 q`, and
 `j - i` factors from `setA4 q`. -/
-def funcClassF2 (n q i j : ℕ) : Set ((Fin n → Fin q) → ℝ) :=
+@[expose, nolint defsWithUnderscore] def funcClassF2 (n q i j : ℕ) : Set ((Fin n → Fin q) → ℝ) :=
   {f | ∃ (hij : i ≤ j) (hjn : j ≤ n) (hn : n < i + j) (c : ℝ)
       (g : Fin (n - j) → (Fin 2 → Fin q) → ℝ)
       (h : Fin (i + j - n) → (Fin 1 → Fin q) → ℝ)
@@ -717,7 +741,7 @@ private lemma ncard_support_smul_ne_zero {V : Type*} (c : ℝ) (hc : c ≠ 0) (f
     ext x; simp [Function.mem_support, hc]
   rw [hsupp]
 
-/-- **Lemma 2 (part 1)**: if `i + j ≤ n` and `f ∈ F₁(n, q, i, j)`, then
+/-- **Lemma 2 (part 1)** (`MSV2.tex:174-183`): if `i + j ≤ n` and `f ∈ F₁(n, q, i, j)`, then
 `f ∈ U_{[i, j]}(n, q)` and `|f| = 2^i (q - 1)^i q^{n - i - j}`. -/
 theorem constructions_of_eigenfunctions_one {n q i j : ℕ} (hn : i + j ≤ n)
     {f : (Fin n → Fin q) → ℝ} (hf : f ∈ funcClassF1 n q i j) :
@@ -756,7 +780,7 @@ theorem constructions_of_eigenfunctions_one {n q i j : ℕ} (hn : i + j ≤ n)
     ncard_support_tensorProdTwo i g hg, ncard_support_tensorProdOne_of_setA3 _ h hh,
     ncard_support_tensorProdOne_of_setA4 _ v hv, mul_one, mul_pow]
 
-/-- **Lemma 2 (part 2)**: if `i + j > n` and `f ∈ F₂(n, q, i, j)`, then
+/-- **Lemma 2 (part 2)** (`MSV2.tex:174-183`): if `i + j > n` and `f ∈ F₂(n, q, i, j)`, then
 `f ∈ U_{[i, j]}(n, q)` and `|f| = 2^i (q - 1)^{n - j}`. -/
 theorem constructions_of_eigenfunctions_two {n q i j : ℕ} (hn : n < i + j)
     {f : (Fin n → Fin q) → ℝ} (hf : f ∈ funcClassF2 n q i j) :
@@ -807,7 +831,7 @@ theorem constructions_of_eigenfunctions_two {n q i j : ℕ} (hn : n < i + j)
     _ = 2 ^ ((n - j) + (i + j - n)) * (q - 1) ^ (n - j) := by rw [← pow_add]
     _ = 2 ^ i * (q - 1) ^ (n - j) := by rw [hexp]
 
-/-- Combined statement of **Lemma 2** (parts 1 and 2). -/
+/-- **Lemma 2** (`MSV2.tex:174-183`): combined statement of parts 1 and 2. -/
 theorem constructions_of_eigenfunctions (n q i j : ℕ) :
     (i + j ≤ n → ∀ f ∈ funcClassF1 n q i j,
       f ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j ∧

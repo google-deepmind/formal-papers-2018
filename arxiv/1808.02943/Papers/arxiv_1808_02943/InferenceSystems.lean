@@ -81,7 +81,7 @@ systems* (`arXiv:1808.02943v4`, DOI `10.23638/LMCS-15(1:26)2019`), under standar
     `genCorules_eq_iInf_iterate`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -97,16 +97,16 @@ structure InferenceRule (U : Type*) where
   conclusion : U
 
 /-- An axiom rule with conclusion `c` and empty set of premises. -/
-def InferenceRule.axiom {U : Type*} (c : U) : InferenceRule U :=
+@[expose] def InferenceRule.axiom {U : Type*} (c : U) : InferenceRule U :=
   ⟨∅, c⟩
 
 @[simp, grind =]
 lemma InferenceRule.premises_axiom {U : Type*} (c : U) :
-    (InferenceRule.axiom c).premises = ∅ := rfl
+    (InferenceRule.axiom c).premises = ∅ := by rfl
 
 @[simp, grind =]
 lemma InferenceRule.conclusion_axiom {U : Type*} (c : U) :
-    (InferenceRule.axiom c).conclusion = c := rfl
+    (InferenceRule.axiom c).conclusion = c := by rfl
 
 @[simp, grind =]
 lemma InferenceRule.axiom_inj {U : Type*} {c₁ c₂ : U} :
@@ -127,12 +127,12 @@ variable {U : Type*}
 
 /-- The one-step inference operator `F_I : Set U → Set U` associated with an inference system `I`:
 `c ∈ op I S` iff there exists a rule `r ∈ I` with `r.premises ⊆ S` and `r.conclusion = c`. -/
-def op (I : InferenceSystem U) (S : Set U) : Set U :=
+@[expose] def op (I : InferenceSystem U) (S : Set U) : Set U :=
   {c : U | ∃ r ∈ I, r.premises ⊆ S ∧ r.conclusion = c}
 
 /-- Definitional characterization of `InferenceSystem.op`. -/
 theorem op_def (I : InferenceSystem U) (S : Set U) :
-    op I S = {c : U | ∃ r ∈ I, r.premises ⊆ S ∧ r.conclusion = c} := rfl
+    op I S = {c : U | ∃ r ∈ I, r.premises ⊆ S ∧ r.conclusion = c} := by rfl
 
 @[simp, grind =]
 lemma mem_op {I : InferenceSystem U} {S : Set U} {c : U} :
@@ -211,7 +211,7 @@ namespace InferenceSystem
 variable {U : Type*}
 
 /-- A set of judgements `S` is *closed* under an inference system `I` if `op I S ⊆ S`. -/
-def IsClosed (I : InferenceSystem U) (S : Set U) : Prop :=
+@[expose] def IsClosed (I : InferenceSystem U) (S : Set U) : Prop :=
   op I S ⊆ S
 
 /-- Definitional characterization of `InferenceSystem.IsClosed`. -/
@@ -235,7 +235,7 @@ theorem isClosed_iff_mem_preFixedPoints (I : InferenceSystem U) (S : Set U) :
 
 /-- The family of `I`-closed sets equals `preFixedPoints (op I)`. -/
 theorem setOf_isClosed_eq_preFixedPoints (I : InferenceSystem U) :
-    {S : Set U | IsClosed I S} = preFixedPoints (op I) := rfl
+    {S : Set U | IsClosed I S} = preFixedPoints (op I) := by rfl
 
 /-- The family of `I`-closed sets forms a closure collection in `Set U`. -/
 theorem isClosureCollection_isClosed (I : InferenceSystem U) :
@@ -244,7 +244,7 @@ theorem isClosureCollection_isClosed (I : InferenceSystem U) :
 
 /-- A set of judgements `S` is *consistent* with respect to an inference system `I` if
 `S ⊆ op I S`. -/
-def IsConsistent (I : InferenceSystem U) (S : Set U) : Prop :=
+@[expose] def IsConsistent (I : InferenceSystem U) (S : Set U) : Prop :=
   S ⊆ op I S
 
 /-- Definitional characterization of `InferenceSystem.IsConsistent`. -/
@@ -265,7 +265,7 @@ theorem isConsistent_iff_mem_postFixedPoints (I : InferenceSystem U) (S : Set U)
 
 /-- The family of `I`-consistent sets equals `postFixedPoints (op I)`. -/
 theorem setOf_isConsistent_eq_postFixedPoints (I : InferenceSystem U) :
-    {S : Set U | IsConsistent I S} = postFixedPoints (op I) := rfl
+    {S : Set U | IsConsistent I S} = postFixedPoints (op I) := by rfl
 
 /-- The family of `I`-consistent sets forms a kernel collection in `Set U`. -/
 theorem isKernelCollection_isConsistent (I : InferenceSystem U) :
@@ -274,19 +274,19 @@ theorem isKernelCollection_isConsistent (I : InferenceSystem U) :
 
 /-- The *inductive interpretation* of an inference system `I`, defined as the least fixed point
 `lfp (op I)`. -/
-def ind (I : InferenceSystem U) : Set U :=
+noncomputable def ind (I : InferenceSystem U) : Set U :=
   lfp (op I)
 
 /-- The *coinductive interpretation* of an inference system `I`, defined as the greatest fixed
 point `gfp (op I)`. -/
-def coind (I : InferenceSystem U) : Set U :=
+noncomputable def coind (I : InferenceSystem U) : Set U :=
   gfp (op I)
 
 /-- Definitional formula for `InferenceSystem.ind`. -/
-theorem ind_def (I : InferenceSystem U) : ind I = lfp (op I) := rfl
+theorem ind_def (I : InferenceSystem U) : ind I = lfp (op I) := by rfl
 
 /-- Definitional formula for `InferenceSystem.coind`. -/
-theorem coind_def (I : InferenceSystem U) : coind I = gfp (op I) := rfl
+theorem coind_def (I : InferenceSystem U) : coind I = gfp (op I) := by rfl
 
 /-- `ind I` is the intersection of all `I`-closed sets. -/
 theorem ind_eq_sInter_closed (I : InferenceSystem U) :
@@ -470,12 +470,12 @@ variable {U : Type*}
 
 /-- Enrich an inference system `I` with a set of coaxioms `γ` viewed as axioms:
 `extendWith I γ = I ∪ InferenceRule.axiom '' γ`. -/
-def extendWith (I : InferenceSystem U) (γ : Set U) : InferenceSystem U :=
+@[expose] def extendWith (I : InferenceSystem U) (γ : Set U) : InferenceSystem U :=
   I ∪ InferenceRule.axiom '' γ
 
 /-- Definitional formula for `InferenceSystem.extendWith`. -/
 theorem extendWith_def (I : InferenceSystem U) (γ : Set U) :
-    extendWith I γ = I ∪ InferenceRule.axiom '' γ := rfl
+    extendWith I γ = I ∪ InferenceRule.axiom '' γ := by rfl
 
 @[simp, grind =]
 lemma mem_extendWith {I : InferenceSystem U} {γ : Set U} {r : InferenceRule U} :
@@ -503,12 +503,12 @@ theorem extendWith_mono {I₁ I₂ : InferenceSystem U} {γ₁ γ₂ : Set U}
 
 /-- Restrict an inference system `I` to rules whose conclusion belongs to `S`:
 `restrictTo I S = {r ∈ I | r.conclusion ∈ S}`. -/
-def restrictTo (I : InferenceSystem U) (S : Set U) : InferenceSystem U :=
+@[expose] def restrictTo (I : InferenceSystem U) (S : Set U) : InferenceSystem U :=
   {r ∈ I | r.conclusion ∈ S}
 
 /-- Definitional formula for `InferenceSystem.restrictTo`. -/
 theorem restrictTo_def (I : InferenceSystem U) (S : Set U) :
-    restrictTo I S = {r ∈ I | r.conclusion ∈ S} := rfl
+    restrictTo I S = {r ∈ I | r.conclusion ∈ S} := by rfl
 
 @[simp, grind =]
 lemma mem_restrictTo {I : InferenceSystem U} {S : Set U} {r : InferenceRule U} :
@@ -538,14 +538,15 @@ theorem restrictTo_mono {I₁ I₂ : InferenceSystem U} {S₁ S₂ : Set U}
 
 /-- The interpretation of an inference system `I` generated by a set of coaxioms `γ`:
 `gen I γ = coind (restrictTo I (ind (extendWith I γ)))`. -/
-def gen (I : InferenceSystem U) (γ : Set U) : Set U :=
+noncomputable def gen (I : InferenceSystem U) (γ : Set U) : Set U :=
   coind (restrictTo I (ind (extendWith I γ)))
 
 /-- Definitional formula for `InferenceSystem.gen`. -/
 theorem gen_def (I : InferenceSystem U) (γ : Set U) :
-    gen I γ = coind (restrictTo I (ind (extendWith I γ))) := rfl
+    gen I γ = coind (restrictTo I (ind (extendWith I γ))) := by rfl
 
-/-- The one-step operator of `extendWith I γ` agrees with `extendOp (op I) γ`. -/
+/-- **Theorem 3.14 (1)** (`fixed-point.tex:357-365`): the one-step operator of
+`extendWith I γ` agrees with `extendOp (op I) γ`. -/
 theorem op_extendWith (I : InferenceSystem U) (γ : Set U) :
     op (extendWith I γ) = extendOp (op I) γ := by
   ext S c
@@ -556,7 +557,8 @@ theorem op_extendWith_apply (I : InferenceSystem U) (γ S : Set U) :
     op (extendWith I γ) S = op I S ∪ γ := by
   rw [op_extendWith, extendOp_apply]
 
-/-- The one-step operator of `restrictTo I β` agrees with `restrictOp (op I) β`. -/
+/-- **Theorem 3.14 (2)** (`fixed-point.tex:357-365`): the one-step operator of
+`restrictTo I β` agrees with `restrictOp (op I) β`. -/
 theorem op_restrictTo (I : InferenceSystem U) (β : Set U) :
     op (restrictTo I β) = restrictOp (op I) β := by
   ext S c
@@ -569,17 +571,20 @@ theorem op_restrictTo_apply (I : InferenceSystem U) (β S : Set U) :
     op (restrictTo I β) S = op I S ∩ β := by
   rw [op_restrictTo, restrictOp_apply]
 
-/-- `Order.closureFixedPoint (op I) γ` equals `ind (extendWith I γ)`. -/
+/-- **Theorem 3.14 (3)** (`fixed-point.tex:357-365`): `Order.closureFixedPoint (op I) γ` equals
+`ind (extendWith I γ)`. -/
 theorem closureFixedPoint_op_eq_ind_extendWith (I : InferenceSystem U) (γ : Set U) :
     Order.closureFixedPoint (op I) γ = ind (extendWith I γ) := by
   rw [closureFixedPoint_eq_lfp_extendOp, ← op_extendWith, ind_def]
 
-/-- `Order.interiorFixedPoint (op I) β` equals `coind (restrictTo I β)`. -/
+/-- **Theorem 3.14 (4)** (`fixed-point.tex:357-365`): `Order.interiorFixedPoint (op I) β` equals
+`coind (restrictTo I β)`. -/
 theorem interiorFixedPoint_op_eq_coind_restrictTo (I : InferenceSystem U) (β : Set U) :
     Order.interiorFixedPoint (op I) β = coind (restrictTo I β) := by
   rw [interiorFixedPoint_eq_gfp_restrictOp, ← op_restrictTo, coind_def]
 
-/-- The interpretation `gen I γ` equals the bounded fixed point `boundedFixedPoint (op I) γ`. -/
+/-- **Theorem 3.14** (`fixed-point.tex:357-365, 392-399`): the interpretation `gen I γ` equals
+the bounded fixed point `boundedFixedPoint (op I) γ`. -/
 theorem gen_eq_boundedFixedPoint (I : InferenceSystem U) (γ : Set U) :
     gen I γ = boundedFixedPoint (op I) γ := by
   rw [gen_def, ← interiorFixedPoint_op_eq_coind_restrictTo,
@@ -740,14 +745,14 @@ namespace InferenceSystem
 
 variable {U : Type*}
 
-/-- The interpretation of an inference system `I` generated by a set of corules `J`:
-`genCorules I J = coind (restrictTo I (ind (I ∪ J)))`. -/
-def genCorules (I J : InferenceSystem U) : Set U :=
+/-- **Definition 7.1** (`corules.tex:13-16, 18-26`): the interpretation of an inference system
+with corules `(I, J)`, defined by `genCorules I J = coind (restrictTo I (ind (I ∪ J)))`. -/
+noncomputable def genCorules (I J : InferenceSystem U) : Set U :=
   coind (restrictTo I (ind (I ∪ J)))
 
 /-- Definitional formula for `InferenceSystem.genCorules`. -/
 theorem genCorules_def (I J : InferenceSystem U) :
-    genCorules I J = coind (restrictTo I (ind (I ∪ J))) := rfl
+    genCorules I J = coind (restrictTo I (ind (I ∪ J))) := by rfl
 
 /-- `genCorules I J` agrees with `boundedFixedPointFun (op I) (op J)`. -/
 theorem genCorules_eq_boundedFixedPointFun (I J : InferenceSystem U) :

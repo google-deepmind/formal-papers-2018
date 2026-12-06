@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1809.00828"
+  description: "Lean 4 formalization of \"Robust and parallel scalable iterative solutions for large-scale finite cell analyses\" (arXiv:1809.00828)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Robust and parallel scalable iterative solutions for large-scale finite cell analyses"
+    authors:
+      - "John N. Jomo"
+      - "Frits de Prenter"
+      - "Mohamed Elhaddad"
+      - "Davide D'Angella"
+      - "Clemens V. Verhoosel"
+      - "Stefan Kollmannsberger"
+      - "Jan S. Kirschke"
+      - "Vera Nübel"
+      - "Harald van Brummelen"
+      - "Ernst Rank"
+    id: "https://arxiv.org/abs/1809.00828"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1809.00828"
+    source_category: "arxiv"
+    arxiv: "1809.00828"
+    arxiv_version: "v1"
+    doi: "10.1016/j.finel.2019.01.009"
+    venue: "arXiv math.NA (2018)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

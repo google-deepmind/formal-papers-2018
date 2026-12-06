@@ -144,50 +144,40 @@ def rowEmptiesExcept {M : ℕ} (x y : Fin M) : FreeSemilatSup (QueensConst M) :=
   FreeSemilatSup.ofFinset ((Finset.univ.erase y).image fun j ↦ QueensConst.empty (x, j))
 
 lemma allQueens_def (M : ℕ) :
-    allQueens M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.queen) := by
-  unfold allQueens; rfl
+    allQueens M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.queen) := by rfl
 
 lemma allEmpties_def (M : ℕ) :
-    allEmpties M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.empty) := by
-  unfold allEmpties; rfl
+    allEmpties M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.empty) := by rfl
 
 lemma allRows_def (M : ℕ) :
-    allRows M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.row) := by
-  unfold allRows; rfl
+    allRows M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.row) := by rfl
 
 lemma allCols_def (M : ℕ) :
-    allCols M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.col) := by
-  unfold allCols; rfl
+    allCols M = FreeSemilatSup.ofFinset (Finset.univ.image QueensConst.col) := by rfl
 
 lemma allQueensExcept_def {M : ℕ} (p : Fin M × Fin M) :
     allQueensExcept p =
-      FreeSemilatSup.ofFinset ((Finset.univ.erase p).image QueensConst.queen) := by
-  unfold allQueensExcept; rfl
+      FreeSemilatSup.ofFinset ((Finset.univ.erase p).image QueensConst.queen) := by rfl
 
 lemma allEmptiesExcept_def {M : ℕ} (p : Fin M × Fin M) :
     allEmptiesExcept p =
-      FreeSemilatSup.ofFinset ((Finset.univ.erase p).image QueensConst.empty) := by
-  unfold allEmptiesExcept; rfl
+      FreeSemilatSup.ofFinset ((Finset.univ.erase p).image QueensConst.empty) := by rfl
 
 lemma allQueensExceptRow_def {M : ℕ} (x : Fin M) :
     allQueensExceptRow x = FreeSemilatSup.ofFinset
-      ((Finset.univ.filter fun p : Fin M × Fin M ↦ p.1 ≠ x).image QueensConst.queen) := by
-  unfold allQueensExceptRow; rfl
+      ((Finset.univ.filter fun p : Fin M × Fin M ↦ p.1 ≠ x).image QueensConst.queen) := by rfl
 
 lemma allQueensExceptCol_def {M : ℕ} (y : Fin M) :
     allQueensExceptCol y = FreeSemilatSup.ofFinset
-      ((Finset.univ.filter fun p : Fin M × Fin M ↦ p.2 ≠ y).image QueensConst.queen) := by
-  unfold allQueensExceptCol; rfl
+      ((Finset.univ.filter fun p : Fin M × Fin M ↦ p.2 ≠ y).image QueensConst.queen) := by rfl
 
 lemma colEmptiesExcept_def {M : ℕ} (x y : Fin M) :
-    colEmptiesExcept x y =
-      FreeSemilatSup.ofFinset ((Finset.univ.erase x).image fun i ↦ QueensConst.empty (i, y)) := by
-  unfold colEmptiesExcept; rfl
+    colEmptiesExcept x y = FreeSemilatSup.ofFinset
+      ((Finset.univ.erase x).image fun i ↦ QueensConst.empty (i, y)) := by rfl
 
 lemma rowEmptiesExcept_def {M : ℕ} (x y : Fin M) :
-    rowEmptiesExcept x y =
-      FreeSemilatSup.ofFinset ((Finset.univ.erase y).image fun j ↦ QueensConst.empty (x, j)) := by
-  unfold rowEmptiesExcept; rfl
+    rowEmptiesExcept x y = FreeSemilatSup.ofFinset
+      ((Finset.univ.erase y).image fun j ↦ QueensConst.empty (x, j)) := by rfl
 
 @[simp, grind =] lemma mem_allQueens {M : ℕ} {c : QueensConst M} :
     c ∈ allQueens M ↔ ∃ p, c = .queen p := by
@@ -942,10 +932,10 @@ theorem bayesTestError_risk_one_threshold {Q : ℕ} {P_Q ε : ℝ}
 
 private lemma log_choose_pow_le (b p Z : ℕ) (hb : 1 ≤ b) :
     Real.log (((b ^ p).choose Z : ℕ) : ℝ) ≤ (Z : ℝ) * (p : ℝ) * Real.log b := by
-  by_cases h0 : (b ^ p).choose Z = 0
-  · rw [h0, Nat.cast_zero, Real.log_zero]
+  rcases Nat.eq_zero_or_pos ((b ^ p).choose Z) with h0 | hpos_nat
+  · simp only [h0, Nat.cast_zero, Real.log_eq_zero.mpr (Or.inl rfl)]
     positivity [Real.log_nonneg (by exact_mod_cast hb : (1 : ℝ) ≤ b)]
-  · have hpos : (0 : ℝ) < ((b ^ p).choose Z : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero h0)
+  · have hpos : (0 : ℝ) < ((b ^ p).choose Z : ℝ) := Nat.cast_pos.mpr hpos_nat
     have hle : (((b ^ p).choose Z : ℕ) : ℝ) ≤ (((b ^ p) ^ Z : ℕ) : ℝ) :=
       Nat.cast_le.mpr (Nat.choose_le_pow (b ^ p) Z)
     calc Real.log (((b ^ p).choose Z : ℕ) : ℝ)
@@ -1210,11 +1200,11 @@ noncomputable def atomMisses {C : Type u} {A : Type v}
     (M : AtomizedModel C A) (recovered : Finset A) (img : FreeSemilatSup C) : ℕ :=
   (@Finset.filter A (fun φ ↦ φ ∉ M.termAtoms img) (Classical.decPred _) recovered).card
 
-/-- Misses-cutoff classifier declaring `img` positive when strictly fewer than `k` recovered
-atoms are missing (`main.tex` Section 4.1, Figure 13). -/
+/-- Misses-cutoff classifier declaring `img` positive when at most `k` recovered atoms are
+missing (`main.tex:6459`, Section 4.1, Figure 13). -/
 def missesCutoff {C : Type u} {A : Type v}
     (M : AtomizedModel C A) (recovered : Finset A) (k : ℕ) (img : FreeSemilatSup C) : Prop :=
-  atomMisses M recovered img < k
+  atomMisses M recovered img ≤ k
 
 lemma atomMisses_def {C : Type u} {A : Type v}
     (M : AtomizedModel C A) (recovered : Finset A) (img : FreeSemilatSup C) :
@@ -1224,20 +1214,16 @@ lemma atomMisses_def {C : Type u} {A : Type v}
 
 lemma missesCutoff_def {C : Type u} {A : Type v}
     (M : AtomizedModel C A) (recovered : Finset A) (k : ℕ) (img : FreeSemilatSup C) :
-    missesCutoff M recovered k img = (atomMisses M recovered img < k) := by
-  unfold missesCutoff; rfl
+    missesCutoff M recovered k img = (atomMisses M recovered img ≤ k) := by rfl
 
 @[simp, grind =] lemma missesCutoff_iff {C : Type u} {A : Type v}
     (M : AtomizedModel C A) (recovered : Finset A) (k : ℕ) (img : FreeSemilatSup C) :
-    missesCutoff M recovered k img ↔ atomMisses M recovered img < k :=
-  Iff.rfl
+    missesCutoff M recovered k img ↔ atomMisses M recovered img ≤ k := Iff.rfl
 
 private lemma termAtoms_mono_of_le {C : Type u} {A : Type v} (M : AtomizedModel C A)
     {t₁ t₂ : FreeSemilatSup C} (h : t₁ ≤ t₂) : M.termAtoms t₁ ⊆ M.termAtoms t₂ := by
-  intro φ hφ
-  rw [AtomizedModel.mem_termAtoms] at hφ ⊢
-  rcases hφ with ⟨c, hc, hφc⟩
-  exact ⟨c, h hc, hφc⟩
+  intro φ hφ; rw [AtomizedModel.mem_termAtoms] at hφ ⊢
+  rcases hφ with ⟨c, hc, hφc⟩; exact ⟨c, h hc, hφc⟩
 
 private lemma card_cFilter_le {α : Type*} (s : Finset α) (p q : α → Prop)
     (h : ∀ x ∈ s, p x → q x) :
@@ -1251,8 +1237,7 @@ private lemma sum_card_cFilter_comm {α β : Type*} (s : Finset α) (t : Finset 
     (r : α → β → Prop) :
     ∑ a ∈ s, (@Finset.filter β (fun b ↦ r a b) (Classical.decPred _) t).card =
       ∑ b ∈ t, (@Finset.filter α (fun a ↦ r a b) (Classical.decPred _) s).card := by
-  simp only [@Finset.card_filter _ _ (Classical.decPred _)]
-  exact Finset.sum_comm
+  simp only [@Finset.card_filter _ _ (Classical.decPred _)]; exact Finset.sum_comm
 
 /-- `multiAtomizationVotes` is monotone in `img` and bounded by `Fintype.card ι`. -/
 theorem multiAtomizationVotes_mono_img {C : Type u} {A : Type v} {ι : Type w} [Fintype ι]
@@ -1274,31 +1259,62 @@ theorem atomMisses_anti_img {C : Type u} {A : Type v}
   rw [atomMisses_def, atomMisses_def]
   exact card_cFilter_le recovered _ _ fun φ _ hφ hmem ↦ hφ (termAtoms_mono_of_le M h hmem)
 
-/-- When `recovered` equals `M.termAtoms target`, `missesCutoff M recovered 1` reduces to
+/-- When `recovered` equals `M.termAtoms target`, `missesCutoff M recovered 0` reduces to
 single-atomization inclusion `M.modelLe target img`. -/
+theorem missesCutoff_zero_iff_modelLe {C : Type u} {A : Type v}
+    (M : AtomizedModel C A) {recovered : Finset A} {target img : FreeSemilatSup C}
+    (hrec : (recovered : Set A) = M.termAtoms target) :
+    missesCutoff M recovered 0 img ↔ M.modelLe target img := by
+  rw [missesCutoff_iff, Nat.le_zero, atomMisses_def, Finset.card_eq_zero,
+    @Finset.filter_eq_empty_iff _ _ (Classical.decPred _), AtomizedModel.modelLe_iff]
+  exact ⟨fun h φ hφ ↦ by_contra fun hn ↦ h (by rw [← Finset.mem_coe, hrec]; exact hφ) hn,
+    fun h φ hφ hn ↦ hn (h (by rw [← hrec]; exact hφ))⟩
+
+/-- When `recovered` equals `M.termAtoms target`, `missesCutoff M recovered 1 img` holds if and
+only if either `M.modelLe target img` or `img` misses a single atom `φ ∈ M.termAtoms target`
+(`M.termAtoms target \ {φ} ⊆ M.termAtoms img`). Under the inclusive cutoff `atomMisses ≤ k`,
+the zero-miss equivalence with `M.modelLe target img` is `missesCutoff_zero_iff_modelLe`. -/
 theorem missesCutoff_one_iff_modelLe {C : Type u} {A : Type v}
     (M : AtomizedModel C A) {recovered : Finset A} {target img : FreeSemilatSup C}
     (hrec : (recovered : Set A) = M.termAtoms target) :
-    missesCutoff M recovered 1 img ↔ M.modelLe target img := by
-  rw [missesCutoff_iff, Nat.lt_one_iff, atomMisses_def, Finset.card_eq_zero,
-    @Finset.filter_eq_empty_iff _ _ (Classical.decPred _), AtomizedModel.modelLe_iff]
+    missesCutoff M recovered 1 img ↔
+      M.modelLe target img ∨
+        ∃ φ ∈ M.termAtoms target, M.termAtoms target \ {φ} ⊆ M.termAtoms img := by
+  let filt := @Finset.filter A (fun ψ ↦ ψ ∉ M.termAtoms img) (Classical.decPred _) recovered
+  have hmem_filt (ψ : A) : ψ ∈ filt ↔ ψ ∈ recovered ∧ ψ ∉ M.termAtoms img :=
+    @Finset.mem_filter A (fun χ ↦ χ ∉ M.termAtoms img) (Classical.decPred _) recovered ψ
+  rw [missesCutoff_iff, atomMisses_def]; change filt.card ≤ 1 ↔ _
   constructor
-  · intro h φ hφ
-    have hmem : φ ∈ recovered := by rw [← Finset.mem_coe, hrec]; exact hφ
-    by_contra hnot; exact h hmem hnot
-  · intro h φ hφ hnot
-    exact hnot (h (by rw [← hrec]; exact hφ))
+  · intro hle
+    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle with h0 | h1
+    · left; rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem] at h0
+      rw [AtomizedModel.modelLe_iff]
+      exact fun φ hφ ↦ by_contra fun hnot ↦
+        h0 φ ((hmem_filt φ).mpr ⟨by rw [← Finset.mem_coe, hrec]; exact hφ, hnot⟩)
+    · right; rcases Finset.card_eq_one.mp h1 with ⟨φ, hEq⟩
+      have hφ_rec := ((hmem_filt φ).mp (hEq ▸ Finset.mem_singleton_self φ)).1
+      refine ⟨φ, by rw [← hrec]; exact hφ_rec, fun ψ ⟨hψt, hψne⟩ ↦ by_contra fun hnot ↦ hψne ?_⟩
+      have hψf : ψ ∈ filt := (hmem_filt ψ).mpr ⟨by rw [← Finset.mem_coe, hrec]; exact hψt, hnot⟩
+      exact Finset.mem_singleton.mp (hEq ▸ hψf)
+  · rintro (hle | ⟨φ, -, hsub⟩)
+    · have h0 : filt = ∅ := Finset.eq_empty_iff_forall_notMem.mpr fun ψ hψ ↦
+        ((hmem_filt ψ).mp hψ).2
+          ((AtomizedModel.modelLe_iff M).mp hle (hrec ▸ ((hmem_filt ψ).mp hψ).1))
+      rw [h0, Finset.card_empty]; exact Nat.zero_le 1
+    · have hsub_fin : filt ⊆ {φ} := fun ψ hψ ↦ Finset.mem_singleton.mpr <| by_contra fun hne ↦
+        ((hmem_filt ψ).mp hψ).2 (hsub ⟨hrec ▸ ((hmem_filt ψ).mp hψ).1, hne⟩)
+      exact (Finset.card_le_card hsub_fin).trans_eq (Finset.card_singleton φ)
 
 /-- **Misses-cutoff zero-error separation theorem** (`main.tex` Section 4.1). -/
 theorem missesCutoff_zero_error_separation {C : Type u} {A : Type v}
     (M : AtomizedModel C A) (recovered : Finset A) (k : ℕ)
     {posImgs negImgs : Set (FreeSemilatSup C)}
-    (hpos : ∀ img ∈ posImgs, atomMisses M recovered img < k)
-    (hneg : ∀ img ∈ negImgs, k ≤ atomMisses M recovered img) :
+    (hpos : ∀ img ∈ posImgs, atomMisses M recovered img ≤ k)
+    (hneg : ∀ img ∈ negImgs, k < atomMisses M recovered img) :
     (∀ img ∈ posImgs, missesCutoff M recovered k img) ∧
       (∀ img ∈ negImgs, ¬ missesCutoff M recovered k img) :=
   ⟨fun img h ↦ hpos img h,
-    fun img h ↦ (missesCutoff_iff M recovered k img).not.mpr (not_lt.mpr (hneg img h))⟩
+    fun img h ↦ (missesCutoff_iff M recovered k img).not.mpr (not_le.mpr (hneg img h))⟩
 
 /-- **Misses-cutoff FPR/FNR monotonicity** (`main.tex` Section 4.1, Figure 13). -/
 theorem missesCutoff_fp_fn_mono {C : Type u} {A : Type v}
@@ -1312,8 +1328,8 @@ theorem missesCutoff_fp_fn_mono {C : Type u} {A : Type v}
         (Classical.decPred _) posImgs).card ≤
       (@Finset.filter _ (fun img ↦ ¬ missesCutoff M recovered k₁ img)
         (Classical.decPred _) posImgs).card :=
-  ⟨card_cFilter_le negImgs _ _ fun _ _ h ↦ lt_of_lt_of_le h hk,
-   card_cFilter_le posImgs _ _ fun _ _ h h1 ↦ h (lt_of_lt_of_le h1 hk)⟩
+  ⟨card_cFilter_le negImgs _ _ fun _ _ h ↦ le_trans h hk,
+   card_cFilter_le posImgs _ _ fun _ _ h h1 ↦ h (le_trans h1 hk)⟩
 
 /-- **Multi-atomization voting separation theorem** (`main.tex` Section 4.1). -/
 theorem multiAtomization_zero_error_separation {C : Type u} {A : Type v} {ι : Type w} [Fintype ι]
@@ -1394,8 +1410,7 @@ def binomialTailProb (N m : ℕ) (p : ℝ) : ℝ :=
 
 lemma binomialTailProb_def (N m : ℕ) (p : ℝ) :
     binomialTailProb N m p =
-      ∑ j ∈ Finset.Icc m N, (N.choose j : ℝ) * p ^ j * (1 - p) ^ (N - j) := by
-  unfold binomialTailProb; rfl
+      ∑ j ∈ Finset.Icc m N, (N.choose j : ℝ) * p ^ j * (1 - p) ^ (N - j) := by rfl
 
 /-- When all `N` atomizations must fail (`m = N`), `binomialTailProb N N p = p ^ N`. -/
 theorem binomialTailProb_unanimous (N : ℕ) (p : ℝ) : binomialTailProb N N p = p ^ N := by
@@ -1409,8 +1424,7 @@ theorem binomialTailProb_le_two_pow_mul_pow {N m : ℕ} {p : ℝ} (hp0 : 0 ≤ p
   have h1p0 : 0 ≤ 1 - p := sub_nonneg.mpr hp1
   calc ∑ j ∈ Finset.Icc m N, (N.choose j : ℝ) * p ^ j * (1 - p) ^ (N - j)
       ≤ ∑ j ∈ Finset.Icc m N, (N.choose j : ℝ) * p ^ m := by
-        apply Finset.sum_le_sum; intro j hj; rw [Finset.mem_Icc] at hj
-        rw [mul_assoc]
+        apply Finset.sum_le_sum; intro j hj; rw [Finset.mem_Icc] at hj; rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left (le_trans
           (mul_le_of_le_one_right (pow_nonneg hp0 j) (pow_le_one₀ h1p0 (sub_le_self 1 hp0)))
           (pow_le_pow_of_le_one hp0 hp1 hj.1)) (Nat.cast_nonneg _)
@@ -1437,9 +1451,9 @@ theorem binomialTailProb_majority_le {N m : ℕ} {p : ℝ}
       ≤ ∑ j ∈ Finset.Icc m N, (N.choose j : ℝ) * (Real.sqrt (p * (1 - p))) ^ N := by
         apply Finset.sum_le_sum; intro j hj; rw [Finset.mem_Icc] at hj
         have h1 : 2 * j = 2 * (N - j) + 2 * (2 * j - N) := by omega
+        have hp2 : p ^ 2 ≤ p * (1 - p) := by
+          rw [sq]; exact mul_le_mul_of_nonneg_left (by linarith) hp0
         have hsq : (p ^ j * (1 - p) ^ (N - j)) ^ 2 ≤ (p * (1 - p)) ^ N := by
-          have hp2 : p ^ 2 ≤ p * (1 - p) := by
-            rw [sq]; exact mul_le_mul_of_nonneg_left (by linarith) hp0
           calc (p ^ j * (1 - p) ^ (N - j)) ^ 2
               = p ^ (2 * (N - j) + 2 * (2 * j - N)) * (1 - p) ^ (2 * (N - j)) := by
                   rw [← h1]; ring
@@ -1448,13 +1462,11 @@ theorem binomialTailProb_majority_le {N m : ℕ} {p : ℝ}
             _ ≤ (p * (1 - p)) ^ (2 * (N - j)) * (p * (1 - p)) ^ (2 * j - N) :=
                   mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (sq_nonneg p) hp2 _)
                     (pow_nonneg hprod0 _)
-            _ = (p * (1 - p)) ^ N := by
-                  rw [← pow_add]; congr 1; omega
+            _ = (p * (1 - p)) ^ N := by rw [← pow_add]; congr 1; omega
         have hsq' : (p ^ j * (1 - p) ^ (N - j)) ^ 2 ≤ ((Real.sqrt (p * (1 - p))) ^ N) ^ 2 := by
           calc (p ^ j * (1 - p) ^ (N - j)) ^ 2 ≤ (p * (1 - p)) ^ N := hsq
             _ = ((Real.sqrt (p * (1 - p))) ^ 2) ^ N := by rw [Real.sq_sqrt hprod0]
-            _ = ((Real.sqrt (p * (1 - p))) ^ N) ^ 2 := by
-                rw [← pow_mul, ← pow_mul, Nat.mul_comm 2 N]
+            _ = ((Real.sqrt (p * (1 - p))) ^ N) ^ 2 := by rw [← pow_mul, ← pow_mul, mul_comm 2 N]
         rw [mul_assoc]
         exact mul_le_mul_of_nonneg_left (le_of_sq_le_sq hsq' (pow_nonneg (Real.sqrt_nonneg _) N))
           (Nat.cast_nonneg _)

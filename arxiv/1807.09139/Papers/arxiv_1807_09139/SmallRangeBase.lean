@@ -10,6 +10,7 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_1807_09139.Constructions
 public import Papers.arxiv_1807_09139.Reduction
 
 /-!
@@ -236,7 +237,8 @@ theorem uniformHammingSlice_swap_last_eq_iff {n q : ℕ} (f : (Fin (n + 1) → F
     rw [hy k, hy m, heq]
 
 /-- Lifts a permutation `π` of `Fin n` to a permutation of `Fin (n + 1)` fixing `Fin.last n`. -/
-@[expose] def liftLastPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where
+@[expose, nolint defsWithUnderscore]
+def liftLastPerm {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.Perm (Fin (n + 1)) where
   toFun t := if ht : t.1 < n then (π ⟨t.1, ht⟩).castSucc else Fin.last n
   invFun t := if ht : t.1 < n then (π⁻¹ ⟨t.1, ht⟩).castSucc else Fin.last n
   left_inv t := by
@@ -1187,9 +1189,9 @@ theorem slice_tensor_elemA4 {n q : ℕ} (f : (Fin (n + 1) → Fin q) → ℝ) (p
     conv_lhs => rw [hx]
     exact hs0
 
-/-- **Lemma 7** (sharp lower bound and characterization at `i = 0`): for `j ≤ n`, `3 ≤ q`, and
-any nonzero `f ∈ U_{[0, j]}(n, q)`, `|f| ≥ q^(n - j)`, with equality if and only if
-`f_σ ∈ F₁(n, q, 0, j)` for some coordinate permutation `σ`. -/
+/-- **Lemma 7** (`MSV2.tex:262-265`): sharp lower bound and characterization at `i = 0`: for
+`j ≤ n`, `3 ≤ q`, and any nonzero `f ∈ U_{[0, j]}(n, q)`, `|f| ≥ q^(n - j)`, with equality if and
+only if `f_σ ∈ F₁(n, q, 0, j)` for some coordinate permutation `σ`. -/
 theorem lemma_1_1 {n q j : ℕ} (hn : j ≤ n) (hq : 3 ≤ q) {f : (Fin n → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum n q 0 j) (hne : f ≠ 0) :
     q ^ (n - j) ≤ (Function.support f).ncard ∧

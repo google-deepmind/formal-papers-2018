@@ -10,8 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1811_05971.MittagLefflerProps
+public import PaperLib.Analysis.SpecialFunctions.MittagLeffler
+public import PaperLib.Analysis.SpecialFunctions.RiemannLiouville
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Papers.arxiv_1811_05971.MittagLefflerProps
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -24,22 +27,22 @@ Formalizes the spectral-data reconstruction equations, step- and delta-forcing k
 Jacobian parameter derivative, and linearized potential sensitivity IBVP from Sections 4–5 of
 Rundell and Yamamoto (`pot_paper.tex`, lines 559–838):
 
-1. **Parabolic Dirichlet series (`eqn:lambda_residue_parabolic`, lines 559–565)**:
+1. **Parabolic Dirichlet series (Equation (22), lines 559–565)**:
    `parabolicDirichletSingle`, `eqn_lambda_residue_parabolic_single`, and
    `eqn_lambda_residue_parabolic`.
-2. **Step-forcing kernel and forward map (`eqn:forward_map`, `eqn:F_map`, lines 604–627)**:
+2. **Step-forcing kernel and forward map (Equations (23)–(24), lines 604–627)**:
    `kernelK`, `forwardMap`, `eqn_forward_map_single`, and `eqn_forward_map_tsum`.
 3. **Large-`t` decay of `kernelK` (lines 642–650 disproof and sharp repair)**:
    `tendsto_rpow_mul_kernelK` shows $t^{1+\alpha} K_\alpha(t, \lambda) \to
    \alpha T / (\lambda^2 \Gamma(1 - \alpha)) > 0$, yielding `kernelK_isBigO_inv_rpow` and refuting
    the paper's $O(t^{-2})$ decay claim for $0 < \alpha < 1$ (`not_kernelK_isBigO_inv_sq`).
-4. **Delta-forcing kernel (`eqn:lambda_residue_delta`, lines 670–685 disproof and repair)**:
+4. **Delta-forcing kernel (Equation (26), lines 670–685 disproof and repair)**:
    `deltaKernel`, `tendsto_kernelK_div_width`, `deltaKernel_asymptotic` with leading coefficient
    $-1 / (\lambda^2 \Gamma(-\alpha)) > 0$, and `not_eqn_delta_asymptotic_literal` refuting the
    literal sign-and-scale error $(\Gamma(-\alpha))^{-1} t^{-1-\alpha} + O(t^{-1-2\alpha})$.
-5. **Jacobian entry derivative (`eqn:lambda_residue_delta`, lines 718–724 disproof and repair)**:
+5. **Jacobian entry derivative (Equation (27), lines 718–724 disproof and repair)**:
    `eqn_lambda_residue_delta_deriv_repaired` and `not_eqn_lambda_residue_delta_deriv`.
-6. **Section 5 linearized sensitivity IBVP (`eqn:Fp_ibvp`, lines 806–813) and frozen Jacobian
+6. **Section 5 linearized sensitivity IBVP (Equation (29), lines 806–813) and frozen Jacobian
    matrix (lines 827–837)**: `IsLinearizedSensitivitySol`, linearity (`.zero`, `.add`, `.smul`),
    concrete nontrivial single-sine-mode witness (`exists_nontrivial_linearizedSensitivitySol`), and
    `frozenJacobianEntry`.
@@ -105,8 +108,8 @@ theorem eqn_lambda_residue_parabolic_single {T t : ℝ} (hT : 0 < T) (ht : T < t
     ring
   rw [intervalIntegral.integral_congr h_eq, intervalIntegral.integral_mul_const]
 
-/-- Series form of the parabolic Dirichlet representation for compactly supported forcing on
-$(0, T)$ and $t > T > 0$. -/
+/-- Equation (22) (`pot_paper.tex:559-565`): series form of the parabolic Dirichlet representation
+for compactly supported forcing on $(0, T)$ and $t > T > 0$. -/
 theorem eqn_lambda_residue_parabolic {T t : ℝ} (hT : 0 < T) (ht : T < t)
     {a : ℝ → ℝ} (ha_int : IntegrableOn a (Ioc 0 T)) (ha_supp : ∀ τ, T < τ → a τ = 0)
     {gamma lam : ℕ → ℝ}
@@ -146,7 +149,7 @@ theorem kernelK_apply (α T t lam : ℝ) :
         (t - T) ^ α * Real.mittagLeffler α (α + 1) (-lam * (t - T) ^ α) := by
   rfl
 
-/-- Finite-dimensional truncated forward map
+/-- Equations (23)–(24) (`pot_paper.tex:604-627`): finite-dimensional truncated forward map
 $F(\{\lambda_j, \gamma_j\}_{j < N})(t) = \sum_{j < N} \gamma_j K_\alpha(t, \lambda_j)$. -/
 noncomputable def forwardMap (α T : ℝ) (N : ℕ) (lam gamma : ℕ → ℝ) (t : ℝ) : ℝ :=
   ∑ j ∈ Finset.range N, gamma j * kernelK α T t (lam j)
@@ -446,7 +449,7 @@ theorem not_kernelK_isBigO_inv_sq {α T lam : ℝ} (hα0 : 0 < α) (hα1 : α < 
 
 /-! ### 4. Delta-Forcing Kernel and Disproof of Literal Asymptotic -/
 
-/-- Delta-forcing modal kernel
+/-- Equation (26) (`pot_paper.tex:671-675`): delta-forcing modal kernel
 $\tilde t^{\alpha - 1} E_{\alpha,\alpha}(-\lambda \tilde t^\alpha)$. -/
 noncomputable def deltaKernel (α lam ttilde : ℝ) : ℝ :=
   ttilde ^ (α - 1) * Real.mittagLeffler α α (-lam * ttilde ^ α)
@@ -552,9 +555,9 @@ theorem not_eqn_delta_asymptotic_literal {α lam : ℝ} (hα0 : 0 < α) (hα1 : 
 
 /-! ### 5. Jacobian Entry Derivative Disproof and Repair -/
 
-/-- Repaired derivative of $\lambda \mapsto E_{\alpha,\alpha+1}(-\lambda s^\alpha)$ for
-$\alpha > 0$, $s \in \mathbb{R}$, and $\lambda \ne 0$:
-$\frac{\partial}{\partial \lambda} E_{\alpha,\alpha+1}(-\lambda s^\alpha) =
+/-- Equation (27) (`pot_paper.tex:718-724`): repaired derivative of
+$\lambda \mapsto E_{\alpha,\alpha+1}(-\lambda s^\alpha)$ for $\alpha > 0$, $s \in \mathbb{R}$,
+and $\lambda \ne 0$: $\frac{\partial}{\partial \lambda} E_{\alpha,\alpha+1}(-\lambda s^\alpha) =
 \frac{1}{\alpha \lambda} \bigl(E_{\alpha,\alpha}(-\lambda s^\alpha) -
 \alpha E_{\alpha,\alpha+1}(-\lambda s^\alpha)\bigr)$. -/
 theorem eqn_lambda_residue_delta_deriv_repaired {α s lam : ℝ} (hα : 0 < α) (hlam : lam ≠ 0) :
@@ -616,9 +619,10 @@ theorem not_eqn_lambda_residue_delta_deriv :
 
 /-! ### 6. Section 5 Linearized Sensitivity IBVP and Frozen Jacobian Matrix -/
 
-/-- Classical solution predicate for the linearized potential sensitivity IBVP on
-$(0, 1) \times (0, \infty)$: $D_t^\alpha v - v_{xx} + q(x) v = -\delta q(x)\,u(x, t)$ with
-$v(0, t) = v(1, t) = 0$ and $v(x, 0) = 0$. -/
+/-- Equation (29) (`pot_paper.tex:806-813`): classical solution predicate for the linearized
+potential sensitivity IBVP on $(0, 1) \times (0, \infty)$:
+$D_t^\alpha v - v_{xx} + q(x) v = -\delta q(x)\,u(x, t)$ with $v(0, t) = v(1, t) = 0$ and
+$v(x, 0) = 0$. -/
 def IsLinearizedSensitivitySol (α : ℝ) (q : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (dq : ℝ → ℝ)
     (v v_x v_xx : ℝ → ℝ → ℝ) : Prop :=
   (∀ t > 0, ContinuousOn (fun x ↦ v x t) (Icc 0 1)) ∧

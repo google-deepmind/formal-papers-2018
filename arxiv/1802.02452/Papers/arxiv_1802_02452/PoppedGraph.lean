@@ -30,8 +30,10 @@ Fibonacci-Sum Set-Graphs*, `arXiv:1802.02452v1`).
 
 * Section 2 (`main.tex:174`): `card_Icc_le_card_fibVertex`, `card_Icc_eq_card_fibVertex_iff`,
   `fibSumGraphEdgeCount_le_setGraph_edgeCount`, `fibSumGraphEdgeCount_le_popped_edgeCount`,
-  `edgeCount_comparison_small`, `setGraph_edgeCount_le_popped_edgeCount_of_le_four`.
-* Proposition 2.9 (`main.tex:373-384`): `topVertexNonloopIncidentCount`,
+  `edgeCount_comparison_small`, `setGraph_edgeCount_le_popped_edgeCount_of_le_four`,
+  `fibonacciSumSetGraph_edgeCount_eq`, `setGraph_edgeCount_le_fibonacciSumSetGraph_edgeCount`,
+  `edgeCount_comparison_eq_iff`.
+* Proposition 2.9 (`Prop-2.9`, `main.tex:373-384`): `topVertexNonloopIncidentCount`,
   `topVertexNonloopIncidentCount_eq`, `prop2_9_small_cases`, `prop2_9_counterexample_four`,
   `poppedFibonacciSumSetGraph_edgeCount_le`.
 * Section 3 (`main.tex:390`): `fibGreedyColor`, `fibGreedyColor_ne_of_isFib`,
@@ -40,7 +42,7 @@ Fibonacci-Sum Set-Graphs*, `arXiv:1802.02452v1`).
 
 ## Formalization Notes
 
-Proposition 2.9 (`main.tex:373-384`) states that
+Proposition 2.9 (`Prop-2.9`, `main.tex:373-384`) states that
 $\varepsilon(G^{F^\backepsilon}_{A^{(n)}}) \le (2^n - 2) + \sum_{u \in N(v_{2^n-1, 1})}
 \epsilon(v_{2^n-1, 1}, u)$ for all $n \ge 1$. For $n = 4$, the popped graph has $92$ edges while
 the right-hand side equals $14 + 42 = 56$ (`prop2_9_counterexample_four`); the general upper
@@ -558,6 +560,218 @@ theorem setGraph_edgeCount_le_popped_edgeCount_of_le_four {n : ℕ} (hn : n ≤ 
     have hpd : poppedMaskDoubleCountSmall 4 = 184 := by decide
     omega
 
+private lemma card_powerset_mem {n j : ℕ} (hj : j ∈ Finset.Icc 1 n) :
+    ((Finset.Icc 1 n).powerset.filter (fun S ↦ j ∈ S)).card = 2 ^ (n - 1) := by
+  have hbij : ((Finset.Icc 1 n).powerset.filter (fun S ↦ j ∈ S)).card =
+      ((Finset.Icc 1 n).erase j).powerset.card := by
+    refine (Finset.card_bij (fun S _ ↦ S.erase j) ?_ ?_ ?_).symm.symm
+    · intro S hS
+      rw [Finset.mem_powerset]
+      rw [Finset.mem_filter, Finset.mem_powerset] at hS
+      exact Finset.erase_subset_erase j hS.1
+    · intro S₁ hS₁ S₂ hS₂ heq
+      rw [Finset.mem_filter] at hS₁ hS₂
+      have h1 : insert j (S₁.erase j) = S₁ := Finset.insert_erase hS₁.2
+      have h2 : insert j (S₂.erase j) = S₂ := Finset.insert_erase hS₂.2
+      rw [← h1, ← h2, heq]
+    · intro T hT
+      rw [Finset.mem_powerset, Finset.subset_erase] at hT
+      refine ⟨insert j T, Finset.mem_filter.mpr
+        ⟨Finset.mem_powerset.mpr (Finset.insert_subset hj hT.1),
+         Finset.mem_insert_self j T⟩, Finset.erase_insert hT.2⟩
+  rw [hbij, Finset.card_powerset, Finset.card_erase_of_mem hj, Nat.card_Icc]
+  congr 1
+
+/-- Exact multigraph edge count of $G^F_{A^{(n)}}$ (`main.tex:174`): for $n \ge 1$,
+$\varepsilon(G^F_{A^{(n)}}) = \varepsilon(G^F_n) \cdot 4^{n-1}$. -/
+theorem fibonacciSumSetGraph_edgeCount_eq {n : ℕ} (hn : 1 ≤ n) :
+    E(fibonacciSumSetGraph n).ncard = fibSumGraphEdgeCount n * 4 ^ (n - 1) := by
+  classical
+  let P := (Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun p ↦ p.1 < p.2 ∧ IsFib (p.1 + p.2))
+  let Sub (j : ℕ) := (Finset.Icc 1 n).powerset.filter (fun S ↦ j ∈ S)
+  let T := P.biUnion (fun p ↦ (Sub p.1 ×ˢ Sub p.2).image (fun UW ↦ (p, UW)))
+  let φ : (ℕ × ℕ) × (Finset ℕ × Finset ℕ) → FibSetEdge n := fun x ↦
+    if h : (x.2.1 ⊆ Finset.Icc 1 n ∧ x.2.1.Nonempty) ∧
+        (x.2.2 ⊆ Finset.Icc 1 n ∧ x.2.2.Nonempty) then
+      s((⟨x.2.1, h.1⟩, x.1.1), (⟨x.2.2, h.2⟩, x.1.2))
+    else
+      s((topFibVertex n hn, 1), (topFibVertex n hn, 1))
+  have hset : E(fibonacciSumSetGraph n) = ((T.image φ : Finset (FibSetEdge n)) : Set _) := by
+    ext e
+    simp only [Finset.mem_coe, Finset.mem_image, T, Finset.mem_biUnion, P, Sub,
+      Finset.mem_filter, Finset.mem_product, Finset.mem_powerset]
+    constructor
+    · intro he
+      obtain ⟨U, W, hlink⟩ := Graph.exists_isLink_of_mem_edgeSet he
+      rw [fibonacciSumSetGraph_isLink] at hlink
+      obtain ⟨i, j, hiU, hjW, hne, hfib, rfl⟩ := hlink
+      rcases lt_or_gt_of_ne hne with hij | hji
+      · refine ⟨((i, j), (U.1, W.1)), ⟨(i, j), ⟨⟨U.2.1 hiU, W.2.1 hjW⟩, hij, hfib⟩,
+          (U.1, W.1), ⟨⟨U.2.1, hiU⟩, ⟨W.2.1, hjW⟩⟩, rfl⟩, ?_⟩
+        dsimp only [φ]
+        exact dite_eq_left_of_eq_true (eq_true ⟨U.2, W.2⟩)
+      · refine ⟨((j, i), (W.1, U.1)), ⟨(j, i), ⟨⟨W.2.1 hjW, U.2.1 hiU⟩, hji,
+          by rwa [Nat.add_comm]⟩, (W.1, U.1), ⟨⟨W.2.1, hjW⟩, ⟨U.2.1, hiU⟩⟩, rfl⟩, ?_⟩
+        dsimp only [φ]
+        rw [dite_eq_left_of_eq_true (eq_true ⟨W.2, U.2⟩), Sym2.eq_swap]
+    · rintro ⟨_, ⟨p, hp, ⟨S₁, S₂⟩, hUW, rfl⟩, rfl⟩
+      have hS₁ : S₁ ⊆ Finset.Icc 1 n ∧ S₁.Nonempty := ⟨hUW.1.1, ⟨p.1, hUW.1.2⟩⟩
+      have hS₂ : S₂ ⊆ Finset.Icc 1 n ∧ S₂.Nonempty := ⟨hUW.2.1, ⟨p.2, hUW.2.2⟩⟩
+      dsimp only [φ]
+      rw [dite_eq_left_of_eq_true (eq_true ⟨hS₁, hS₂⟩), Graph.edgeSet_eq_setOfPred_exists_isLink]
+      refine ⟨⟨S₁, hS₁⟩, ⟨S₂, hS₂⟩, ?_⟩
+      rw [fibonacciSumSetGraph_isLink]
+      exact ⟨p.1, p.2, hUW.1.2, hUW.2.2, Nat.ne_of_lt hp.2.1, hp.2.2, rfl⟩
+  rw [hset, Set.ncard_coe_finset]
+  have hinj : Set.InjOn φ (T : Set ((ℕ × ℕ) × (Finset ℕ × Finset ℕ))) := by
+    rintro ⟨p₁, UW₁⟩ h₁ ⟨p₂, UW₂⟩ h₂ heq
+    simp only [T, Finset.mem_coe, Finset.mem_biUnion, Finset.mem_image, P, Sub,
+      Finset.mem_filter, Finset.mem_product, Finset.mem_powerset] at h₁ h₂
+    obtain ⟨q₁, hq1, UW₁', hUW1, heq1⟩ := h₁
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq1
+    obtain ⟨q₂, hq2, UW₂', hUW2, heq2⟩ := h₂
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj heq2
+    have hb1 : (UW₁'.1 ⊆ Finset.Icc 1 n ∧ UW₁'.1.Nonempty) ∧
+        (UW₁'.2 ⊆ Finset.Icc 1 n ∧ UW₁'.2.Nonempty) :=
+      ⟨⟨hUW1.1.1, ⟨q₁.1, hUW1.1.2⟩⟩, ⟨hUW1.2.1, ⟨q₁.2, hUW1.2.2⟩⟩⟩
+    have hb2 : (UW₂'.1 ⊆ Finset.Icc 1 n ∧ UW₂'.1.Nonempty) ∧
+        (UW₂'.2 ⊆ Finset.Icc 1 n ∧ UW₂'.2.Nonempty) :=
+      ⟨⟨hUW2.1.1, ⟨q₂.1, hUW2.1.2⟩⟩, ⟨hUW2.2.1, ⟨q₂.2, hUW2.2.2⟩⟩⟩
+    dsimp only [φ] at heq
+    rw [dite_eq_left_of_eq_true (eq_true hb1),
+      dite_eq_left_of_eq_true (eq_true hb2), Sym2.eq_iff] at heq
+    rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · have hp_eq : q₁ = q₂ := Prod.ext (Prod.mk.inj h1).2 (Prod.mk.inj h2).2
+      have hU_eq : UW₁'.1 = UW₂'.1 := congrArg Subtype.val (Prod.mk.inj h1).1
+      have hW_eq : UW₁'.2 = UW₂'.2 := congrArg Subtype.val (Prod.mk.inj h2).1
+      exact Prod.ext hp_eq (Prod.ext hU_eq hW_eq)
+    · exfalso
+      have hi12 : q₁.1 = q₂.2 := (Prod.mk.inj h1).2
+      have hj12 : q₁.2 = q₂.1 := (Prod.mk.inj h2).2
+      omega
+  rw [Finset.card_image_of_injOn hinj, Finset.card_biUnion]
+  · have hterm : ∀ p ∈ P, ((Sub p.1 ×ˢ Sub p.2).image (fun UW ↦ (p, UW))).card =
+        4 ^ (n - 1) := by
+      intro p hp
+      simp only [P, Finset.mem_filter, Finset.mem_product] at hp
+      rw [Finset.card_image_of_injective _ (fun _ _ h ↦ (Prod.mk.inj h).2),
+        Finset.card_product, card_powerset_mem hp.1.1, card_powerset_mem hp.1.2]
+      have h4 : (2 : ℕ) ^ (n - 1) * 2 ^ (n - 1) = 4 ^ (n - 1) := by
+        rw [← mul_pow]
+        norm_num
+      exact h4
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, smul_eq_mul, fibSumGraphEdgeCount_def]
+  · intro p₁ _ p₂ _ hne
+    dsimp only [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro x hx1 hx2
+    simp only [Finset.mem_image] at hx1 hx2
+    obtain ⟨_, _, rfl⟩ := hx1
+    obtain ⟨_, _, heq⟩ := hx2
+    exact hne (Prod.mk.inj heq).1.symm
+
+private lemma fibSumGraphEdgeCount_mono {m n : ℕ} (hmn : m ≤ n) :
+    fibSumGraphEdgeCount m ≤ fibSumGraphEdgeCount n := by
+  rw [fibSumGraphEdgeCount_def, fibSumGraphEdgeCount_def]
+  refine Finset.card_le_card ?_
+  intro p hp
+  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+  exact ⟨⟨⟨hp.1.1.1, hp.1.1.2.trans hmn⟩, ⟨hp.1.2.1, hp.1.2.2.trans hmn⟩⟩, hp.2⟩
+
+/-- For every $n \in \mathbb{N}$, $\varepsilon(G_{A^{(n)}}) \le \varepsilon(G^F_{A^{(n)}})$,
+with strict inequality for all $n \ge 2$ (`main.tex:174`). -/
+theorem setGraph_edgeCount_le_fibonacciSumSetGraph_edgeCount (n : ℕ) :
+    (setGraph (Finset.Icc 1 n)).edgeFinset.card ≤ E(fibonacciSumSetGraph n).ncard := by
+  rcases (show n = 0 ∨ n = 1 ∨ n = 2 ∨ 3 ≤ n by omega) with rfl | rfl | rfl | hn3
+  · have hle : (setGraph (Finset.Icc 1 0)).edgeFinset.card ≤
+        (Fintype.card {S : Finset ℕ // S ⊆ Finset.Icc 1 0 ∧ S.Nonempty}).choose 2 :=
+      SimpleGraph.card_edgeFinset_le_card_choose_two
+    have hcard : Fintype.card {S : Finset ℕ // S ⊆ Finset.Icc 1 0 ∧ S.Nonempty} = 2 ^ 0 - 1 :=
+      card_fibVertex 0
+    have h0 : (2 ^ 0 - 1).choose 2 = 0 := by decide
+    rw [hcard, h0] at hle
+    omega
+  · have hcomp := edgeCount_comparison_small
+    omega
+  · have hcomp := edgeCount_comparison_small
+    rw [fibonacciSumSetGraph_edgeCount_eq (n := 2) (by omega)]
+    omega
+  · have hle_choose : (setGraph (Finset.Icc 1 n)).edgeFinset.card ≤ (2 ^ n - 1).choose 2 := by
+      have hcard : Fintype.card {S : Finset ℕ // S ⊆ Finset.Icc 1 n ∧ S.Nonempty} = 2 ^ n - 1 :=
+        card_fibVertex n
+      exact SimpleGraph.card_edgeFinset_le_card_choose_two.trans (by rw [hcard])
+    have hpow_split : 2 ^ n = 2 * 2 ^ (n - 1) := by
+      have hn_eq : n = (n - 1) + 1 := by omega
+      conv_lhs => rw [hn_eq, pow_succ']
+    have h4_eq : 4 ^ (n - 1) = 2 ^ (n - 1) * 2 ^ (n - 1) := by
+      rw [← mul_pow]
+      norm_num
+    have hchoose_lt : (2 ^ n - 1).choose 2 < 2 * 4 ^ (n - 1) := by
+      rw [Nat.choose_two_right, h4_eq]
+      have hpos : 1 ≤ 2 ^ (n - 1) := Nat.one_le_two_pow
+      have hm1 : 2 ^ n - 1 < 2 * 2 ^ (n - 1) := by omega
+      have hm2 : 2 ^ n - 1 - 1 < 2 * 2 ^ (n - 1) := by omega
+      have hmul : (2 ^ n - 1) * (2 ^ n - 1 - 1) < 2 * (2 * (2 ^ (n - 1) * 2 ^ (n - 1))) := by
+        calc
+          (2 ^ n - 1) * (2 ^ n - 1 - 1)
+              < (2 * 2 ^ (n - 1)) * (2 * 2 ^ (n - 1)) := Nat.mul_lt_mul'' hm1 hm2
+          _ = 2 * (2 * (2 ^ (n - 1) * 2 ^ (n - 1))) := by ring
+      exact Nat.div_lt_of_lt_mul hmul
+    have hf3 : fibSumGraphEdgeCount 3 = 2 := edgeCount_comparison_small.2.2.2.2.2.2.1
+    have hmono : 2 ≤ fibSumGraphEdgeCount n := hf3 ▸ fibSumGraphEdgeCount_mono hn3
+    have hrhs : 2 * 4 ^ (n - 1) ≤ E(fibonacciSumSetGraph n).ncard := by
+      rw [fibonacciSumSetGraph_edgeCount_eq (by omega)]
+      exact Nat.mul_le_mul_right _ hmono
+    omega
+
+/-- For $n \ge 1$, the edge counts $\varepsilon(G^F_n) \le \varepsilon(G_{A^{(n)}}) \le
+\varepsilon(G^F_{A^{(n)}})$ satisfy equality throughout if and only if $n = 1$
+(`main.tex:174`). -/
+theorem edgeCount_comparison_eq_iff {n : ℕ} (hn : 1 ≤ n) :
+    (fibSumGraphEdgeCount n = (setGraph (Finset.Icc 1 n)).edgeFinset.card ∧
+      (setGraph (Finset.Icc 1 n)).edgeFinset.card = E(fibonacciSumSetGraph n).ncard) ↔
+        n = 1 := by
+  constructor
+  · rintro ⟨_, heq⟩
+    by_contra hne1
+    have hn2 : 2 ≤ n := by omega
+    rcases (show n = 2 ∨ 3 ≤ n by omega) with rfl | hn3
+    · have hcomp := edgeCount_comparison_small
+      rw [fibonacciSumSetGraph_edgeCount_eq (n := 2) (by omega)] at heq
+      omega
+    · have hle_choose : (setGraph (Finset.Icc 1 n)).edgeFinset.card ≤ (2 ^ n - 1).choose 2 := by
+        have hcard : Fintype.card {S : Finset ℕ // S ⊆ Finset.Icc 1 n ∧ S.Nonempty} =
+            2 ^ n - 1 := card_fibVertex n
+        exact SimpleGraph.card_edgeFinset_le_card_choose_two.trans (by rw [hcard])
+      have hpow_split : 2 ^ n = 2 * 2 ^ (n - 1) := by
+        have hn_eq : n = (n - 1) + 1 := by omega
+        conv_lhs => rw [hn_eq, pow_succ']
+      have h4_eq : 4 ^ (n - 1) = 2 ^ (n - 1) * 2 ^ (n - 1) := by
+        rw [← mul_pow]
+        norm_num
+      have hchoose_lt : (2 ^ n - 1).choose 2 < 2 * 4 ^ (n - 1) := by
+        rw [Nat.choose_two_right, h4_eq]
+        have hpos : 1 ≤ 2 ^ (n - 1) := Nat.one_le_two_pow
+        have hm1 : 2 ^ n - 1 < 2 * 2 ^ (n - 1) := by omega
+        have hm2 : 2 ^ n - 1 - 1 < 2 * 2 ^ (n - 1) := by omega
+        have hmul : (2 ^ n - 1) * (2 ^ n - 1 - 1) <
+            2 * (2 * (2 ^ (n - 1) * 2 ^ (n - 1))) := by
+          calc
+            (2 ^ n - 1) * (2 ^ n - 1 - 1)
+                < (2 * 2 ^ (n - 1)) * (2 * 2 ^ (n - 1)) := Nat.mul_lt_mul'' hm1 hm2
+            _ = 2 * (2 * (2 ^ (n - 1) * 2 ^ (n - 1))) := by ring
+        exact Nat.div_lt_of_lt_mul hmul
+      have hf3 : fibSumGraphEdgeCount 3 = 2 := edgeCount_comparison_small.2.2.2.2.2.2.1
+      have hmono : 2 ≤ fibSumGraphEdgeCount n := hf3 ▸ fibSumGraphEdgeCount_mono hn3
+      have hrhs : 2 * 4 ^ (n - 1) ≤ E(fibonacciSumSetGraph n).ncard := by
+        rw [fibonacciSumSetGraph_edgeCount_eq (by omega)]
+        exact Nat.mul_le_mul_right _ hmono
+      omega
+  · rintro rfl
+    have hcomp := edgeCount_comparison_small
+    rw [fibonacciSumSetGraph_edgeCount_eq (n := 1) (by omega)]
+    omega
+
 /-! ### Section 2: Proposition 2.9, Counterexample at $n = 4$, and Repaired Upper Bound -/
 
 /-- Number of non-loop edges incident to the top vertex $v_{2^n-1, 1} = A^{(n)}$ in
@@ -653,7 +867,8 @@ private lemma card_proper_supersets_mem {n j : ℕ} (hj : j ∈ Finset.Icc 1 n) 
     omega
   rw [hE_card]
 
-/-- Exact formula for the number of non-loop edges incident to $v_{2^n-1, 1}$ in $G^F_{A^{(n)}}$:
+/-- Exact formula for the number of non-loop edges incident to $v_{2^n-1, 1}$ in $G^F_{A^{(n)}}$
+(Proposition 2.9, `Prop-2.9`, `main.tex:373-384`):
 $\sum_{u \in N(v_{2^n-1, 1})} \epsilon(v_{2^n-1, 1}, u) = 2\,\varepsilon(G^F_n)\,(2^{n-1} - 1)$. -/
 theorem topVertexNonloopIncidentCount_eq (n : ℕ) (hn : 1 ≤ n) :
     topVertexNonloopIncidentCount n hn = 2 * fibSumGraphEdgeCount n * (2 ^ (n - 1) - 1) := by
@@ -758,8 +973,8 @@ theorem topVertexNonloopIncidentCount_eq (n : ℕ) (hn : 1 ≤ n) :
     obtain ⟨S₂, _, heq⟩ := hx2
     exact hne (Prod.mk.inj heq).1.symm
 
-/-- Exact values of both sides of Proposition 2.9 (`main.tex:373-384`) for $n = 1, 2, 3$:
-$0 \le 0$ at $n = 1$, $3 \le 4$ at $n = 2$, and $18 \le 18$ at $n = 3$. -/
+/-- Exact values of both sides of Proposition 2.9 (`Prop-2.9`, `main.tex:373-384`) for
+$n = 1, 2, 3$: $0 \le 0$ at $n = 1$, $3 \le 4$ at $n = 2$, and $18 \le 18$ at $n = 3$. -/
 theorem prop2_9_small_cases :
     (fibonacciSumSetGraph 1).toSimpleGraph.edgeFinset.card = 0 ∧
     (2 ^ 1 - 2) + topVertexNonloopIncidentCount 1 (by omega) = 0 ∧
@@ -773,8 +988,8 @@ theorem prop2_9_small_cases :
       topVertexNonloopIncidentCount_eq 3 (by omega)]
   omega
 
-/-- Counterexample to Proposition 2.9 (`main.tex:373-384`) at $n = 4$: the popped graph
-$G^{F^\backepsilon}_{A^{(4)}}$ has $92$ edges whereas the proposed upper bound
+/-- Counterexample to Proposition 2.9 (`Prop-2.9`, `main.tex:373-384`) at $n = 4$: the
+popped graph $G^{F^\backepsilon}_{A^{(4)}}$ has $92$ edges whereas the proposed upper bound
 $(2^4 - 2) + \sum_{u \in N(v_{15, 1})} \epsilon(v_{15, 1}, u)$ evaluates to $14 + 42 = 56$. -/
 theorem prop2_9_counterexample_four :
     (fibonacciSumSetGraph 4).toSimpleGraph.edgeFinset.card = 92 ∧
@@ -787,9 +1002,9 @@ theorem prop2_9_counterexample_four :
   rw [topVertexNonloopIncidentCount_eq 4 (by omega), hf4]
   omega
 
-/-- Repaired upper bound for Proposition 2.9 (`main.tex:373-384`): for every $n \ge 0$, the popped
-Fibonacci-sum set-graph $G^{F^\backepsilon}_{A^{(n)}}$ has order $2^n - 1$ and therefore at most
-$\binom{2^n - 1}{2}$ edges. -/
+/-- Repaired upper bound for Proposition 2.9 (`Prop-2.9`, `main.tex:373-384`): for every
+$n \ge 0$, the popped Fibonacci-sum set-graph $G^{F^\backepsilon}_{A^{(n)}}$ has order $2^n - 1$
+and therefore at most $\binom{2^n - 1}{2}$ edges. -/
 theorem poppedFibonacciSumSetGraph_edgeCount_le (n : ℕ) :
     (fibonacciSumSetGraph n).toSimpleGraph.edgeFinset.card ≤ (2 ^ n - 1).choose 2 := by
   have hcard : Fintype.card V(fibonacciSumSetGraph n) = 2 ^ n - 1 := by

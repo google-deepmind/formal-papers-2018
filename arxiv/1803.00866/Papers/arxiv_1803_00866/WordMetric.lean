@@ -48,7 +48,7 @@ private lemma op_reverse_map_xGen (n : ℕ) [NeZero n] [Nontrivial (Fin n)] (L :
 
 /-! ### 1. Definition 3.1 ($\mathbf{pcq}$ factorization) -/
 
-/-- **Definition 3.1 ($\mathbf{pcq}$ factorization)**:
+/-- **Definition 3.1** (`def3.7`, `paper00.tex:789-818`, $\mathbf{pcq}$ factorization):
 `IsPCQFactorization n ω k ℓ Lp Lq` holds when `k = caretCount n ω`, `0 ≤ ℓ < k * (n - 1) + 1`,
 `Lp` and `Lq` are nondecreasing lists of length `≤ k` with all entries `< (k - 1) * (n - 1)`, and
 `ω` factors in right-action diagrammatic order as
@@ -74,8 +74,8 @@ theorem isPCQFactorization_def (n : ℕ) [NeZero n] (ω : TnGroup n) (k ℓ : �
           (op (ThompsonGroupVn.allRightCyclicLeft (Fin n) k)) ^ ℓ *
           (fnInclTn n (Lq.map (xGen n)).prod)⁻¹) := by rfl
 
-/-- **Existence of $\mathbf{pcq}$ factorization (Definition 3.1)**: every `ω : TnGroup n`
-(`2 ≤ n`) admits a $\mathbf{pcq}$ factorization. -/
+/-- **Existence of $\mathbf{pcq}$ factorization** (Definition 3.1, `def3.7`,
+`paper00.tex:789-818`): every `ω : TnGroup n` (`2 ≤ n`) admits a $\mathbf{pcq}$ factorization. -/
 theorem def_3_1_exists_pcq (n : ℕ) (hn : 2 ≤ n) [NeZero n] (ω : TnGroup n) :
     ∃ k ℓ Lp Lq, IsPCQFactorization n ω k ℓ Lp Lq := by
   let _ := nontrivial_fin_of_two_le hn
@@ -157,8 +157,8 @@ theorem exists_pcq_of_mem_range_fnInclTn (n : ℕ) (hn : 2 ≤ n) [NeZero n] (g 
 
 /-! ### 2. Proposition 3.4.1 (Word-length bound for cyclic powers $c_k^\ell$) -/
 
-/-- **Proposition 3.4.1**: for `2 ≤ n` and `0 < ℓ < k * (n - 1) + 1`,
-`wordLenTn n (cGen n k ^ ℓ) < 3 * k + n`. -/
+/-- **Proposition 3.4.1** (`prop351`, `paper00.tex:844-847`): for `2 ≤ n` and
+`0 < ℓ < k * (n - 1) + 1`, `wordLenTn n (cGen n k ^ ℓ) < 3 * k + n`. -/
 theorem prop_3_4_1_cGen_pow_wordLen_lt (n : ℕ) (hn : 2 ≤ n) [NeZero n] {k ℓ : ℕ}
     (_hℓ0 : 0 < ℓ) (_hℓ : ℓ < k * (n - 1) + 1) :
     wordLenTn n (cGen n k ^ ℓ) < 3 * k + n := by
@@ -167,8 +167,8 @@ theorem prop_3_4_1_cGen_pow_wordLen_lt (n : ℕ) (hn : 2 ≤ n) [NeZero n] {k �
   simpa [Fintype.card_fin] using
     ThompsonGroupVn.wordLength_finiteGenSetTn_cGen_pow_lt (Fin n) k ℓ
 
-/-- **Proposition 3.4.1 (unconditioned form)**: for `2 ≤ n` and all `k ℓ : ℕ`,
-`wordLenTn n (cGen n k ^ ℓ) < 3 * k + n`. -/
+/-- **Proposition 3.4.1** (`prop351`, `paper00.tex:844-847`, unconditioned form): for `2 ≤ n`
+and all `k ℓ : ℕ`, `wordLenTn n (cGen n k ^ ℓ) < 3 * k + n`. -/
 theorem prop_3_4_1_cGen_pow_wordLen_lt' (n : ℕ) (hn : 2 ≤ n) [NeZero n] (k ℓ : ℕ) :
     wordLenTn n (cGen n k ^ ℓ) < 3 * k + n := by
   let _ := nontrivial_fin_of_two_le hn
@@ -188,7 +188,7 @@ theorem theorem_3_5_wordLen_le_nine_mul_caretCount_add (n : ℕ) (hn : 2 ≤ n) 
   simpa [Fintype.card_fin] using
     ThompsonGroupVn.wordLength_finiteGenSetTn_le_nine_mul_numCarets_add (Fin n) ω.unop
 
-/-- **Theorem 3.5**: for `2 ≤ n` and every `ω : TnGroup n`,
+/-- **Theorem 3.5** (`thm5`, `paper00.tex:886-893`): for `2 ≤ n` and every `ω : TnGroup n`,
 `caretCount n ω / 3 ≤ wordLenTn n ω ≤ 15 * (n - 1) * caretCount n ω + 3 * n`. -/
 theorem theorem_3_5_wordLen_bounds (n : ℕ) (hn : 2 ≤ n) [NeZero n] (ω : TnGroup n) :
     (caretCount n ω : ℝ) / 3 ≤ (wordLenTn n ω : ℝ) ∧
@@ -228,7 +228,7 @@ theorem lemma_3_6_counterexample_one (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
   rw [hF, hT] at h2
   norm_num at h2
 
-/-- **Lemma 3.6 — sharp repair for `ω ≠ 1`**:
+/-- **Lemma 3.6** (`lem3.10`, `paper00.tex:980-994`, sharp repair for `ω ≠ 1`):
 for every `2 ≤ n` and every nontrivial `ω : FnGroup n` (`ω ≠ 1`),
 `wordLenFn n ω / (36 * (n - 1)) ≤ wordLenTn n (fnInclTn n ω) ≤
 45 * (n - 1) ^ 2 * wordLenFn n ω - 1`. -/

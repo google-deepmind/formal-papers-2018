@@ -23,7 +23,7 @@ generalised Thompson's group $T_n$ to $T$* (`arXiv:1803.00866v1`), under standar
 
 1. **§2.1–2.2 Subdivisions and PL realizations**: `not_exists_isStrictLtDyadicSubdiv`,
    `isNAdicSubdiv_le_pow`, `treeEndpoints_isNAdicSubdiv`, `exists_tree_of_isNAdicSubdiv`,
-   `fnGroup_mulEquiv_thompsonFInterval`, `tnGroup_mulEquiv_thompsonTCircle`, `c0_sq_eq_one`,
+   `fnGroupMulEquivThompsonFInterval`, `tnGroupMulEquivThompsonTCircle`, `c0_sq_eq_one`,
    `c0_circle_apply`, and `c1_cube_eq_one`.
 2. **§2.3 Caret-replacement embedding of $F_n$ into $F_2$**: `psiStar_injective` and
    `lemma_2_1_fn_embed_f2` (Lemma 2.1).
@@ -125,7 +125,7 @@ private noncomputable def fnGroupToIntervalHom (n : ℕ) (hn : 2 ≤ n) [NeZero 
     simp only [Subgroup.coe_mul, Homeomorph.mul_apply, MulOpposite.unop_mul, mul_inv_rev, map_mul]
 
 /-- Faithful group isomorphism identifying `FnGroup n` with `ThompsonFInterval n hn`. -/
-noncomputable def fnGroup_mulEquiv_thompsonFInterval (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
+noncomputable def fnGroupMulEquivThompsonFInterval (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     FnGroup n ≃* ThompsonFInterval n hn :=
   MulEquiv.ofBijective (fnGroupToIntervalHom n hn)
     ⟨fun ω₁ ω₂ h ↦ by
@@ -139,17 +139,17 @@ noncomputable def fnGroup_mulEquiv_thompsonFInterval (n : ℕ) (hn : 2 ≤ n) [N
 
 @[simp] theorem coe_fnGroup_mulEquiv_thompsonFInterval (n : ℕ) (hn : 2 ≤ n) [NeZero n]
     (ω : FnGroup n) :
-    ((fnGroup_mulEquiv_thompsonFInterval n hn ω : ThompsonFInterval n hn) :
+    ((fnGroupMulEquivThompsonFInterval n hn ω : ThompsonFInterval n hn) :
       unitInterval ≃ₜ unitInterval) =
       ThompsonGroupVn.intervalHomeomorph hn ω.unop⁻¹ := by
-  simp [fnGroup_mulEquiv_thompsonFInterval, fnGroupToIntervalHom]
+  simp [fnGroupMulEquivThompsonFInterval, fnGroupToIntervalHom]
 
 theorem fnGroup_mulEquiv_thompsonFInterval_injective (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
-    Function.Injective (fnGroup_mulEquiv_thompsonFInterval n hn) :=
-  (fnGroup_mulEquiv_thompsonFInterval n hn).injective
+    Function.Injective (fnGroupMulEquivThompsonFInterval n hn) :=
+  (fnGroupMulEquivThompsonFInterval n hn).injective
 theorem fnGroup_mulEquiv_thompsonFInterval_surjective (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
-    Function.Surjective (fnGroup_mulEquiv_thompsonFInterval n hn) :=
-  (fnGroup_mulEquiv_thompsonFInterval n hn).surjective
+    Function.Surjective (fnGroupMulEquivThompsonFInterval n hn) :=
+  (fnGroupMulEquivThompsonFInterval n hn).surjective
 
 private noncomputable def tnGroupToCircleHom (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     TnGroup n →* ThompsonTCircle n hn where
@@ -163,7 +163,7 @@ private noncomputable def tnGroupToCircleHom (n : ℕ) (hn : 2 ≤ n) [NeZero n]
     simp only [Subgroup.coe_mul, Homeomorph.mul_apply, MulOpposite.unop_mul, mul_inv_rev, map_mul]
 
 /-- Faithful group isomorphism identifying `TnGroup n` with `ThompsonTCircle n hn`. -/
-noncomputable def tnGroup_mulEquiv_thompsonTCircle (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
+noncomputable def tnGroupMulEquivThompsonTCircle (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     TnGroup n ≃* ThompsonTCircle n hn :=
   MulEquiv.ofBijective (tnGroupToCircleHom n hn)
     ⟨fun ω₁ ω₂ h ↦ by
@@ -177,16 +177,16 @@ noncomputable def tnGroup_mulEquiv_thompsonTCircle (n : ℕ) (hn : 2 ≤ n) [NeZ
 
 @[simp] theorem coe_tnGroup_mulEquiv_thompsonTCircle (n : ℕ) (hn : 2 ≤ n) [NeZero n]
     (ω : TnGroup n) :
-    ((tnGroup_mulEquiv_thompsonTCircle n hn ω : ThompsonTCircle n hn) :
+    ((tnGroupMulEquivThompsonTCircle n hn ω : ThompsonTCircle n hn) :
       UnitAddCircle ≃ₜ UnitAddCircle) =
       ThompsonGroupVn.circleHomeomorph hn ω.unop⁻¹ := by
-  simp [tnGroup_mulEquiv_thompsonTCircle, tnGroupToCircleHom]
+  simp [tnGroupMulEquivThompsonTCircle, tnGroupToCircleHom]
 theorem tnGroup_mulEquiv_thompsonTCircle_injective (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
-    Function.Injective (tnGroup_mulEquiv_thompsonTCircle n hn) :=
-  (tnGroup_mulEquiv_thompsonTCircle n hn).injective
+    Function.Injective (tnGroupMulEquivThompsonTCircle n hn) :=
+  (tnGroupMulEquivThompsonTCircle n hn).injective
 theorem tnGroup_mulEquiv_thompsonTCircle_surjective (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
-    Function.Surjective (tnGroup_mulEquiv_thompsonTCircle n hn) :=
-  (tnGroup_mulEquiv_thompsonTCircle n hn).surjective
+    Function.Surjective (tnGroupMulEquivThompsonTCircle n hn) :=
+  (tnGroupMulEquivThompsonTCircle n hn).surjective
 
 private lemma orderOf_op_eq {G : Type*} [Group G] (g : G) : orderOf (op g) = orderOf g :=
   Nat.dvd_antisymm
@@ -241,7 +241,7 @@ private lemma allRightTree_finTwo_one_leafAddr_one :
 /-- Action of `cGen 2 0` on `UnitAddCircle = ℝ / ℤ`: rotation by `1 / 2`, matching
 `C(t) = t + 1 / 2` on `[0, 1 / 2]` and `C(t) = t - 1 / 2` on `[1 / 2, 1]`. -/
 theorem c0_circle_apply (z : UnitAddCircle) :
-    ((tnGroup_mulEquiv_thompsonTCircle 2 (by decide) (cGen 2 0) :
+    ((tnGroupMulEquivThompsonTCircle 2 (by decide) (cGen 2 0) :
       ThompsonTCircle 2 (by decide)) : UnitAddCircle → UnitAddCircle) z =
       z + ((1 / 2 : ℝ) : UnitAddCircle) := by
   obtain ⟨x, rfl⟩ := ThompsonGroupVn.surjective_cantorToCircle (n := 2) (by decide) z
@@ -309,7 +309,8 @@ theorem psiStar_injective (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     (numLeaves_allRightBinaryTree n (by omega))
   exact congrArg op (hinj (MulOpposite.op_injective hab))
 
-/-- **Lemma 2.1 (`\label{lemma1}`)**: For every `n ≥ 2`, `FnGroup n` embeds into `FnGroup 2`. -/
+/-- **Lemma 2.1** (`lemma1`, `paper00.tex:441-444`): For every `n ≥ 2`, `FnGroup n` embeds into
+`FnGroup 2`. -/
 theorem lemma_2_1_fn_embed_f2 (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     ∃ ψ : FnGroup n →* FnGroup 2, Function.Injective ψ :=
   ⟨psiStar n hn, psiStar_injective n hn⟩
@@ -325,7 +326,8 @@ private lemma isOfFinOrder_op_iff {G : Type*} [Group G] (g : G) :
   simp only [isOfFinOrder_iff_pow_eq_one, ← MulOpposite.op_pow, ← MulOpposite.op_one,
     MulOpposite.op_injective.eq_iff]
 
-/-- **Proposition 3.1.1 (`\label{prop311}`, iff)**: Characterization of torsion in `TnGroup n`. -/
+/-- **Proposition 3.1.1** (`prop311`, `paper00.tex:505-508`, iff): Characterization of torsion in
+`TnGroup n`. -/
 theorem prop_3_1_1_iff (n : ℕ) (hn : 2 ≤ n) [NeZero n] (f : TnGroup n) :
     IsOfFinOrder f ↔
       ∃ (T : ArityTree (Fin n)) (σ : Equiv.Perm (Fin T.numLeaves))
@@ -354,7 +356,8 @@ theorem prop_3_1_1_iff (n : ℕ) (hn : 2 ≤ n) [NeZero n] (f : TnGroup n) :
     obtain ⟨m, hm, hpow⟩ := isOfFinOrder_iff_pow_eq_one.mp hmem
     exact ⟨m, hm, Subtype.ext (by simpa using hpow)⟩
 
-/-- **Proposition 3.1.1 (`\label{prop311}`)**: Same-tree torsion representation in `TnGroup n`. -/
+/-- **Proposition 3.1.1** (`prop311`, `paper00.tex:505-508`): Same-tree torsion representation in
+`TnGroup n`. -/
 theorem prop_3_1_1_torsion_rep_tn (n : ℕ) (hn : 2 ≤ n) [NeZero n] (f : TnGroup n)
     (hf : IsOfFinOrder f) :
     ∃ (T : ArityTree (Fin n)) (σ : Equiv.Perm (Fin T.numLeaves))
@@ -364,7 +367,8 @@ theorem prop_3_1_1_torsion_rep_tn (n : ℕ) (hn : 2 ≤ n) [NeZero n] (f : TnGro
           ⟨T, T, σ, hσ, (ThompsonGroupVn.treePerm_def T σ).symm⟩⟩ :=
   (prop_3_1_1_iff n hn f).mp hf
 
-/-- **Theorem 3.1 (`\label{thm2}`)**: Same-tree representation of torsion in `TnGroup 2`. -/
+/-- **Theorem 3.1** (`thm2`, `paper00.tex:495-499`): Same-tree representation of torsion in
+`TnGroup 2`. -/
 theorem theorem_3_1_torsion_rep_t2 (f : TnGroup 2) (hf : IsOfFinOrder f) :
     ∃ (T : ArityTree (Fin 2)) (σ : Equiv.Perm (Fin T.numLeaves))
       (hσ : ThompsonGroupV.IsCyclicEquiv (σ : Fin T.numLeaves ≃ Fin T.numLeaves)),
@@ -372,7 +376,8 @@ theorem theorem_3_1_torsion_rep_t2 (f : TnGroup 2) (hf : IsOfFinOrder f) :
         ThompsonGroupVn.treePerm_mem_thompsonTn_iff.mpr hσ⟩ :=
   prop_3_1_1_torsion_rep_tn 2 (by decide) f hf
 
-/-- **Theorem 3.1 (`\label{thm2}`, iff)**: Characterization of torsion in `TnGroup 2`. -/
+/-- **Theorem 3.1** (`thm2`, `paper00.tex:495-499`, iff): Characterization of torsion in
+`TnGroup 2`. -/
 theorem theorem_3_1_iff (f : TnGroup 2) :
     IsOfFinOrder f ↔
       ∃ (T : ArityTree (Fin 2)) (σ : Equiv.Perm (Fin T.numLeaves))
@@ -392,8 +397,8 @@ theorem fn_torsion_free (n : ℕ) (hn : 2 ≤ n) [NeZero n] (f : FnGroup n)
   exact congrArg op (Subtype.ext
     (ThompsonGroupVn.eq_one_of_mem_thompsonFn_of_isOfFinOrder g.2 hcoe))
 
-/-- **Proposition 3.1.2 (`\label{prop312}`)**: The order of any torsion element `f : TnGroup n`
-(`n ≥ 2`) divides `l * (n - 1) + 1` for some `l : ℕ`. -/
+/-- **Proposition 3.1.2** (`prop312`, `paper00.tex:580-582`): The order of any torsion element
+`f : TnGroup n` (`n ≥ 2`) divides `l * (n - 1) + 1` for some `l : ℕ`. -/
 theorem prop_3_1_2_torsion_order_dvd (n : ℕ) (hn : 2 ≤ n) [NeZero n] (f : TnGroup n)
     (hf : IsOfFinOrder f) : ∃ l : ℕ, orderOf f ∣ l * (n - 1) + 1 := by
   have : Nontrivial (Fin n) := nontrivial_fin_of_two_le hn
@@ -529,8 +534,8 @@ theorem lemma_3_2_counterexample_order_forall {n k : ℕ} (hn : 2 ≤ n) [NeZero
     omega
   omega
 
-/-- **Repaired Lemma 3.2 (positive power pumping relation)**: for `n ≥ 2`, `1 ≤ k`, and
-`0 < ℓ < k * (n - 1) + 1 = orderOf (cGen n (k - 1))`. -/
+/-- **Repaired Lemma 3.2** (`lm1`, `paper00.tex:687-694`, positive power pumping relation): for
+`n ≥ 2`, `1 ≤ k`, and `0 < ℓ < k * (n - 1) + 1 = orderOf (cGen n (k - 1))`. -/
 theorem lemma_3_2_pumping_left {n k ℓ : ℕ} (hn : 2 ≤ n) [NeZero n] (hk : 1 ≤ k)
     (hℓ0 : 0 < ℓ) (hℓ : ℓ < k * (n - 1) + 1) :
     cGen n k ^ ℓ = cGen n (k - 1) ^ ℓ * fnInclTn n (xGen n (k * (n - 1) - ℓ)) := by
@@ -540,8 +545,8 @@ theorem lemma_3_2_pumping_left {n k ℓ : ℕ} (hn : 2 ≤ n) [NeZero n] (hk : 1
   simp only [cGen_def, xGen_eq_op, fnInclTn_op]
   rw [← MulOpposite.op_pow, ← MulOpposite.op_pow, ← MulOpposite.op_mul, hp]
 
-/-- **Repaired Lemma 3.2 (inverse power pumping relation)**: for `n ≥ 2`, `1 ≤ k`, and
-`0 < ℓ < k * (n - 1) + 1 = orderOf (cGen n (k - 1))`. -/
+/-- **Repaired Lemma 3.2** (`lm1`, `paper00.tex:687-694`, inverse power pumping relation): for
+`n ≥ 2`, `1 ≤ k`, and `0 < ℓ < k * (n - 1) + 1 = orderOf (cGen n (k - 1))`. -/
 theorem lemma_3_2_pumping_right {n k ℓ : ℕ} (hn : 2 ≤ n) [NeZero n] (hk : 1 ≤ k)
     (hℓ0 : 0 < ℓ) (hℓ : ℓ < k * (n - 1) + 1) :
     (cGen n k)⁻¹ ^ ℓ =
@@ -572,12 +577,14 @@ theorem phiStar_injective (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     (numLeaves_allRightBinaryTree n (by omega))
   exact congrArg op (hinj (MulOpposite.op_injective hab))
 
-/-- **Theorem 3.3 (`\label{thm3.7}`)**: For every `n ≥ 2`, `TnGroup n` embeds into `TnGroup 2`. -/
+/-- **Theorem 3.3** (`thm3.7`, `paper00.tex:723-725`): For every `n ≥ 2`, `TnGroup n` embeds into
+`TnGroup 2`. -/
 theorem theorem_3_3_tn_embed_t2 (n : ℕ) (hn : 2 ≤ n) [NeZero n] :
     ∃ φ : TnGroup n →* TnGroup 2, Function.Injective φ :=
   ⟨phiStar n hn, phiStar_injective n hn⟩
 
-/-- **Theorem 3.4 (`\label{thm1}`)**: For `n ≥ 3`, `TnGroup 2` does not embed into `TnGroup n`. -/
+/-- **Theorem 3.4** (`thm1`, `paper00.tex:762-765`): For `n ≥ 3`, `TnGroup 2` does not embed into
+`TnGroup n`. -/
 theorem theorem_3_4_no_embed_t2_tn (n : ℕ) (hn : 3 ≤ n) [NeZero n] :
     ¬ ∃ φ : TnGroup 2 →* TnGroup n, Function.Injective φ := by
   rintro ⟨φ, hφ⟩
@@ -594,8 +601,8 @@ theorem theorem_3_4_no_embed_t2_tn (n : ℕ) (hn : 3 ≤ n) [NeZero n] :
   have heq1 : n - 1 = 1 := Nat.eq_one_of_dvd_one hdvd1
   omega
 
-/-- **Theorem 3.4 (`\label{thm1}`, `ThompsonGroupV.thompsonT` form)**: For `n ≥ 3`, there is no
-injective group homomorphism `(ThompsonGroupV.thompsonT)ᵐᵒᵖ →* TnGroup n`. -/
+/-- **Theorem 3.4** (`thm1`, `paper00.tex:762-765`, `ThompsonGroupV.thompsonT` form): For `n ≥ 3`,
+there is no injective group homomorphism `(ThompsonGroupV.thompsonT)ᵐᵒᵖ →* TnGroup n`. -/
 theorem theorem_3_4_no_embed_t_tn (n : ℕ) (hn : 3 ≤ n) [NeZero n] :
     ¬ ∃ φ : (ThompsonGroupV.thompsonT)ᵐᵒᵖ →* TnGroup n, Function.Injective φ := by
   rintro ⟨φ, hφ⟩

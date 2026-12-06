@@ -43,16 +43,21 @@ Francesco Dagnino's paper *Coaxioms: flexible coinductive definitions by inferen
 
 ## Source correspondence
 
-* Section 4.1 (`trees-graphs.tex`): Definitions 4.1–4.2 (`IsTreeLanguage`, `TreeLanguage`,
-  `AlphabetTree`, `AlphabetTree.IsChildrenInjective`, `CITree`) and Theorem 4.3
-  (`Digraph.pathTree`, `Digraph.directSubtrees_pathTree`, `Digraph.eq_pathTree_of_directSubtrees`,
-  `Digraph.existsUnique_pathTree`).
+* Section 4.1 (`trees-graphs.tex`):
+  * Definition 4.1 (`trees-graphs.tex:21-25`): `TreeLanguage`, `AlphabetTree`,
+    `AlphabetTree.root`, `CITree`.
+  * Definition 4.2 (`trees-graphs.tex:47-50`): `Digraph.ofAdjSet`, `Digraph.adjSet` (wrapping
+    Mathlib's `_root_.Digraph`).
+  * Theorem 4.3 (`trees-graphs.tex:137-145`): `Digraph.pathTree`, `Digraph.directSubtrees_pathTree`,
+    `Digraph.directSubtrees_comp_pathTree`, `Digraph.eq_pathTree_of_directSubtrees`,
+    `Digraph.existsUnique_pathTree`.
 * Section 4.3 (`proof-trees.tex`): partial order on trees, `ApproxLe`, `ApproxEq`, Theorem 4.13
-  (`limSeq` for `ApproxLe`-increasing sequences), Corollary 4.14 (least upper bound for chains),
-  Theorem 4.15 (unique limit for `ApproxEq` sequences), and `nonCauchyTreeSeq`.
+  (`proof-trees.tex:234-238`, `limSeq` and `existsUnique_limSeq_approxLe`), Corollary 4.14
+  (`proof-trees.tex:261-265`, `isLUB_limSeq`), Theorem 4.15 (`proof-trees.tex:297-301`,
+  `existsUnique_limSeq_approxEq`), and `nonCauchyTreeSeq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1808_02943
 
@@ -66,7 +71,7 @@ universe u v w
 def IsTreeLanguage {A : Type*} (L : Descriptive.tree A) : Prop := ([] : List A) ∈ L
 
 /-- Unfolding lemma for `IsTreeLanguage`. -/
-@[simp, grind =] theorem isTreeLanguage_def {A : Type*} {L : Descriptive.tree A} :
+@[grind =] theorem isTreeLanguage_def {A : Type*} {L : Descriptive.tree A} :
     IsTreeLanguage L ↔ ([] : List A) ∈ L := Iff.rfl
 
 /-- Containing `[]` is equivalent to nonemptiness for a prefix-closed `Descriptive.tree`. -/
@@ -79,7 +84,8 @@ theorem isTreeLanguage_iff_ne_bot {A : Type*} {L : Descriptive.tree A} :
     IsTreeLanguage L ↔ L ≠ ⊥ := by
   rw [isTreeLanguage_def, ne_eq, Descriptive.Tree.tree_eq_bot, not_not]
 
-/-- A **tree language** on `A`: a nonempty prefix-closed set of finite strings. -/
+/-- **Definition 4.1** (`trees-graphs.tex:17-25`): a **tree language** on `A`, i.e., a nonempty
+prefix-closed set of finite strings. -/
 structure TreeLanguage (A : Type u) : Type u where
   /-- The underlying descriptive tree. -/
   toTree : Descriptive.tree A
@@ -101,8 +107,7 @@ instance : PartialOrder (TreeLanguage A) := .ofSetLike (TreeLanguage A)
     α ∈ L.toTree ↔ α ∈ L := Iff.rfl
 
 /-- Extensionality for tree languages. -/
-@[ext] theorem ext {L₁ L₂ : TreeLanguage A} (h : ∀ α, α ∈ L₁ ↔ α ∈ L₂) : L₁ = L₂ :=
-  SetLike.ext h
+@[ext] theorem ext {L₁ L₂ : TreeLanguage A} (h : ∀ α, α ∈ L₁ ↔ α ∈ L₂) : L₁ = L₂ := SetLike.ext h
 
 /-- The empty string `[]` belongs to every tree language. -/
 @[simp] theorem root_mem (L : TreeLanguage A) : ([] : List A) ∈ L := L.root_mem'
@@ -131,7 +136,7 @@ instance : Inhabited (TreeLanguage A) :=
   ⟨{ toTree := ⟨{[]}, fun _ _ h => by simp at h⟩, root_mem' := rfl }⟩
 
 /-- The residual tree language obtained by rooting `L` at a node `α ∈ L`. -/
-def subAt (L : TreeLanguage A) (α : List A) (hα : α ∈ L) : TreeLanguage A where
+@[expose] def subAt (L : TreeLanguage A) (α : List A) (hα : α ∈ L) : TreeLanguage A where
   toTree := Descriptive.Tree.subAt L.toTree α
   root_mem' := by simpa using hα
 
@@ -140,12 +145,13 @@ def subAt (L : TreeLanguage A) (α : List A) (hα : α ∈ L) : TreeLanguage A w
     β ∈ L.subAt α hα ↔ α ++ β ∈ L := Iff.rfl
 
 /-- Rooting at `[]` returns the original tree language. -/
-@[simp] theorem subAt_nil (L : TreeLanguage A) : L.subAt [] L.root_mem = L := by ext α; simp
+@[simp] theorem subAt_nil (L : TreeLanguage A) : L.subAt [] L.root_mem = L := by
+  cases L; ext α; simp
 
 /-- Iterated `subAt` corresponds to string concatenation. -/
 theorem subAt_append (L : TreeLanguage A) {α β : List A} (hα : α ∈ L) (hβ : β ∈ L.subAt α hα) :
     (L.subAt α hα).subAt β hβ = L.subAt (α ++ β) (by simpa using hβ) := by
-  ext γ; simp [List.append_assoc]
+  cases L; ext γ; simp [List.append_assoc]
 
 /-- A tree language is **well-founded** when its underlying descriptive tree is well-founded. -/
 def IsWellFounded (L : TreeLanguage A) : Prop := Descriptive.Tree.IsWellFounded L.toTree
@@ -220,7 +226,8 @@ end TreeLanguage
 
 /-! ### General labelled trees on an alphabet -/
 
-/-- A general **tree** over alphabet `A` labelled in `Lbl`: a function `dom → Lbl`. -/
+/-- **Definition 4.1** (`trees-graphs.tex:21-25`): a general **tree** over alphabet `A` labelled in
+`Lbl` is a function `dom → Lbl` on a tree language `dom : TreeLanguage A`. -/
 structure AlphabetTree (A : Type u) (Lbl : Type v) : Type (max u v) where
   /-- The domain of the tree, as a tree language on `A`. -/
   dom : TreeLanguage A
@@ -238,11 +245,11 @@ variable {A : Type u} {A' : Type w} {Lbl : Type v}
   cases t₁; cases t₂; dsimp at hdom hlabel; subst hdom
   congr 1; funext ⟨α, h⟩; exact hlabel α h h
 
-/-- The root label of `t`, i.e., `t([])`. -/
-def root (t : AlphabetTree A Lbl) : Lbl := t.label ⟨[], t.dom.root_mem⟩
+/-- **Definition 4.1** (`trees-graphs.tex:21-25`): the root label `t([])` of `t`. -/
+@[expose] def root (t : AlphabetTree A Lbl) : Lbl := t.label ⟨[], t.dom.root_mem⟩
 
 /-- Unfolding lemma for `AlphabetTree.root`. -/
-theorem root_def (t : AlphabetTree A Lbl) : t.root = t.label ⟨[], t.dom.root_mem⟩ := rfl
+theorem root_def (t : AlphabetTree A Lbl) : t.root = t.label ⟨[], t.dom.root_mem⟩ := by rfl
 
 /-- Totalized optional label lookup at a candidate path `α : List A`. -/
 noncomputable def label? (t : AlphabetTree A Lbl) (α : List A) : Option Lbl := by
@@ -252,15 +259,13 @@ noncomputable def label? (t : AlphabetTree A Lbl) (α : List A) : Option Lbl := 
 /-- On `α ∈ t.dom`, `t.label? α` is `some (t.label ⟨α, h⟩)`. -/
 theorem label?_of_mem {t : AlphabetTree A Lbl} {α : List A} (h : α ∈ t.dom) :
     t.label? α = some (t.label ⟨α, h⟩) := by
-  unfold label?
-  classical
+  unfold label?; classical
   split_ifs; rfl
 
 /-- Outside `t.dom`, `t.label? α` is `none`. -/
 theorem label?_of_notMem {t : AlphabetTree A Lbl} {α : List A} (h : α ∉ t.dom) :
     t.label? α = none := by
-  unfold label?
-  classical
+  unfold label?; classical
   split_ifs; rfl
 
 /-- `t.label? α` is `some` iff `α ∈ t.dom`. -/
@@ -283,18 +288,19 @@ theorem ext_iff_label? {t₁ t₂ : AlphabetTree A Lbl} :
     Option.some.inj (by rw [← label?_of_mem h₁, ← label?_of_mem h₂, h α])
 
 /-- The subtree of `t` rooted at `α ∈ t.dom`. -/
-def subtree (t : AlphabetTree A Lbl) (α : List A) (hα : α ∈ t.dom) : AlphabetTree A Lbl where
+@[expose] def subtree (t : AlphabetTree A Lbl) (α : List A) (hα : α ∈ t.dom) :
+    AlphabetTree A Lbl where
   dom := t.dom.subAt α hα
   label β := t.label ⟨α ++ β.1, β.2⟩
 
 /-- Domain of `t.subtree α hα`. -/
 @[simp, grind =] theorem dom_subtree (t : AlphabetTree A Lbl) (α : List A) (hα : α ∈ t.dom) :
-    (t.subtree α hα).dom = t.dom.subAt α hα := rfl
+    (t.subtree α hα).dom = t.dom.subAt α hα := by rfl
 
 /-- Label at a node in `t.subtree α hα`. -/
 @[simp, grind =] theorem label_subtree (t : AlphabetTree A Lbl) {α : List A} (hα : α ∈ t.dom)
     {β : List A} (hβ : β ∈ (t.subtree α hα).dom) :
-    (t.subtree α hα).label ⟨β, hβ⟩ = t.label ⟨α ++ β, hβ⟩ := rfl
+    (t.subtree α hα).label ⟨β, hβ⟩ = t.label ⟨α ++ β, hβ⟩ := by rfl
 
 /-- Root label of `t.subtree α hα`. -/
 @[simp, grind =] theorem root_subtree (t : AlphabetTree A Lbl) {α : List A} (hα : α ∈ t.dom) :
@@ -342,7 +348,8 @@ theorem mem_directSubtrees_iff {t s : AlphabetTree A Lbl} :
 def nodeDepth (α : List A) : ℕ := α.length
 
 /-- Truncated domain of `t` at depth `≤ n`. -/
-def domTrunc (t : AlphabetTree A Lbl) (n : ℕ) : Set (List A) := { α ∈ t.dom | α.length ≤ n }
+@[expose] def domTrunc (t : AlphabetTree A Lbl) (n : ℕ) : Set (List A) :=
+  { α ∈ t.dom | α.length ≤ n }
 
 /-- Membership in `AlphabetTree.domTrunc`. -/
 @[simp, grind =] theorem mem_domTrunc {t : AlphabetTree A Lbl} {n : ℕ} {α : List A} :
@@ -406,7 +413,7 @@ theorem isBranchingLe_of_le_cardinalMk (t : AlphabetTree A Lbl) {κ : Cardinal.{
     (h : #A ≤ κ) : t.IsBranchingLe κ := t.isBranchingLe_cardinalMk.mono h
 
 /-- Relabel the alphabet of a tree along an equivalence `b : A ≃ A'`. -/
-def mapAlphabet (b : A ≃ A') (t : AlphabetTree A Lbl) : AlphabetTree A' Lbl where
+@[expose] def mapAlphabet (b : A ≃ A') (t : AlphabetTree A Lbl) : AlphabetTree A' Lbl where
   dom :=
     { toTree :=
         ⟨(List.map b.symm) ⁻¹' t.dom.toTree, fun x a hx => by
@@ -428,11 +435,11 @@ theorem map_mem_dom_mapAlphabet {b : A ≃ A'} {t : AlphabetTree A Lbl} {α : Li
 /-- Label evaluation under `mapAlphabet`. -/
 @[simp] theorem label_mapAlphabet {b : A ≃ A'} {t : AlphabetTree A Lbl} {β : List A'}
     (hβ : β ∈ (t.mapAlphabet b).dom) :
-    (t.mapAlphabet b).label ⟨β, hβ⟩ = t.label ⟨β.map b.symm, mem_dom_mapAlphabet.mp hβ⟩ := rfl
+    (t.mapAlphabet b).label ⟨β, hβ⟩ = t.label ⟨β.map b.symm, mem_dom_mapAlphabet.mp hβ⟩ := by rfl
 
 /-- Mapping along `_root_.Equiv.refl A` is the identity. -/
 @[simp] theorem mapAlphabet_refl (t : AlphabetTree A Lbl) :
-    t.mapAlphabet (_root_.Equiv.refl A) = t := by ext α h₁ h₂ <;> simp
+    t.mapAlphabet (_root_.Equiv.refl A) = t := by cases t; ext α h₁ h₂ <;> simp
 
 /-- Composition of `mapAlphabet` along `Equiv.trans`. -/
 theorem mapAlphabet_trans {A'' : Type*} (b₁ : A ≃ A') (b₂ : A' ≃ A'') (t : AlphabetTree A Lbl) :
@@ -440,7 +447,7 @@ theorem mapAlphabet_trans {A'' : Type*} (b₁ : A ≃ A') (b₂ : A' ≃ A'') (t
   ext γ h₁ h₂ <;> simp [List.map_map, Function.comp_def]
 
 /-- Equivalence of trees up to a bijection between their alphabets. -/
-def Equiv (t₁ : AlphabetTree A Lbl) (t₂ : AlphabetTree A' Lbl) : Prop :=
+@[expose] def Equiv (t₁ : AlphabetTree A Lbl) (t₂ : AlphabetTree A' Lbl) : Prop :=
   ∃ b : A ≃ A', t₂ = t₁.mapAlphabet b
 
 /-- Reflexivity of `AlphabetTree.Equiv`. -/
@@ -478,7 +485,7 @@ theorem equiv_iff_exists_equiv {t₁ : AlphabetTree A Lbl} {t₂ : AlphabetTree 
 
 /-- A tree `t` is **children injective** if distinct children of any node `α ∈ t.dom` carry
 distinct labels. -/
-def IsChildrenInjective (t : AlphabetTree A Lbl) : Prop :=
+@[expose] def IsChildrenInjective (t : AlphabetTree A Lbl) : Prop :=
   ∀ α, α ∈ t.dom → ∀ (a b : A) (ha : α ++ [a] ∈ t.dom) (hb : α ++ [b] ∈ t.dom),
     t.label ⟨α ++ [a], ha⟩ = t.label ⟨α ++ [b], hb⟩ → a = b
 
@@ -521,7 +528,7 @@ noncomputable def labelPath (t : AlphabetTree A Lbl) (α : List A) : List Lbl :=
   (List.range α.length).filterMap fun i => t.label? (α.take (i + 1))
 
 /-- `labelPath` sends `[]` to `[]`. -/
-@[simp] theorem labelPath_nil (t : AlphabetTree A Lbl) : t.labelPath [] = [] := rfl
+@[simp] theorem labelPath_nil (t : AlphabetTree A Lbl) : t.labelPath [] = [] := by rfl
 
 /-- Recursive step for `labelPath` on `α ++ [a] ∈ t.dom`. -/
 theorem labelPath_append_singleton (t : AlphabetTree A Lbl) {α : List A} {a : A}
@@ -613,7 +620,7 @@ theorem labelPath_prefix_iff {t : AlphabetTree A Lbl} (ht : t.IsChildrenInjectiv
     rw [t.labelPath_injOn ht hα htake_mem hlp_eq]; exact β.take_prefix α.length
 
 /-- The image of `t.dom` under `labelPath` forms a `TreeLanguage Lbl`. -/
-noncomputable def labelPathLanguage (t : AlphabetTree A Lbl) : TreeLanguage Lbl where
+@[expose] noncomputable def labelPathLanguage (t : AlphabetTree A Lbl) : TreeLanguage Lbl where
   toTree :=
     ⟨{ γ : List Lbl | ∃ α ∈ t.dom, t.labelPath α = γ }, by
       rintro γ l ⟨α, hα, heq⟩
@@ -622,8 +629,7 @@ noncomputable def labelPathLanguage (t : AlphabetTree A Lbl) : TreeLanguage Lbl 
       rw [List.concat_eq_append] at hαeq; subst hαeq
       have hα' : α' ∈ t.dom := t.dom.mem_of_append hα
       rw [t.labelPath_append_singleton hα] at heq
-      have hlen : (t.labelPath α').length = γ.length := by
-        have := congrArg List.length heq; simpa using this
+      have hlen : (t.labelPath α').length = γ.length := by simpa using congrArg List.length heq
       exact ⟨α', hα', (List.append_inj heq.symm hlen.symm).1.symm⟩⟩
   root_mem' := ⟨[], t.dom.root_mem, t.labelPath_nil⟩
 
@@ -635,7 +641,8 @@ end AlphabetTree
 
 /-! ### Canonical children-injective trees (`CITree`) -/
 
-/-- Canonical representation of a **children-injective tree** labelled in `Lbl`. -/
+/-- **Definition 4.1** (`trees-graphs.tex:21-25, 91-114`): canonical representation of a
+**children-injective tree** labelled in `Lbl` as a root label and a path tree language. -/
 @[ext]
 structure CITree (Lbl : Type u) : Type u where
   /-- The label of the root node `[]`. -/
@@ -651,13 +658,13 @@ variable {Lbl : Type u}
 def dom (t : CITree Lbl) : TreeLanguage Lbl := t.paths
 
 /-- Unfolding lemma for `CITree.dom`. -/
-@[simp, grind =] theorem dom_def (t : CITree Lbl) : t.dom = t.paths := rfl
+@[grind =] theorem dom_def (t : CITree Lbl) : t.dom = t.paths := by rfl
 
 /-- Canonical node label on `α : List Lbl`: `t.root` on `[]`, last element otherwise. -/
-def nodeLabel (t : CITree Lbl) (α : List Lbl) : Lbl := α.getLast?.getD t.root
+@[expose] def nodeLabel (t : CITree Lbl) (α : List Lbl) : Lbl := α.getLast?.getD t.root
 
 /-- `nodeLabel` at `[]` is `t.root`. -/
-@[simp, grind =] theorem nodeLabel_nil (t : CITree Lbl) : t.nodeLabel [] = t.root := rfl
+@[simp, grind =] theorem nodeLabel_nil (t : CITree Lbl) : t.nodeLabel [] = t.root := by rfl
 
 /-- `nodeLabel` at `α ++ [a]` is `a`. -/
 @[simp, grind =] theorem nodeLabel_append_singleton (t : CITree Lbl) (α : List Lbl) (a : Lbl) :
@@ -668,12 +675,12 @@ def nodeLabel (t : CITree Lbl) (α : List Lbl) : Lbl := α.getLast?.getD t.root
     t.nodeLabel [a] = a := by simp [nodeLabel]
 
 /-- Convert a `CITree Lbl` into an `AlphabetTree Lbl Lbl`. -/
-def toAlphabetTree (t : CITree Lbl) : AlphabetTree Lbl Lbl where
+@[expose] def toAlphabetTree (t : CITree Lbl) : AlphabetTree Lbl Lbl where
   dom := t.paths
   label α := t.nodeLabel α.1
 
 /-- The root of `t.toAlphabetTree` is `t.root`. -/
-@[simp] theorem root_toAlphabetTree (t : CITree Lbl) : t.toAlphabetTree.root = t.root := rfl
+@[simp] theorem root_toAlphabetTree (t : CITree Lbl) : t.toAlphabetTree.root = t.root := by rfl
 
 /-- `toAlphabetTree` is injective. -/
 theorem toAlphabetTree_inj : Injective (toAlphabetTree : CITree Lbl → AlphabetTree Lbl Lbl) := by
@@ -681,8 +688,8 @@ theorem toAlphabetTree_inj : Injective (toAlphabetTree : CITree Lbl → Alphabet
 
 /-- Every `CITree` realizes a children-injective `AlphabetTree`. -/
 theorem toAlphabetTree_isChildrenInjective (t : CITree Lbl) :
-    t.toAlphabetTree.IsChildrenInjective := fun _ _ _ _ _ _ heq => by
-  simpa [toAlphabetTree] using heq
+    t.toAlphabetTree.IsChildrenInjective := by
+  cases t; exact fun _ _ _ _ _ _ heq => by simpa [toAlphabetTree] using heq
 
 /-- Every `CITree` has branching bounded by `#Lbl`. -/
 theorem toAlphabetTree_isBranchingLe (t : CITree Lbl) : t.toAlphabetTree.IsBranchingLe #Lbl :=
@@ -698,20 +705,21 @@ theorem toAlphabetTree_isBranchingLe (t : CITree Lbl) : t.toAlphabetTree.IsBranc
     simp [toAlphabetTree]
 
 /-- Subtree of a `CITree` rooted at `α ∈ t.paths`. -/
-def subtree (t : CITree Lbl) (α : List Lbl) (hα : α ∈ t.paths) : CITree Lbl where
+@[expose] def subtree (t : CITree Lbl) (α : List Lbl) (hα : α ∈ t.paths) : CITree Lbl where
   root := t.nodeLabel α
   paths := t.paths.subAt α hα
 
 /-- Root of `t.subtree α hα`. -/
 @[simp, grind =] theorem root_subtree (t : CITree Lbl) {α : List Lbl} (hα : α ∈ t.paths) :
-    (t.subtree α hα).root = t.nodeLabel α := rfl
+    (t.subtree α hα).root = t.nodeLabel α := by rfl
 
 /-- Paths of `t.subtree α hα`. -/
 @[simp, grind =] theorem paths_subtree (t : CITree Lbl) {α : List Lbl} (hα : α ∈ t.paths) :
-    (t.subtree α hα).paths = t.paths.subAt α hα := rfl
+    (t.subtree α hα).paths = t.paths.subAt α hα := by rfl
 
 /-- Subtree at `[]` is `t`. -/
-@[simp] theorem subtree_nil (t : CITree Lbl) : t.subtree [] t.paths.root_mem = t := by ext <;> simp
+@[simp] theorem subtree_nil (t : CITree Lbl) : t.subtree [] t.paths.root_mem = t := by
+  cases t; ext <;> simp
 
 /-- Iterated subtrees of a `CITree` correspond to path concatenation. -/
 theorem subtree_append (t : CITree Lbl) {α β : List Lbl} (hα : α ∈ t.paths)
@@ -727,24 +735,23 @@ theorem toAlphabetTree_subtree (t : CITree Lbl) {α : List Lbl} (hα : α ∈ t.
     (t.subtree α hα).toAlphabetTree = t.toAlphabetTree.subtree α hα := by
   ext β h₁ h₂
   · rfl
-  · dsimp [toAlphabetTree, AlphabetTree.subtree]
-    cases β using List.reverseRecOn with
+  · dsimp [toAlphabetTree, AlphabetTree.subtree]; cases β using List.reverseRecOn with
     | nil => simp | append_singleton β b => simp [← List.append_assoc]
 
 /-- Child labels of node `α` in a `CITree`. -/
-def children (t : CITree Lbl) (α : List Lbl) : Set Lbl := { a : Lbl | α ++ [a] ∈ t.paths }
+@[expose] def children (t : CITree Lbl) (α : List Lbl) : Set Lbl := { a | α ++ [a] ∈ t.paths }
 
 /-- Membership in `CITree.children`. -/
 @[simp, grind =] theorem mem_children {t : CITree Lbl} {α : List Lbl} {a : Lbl} :
     a ∈ t.children α ↔ α ++ [a] ∈ t.paths := Iff.rfl
 
 /-- The set of direct subtrees of a `CITree`. -/
-def directSubtrees (t : CITree Lbl) : Set (CITree Lbl) :=
+@[expose] def directSubtrees (t : CITree Lbl) : Set (CITree Lbl) :=
   { s | ∃ (a : Lbl) (ha : [a] ∈ t.paths), s = t.subtree [a] ha }
 
 /-- Unfolding lemma for `CITree.directSubtrees`. -/
 theorem directSubtrees_def (t : CITree Lbl) :
-    t.directSubtrees = { s | ∃ (a : Lbl) (ha : [a] ∈ t.paths), s = t.subtree [a] ha } := rfl
+    t.directSubtrees = { s | ∃ (a : Lbl) (ha : [a] ∈ t.paths), s = t.subtree [a] ha } := by rfl
 
 /-- Characterization of `CITree.directSubtrees` via `t.children []`. -/
 theorem directSubtrees_iff {t s : CITree Lbl} :
@@ -772,7 +779,7 @@ theorem IsWellFounded.subtree {t : CITree Lbl} (ht : t.IsWellFounded) (α : List
 def nodeDepth (α : List Lbl) : ℕ := α.length
 
 /-- Truncation of `t.paths` to nodes of depth `≤ n`. -/
-def domTrunc (t : CITree Lbl) (n : ℕ) : Set (List Lbl) := { α ∈ t.paths | α.length ≤ n }
+@[expose] def domTrunc (t : CITree Lbl) (n : ℕ) : Set (List Lbl) := { α ∈ t.paths | α.length ≤ n }
 
 /-- Membership in `CITree.domTrunc`. -/
 @[simp, grind =] theorem mem_domTrunc {t : CITree Lbl} {n : ℕ} {α : List Lbl} :
@@ -799,12 +806,13 @@ namespace AlphabetTree
 variable {A : Type u} {Lbl : Type v}
 
 /-- Canonical `CITree` representation `t_ℒ` of an `AlphabetTree` via `labelPath`. -/
-noncomputable def canonicalOfCI (t : AlphabetTree A Lbl) : CITree Lbl where
+@[expose] noncomputable def canonicalOfCI (t : AlphabetTree A Lbl) : CITree Lbl where
   root := t.root
   paths := t.labelPathLanguage
 
 /-- Root of `canonicalOfCI`. -/
-@[simp] theorem root_canonicalOfCI (t : AlphabetTree A Lbl) : (t.canonicalOfCI).root = t.root := rfl
+@[simp] theorem root_canonicalOfCI (t : AlphabetTree A Lbl) :
+    (t.canonicalOfCI).root = t.root := by rfl
 
 /-- Membership in the paths of `canonicalOfCI`. -/
 @[simp, grind =] theorem mem_paths_canonicalOfCI (t : AlphabetTree A Lbl) {γ : List Lbl} :
@@ -828,8 +836,7 @@ noncomputable def labelPathEquiv (t : AlphabetTree A Lbl) (ht : t.IsChildrenInje
 @[simp] theorem label_labelPathEquiv (t : AlphabetTree A Lbl) (ht : t.IsChildrenInjective)
     (α : t.dom) :
     (t.canonicalOfCI).toAlphabetTree.label (t.labelPathEquiv ht α) = t.label α := by
-  obtain ⟨α, hα⟩ := α
-  cases α using List.reverseRecOn with
+  obtain ⟨α, hα⟩ := α; cases α using List.reverseRecOn with
   | nil => rfl
   | append_singleton α a =>
     change (t.canonicalOfCI).nodeLabel (t.labelPath (α ++ [a])) = t.label ⟨α ++ [a], hα⟩
@@ -840,9 +847,7 @@ theorem subtree_canonicalOfCI (t : AlphabetTree A Lbl) (ht : t.IsChildrenInjecti
     {α : List A} (hα : α ∈ t.dom) :
     (t.canonicalOfCI).subtree (t.labelPath α) ⟨α, hα, rfl⟩ = (t.subtree α hα).canonicalOfCI := by
   ext γ
-  · cases α using List.reverseRecOn with
-    | nil => simp
-    | append_singleton α a =>
+  · cases α using List.reverseRecOn with | nil => simp | append_singleton α a =>
       simp only [root_canonicalOfCI, root_subtree]
       change t.canonicalOfCI.nodeLabel (t.labelPath (α ++ [a])) = t.label ⟨α ++ [a], hα⟩
       rw [t.labelPath_append_singleton hα, CITree.nodeLabel_append_singleton]
@@ -868,11 +873,14 @@ end AlphabetTree
 
 /-! ### Graphs, paths, and canonical path expansions -/
 
-/-- Construct a `Digraph V` from a set-valued adjacency map `V → Set V`. -/
+/-- **Definition 4.2** (`trees-graphs.tex:47-50`): construct a graph `_root_.Digraph V` from a
+set-valued adjacency function `adj : V → Set V`. -/
 def Digraph.ofAdjSet {V : Type u} (adj : V → Set V) : _root_.Digraph V where Adj v u := u ∈ adj v
 
-/-- Set-valued adjacency neighborhood of `v` in a `Digraph V`. -/
-def Digraph.adjSet {V : Type u} (G : _root_.Digraph V) (v : V) : Set V := { u | G.Adj v u }
+/-- **Definition 4.2** (`trees-graphs.tex:47-50`): set-valued adjacency function `adj : V → Set V`
+of a graph `_root_.Digraph V`. -/
+@[expose] def Digraph.adjSet {V : Type u} (G : _root_.Digraph V) (v : V) : Set V :=
+  { u | G.Adj v u }
 
 /-- Membership in `Digraph.adjSet G v`. -/
 @[simp, grind =] theorem Digraph.mem_adjSet {V : Type u} {G : _root_.Digraph V} {v u : V} :
@@ -884,11 +892,11 @@ def Digraph.adjSet {V : Type u} (G : _root_.Digraph V) (v : V) : Set V := { u | 
 
 /-- Round-trip `adjSet (ofAdjSet adj) = adj`. -/
 @[simp] theorem Digraph.adjSet_ofAdjSet {V : Type u} {adj : V → Set V} (v : V) :
-    Digraph.adjSet (Digraph.ofAdjSet adj) v = adj v := rfl
+    Digraph.adjSet (Digraph.ofAdjSet adj) v = adj v := by rfl
 
 /-- Round-trip `ofAdjSet (adjSet G) = G`. -/
 @[simp] theorem Digraph.ofAdjSet_adjSet {V : Type u} (G : _root_.Digraph V) :
-    Digraph.ofAdjSet (Digraph.adjSet G) = G := rfl
+    Digraph.ofAdjSet (Digraph.adjSet G) = G := by rfl
 
 /-- Graph structure on the domain of an `AlphabetTree` with adjacency given by `children`. -/
 def AlphabetTree.toDigraph {A : Type u} {Lbl : Type v} (t : AlphabetTree A Lbl) :
@@ -899,7 +907,7 @@ def CITree.directSubtreesDigraph (Lbl : Type u) : _root_.Digraph (CITree Lbl) wh
   Adj t s := s ∈ t.directSubtrees
 
 /-- A finite path in a digraph `G` is a nonempty list of vertices forming an `Adj`-chain. -/
-def Digraph.IsGraphPath {V : Type u} (G : _root_.Digraph V) (p : List V) : Prop :=
+@[expose] def Digraph.IsGraphPath {V : Type u} (G : _root_.Digraph V) (p : List V) : Prop :=
   p ≠ [] ∧ p.IsChain G.Adj
 
 namespace Digraph
@@ -930,8 +938,9 @@ theorem isGraphPath_append_left {G : _root_.Digraph V} {p q : List V} (hp : p �
 theorem isGraphPath_append_right {G : _root_.Digraph V} {p q : List V} (hq : q ≠ [])
     (hpq : IsGraphPath G (p ++ q)) : IsGraphPath G q := ⟨hq, hpq.2.right_of_append⟩
 
-/-- Canonical **path expansion tree** `P(v)` of a digraph `G` rooted at `v : V`. -/
-def pathTree (G : _root_.Digraph V) (v : V) : CITree V where
+/-- **Theorem 4.3** (`trees-graphs.tex:137-159`): canonical **path expansion tree** `P(v)` of a
+digraph `G` rooted at `v : V`. -/
+@[expose] def pathTree (G : _root_.Digraph V) (v : V) : CITree V where
   root := v
   paths :=
     { toTree :=
@@ -942,7 +951,7 @@ def pathTree (G : _root_.Digraph V) (v : V) : CITree V where
 
 /-- Root of `Digraph.pathTree G v`. -/
 @[simp, grind =] theorem root_pathTree (G : _root_.Digraph V) (v : V) :
-    (pathTree G v).root = v := rfl
+    (pathTree G v).root = v := by rfl
 
 /-- Path membership in `Digraph.pathTree G v`. -/
 @[simp, grind =] theorem mem_paths_pathTree (G : _root_.Digraph V) (v : V) (α : List V) :
@@ -965,17 +974,20 @@ theorem mem_directSubtrees_pathTree {G : _root_.Digraph V} {v : V} {t : CITree V
       isGraphPath_cons_cons.mpr ⟨hadj, isGraphPath_singleton G u⟩
     exact ⟨u, hu, (subtree_pathTree_singleton G hu).symm⟩
 
-/-- Diagrammatic form of the graph-to-tree theorem: `dsub (P v) = P '' adjSet G v`. -/
+/-- **Theorem 4.3** (`trees-graphs.tex:137-145`): diagrammatic form `dsub (P v) = P '' adjSet G v`
+of the graph-to-tree theorem. -/
 theorem directSubtrees_pathTree (G : _root_.Digraph V) (v : V) :
     (pathTree G v).directSubtrees = pathTree G '' adjSet G v := by
   ext t; simp [mem_directSubtrees_pathTree, eq_comm]
 
-/-- Function-level commuting diagram `dsub ∘ pathTree G = image (pathTree G) ∘ adjSet G`. -/
+/-- **Theorem 4.3** (`trees-graphs.tex:137-145`): function-level commuting diagram
+`dsub ∘ pathTree G = image (pathTree G) ∘ adjSet G`. -/
 theorem directSubtrees_comp_pathTree (G : _root_.Digraph V) :
     CITree.directSubtrees ∘ pathTree G = (fun s => pathTree G '' s) ∘ adjSet G := by
   funext v; exact directSubtrees_pathTree G v
 
-/-- Uniqueness of the canonical path expansion. -/
+/-- **Theorem 4.3** (`trees-graphs.tex:137-145, 160`): uniqueness of the canonical path
+expansion. -/
 theorem eq_pathTree_of_directSubtrees (G : _root_.Digraph V) (P : V → CITree V)
     (hroot : ∀ v, (P v).root = v)
     (hsub : ∀ v, (P v).directSubtrees = P '' adjSet G v) : P = pathTree G := by
@@ -1006,7 +1018,8 @@ theorem eq_pathTree_of_directSubtrees (G : _root_.Digraph V) (P : V → CITree V
   · exact hroot v
   · exact hpaths α v
 
-/-- Existence and uniqueness of the canonical graph-to-tree map. -/
+/-- **Theorem 4.3** (`trees-graphs.tex:137-145, 160`): existence and uniqueness of the canonical
+graph-to-tree map `P : V → CITree V` making the `adjSet`/`directSubtrees` diagram commute. -/
 theorem existsUnique_pathTree (G : _root_.Digraph V) :
     ∃! P : V → CITree V,
       (∀ v, (P v).root = v) ∧ ∀ v, (P v).directSubtrees = P '' adjSet G v :=
@@ -1116,7 +1129,8 @@ private theorem approxLe_of_le_index {t : ℕ → AlphabetTree A Lbl}
   | zero => exact ApproxLe.refl m (t m)
   | succ d ih => rw [← Nat.add_assoc]; exact ih.trans ((ht (m + d)).mono (Nat.le_add_right m d))
 
-/-- The limit `⋁_{n ∈ ℕ} t_n` of a sequence of `AlphabetTree`s. -/
+/-- **Theorem 4.13** (`proof-trees.tex:234-238`): the limit `⋁_{n ∈ ℕ} t_n` of a sequence of
+`AlphabetTree`s. -/
 noncomputable def limSeq (t : ℕ → AlphabetTree A Lbl) : AlphabetTree A Lbl where
   dom :=
     { toTree :=
@@ -1151,7 +1165,8 @@ theorem limSeq_le_of_forall_approxLe {t : ℕ → AlphabetTree A Lbl} {t' : Alph
   · have hex : ∃ n : ℕ, α ∈ (t n).domTrunc n := Set.mem_iUnion.mp h₁
     exact (h (Nat.find hex)).2 α (Nat.find_spec hex) ((h (Nat.find hex)).1 (Nat.find_spec hex))
 
-/-- Existence and uniqueness of the limit of an approximating sequence of `AlphabetTree`s. -/
+/-- **Theorem 4.13** (`proof-trees.tex:234-238`): existence and uniqueness of the limit of an
+approximating sequence of `AlphabetTree`s. -/
 theorem existsUnique_limSeq_approxLe {t : ℕ → AlphabetTree A Lbl}
     (ht : ∀ n, (t n).ApproxLe n (t (n + 1))) :
     ∃! tlim : AlphabetTree A Lbl,
@@ -1160,7 +1175,8 @@ theorem existsUnique_limSeq_approxLe {t : ℕ → AlphabetTree A Lbl}
     fun _ ⟨ht', hl⟩ => le_antisymm (hl (limSeq t) (approxLe_limSeq ht))
       (limSeq_le_of_forall_approxLe ht')⟩
 
-/-- For a `≤`-ascending chain of `AlphabetTree`s, `limSeq t` is the least upper bound. -/
+/-- **Corollary 4.14** (`proof-trees.tex:261-265`): for a `≤`-ascending chain of `AlphabetTree`s,
+`limSeq t` is the least upper bound. -/
 theorem isLUB_limSeq {t : ℕ → AlphabetTree A Lbl} (ht : ∀ n, t n ≤ t (n + 1)) :
     IsLUB (Set.range t) (limSeq t) := by
   have happ : ∀ n, (t n).ApproxLe n (t (n + 1)) := fun n => (le_iff_forall_approxLe.mp (ht n)) n
@@ -1193,7 +1209,8 @@ theorem approxEq_limSeq {t : ℕ → AlphabetTree A Lbl}
     · have hm_le := approxLe_of_le_index hle hmn; exact hm_le.2 α hm_mem (hm_le.1 hm_mem)
     · have hn_le := approxLe_of_le_index hle hnm; exact (hn_le.2 α h₂ ⟨hm_mem.1, h₁.2⟩).symm
 
-/-- Existence and uniqueness of the limit for an `ApproxEq`-approximating sequence. -/
+/-- **Theorem 4.15** (`proof-trees.tex:297-301`): existence and uniqueness of the limit for an
+`ApproxEq`-approximating sequence of `AlphabetTree`s. -/
 theorem existsUnique_limSeq_approxEq {t : ℕ → AlphabetTree A Lbl}
     (ht : ∀ n, (t n).ApproxEq n (t (n + 1))) :
     ∃! tlim : AlphabetTree A Lbl, ∀ n, (t n).ApproxEq n tlim :=
@@ -1228,7 +1245,7 @@ theorem le_iff_toAlphabetTree_le {t₁ t₂ : CITree Lbl} :
     exact ⟨by simpa [toAlphabetTree] using h.2 [] t₁.paths.root_mem t₂.paths.root_mem, h.1⟩
 
 /-- `n`-th approximation `t₁ ◁_n t₂` on `CITree Lbl`. -/
-def ApproxLe (n : ℕ) (t₁ t₂ : CITree Lbl) : Prop :=
+@[expose] def ApproxLe (n : ℕ) (t₁ t₂ : CITree Lbl) : Prop :=
   t₁.root = t₂.root ∧ t₁.domTrunc n ⊆ t₂.domTrunc n
 
 /-- Unfolding lemma for `CITree.ApproxLe`. -/
@@ -1275,7 +1292,7 @@ theorem le_iff_forall_approxLe {t₁ t₂ : CITree Lbl} : t₁ ≤ t₂ ↔ ∀ 
   simp_rw [approxLe_iff_toAlphabetTree]
 
 /-- `n`-th equivalence approximation `t₁ ⋈_n t₂` on `CITree Lbl`. -/
-def ApproxEq (n : ℕ) (t₁ t₂ : CITree Lbl) : Prop := t₁.ApproxLe n t₂ ∧ t₂.ApproxLe n t₁
+@[expose] def ApproxEq (n : ℕ) (t₁ t₂ : CITree Lbl) : Prop := t₁.ApproxLe n t₂ ∧ t₂.ApproxLe n t₁
 
 /-- Unfolding lemma for `CITree.ApproxEq`. -/
 theorem approxEq_def {n : ℕ} {t₁ t₂ : CITree Lbl} :
@@ -1314,8 +1331,9 @@ theorem eq_iff_forall_approxEq {t₁ t₂ : CITree Lbl} : t₁ = t₂ ↔ ∀ n 
   rw [le_antisymm_iff, le_iff_forall_approxLe, le_iff_forall_approxLe]
   exact ⟨fun ⟨h₁, h₂⟩ n => ⟨h₁ n, h₂ n⟩, fun h => ⟨fun n => (h n).1, fun n => (h n).2⟩⟩
 
-/-- The limit `⋁_{n ∈ ℕ} t_n` of a sequence of `CITree`s. -/
-def limSeq (t : ℕ → CITree Lbl) : CITree Lbl where
+/-- **Theorem 4.13** (`proof-trees.tex:234-238`): the limit `⋁_{n ∈ ℕ} t_n` of a sequence of
+`CITree`s. -/
+@[expose] def limSeq (t : ℕ → CITree Lbl) : CITree Lbl where
   root := (t 0).root
   paths :=
     { toTree :=
@@ -1325,7 +1343,7 @@ def limSeq (t : ℕ → CITree Lbl) : CITree Lbl where
       root_mem' := Set.mem_iUnion.mpr ⟨0, (t 0).nil_mem_domTrunc 0⟩ }
 
 /-- Root of `CITree.limSeq t`. -/
-@[simp, grind =] theorem root_limSeq (t : ℕ → CITree Lbl) : (limSeq t).root = (t 0).root := rfl
+@[simp, grind =] theorem root_limSeq (t : ℕ → CITree Lbl) : (limSeq t).root = (t 0).root := by rfl
 
 /-- Path membership in `CITree.limSeq t`. -/
 @[simp, grind =] theorem mem_paths_limSeq (t : ℕ → CITree Lbl) (α : List Lbl) :
@@ -1345,7 +1363,8 @@ theorem limSeq_le_of_forall_approxLe {t : ℕ → CITree Lbl} {t' : CITree Lbl}
     (h : ∀ n, (t n).ApproxLe n t') : limSeq t ≤ t' :=
   ⟨(h 0).1, fun _ hα => by obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hα; exact ((h n).2 hn).1⟩
 
-/-- Existence and uniqueness of the limit of an approximating sequence of `CITree`s. -/
+/-- **Theorem 4.13** (`proof-trees.tex:234-238`): existence and uniqueness of the limit of an
+approximating sequence of `CITree`s. -/
 theorem existsUnique_limSeq_approxLe {t : ℕ → CITree Lbl}
     (ht : ∀ n, (t n).ApproxLe n (t (n + 1))) :
     ∃! tlim : CITree Lbl,
@@ -1354,7 +1373,8 @@ theorem existsUnique_limSeq_approxLe {t : ℕ → CITree Lbl}
     fun _ ⟨ha, hl⟩ => le_antisymm (hl (limSeq t) (approxLe_limSeq ht))
       (limSeq_le_of_forall_approxLe ha)⟩
 
-/-- For a `≤`-ascending chain of `CITree`s, `CITree.limSeq t` is its least upper bound. -/
+/-- **Corollary 4.14** (`proof-trees.tex:261-265`): for a `≤`-ascending chain of `CITree`s,
+`CITree.limSeq t` is its least upper bound. -/
 theorem isLUB_limSeq {t : ℕ → CITree Lbl} (ht : ∀ n, t n ≤ t (n + 1)) :
     IsLUB (Set.range t) (limSeq t) := by
   have happ : ∀ n, (t n).ApproxLe n (t (n + 1)) := fun n => (le_iff_forall_approxLe.mp (ht n)) n
@@ -1394,7 +1414,8 @@ theorem eq_limSeq_of_forall_approxEq {t : ℕ → CITree Lbl}
     (hlim : ∀ n, (t n).ApproxEq n tlim) : tlim = limSeq t :=
   eq_iff_forall_approxEq.mpr fun n => (hlim n).symm.trans (approxEq_limSeq ht n)
 
-/-- Existence and uniqueness of the limit of a sequence with `∀ n, (t n).ApproxEq n (t (n+1))`. -/
+/-- **Theorem 4.15** (`proof-trees.tex:297-301`): existence and uniqueness of the limit of a
+sequence of `CITree`s with `∀ n, (t n).ApproxEq n (t (n + 1))`. -/
 theorem existsUnique_limSeq_approxEq {t : ℕ → CITree Lbl}
     (ht : ∀ n, (t n).ApproxEq n (t (n + 1))) :
     ∃! tlim : CITree Lbl, ∀ n, (t n).ApproxEq n tlim :=
@@ -1403,8 +1424,7 @@ theorem existsUnique_limSeq_approxEq {t : ℕ → CITree Lbl}
 /-! ### Non-Cauchy convergent sequence example -/
 
 /-- The sequence of `CITree ℕ` trees rooted at `0` with `dom(t_0) = {[]}` and
-`dom(t_{n+1}) = dom(t_n) ∪ {[n]}`, converging to `limSeq` while failing Cauchyness at level `1`.
--/
+`dom(t_{n+1}) = dom(t_n) ∪ {[n]}`, converging to `limSeq` while failing Cauchyness at level `1`. -/
 def nonCauchyTreeSeq (n : ℕ) : CITree ℕ where
   root := 0
   paths :=
@@ -1417,7 +1437,7 @@ def nonCauchyTreeSeq (n : ℕ) : CITree ℕ where
       root_mem' := Or.inl rfl }
 
 /-- Root of `nonCauchyTreeSeq n` is `0`. -/
-@[simp] theorem root_nonCauchyTreeSeq (n : ℕ) : (nonCauchyTreeSeq n).root = 0 := rfl
+@[simp] theorem root_nonCauchyTreeSeq (n : ℕ) : (nonCauchyTreeSeq n).root = 0 := by rfl
 
 /-- Domain membership in `nonCauchyTreeSeq n`. -/
 @[simp, grind =] theorem mem_paths_nonCauchyTreeSeq (n : ℕ) (α : List ℕ) :
@@ -1435,8 +1455,8 @@ theorem nonCauchyTreeSeq_succ (n : ℕ) :
     Nat.lt_succ_iff_lt_or_eq, or_and_right, exists_or, exists_eq_left, or_assoc]
 
 /-- `nonCauchyTreeSeq` is monotone in Courcelle's order `≤`. -/
-theorem nonCauchyTreeSeq_mono (n : ℕ) : nonCauchyTreeSeq n ≤ nonCauchyTreeSeq (n + 1) := by
-  refine ⟨rfl, fun α hα => ?_⟩; rw [nonCauchyTreeSeq_succ]; exact Or.inl hα
+theorem nonCauchyTreeSeq_mono (n : ℕ) : nonCauchyTreeSeq n ≤ nonCauchyTreeSeq (n + 1) :=
+  ⟨rfl, fun _ hα => by rw [nonCauchyTreeSeq_succ]; exact Or.inl hα⟩
 
 /-- Every step satisfies `t_n ◁_n t_{n+1}`. -/
 theorem nonCauchyTreeSeq_approxLe (n : ℕ) :

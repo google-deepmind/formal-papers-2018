@@ -28,12 +28,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 /-!
 # Direct Fractional Diffusion Problem and Refutation of Uniqueness Claim
 
-Formalizes the direct initial-boundary value problem (`eqn:direct_prob`) and overposed lateral
-flux data (`eqn:overposed_data`) of Rundell and Yamamoto (`arXiv:1811.05971v1`), and proves a
-complete standard-Lean-axioms refutation (`not_thm_uniquness`) of `thm:uniquness`.
+Formalizes the direct initial-boundary value problem (Equation (1)) and overposed
+lateral flux data (Equation (2)) of Rundell and Yamamoto (`arXiv:1811.05971v1`), and
+proves a complete standard-Lean-axioms refutation (`not_thm_uniquness`) of Theorem 2.1.
 
-Because `eqn:direct_prob` prescribes the Neumann flux $u_x(1, t) = a(t)$ for all $t > 0$ with
-$\mathrm{supp}(a) \subseteq [0, T]$, while `eqn:overposed_data` measures the same flux
+Because Equation (1) prescribes the Neumann flux $u_x(1, t) = a(t)$ for all $t > 0$ with
+$\mathrm{supp}(a) \subseteq [0, T]$, while Equation (2) measures the same flux
 $u_x(1, t) = b(t)$ for $t > T$, every direct solution automatically yields $u_x(1, t) = 0$ for
 $t > T$. Using the nontrivial smooth forcing $a(t) = t^3(1 - t)^3 \mathbf{1}_{[0, 1]}(t)$ at
 $\alpha = 1/2$, $T = 1$, we construct explicit classical Fourier–Mittag-Leffler solutions for the
@@ -76,9 +76,8 @@ lemma caputoBounded_iff (α T : ℝ) (a : ℝ → ℝ) :
       else
         MemLp (deriv a) ⊤ (volume.restrict (Ioc 0 T)) := Iff.rfl
 
-/-- Classical solution predicate for the direct fractional/parabolic Neumann IBVP
-(`eqn:direct_prob`) on $(0, 1) \times (0, \infty)$ with potential $q$ and right-endpoint flux
-$a$. -/
+/-- Classical solution predicate for the direct fractional/parabolic Neumann IBVP, Equation (1),
+on $(0, 1) \times (0, \infty)$ with potential $q$ and right-endpoint flux $a$. -/
 def IsDirectProblemSol (α : ℝ) (q a : ℝ → ℝ) (u u_x u_xx : ℝ → ℝ → ℝ) : Prop :=
   (∀ t > 0, ContinuousOn (fun x ↦ u x t) (Icc 0 1)) ∧
   (∀ t > 0, ∀ x ∈ Icc (0 : ℝ) 1,
@@ -111,7 +110,7 @@ lemma isDirectProblemSol_iff (α : ℝ) (q a : ℝ → ℝ) (u u_x u_xx : ℝ �
           HasDerivAt (fun s ↦ u x s) (u_xx x t - q x * u x t) t) ∧
       (∀ t > 0, u_x 0 t = 0 ∧ u_x 1 t = a t) := Iff.rfl
 
-/-- Overposed lateral flux condition (`eqn:overposed_data`): $u_x(1, t) = b(t)$ for $t > T$. -/
+/-- Overposed lateral flux condition, Equation (2): $u_x(1, t) = b(t)$ for $t > T$. -/
 def SatisfiesOverposedData (T : ℝ) (b : ℝ → ℝ) (u_x : ℝ → ℝ → ℝ) : Prop :=
   ∀ t > T, u_x 1 t = b t
 
@@ -1316,7 +1315,7 @@ private lemma satisfiesOverposedData_zero_directConstPotentialSol (c : ℝ) :
     ite_eq_right_iff.mpr fun h ↦ absurd h.2 ht.not_ge]
   simp [Real.sin_nat_mul_pi]
 
-/-! ## 6. Case-2 Refutation of Uniqueness and Non-Vacuity Witnesses -/
+/-! ## 6. Refutation of Uniqueness and Non-Vacuity Witnesses -/
 
 private lemma one_ne_two_ae_Ioc :
     ¬ (fun _ : ℝ ↦ (1 : ℝ)) =ᵐ[volume.restrict (Ioc 0 1)] (fun _ : ℝ ↦ (2 : ℝ)) := by
@@ -1390,9 +1389,8 @@ private lemma caputoBounded_witnessForcing : CaputoBounded (1 / 2) 1 witnessForc
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
     rw [Real.norm_eq_abs]; exact (hbd0 t ht.2).1
 
-/-- Joint non-vacuity witness showing all standing hypotheses of `thm:uniquness` are
-simultaneously satisfied on genuine canonical carriers with nontrivial forcing $a \not\equiv 0$.
--/
+/-- Joint non-vacuity witness showing all standing hypotheses of Theorem 2.1 are simultaneously
+satisfied on genuine canonical carriers with nontrivial forcing $a \not\equiv 0$. -/
 theorem thm_uniquness_nonvacuity :
     ∃ (α T : ℝ) (q a b : ℝ → ℝ) (u u_x u_xx : ℝ → ℝ → ℝ),
       0 < α ∧ α ≤ 1 ∧ 0 < T ∧
@@ -1408,7 +1406,7 @@ theorem thm_uniquness_nonvacuity :
     isDirectProblemSol_directConstPotentialSol one_pos,
     satisfiesOverposedData_zero_directConstPotentialSol 1⟩
 
-/-- Constructive Case-2 counterexample refuting `thm:uniquness` with smooth nontrivial forcing
+/-- Constructive counterexample refuting Theorem 2.1 with smooth nontrivial forcing
 $a(t) = t^3(1 - t)^3 \mathbf{1}_{[0, 1]}(t)$, $\alpha = 1/2$, $T = 1$, $b \equiv 0$, and distinct
 constant potentials $q_1 \equiv 1$, $q_2 \equiv 2$. -/
 theorem thm_uniquness_refuted :
@@ -1434,7 +1432,7 @@ theorem thm_uniquness_refuted :
     satisfiesOverposedData_zero_directConstPotentialSol 2,
     one_ne_two_ae_Ioc⟩
 
-/-- Formal refutation of `thm:uniquness` under all standing and local hypotheses (`pot_paper.tex`,
+/-- Formal refutation of Theorem 2.1 under all standing and local hypotheses (`pot_paper.tex`,
 lines 358–363). -/
 theorem not_thm_uniquness :
     ¬ (∀ (α T : ℝ), 0 < α → α ≤ 1 → 0 < T →
@@ -1453,7 +1451,7 @@ theorem not_thm_uniquness :
   exact hne (h α T hα0 hα1 hT q₁ q₂ a b u₁ u₁_x u₁_xx u₂ u₂_x u₂_xx
     hm1 hL1 hm2 hL2 hIa hsupp hCb hnz hs1 ho1 hs2 ho2)
 
-/-- Formal refutation of `thm:uniquness` even when $a \in C^2(\mathbb{R})$ and $b \equiv 0$. -/
+/-- Formal refutation of Theorem 2.1 even when $a \in C^2(\mathbb{R})$ and $b \equiv 0$. -/
 theorem not_thm_uniquness_smooth :
     ¬ (∀ (α T : ℝ), 0 < α → α ≤ 1 → 0 < T →
         ∀ (q₁ q₂ a b : ℝ → ℝ) (u₁ u₁_x u₁_xx u₂ u₂_x u₂_xx : ℝ → ℝ → ℝ),

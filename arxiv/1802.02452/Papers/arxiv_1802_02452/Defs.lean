@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Combinatorics.Graph.Delete
 public import Mathlib.Combinatorics.Graph.Simple
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Data.Finset.Card
@@ -31,10 +32,11 @@ Naduvath (*Some Properties of Fibonacci-Sum Set-Graphs*, `arXiv:1802.02452v1`):
 * `FibVertex`: non-empty subsets of $A^{(n)} = \{1, \dots, n\}$, corresponding canonically to
   the vertices $v_{s,i} \mapsto A^{(n)}_{s,i}$ of set-graphs.
 * `fibonacciSumGraph`: the Fibonacci-sum graph $G^F_n$ on $\{1, \dots, n\}$.
-* `setGraph`: the set-graph $G_{A^{(n)}}$ (Definition 2.1).
+* `setGraph`: the set-graph $G_{A^{(n)}}$ (Definition 2.1, `Defn-2.1`).
 * `fibonacciSumSetGraph`: the Fibonacci-sum multigraph $G^F_{A^{(n)}}$ with loops and
-  parallel edges (Definition 2.2), whose popped graph $G^{F^\backepsilon}_{A^{(n)}}$
-  (Definition 2.4, labeled `Defn-2.3`) is `(fibonacciSumSetGraph n).toSimpleGraph`.
+  parallel edges (Definition 2.2, `Defn-2.2`), whose popped graph
+  $G^{F^\backepsilon}_{A^{(n)}}$ (Definition 2.4, `Defn-2.3`) is
+  `(fibonacciSumSetGraph n).toSimpleGraph`.
 * `loopSequence`: the loop-count sequence along a vertex listing (Definition 2.3).
 * `IsEaredClique` and `earedCliqueNum`: eared cliques and $\omega_e(G)$ (Section 3).
 * `graphSetGraph`: the set-graph $G_{V(G)}$ of a base graph (Section 3).
@@ -42,10 +44,11 @@ Naduvath (*Some Properties of Fibonacci-Sum Set-Graphs*, `arXiv:1802.02452v1`):
 ## Source correspondence
 
 * Section 1 (`main.tex:118`): Fibonacci sequence $\mathcal{F}$ and Fibonacci-sum graph $G^F_n$.
-* Definition 2.1 (`main.tex:126-128`): `setGraph`.
-* Definition 2.2 (`main.tex:170-172`): `fibonacciSumSetGraph`.
+* Definition 2.1 (`Defn-2.1`, `main.tex:126-128`): `setGraph`.
+* Definition 2.2 (`Defn-2.2`, `main.tex:170-172`): `fibonacciSumSetGraph`.
 * Definition 2.3 (`main.tex:294-296`): `loopSequence`.
-* Definition 2.4 (labeled `Defn-2.3`, `main.tex:331-333`): popped graph `Graph.toSimpleGraph`.
+* Definition 2.4 (`Defn-2.3`, `main.tex:331-333`): popped graph `Graph.toSimpleGraph`,
+  `poppedFibonacciSumSetGraph_adj_iff`.
 * Section 3 (`main.tex:392`, `408`): `IsEaredClique`, `earedCliqueNum`, `graphSetGraph`.
 
 ## Formalization Notes
@@ -257,8 +260,8 @@ theorem fibSumGraphEdgeCount_def (n : ℕ) :
       ((Finset.Icc 1 n ×ˢ Finset.Icc 1 n).filter (fun p ↦ p.1 < p.2 ∧ IsFib (p.1 + p.2))).card := by
   rfl
 
-/-- The set-graph $G_{A}$ (Definition 2.1) whose vertices are non-empty subsets of $A$
-and where distinct subsets are adjacent iff they intersect. -/
+/-- The set-graph $G_{A}$ (Definition 2.1, `Defn-2.1`) whose vertices are non-empty subsets
+of $A$ and where distinct subsets are adjacent iff they intersect. -/
 def setGraph {α : Type*} (A : Finset α) :
     SimpleGraph {S : Finset α // S ⊆ A ∧ S.Nonempty} where
   Adj S T := S ≠ T ∧ ¬ Disjoint S.1 T.1
@@ -278,8 +281,9 @@ $i \in U$, $j \in W$, $i \neq j$, and $i + j \in \mathcal{F}$. -/
 abbrev FibSetEdge (n : ℕ) : Type :=
   Sym2 (FibVertex n × ℕ)
 
-/-- The Fibonacci-sum set-graph $G^F_{A^{(n)}}$ (Definition 2.2), a finite multigraph with
-loops and parallel edges on the $2^n - 1$ non-empty subsets of $\{1, \dots, n\}$. -/
+/-- The Fibonacci-sum set-graph $G^F_{A^{(n)}}$ (Definition 2.2, `Defn-2.2`), a finite
+multigraph with loops and parallel edges on the $2^n - 1$ non-empty subsets of
+$\{1, \dots, n\}$. -/
 def fibonacciSumSetGraph (n : ℕ) : Graph (FibVertex n) (FibSetEdge n) where
   vertexSet := Set.univ
   IsLink e U W :=
@@ -327,7 +331,7 @@ theorem fibonacciSumSetGraph_adj_iff {n : ℕ} {U W : FibVertex n} :
     exact ⟨s((U, i), (W, j)), i, j, hi, hj, hne, hfib, rfl⟩
 
 /-- Adjacency characterization for the popped graph $G^{F^\backepsilon}_{A^{(n)}}$
-(Definition 2.4), realized as `(fibonacciSumSetGraph n).toSimpleGraph`. -/
+(Definition 2.4, `Defn-2.3`), realized as `(fibonacciSumSetGraph n).toSimpleGraph`. -/
 theorem poppedFibonacciSumSetGraph_adj_iff {n : ℕ} {U W : V(fibonacciSumSetGraph n)} :
     (fibonacciSumSetGraph n).toSimpleGraph.Adj U W ↔
       U ≠ W ∧ ∃ i ∈ U.1.1, ∃ j ∈ W.1.1, i ≠ j ∧ IsFib (i + j) := by
@@ -432,16 +436,34 @@ theorem loopSequence_eq_replicate_zero {α β : Type*} (G : Graph α β) [G.Loop
   | cons v vs _ =>
     simp [loopSequence_def, List.replicate_succ]
 
-/-- An eared clique in a multigraph $G$ (Section 3) is a subset of vertices that induces a
-clique in the popped graph $G^\backepsilon$ (retaining all loops and parallel edges on $K$). -/
+/-- An eared clique in a multigraph $G$ (Section 3, `main.tex:392`) is a subset $K$ of
+vertices whose induced multigraph $G[K]$ (retaining all vertex loops and parallel edges of $G$)
+is complete: every pair of distinct vertices in $G[K]$ is adjacent in $G[K]$. -/
 def IsEaredClique {α β : Type*} (G : Graph α β) (K : Set V(G)) : Prop :=
-  G.toSimpleGraph.IsClique K
+  ∀ ⦃u⦄, u ∈ V(G.induce (Subtype.val '' K)) →
+    ∀ ⦃v⦄, v ∈ V(G.induce (Subtype.val '' K)) → u ≠ v →
+      (G.induce (Subtype.val '' K)).Adj u v
 
-/-- Unfolding lemma for `IsEaredClique`. -/
+/-- An eared clique in $G$ is equivalently a clique in the popped simple graph
+$G^\backepsilon$ (`main.tex:392`). -/
 @[simp]
 theorem isEaredClique_iff {α β : Type*} {G : Graph α β} {K : Set V(G)} :
     IsEaredClique G K ↔ G.toSimpleGraph.IsClique K := by
-  rfl
+  constructor
+  · intro h u hu v hv huv
+    rw [Graph.toSimpleGraph_adj]
+    refine ⟨huv, ?_⟩
+    have hu' : (u : α) ∈ V(G.induce (Subtype.val '' K)) := ⟨u, hu, rfl⟩
+    have hv' : (v : α) ∈ V(G.induce (Subtype.val '' K)) := ⟨v, hv, rfl⟩
+    have hne : (u : α) ≠ (v : α) := fun heq ↦ huv (Subtype.ext heq)
+    obtain ⟨e, he⟩ := h hu' hv' hne
+    exact ⟨e, he.1⟩
+  · intro h u hu v hv huv
+    rcases hu with ⟨u', hu', rfl⟩
+    rcases hv with ⟨v', hv', rfl⟩
+    have hne : u' ≠ v' := fun heq ↦ huv (congrArg Subtype.val heq)
+    obtain ⟨_, e, he⟩ := (Graph.toSimpleGraph_adj G u' v').mp (h hu' hv' hne)
+    exact ⟨e, he, ⟨u', hu', rfl⟩, ⟨v', hv', rfl⟩⟩
 
 /-- The eared clique number $\omega_e(G)$ of a multigraph $G$ (Section 3), defined as the
 maximum order of an eared clique in $G$. -/

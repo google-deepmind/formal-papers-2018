@@ -10,7 +10,7 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1807_09139.Reduction
+public import Papers.arxiv_1807_09139.Constructions
 
 /-!
 # Discussion Examples and Sharpness Counterexamples
@@ -43,6 +43,7 @@ characterizations:
   `Papers.arxiv_1807_09139.exampleV_mem_eigenspace`,
   `Papers.arxiv_1807_09139.ncard_support_exampleV`,
   `Papers.arxiv_1807_09139.exampleV_lt_bound`.
+- `Papers.arxiv_1807_09139.constructions_literal_c_zero_counterexample`.
 
 ## Source correspondence
 
@@ -53,9 +54,11 @@ characterizations:
     `exampleH_mem_eigenspace`, `ncard_support_exampleH`, `exampleH_perm_not_mem_funcClassF2`.
   - Remark 3 (`v_1`, `v`, lines 506–528): `exampleV1`, `exampleV`, `exampleV_mem_eigenspace`,
     `ncard_support_exampleV`, `exampleV_lt_bound`.
+- Section 3 (`MSV2.tex`, lines 171, 173):
+  - Literal `c = 0` witness for `F₁`, `F₂`: `constructions_literal_c_zero_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -67,7 +70,7 @@ section Remark1
 
 /-- Function `g` on `Fin 2 → Fin q`: for `2 ≤ q`, takes `1` at `(0, 0)`, `-1` at
 `(q - 1, q - 1)`, and `0` elsewhere; totalized to `0` when `q ≤ 1`. -/
-def exampleG (q : ℕ) : (Fin 2 → Fin q) → ℝ :=
+@[expose, nolint defsWithUnderscore] def exampleG (q : ℕ) : (Fin 2 → Fin q) → ℝ :=
   fun x ↦
     if h : 2 ≤ q then
       if x 0 = ⟨0, by omega⟩ ∧ x 1 = ⟨0, by omega⟩ then 1
@@ -306,7 +309,7 @@ private lemma sum_neighborFinset_fin3 {q : ℕ} (f : (Fin 3 → Fin q) → ℝ) 
 section Remark2
 
 /-- Auxiliary function `h₁` on `Fin 2 → Fin 4`: `-1` at `(0, 0)`, `1` at `(2, 2)`, `0` elsewhere. -/
-def exampleH1 : (Fin 2 → Fin 4) → ℝ :=
+@[expose, nolint defsWithUnderscore] def exampleH1 : (Fin 2 → Fin 4) → ℝ :=
   fun x ↦
     if x 0 = 0 ∧ x 1 = 0 then -1
     else if x 0 = 2 ∧ x 1 = 2 then 1
@@ -349,7 +352,7 @@ theorem ncard_support_exampleH1 : (Function.support exampleH1).ncard = 2 := by
 
 /-- Auxiliary function `h₂` on `Fin 2 → Fin 4`: `1` when `x 0 = 0` and `x 1 ∈ {1, 3}`, `-1` when
 `x 1 = 2` and `x 0 ∈ {1, 3}`, and `0` elsewhere. -/
-def exampleH2 : (Fin 2 → Fin 4) → ℝ :=
+@[expose, nolint defsWithUnderscore] def exampleH2 : (Fin 2 → Fin 4) → ℝ :=
   fun x ↦
     if x 0 = 0 ∧ (x 1 = 1 ∨ x 1 = 3) then 1
     else if x 1 = 2 ∧ (x 0 = 1 ∨ x 0 = 3) then -1
@@ -394,7 +397,7 @@ theorem ncard_support_exampleH2 : (Function.support exampleH2).ncard = 4 := by
 
 /-- Counterexample function `h` on `Fin 3 → Fin 4`: slices along coordinate `2` are `exampleH1`
 at `0, 1`, `exampleH2` at `2`, and swapped `exampleH2` at `3`. -/
-def exampleH : (Fin 3 → Fin 4) → ℝ :=
+@[expose, nolint defsWithUnderscore] def exampleH : (Fin 3 → Fin 4) → ℝ :=
   fun x ↦
     if x 2 = 0 ∨ x 2 = 1 then exampleH1 ![x 0, x 1]
     else if x 2 = 2 then exampleH2 ![x 0, x 1]
@@ -576,7 +579,7 @@ end Remark2
 section Remark3
 
 /-- Auxiliary function `v₁` on `Fin 2 → Fin 3`: `1` at `(0, 0)`, `-1` at `(1, 2)`, `0` elsewhere. -/
-def exampleV1 : (Fin 2 → Fin 3) → ℝ :=
+@[expose, nolint defsWithUnderscore] def exampleV1 : (Fin 2 → Fin 3) → ℝ :=
   fun x ↦
     if x 0 = 0 ∧ x 1 = 0 then 1
     else if x 0 = 1 ∧ x 1 = 2 then -1
@@ -619,7 +622,7 @@ theorem ncard_support_exampleV1 : (Function.support exampleV1).ncard = 2 := by
 
 /-- Counterexample function `v` on `Fin 3 → Fin 3`: shifts `exampleV1` cyclically along
 coordinate `2` (`v₁(x + z, y + z)`). -/
-def exampleV : (Fin 3 → Fin 3) → ℝ :=
+@[expose, nolint defsWithUnderscore] def exampleV : (Fin 3 → Fin 3) → ℝ :=
   fun x ↦
     if x 2 = 0 then exampleV1 ![x 0, x 1]
     else if x 2 = 1 then exampleV1 ![x 0 + 1, x 1 + 1]
@@ -724,5 +727,77 @@ theorem exampleV_lt_bound : (Function.support exampleV).ncard < 2 ^ 2 * (3 - 1) 
   norm_num
 
 end Remark3
+
+section LiteralWitness
+
+/-- Witness showing that `c ≠ 0` is required in the definitions of `F₁(n, q, i, j)` and
+`F₂(n, q, i, j)` (`MSV2.tex`, lines 171 and 173): taking `c = 0` produces the zero function, whose
+support cardinality `0` contradicts both formulas in Lemma 2 whenever `q ≥ 2`. -/
+theorem constructions_literal_c_zero_counterexample {n q i j : ℕ} (hq : 2 ≤ q) (hij : i ≤ j) :
+    ((hn : i + j ≤ n) →
+      ∃ (g : Fin i → (Fin 2 → Fin q) → ℝ)
+        (h : Fin (n - i - j) → (Fin 1 → Fin q) → ℝ)
+        (v : Fin (j - i) → (Fin 1 → Fin q) → ℝ),
+        (∀ s, g s ∈ setA1 q) ∧ (∀ s, h s ∈ setA3 q) ∧ (∀ s, v s ∈ setA4 q) ∧
+          let f₀ : (Fin n → Fin q) → ℝ :=
+            recastFun (by omega : (2 * i + (n - i - j)) + (j - i) = n)
+              ((0 : ℝ) • SimpleGraph.uniformHammingTensorFun
+                (SimpleGraph.uniformHammingTensorFun
+                  (tensorProdTwo i g) (tensorProdOne (n - i - j) h))
+                (tensorProdOne (j - i) v))
+          f₀ = 0 ∧ f₀ ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j ∧
+            (Function.support f₀).ncard ≠ 2 ^ i * (q - 1) ^ i * q ^ (n - i - j)) ∧
+    ((hjn : j ≤ n) → (hn : n < i + j) →
+      ∃ (g : Fin (n - j) → (Fin 2 → Fin q) → ℝ)
+        (h : Fin (i + j - n) → (Fin 1 → Fin q) → ℝ)
+        (v : Fin (j - i) → (Fin 1 → Fin q) → ℝ),
+        (∀ s, g s ∈ setA1 q) ∧ (∀ s, h s ∈ setA2 q) ∧ (∀ s, v s ∈ setA4 q) ∧
+          let f₀ : (Fin n → Fin q) → ℝ :=
+            recastFun (by omega : (2 * (n - j) + (i + j - n)) + (j - i) = n)
+              ((0 : ℝ) • SimpleGraph.uniformHammingTensorFun
+                (SimpleGraph.uniformHammingTensorFun
+                  (tensorProdTwo (n - j) g) (tensorProdOne (i + j - n) h))
+                (tensorProdOne (j - i) v))
+          f₀ = 0 ∧ f₀ ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j ∧
+            (Function.support f₀).ncard ≠ 2 ^ i * (q - 1) ^ (n - j)) := by
+  have hq0 : (0 : ℕ) < q := by omega
+  have hq1 : 0 < q - 1 := by omega
+  let a0 : Fin q := ⟨0, hq0⟩
+  let a1 : Fin q := ⟨1, by omega⟩
+  have ha01 : a0 ≠ a1 := fun h ↦ by
+    have := congrArg Fin.val h
+    simp [a0, a1] at this
+  refine ⟨fun hn ↦ ?_, fun hjn hn ↦ ?_⟩
+  · refine ⟨fun _ ↦ elemA1 q a0 a0, fun _ ↦ elemA3 q, fun _ ↦ elemA4 q a0,
+      fun _ ↦ (mem_setA1_iff q _).mpr ⟨a0, a0, rfl⟩,
+      fun _ ↦ (mem_setA3_iff q _).mpr rfl,
+      fun _ ↦ (mem_setA4_iff q _).mpr ⟨a0, rfl⟩, ?_⟩
+    have hf0 : recastFun (by omega : (2 * i + (n - i - j)) + (j - i) = n)
+        ((0 : ℝ) • SimpleGraph.uniformHammingTensorFun
+          (SimpleGraph.uniformHammingTensorFun
+            (tensorProdTwo i (fun _ ↦ elemA1 q a0 a0))
+            (tensorProdOne (n - i - j) (fun _ ↦ elemA3 q)))
+          (tensorProdOne (j - i) (fun _ ↦ elemA4 q a0))) = 0 := by
+      rw [recastFun_smul, zero_smul]
+    refine ⟨hf0, hf0 ▸ Submodule.zero_mem _, ?_⟩
+    rw [hf0, Function.support_zero, Set.ncard_empty]
+    exact ne_of_lt (Nat.mul_pos (Nat.mul_pos (pow_pos (by decide) _) (pow_pos hq1 _))
+      (pow_pos hq0 _))
+  · refine ⟨fun _ ↦ elemA1 q a0 a0, fun _ ↦ elemA2 q a0 a1, fun _ ↦ elemA4 q a0,
+      fun _ ↦ (mem_setA1_iff q _).mpr ⟨a0, a0, rfl⟩,
+      fun _ ↦ (mem_setA2_iff q _).mpr ⟨a0, a1, ha01, rfl⟩,
+      fun _ ↦ (mem_setA4_iff q _).mpr ⟨a0, rfl⟩, ?_⟩
+    have hf0 : recastFun (by omega : (2 * (n - j) + (i + j - n)) + (j - i) = n)
+        ((0 : ℝ) • SimpleGraph.uniformHammingTensorFun
+          (SimpleGraph.uniformHammingTensorFun
+            (tensorProdTwo (n - j) (fun _ ↦ elemA1 q a0 a0))
+            (tensorProdOne (i + j - n) (fun _ ↦ elemA2 q a0 a1)))
+          (tensorProdOne (j - i) (fun _ ↦ elemA4 q a0))) = 0 := by
+      rw [recastFun_smul, zero_smul]
+    refine ⟨hf0, hf0 ▸ Submodule.zero_mem _, ?_⟩
+    rw [hf0, Function.support_zero, Set.ncard_empty]
+    exact ne_of_lt (Nat.mul_pos (pow_pos (by decide) _) (pow_pos hq1 _))
+
+end LiteralWitness
 
 end Papers.arxiv_1807_09139

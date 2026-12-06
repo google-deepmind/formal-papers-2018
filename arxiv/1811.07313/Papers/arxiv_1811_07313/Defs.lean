@@ -272,9 +272,10 @@ section WeakPartialBMetric
 
 variable {X : Type*}
 
-/-- A function $q : X \times X \to \mathbb{R}$ is a *weak partial metric* if it is nonnegative,
-satisfies $q(x, x) = q(x, y) \iff x = y$ and $q(x, x) \le q(x, y)$, is symmetric, and obeys the
-ordinary triangle inequality $q(x, y) \le q(x, z) + q(z, y)$. -/
+/-- A function $q : X \times X \to \mathbb{R}$ is a *weak partial metric* (Section 2,
+Definition 2.1, `main.tex:69-79`) if it is nonnegative, satisfies $q(x, x) = q(x, y) \iff x = y$
+and $q(x, x) \le q(x, y)$, is symmetric, and obeys the ordinary triangle inequality
+$q(x, y) \le q(x, z) + q(z, y)$. -/
 @[expose]
 def IsWeakPartialMetric (q : X → X → ℝ) : Prop :=
   (∀ x y, 0 ≤ q x y) ∧ (∀ x y, q x x = q x y ↔ x = y) ∧
@@ -293,9 +294,9 @@ lemma isWeakPartialMetric_iff {q : X → X → ℝ} :
   Iff.rfl
 
 /-- A function $\sigma : X \times X \to \mathbb{R}$ is a *weak partial $b$-metric* with constant
-$s$ if $1 \le s$, $\sigma$ is nonnegative, $\sigma(x, x) = \sigma(x, y) \iff x = y$,
-$\sigma(x, x) \le \sigma(x, y)$, $\sigma$ is symmetric, and
-$\sigma(x, y) \le s (\sigma(x, z) + \sigma(z, y))$ for all $x, y, z \in X$. -/
+$s$ (Section 3, Definition 3.1, label: `D1`, `main.tex:131-142`) if $1 \le s$, $\sigma$ is
+nonnegative, $\sigma(x, x) = \sigma(x, y) \iff x = y$, $\sigma(x, x) \le \sigma(x, y)$, $\sigma$
+is symmetric, and $\sigma(x, y) \le s (\sigma(x, z) + \sigma(z, y))$ for all $x, y, z \in X$. -/
 @[expose]
 def IsWeakPartialBMetric (s : ℝ) (σ : X → X → ℝ) : Prop :=
   1 ≤ s ∧ (∀ x y, 0 ≤ σ x y) ∧ (∀ x y, σ x x = σ x y ↔ x = y) ∧
@@ -467,8 +468,9 @@ section ConvergenceAndSymmDist
 
 variable {X : Type*}
 
-/-- Sequential convergence in $(X, \sigma)$: a sequence $(x_n)_{n \in \mathbb{N}}$ converges to
-$l \in X$ if $\lim_{n \to \infty} \sigma(l, x_n) = \sigma(l, l)$. -/
+/-- Sequential convergence in $(X, \sigma)$ (Section 3, Definition 3.2, `main.tex:151-155`): a
+sequence $(x_n)_{n \in \mathbb{N}}$ converges to $l \in X$ if
+$\lim_{n \to \infty} \sigma(l, x_n) = \sigma(l, l)$. -/
 @[expose]
 def WeakPartialBConvergesTo (σ : X → X → ℝ) (x : ℕ → X) (l : X) : Prop :=
   Tendsto (fun n ↦ σ l (x n)) atTop (nhds (σ l l))
@@ -494,7 +496,8 @@ theorem weakPartialBConvergesTo_const (σ : X → X → ℝ) (l : X) :
   tendsto_const_nhds
 
 /-- The symmetrized distance $\sigma^s(x, y) = \sigma(x, y) - \frac{\sigma(x, x) + \sigma(y, y)}{2}$
-associated with $\sigma : X \times X \to \mathbb{R}$. -/
+associated with $\sigma : X \times X \to \mathbb{R}$ (Section 3, Remark 3.1, label: `E1`,
+`main.tex:156-163`). -/
 @[expose]
 noncomputable def symmDist (σ : X → X → ℝ) (x y : X) : ℝ :=
   σ x y - (σ x x + σ y y) / 2
@@ -750,7 +753,7 @@ theorem IsStrongPartialMetric.convergesTo_symmDist_iff_pair {q : X → X → ℝ
     simpa [symmDist_def] using hcomb
 
 /-- A sequence $(x_n)_{n \in \mathbb{N}}$ is *Cauchy* in $(X, \sigma)$ if it is Cauchy in
-$(X, \sigma^s)$. -/
+$(X, \sigma^s)$ (Section 3, Definition 3.3 (1), `main.tex:164-170`). -/
 @[expose]
 def IsWeakPartialBCauchy (σ : X → X → ℝ) (x : ℕ → X) : Prop :=
   IsCauchySeq (symmDist σ) x
@@ -773,7 +776,8 @@ theorem IsWeakPartialBMetric.isWeakPartialBCauchy_of_forall_eps {s : ℝ} {σ : 
   rcases h ε hε with ⟨N, hN⟩
   exact ⟨N, fun m hm n hn ↦ (hσ.symmDist_le (x m) (x n)).trans_lt (hN m hm n hn)⟩
 
-/-- A weak partial $b$-metric space $(X, \sigma)$ is *complete* if $(X, \sigma^s)$ is complete. -/
+/-- A weak partial $b$-metric space $(X, \sigma)$ is *complete* if $(X, \sigma^s)$ is complete
+(Section 3, Definition 3.3 (2), `main.tex:164-170`). -/
 @[expose]
 def IsWeakPartialBComplete (σ : X → X → ℝ) : Prop :=
   IsComplete (symmDist σ)
@@ -959,7 +963,7 @@ theorem IsWeakPartialBMetric.ptSetDist_eq_self_iff_forall_wpbBall {s : ℝ} {σ 
     exact (hσ.ptSetDist_le_of_mem u hyU).trans (mem_wpbBall_iff.mp hyB).le
 
 /-- If $U \subseteq X$ is nonempty and $\sigma(u, U) = \sigma(u, u)$, then $u$ belongs to the
-closure of $U$ in `wpbTopology σ`. -/
+closure of $U$ in `wpbTopology σ` (Section 2, Remark 2.1; Section 3, Remark 3.2, label: `R1`). -/
 theorem IsWeakPartialBMetric.mem_closure_wpbTopology_of_ptSetDist_eq_self {s : ℝ} {σ : X → X → ℝ}
     (hσ : IsWeakPartialBMetric s σ) {U : Set X} (hU : U.Nonempty) {u : X}
     (hu : ptSetDist σ u U = σ u u) : u ∈ @closure X (wpbTopology σ) U := by
@@ -970,7 +974,8 @@ theorem IsWeakPartialBMetric.mem_closure_wpbTopology_of_ptSetDist_eq_self {s : �
   exact ⟨y, hsub hyB, hyU⟩
 
 /-- Exact characterization of closedness for nonempty subsets $U \subseteq X$ in `wpbTopology σ`:
-$U$ is closed if and only if every $u \in X$ with $\sigma(u, U) = \sigma(u, u)$ belongs to $U$. -/
+$U$ is closed if and only if every $u \in X$ with $\sigma(u, U) = \sigma(u, u)$ belongs to $U$
+(Section 2, Remark 2.1; Section 3, Remark 3.2, label: `R1`). -/
 theorem IsWeakPartialBMetric.isWPBClosed_iff_ptSetDist_eq_self {s : ℝ} {σ : X → X → ℝ}
     (hσ : IsWeakPartialBMetric s σ) {U : Set X} (hU : U.Nonempty) :
     IsWPBClosed σ U ↔ ∀ u, ptSetDist σ u U = σ u u → u ∈ U := by
@@ -991,7 +996,8 @@ theorem IsWeakPartialBMetric.isWPBClosed_iff_ptSetDist_eq_self {s : ℝ} {σ : X
     exact hy_lt.not_ge (hσ.ptSetDist_le_of_mem u hyU)
 
 /-- Membership criterion for nonempty closed subsets $U \subseteq X$ in a weak partial $b$-metric
-space: $u \in U \iff \sigma(u, U) = \sigma(u, u)$. -/
+space: $u \in U \iff \sigma(u, U) = \sigma(u, u)$ (Section 2, Remark 2.1; Section 3, Remark 3.2,
+label: `R1`). -/
 theorem IsWPBClosed.mem_iff_ptSetDist_eq_self {s : ℝ} {σ : X → X → ℝ}
     (hσ : IsWeakPartialBMetric s σ) {U : Set X} (hU : IsWPBClosed σ U) (hne : U.Nonempty)
     {u : X} : u ∈ U ↔ ptSetDist σ u U = σ u u :=
@@ -1009,7 +1015,8 @@ theorem IsStrongPartialMetric.isOpen_wpbBall {q : X → X → ℝ} (hq : IsStron
   linarith [hq.triangle x z y]
 
 /-- Under Matthews's strong partial-metric axioms, $u$ belongs to the closure of a nonempty set
-$U$ in `wpbTopology q` if and only if $q(u, U) = q(u, u)$. -/
+$U$ in `wpbTopology q` if and only if $q(u, U) = q(u, u)$ (Section 2, Remark 2.1; Section 3,
+Remark 3.2, label: `R1`). -/
 theorem IsStrongPartialMetric.mem_closure_wpbTopology_iff_ptSetDist_eq_self {q : X → X → ℝ}
     (hq : IsStrongPartialMetric q) {U : Set X} (hU : U.Nonempty) {u : X} :
     u ∈ @closure X (wpbTopology q) U ↔ ptSetDist q u U = q u u := by

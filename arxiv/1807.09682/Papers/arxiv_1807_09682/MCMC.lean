@@ -43,7 +43,8 @@ convexity comparison, and Section 5.1.1 instantiation from Motamed and Appelö
    strict convexity of `shiftedSupportW2Sq`, strict log-concavity of the shifted Wasserstein
    likelihood, and oscillatory/multi-modal `L^2` counterexamples.
 6. **Section 5.1.1 instantiation**: `m = 1`, `a = 1`, `b = 0.1`, `α = ![2]`, `β = ![8]`,
-   `Σ = 0.005 I₁`, `N = 101`, `N_r = 7`, misfit measurability, and full kernel stationarity.
+   `Σ = 0.005 I₁`, `N = 101`, `N_r = 7`, total trace-sample count `ex1ATotalSamples = 707`,
+   misfit measurability, and full kernel stationarity.
 
 ## Main declarations
 
@@ -60,14 +61,14 @@ convexity comparison, and Section 5.1.1 instantiation from Motamed and Appelö
 * `gaussianL2Likelihood`, `shiftedSupportW2Sq`, `strictConvexOn_shiftedSupportW2Sq`,
   `strictConvexOn_neg_log_wassersteinLikelihood_shift`, `not_convexOn_oscShiftL2`,
   `exists_spurious_localMin_tiltedOscShiftL2`.
-* `ex1ARWCov_posDef`, `isProbabilityMeasure_ex1APosterior`, `isMarkovKernel_ex1AKernel`,
-  `invariant_ex1AKernel`, `ex1A_noiseFree_witness`.
+* `ex1ATotalSamples`, `ex1ARWCov_posDef`, `isProbabilityMeasure_ex1APosterior`,
+  `isMarkovKernel_ex1AKernel`, `invariant_ex1AKernel`, `ex1A_noiseFree_witness`.
 
 ## Source correspondence
 
-* `Revised_paper.tex` (`arXiv:1807.09682v3`): Section 4 (lines 446–621, `\label{sec:MCMC}`,
-  Eq. (6) `\eqref{uniform_prior}`, Eq. (7) `\eqref{proposal_random_walk}`, Algorithm 1
-  `\label{ALG_MG}`) and Section 5.1.1 (lines 702–790).
+* `Revised_paper.tex` (`arXiv:1807.09682v3`): Section 4 (lines 446–621, Eq. (6) at lines
+  533–536, Eq. (7) at lines 543–546, Algorithm 1 at lines 564–621) and Section 5.1.1 (lines
+  702–790).
 -/
 
 public section
@@ -220,7 +221,8 @@ theorem variance_id_gammaRatePosterior {a b dW : ℝ} (ha : 0 < a) (hb : 0 < b) 
     (N : ℕ) : Var[id; gammaRatePosterior a b dW N] = (a + N) / (b + dW) ^ 2 :=
   TauCeti.Probability.variance_id_gammaMeasure (by positivity) (by linarith)
 
-/-- Sharpness witness: at zero rate (`b = 0`, `dW = 0`), `gammaRatePosterior a 0 0 N` is zero. -/
+/-- Boundary witness for the `gammaMeasure` density convention: at rate `b = 0`, `dW = 0`,
+`gammaRatePosterior a 0 0 N` equals the zero measure and is not a probability measure. -/
 theorem not_isProbabilityMeasure_gammaRatePosterior_zero_rate {a : ℝ} (ha : 0 < a) (N : ℕ) :
     ¬ IsProbabilityMeasure (gammaRatePosterior a 0 0 N) := by
   intro hprob
@@ -458,7 +460,8 @@ theorem gaussianRWProposalKernel_def (cov : Matrix (Fin m) (Fin m) ℝ) :
     gaussianRWProposalKernel cov = proposalDensityKernel volume (gaussianRWProposalENN cov) := rfl
 
 /-- `gaussianRWProposalKernel cov` is always an s-finite kernel. -/
-@[expose] instance instIsSFiniteKernelGaussianRWProposalKernel (cov : Matrix (Fin m) (Fin m) ℝ) :
+@[expose] scoped instance instIsSFiniteKernelGaussianRWProposalKernel
+    (cov : Matrix (Fin m) (Fin m) ℝ) :
     IsSFiniteKernel (gaussianRWProposalKernel cov) :=
   isSFiniteKernel_proposalDensityKernel volume (gaussianRWProposalENN_ne_top cov)
 
@@ -523,6 +526,8 @@ end GaussianRWProposal
 /-! ### 4. Algorithm 1 Kernel and Joint Posterior Stationarity -/
 
 section Algorithm1
+
+open scoped Papers.arxiv_1807_09682
 
 variable {m : ℕ}
 
@@ -664,7 +669,7 @@ theorem gammaRateKernel_apply (a b : ℝ) (M : ℕ) {dW : EuclideanSpace ℝ (Fi
     Kernel.const_apply, TauCeti.Probability.gammaMeasure_eq_withDensity_ofReal]; rfl
 
 /-- `gammaRateKernel` is always an s-finite kernel. -/
-@[expose] instance instIsSFiniteKernelGammaRateKernel (a b : ℝ) (M : ℕ)
+@[expose] scoped instance instIsSFiniteKernelGammaRateKernel (a b : ℝ) (M : ℕ)
     (dW : EuclideanSpace ℝ (Fin m) → ℝ) : IsSFiniteKernel (gammaRateKernel a b M dW) :=
   Kernel.IsSFiniteKernel.withDensity (Kernel.const _ volume) fun _ _ ↦ ENNReal.ofReal_ne_top
 
@@ -904,7 +909,9 @@ theorem invariant_alg1Kernel {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (M : ℕ)
   exact (invariant_alg1MhKernel a b M α β hdW_meas hcov).comp
     (invariant_alg1GibbsKernel ha hb M α β hdW_meas hdW_nn)
 
-/-- Sharpness witness for `cov.PosDef`: at `cov = 0` on `Fin 1`, `alg1MhKernel` is not Markov. -/
+/-- Density-kernel boundary check for `alg1MhKernel` on `Fin 1`: at `cov = 0`, the Lebesgue
+density `gaussianRWProposalENN 0` vanishes (`0 ^ (-1/2) = 0`), so the density-defined kernel
+`alg1MhKernel ... 0` is not Markov. -/
 theorem not_isMarkovKernel_alg1MhKernel_zero (M : ℕ) (α β : Fin 1 → ℝ)
     (dW : EuclideanSpace ℝ (Fin 1) → ℝ) :
     ¬ IsMarkovKernel (alg1MhKernel M α β dW (0 : Matrix (Fin 1) (Fin 1) ℝ)) := by
@@ -1408,32 +1415,40 @@ theorem measurable_ex1AMisfit (c : ℝ) {g : Fin 7 → Fin 101 → ℝ} (hg : �
       (measurable_const.mul (hproj.mul measurable_const))).add measurable_const
   exact (hterm k).div (Finset.measurable_sum Finset.univ fun j _ ↦ hterm j)
 
+/-- Total scalar trace-sample count `N_r * N = 7 * 101 = 707` for Section 5.1.1
+(using the multi-receiver product-likelihood exponent `N_r * N` rather than single-trace `N = 101`;
+see `README.md ## Formalization Notes` item 2). -/
+@[expose] def ex1ATotalSamples : ℕ := wave1DNumReceivers * wave1DNumTimeSteps
+
+/-- Numerical identity `ex1ATotalSamples = 707`. -/
+theorem ex1ATotalSamples_eq : ex1ATotalSamples = 707 := rfl
+
 /-- Probability-measure normalization of the concrete Section 5.1.1 joint posterior. -/
 theorem isProbabilityMeasure_ex1APosterior (c : ℝ) {g : Fin 7 → Fin 101 → ℝ}
     (hg : ∀ r k, 0 < g r k + c) :
-    IsProbabilityMeasure (alg1JointPosterior ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+    IsProbabilityMeasure (alg1JointPosterior ex1APriorShape ex1APriorRate ex1ATotalSamples
         ex1APriorLower ex1APriorUpper (ex1AMisfit c g)) :=
   isProbabilityMeasure_alg1JointPosterior (by norm_num [ex1APriorShape])
-    (by norm_num [ex1APriorRate]) wave1DNumTimeSteps
+    (by norm_num [ex1APriorRate]) ex1ATotalSamples
     (fun i ↦ by fin_cases i; norm_num [ex1APriorLower, ex1APriorUpper])
     (measurable_ex1AMisfit c hg) (ex1AMisfit_nonneg c g)
 
 /-- Markov property of the concrete Section 5.1.1 Algorithm 1 kernel. -/
 theorem isMarkovKernel_ex1AKernel (c : ℝ) {g : Fin 7 → Fin 101 → ℝ} (hg : ∀ r k, 0 < g r k + c) :
-    IsMarkovKernel (alg1Kernel ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+    IsMarkovKernel (alg1Kernel ex1APriorShape ex1APriorRate ex1ATotalSamples
         ex1APriorLower ex1APriorUpper (ex1AMisfit c g) ex1ARWCov) :=
   isMarkovKernel_alg1Kernel (by norm_num [ex1APriorShape]) (by norm_num [ex1APriorRate])
-    wave1DNumTimeSteps ex1APriorLower ex1APriorUpper (measurable_ex1AMisfit c hg)
+    ex1ATotalSamples ex1APriorLower ex1APriorUpper (measurable_ex1AMisfit c hg)
     (ex1AMisfit_nonneg c g) ex1ARWCov_posDef
 
 /-- Joint posterior stationarity of the concrete Section 5.1.1 Algorithm 1 kernel. -/
 theorem invariant_ex1AKernel (c : ℝ) {g : Fin 7 → Fin 101 → ℝ} (hg : ∀ r k, 0 < g r k + c) :
-    (alg1Kernel ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+    (alg1Kernel ex1APriorShape ex1APriorRate ex1ATotalSamples
         ex1APriorLower ex1APriorUpper (ex1AMisfit c g) ex1ARWCov).Invariant
-      (alg1JointPosterior ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+      (alg1JointPosterior ex1APriorShape ex1APriorRate ex1ATotalSamples
         ex1APriorLower ex1APriorUpper (ex1AMisfit c g)) :=
   invariant_alg1Kernel (by norm_num [ex1APriorShape]) (by norm_num [ex1APriorRate])
-    wave1DNumTimeSteps ex1APriorLower ex1APriorUpper (measurable_ex1AMisfit c hg)
+    ex1ATotalSamples ex1APriorLower ex1APriorUpper (measurable_ex1AMisfit c hg)
     (ex1AMisfit_nonneg c g) ex1ARWCov_posDef
 
 /-- Concrete noise-free Section 5.1.1 observation array at `θ* = 5`. -/
@@ -1441,7 +1456,6 @@ theorem invariant_ex1AKernel (c : ℝ) {g : Fin 7 → Fin 101 → ℝ} (hg : ∀
 def ex1ANoiseFreeData : Fin 7 → Fin 101 → ℝ := fun r k ↦ wave1DSimSignal1A wave1DTrueParam1A r k
 
 private lemma wave1DTrueParam1A_eq : wave1DTrueParam1A = 5 := rfl
-private lemma wave1DNumTimeSteps_eq : wave1DNumTimeSteps = 101 := rfl
 
 /-- Positivity of `ex1ANoiseFreeData + 1` everywhere (valid shift `c = 1`). -/
 theorem ex1ANoiseFreeData_shift_pos (r : Fin 7) (k : Fin 101) : 0 < ex1ANoiseFreeData r k + 1 := by
@@ -1460,22 +1474,22 @@ theorem ex1AMisfit_noiseFree_trueParam :
 /-- **Concrete Section 5.1.1 intended-domain witness**. -/
 theorem ex1A_noiseFree_witness :
     ex1ARWCov.PosDef ∧
-      IsProbabilityMeasure (alg1JointPosterior ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+      IsProbabilityMeasure (alg1JointPosterior ex1APriorShape ex1APriorRate ex1ATotalSamples
           ex1APriorLower ex1APriorUpper (ex1AMisfit 1 ex1ANoiseFreeData)) ∧
-      IsMarkovKernel (alg1Kernel ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+      IsMarkovKernel (alg1Kernel ex1APriorShape ex1APriorRate ex1ATotalSamples
           ex1APriorLower ex1APriorUpper (ex1AMisfit 1 ex1ANoiseFreeData) ex1ARWCov) ∧
-      (alg1Kernel ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+      (alg1Kernel ex1APriorShape ex1APriorRate ex1ATotalSamples
           ex1APriorLower ex1APriorUpper (ex1AMisfit 1 ex1ANoiseFreeData) ex1ARWCov).Invariant
-        (alg1JointPosterior ex1APriorShape ex1APriorRate wave1DNumTimeSteps
+        (alg1JointPosterior ex1APriorShape ex1APriorRate ex1ATotalSamples
           ex1APriorLower ex1APriorUpper (ex1AMisfit 1 ex1ANoiseFreeData)) ∧
       ex1AMisfit 1 ex1ANoiseFreeData (WithLp.toLp 2 ![wave1DTrueParam1A]) = 0 ∧
-      ∫ s, s ∂gammaRatePosterior ex1APriorShape ex1APriorRate 0 wave1DNumTimeSteps = 1020 := by
+      ∫ s, s ∂gammaRatePosterior ex1APriorShape ex1APriorRate 0 ex1ATotalSamples = 7080 := by
   refine ⟨ex1ARWCov_posDef, isProbabilityMeasure_ex1APosterior 1 ex1ANoiseFreeData_shift_pos,
     isMarkovKernel_ex1AKernel 1 ex1ANoiseFreeData_shift_pos,
     invariant_ex1AKernel 1 ex1ANoiseFreeData_shift_pos, ex1AMisfit_noiseFree_trueParam, ?_⟩
   rw [integral_id_gammaRatePosterior (by norm_num [ex1APriorShape])
-    (by norm_num [ex1APriorRate]) le_rfl wave1DNumTimeSteps,
-    ex1APriorShape, ex1APriorRate, wave1DNumTimeSteps_eq]; norm_num
+    (by norm_num [ex1APriorRate]) le_rfl ex1ATotalSamples,
+    ex1APriorShape, ex1APriorRate, ex1ATotalSamples_eq]; norm_num
 
 end Example1AInstantiation
 

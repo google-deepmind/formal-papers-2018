@@ -56,13 +56,12 @@ The two-dimensional acoustic material inversion model from Section 5.3 is formal
 ## Source correspondence
 
 * Section 5.1 (lines 644–992 of `Revised_paper.tex`, `arXiv:1807.09682v3`): Eqs. (8)–(10)
-  (`\eqref{dalembert}`, `wave1DSolution_eq`), initial pulse (`waveInitialPulse`), and synthetic
-  observation grids (`wave1DReceiver`, `wave1DTimeGrid`, `wave1DTrueParam1A`,
+  (d'Alembert formula at lines 695–697, `wave1DSolution_eq`), initial pulse (`waveInitialPulse`),
+  and synthetic observation grids (`wave1DReceiver`, `wave1DTimeGrid`, `wave1DTrueParam1A`,
   `wave1DTrueParam1B`).
-* Section 5.2 (lines 995–1200 of `Revised_paper.tex`, `arXiv:1807.09682v3`): Eqs. (11)–(13)
-  (`\eqref{elastic}`, `\eqref{elastic_1st}`–`\eqref{elastic_4th}`, `\eqref{stress}`,
-  `\eqref{source}`), Lamé recovery, moment tensor `M`, and `N_r = 90` surface receivers
-  (`elasticReceiver`).
+* Section 5.2 (lines 995–1200 of `Revised_paper.tex`, `arXiv:1807.09682v3`): Eqs. (11a)–(11d)
+  (lines 1007–1014), Eq. (12) (lines 1018–1021), Eq. (13) (lines 1063–1065), Lamé recovery, moment
+  tensor `M`, and `N_r = 90` surface receivers (`elasticReceiver`).
 -/
 
 public section

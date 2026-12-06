@@ -10,7 +10,9 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1807_09139.SmallRange
+public import Papers.arxiv_1807_09139.Constructions
+public import Papers.arxiv_1807_09139.Reduction
+import Papers.arxiv_1807_09139.SmallRange
 
 /-!
 # Minimum Supports in the Large Range $i + j > n$
@@ -353,8 +355,8 @@ end Helpers
 
 section LargeRangeTheorems
 
-/-- **Lemma 10**: support lower bound `|f| ≥ q ^ i` for nonzero uniform functions
-`f ∈ U_{[i, n]}(n, q)` when `i ≤ n` and `3 ≤ q`. -/
+/-- **Lemma 10** (`MSV2.tex:372-374`): support lower bound `|f| ≥ q ^ i` for nonzero uniform
+functions `f ∈ U_{[i, n]}(n, q)` when `i ≤ n` and `3 ≤ q`. -/
 theorem lemma_case_n_eq_j {n q i : ℕ} (hi : i ≤ n) (hq : 3 ≤ q)
     {f : (Fin n → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum n q i n)
@@ -436,8 +438,9 @@ theorem lemma_case_n_eq_j {n q i : ℕ} (hi : i ≤ n) (hq : 3 ≤ q)
             _ ≤ ∑ k : Fin q, (Function.support (SimpleGraph.uniformHammingSlice f r k)).ncard :=
               Finset.sum_le_sum fun k _ ↦ hbound k
 
-/-- **Theorem 2**: support lower bound `|f| ≥ 2^{n - j} (q - 1)^{n - j} q^{i + j - n}` for
-nonzero uniform functions `f ∈ U_{[i, j]}(n, q)` when `i ≤ j ≤ n ≤ i + j` and `3 ≤ q`. -/
+/-- **Theorem 2** (`MSV2.tex:362-364`): support lower bound
+`|f| ≥ 2^{n - j} (q - 1)^{n - j} q^{i + j - n}` for nonzero uniform functions `f ∈ U_{[i, j]}(n, q)`
+when `i ≤ j ≤ n ≤ i + j` and `3 ≤ q`. -/
 theorem theorem_for_uniform {n q i j : ℕ} (hij : i ≤ j) (hjn : j ≤ n) (hn : n ≤ i + j)
     (hq : 3 ≤ q) {f : (Fin n → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j)
@@ -715,9 +718,9 @@ private lemma not_uniform_slices_ne_zero_bound_of_ih {n q i j : ℕ} (hij : i �
     rw [h2B]
     exact hT_lb.trans hle
 
-/-- **Theorem 3**: large-range minimum support bound `|f| ≥ 2^i (q - 1)^{n - j}` for nonzero
-`f ∈ U_{[i, j]}(n, q)` with `i ≤ j ≤ n < i + j` and `4 ≤ q`, together with the
-`F₂(n, q, i, i)` equality characterization when `i = j` and `5 ≤ q`. -/
+/-- **Theorem 3** (`MSV2.tex:405-407`): large-range minimum support bound
+`|f| ≥ 2^i (q - 1)^{n - j}` for nonzero `f ∈ U_{[i, j]}(n, q)` with `i ≤ j ≤ n < i + j` and
+`4 ≤ q`, together with the `F₂(n, q, i, i)` equality characterization when `i = j` and `5 ≤ q`. -/
 theorem theorem_2_1 {n q i j : ℕ} (hij : i ≤ j) (hjn : j ≤ n) (hn : n < i + j)
     (hq : 4 ≤ q) {f : (Fin n → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum n q i j) (hne : f ≠ 0) :
@@ -944,10 +947,10 @@ theorem theorem_2_1 {n q i j : ℕ} (hij : i ≤ j) (hjn : j ≤ n) (hn : n < i 
         subst hij_eq
         omega
 
-/-- **Lemma 11** (non-uniform slice-nonvanishing lower bound): if `1 ≤ i ≤ j ≤ n + 1 < i + j`,
-`4 ≤ q`, `f ∈ U_{[i, j]}(n + 1, q)` is not uniform, and every coordinate slice `f_k^v` is nonzero,
-then `|f| > 2^i (q - 1)^{n + 1 - j}` for `q > 4` and `|f| ≥ 2^i (q - 1)^{n + 1 - j}` for
-`q = 4`. -/
+/-- **Lemma 11** (`MSV2.tex:425-427`): non-uniform slice-nonvanishing lower bound: if
+`1 ≤ i ≤ j ≤ n + 1 < i + j`, `4 ≤ q`, `f ∈ U_{[i, j]}(n + 1, q)` is not uniform, and every
+coordinate slice `f_k^v` is nonzero, then `|f| > 2^i (q - 1)^{n + 1 - j}` for `q > 4` and
+`|f| ≥ 2^i (q - 1)^{n + 1 - j}` for `q = 4`. -/
 theorem lemma_o_ravnomernosti_2 {n q i j : ℕ} (hij : i ≤ j) (hjn : j ≤ n + 1)
     (hn : n + 1 < i + j) (hi : 1 ≤ i) (hq : 4 ≤ q)
     {f : (Fin (n + 1) → Fin q) → ℝ}
@@ -959,7 +962,7 @@ theorem lemma_o_ravnomernosti_2 {n q i j : ℕ} (hij : i ≤ j) (hjn : j ≤ n +
   not_uniform_slices_ne_zero_bound_of_ih hij hjn hn hi hq hf hnu hslice
     fun hlt _ hh hhne ↦ (theorem_2_1 (by omega) (by omega) hlt hq hh hhne).1
 
-/-- **Corollary 3**: single-eigenspace specialization for `f ∈ U_i(n, q)` with
+/-- **Corollary 3** (`MSV2.tex:444-446`): single-eigenspace specialization for `f ∈ U_i(n, q)` with
 `n / 2 < i ≤ n` and `4 ≤ q`: `|f| ≥ 2^i (q - 1)^{n - i}`, and for `5 ≤ q` equality holds if and
 only if `f_σ ∈ F₂(n, q, i, i)` for some coordinate permutation `σ`. -/
 theorem corollary_2_1 {n q i : ℕ} (hi_gt : n / 2 < i) (hi_le : i ≤ n) (hq : 4 ≤ q)

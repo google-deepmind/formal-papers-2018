@@ -28,24 +28,24 @@ $E_{\alpha,\beta}(z)$ from Rundell--Yamamoto (`pot_paper.tex`, lines 186--228):
 
 * `orderType` (`orderType_def`, `orderType_one_eq_exponentialType`): order-$\rho$ type of an
   entire function $f : \mathbb{C} \to \mathbb{C}$.
-* `lem:mlf-entire` (`lem_mlf_entire`, `mittagLeffler_entire`, `mittagLeffler_orderLE`,
-  `mittagLeffler_entireOrder_eq`, `mittagLeffler_growthOrder_eq`, `mittagLeffler_orderType_eq_one`):
-  for $\alpha > 0$ and $\beta \in \mathbb{R}$, $E_{\alpha,\beta}$ is entire of growth order
-  $1/\alpha$ and order-$(1/\alpha)$ type $1$.
-* `lem:ML_recurrence`:
+* Lemma 2.1 (`lem_mlf_entire`, `mittagLeffler_entire`, `mittagLeffler_orderLE`,
+  `mittagLeffler_entireOrder_eq`, `mittagLeffler_growthOrder_eq`,
+  `mittagLeffler_orderType_eq_one`): for $\alpha > 0$ and $\beta \in \mathbb{R}$,
+  $E_{\alpha,\beta}$ is entire of growth order $1/\alpha$ and order-$(1/\alpha)$ type $1$.
+* Lemma 2.2:
   - `not_eqn_ML_recur1`: counterexample refuting the literal factor $\alpha \lambda$ in
-    `eqn:ML_recur1` (`pot_paper.tex:205`).
+    Equation (4) (`pot_paper.tex:205`).
   - `eqn_ML_recur1_repaired`, `eqn_ML_recur1_deriv_repaired`, `eqn_ML_recur1_rpow`: corrected
     derivative identity with $\alpha / \lambda$ and the $t^\alpha$ power-kernel variant used in
     integration by parts (`pot_paper.tex:288`).
-  - `eqn_ML_recur2_real`, `eqn_ML_recur2`: fractional power-kernel recurrence (`eqn:ML_recur2`,
+  - `eqn_ML_recur2_real`, `eqn_ML_recur2`: fractional power-kernel recurrence (Equation (5),
     `pot_paper.tex:207-211`) in both real and complex parameters.
   - `not_eqn_ML_recur3`, `eqn_ML_recur3_repaired`, `eqn_ML_recur3_deriv_repaired`: counterexample
-    and corrected derivative identity removing the spurious numerator factor $a$ in `eqn:ML_recur3`
+    and corrected derivative identity removing the spurious numerator factor $a$ in Equation (6)
     (`pot_paper.tex:213-217`).
-* `lem:mlf-asymptotic` (`lem_mlf_asymptotic`, `eqn:mlf-asymp`): Poincaré large-argument
-  asymptotic expansion along the negative real axis for $\alpha \in (0, 1]$ and $\beta \in
-  \mathbb{R}$ (`pot_paper.tex:220-228`).
+* Lemma 2.3 (`lem_mlf_asymptotic`, Equation (7)): Poincaré large-argument asymptotic expansion
+  along the negative real axis for $\alpha \in (0, 1]$ and $\beta \in \mathbb{R}$
+  (`pot_paper.tex:220-228`).
 
 All declarations live in `namespace Papers.arxiv_1811_05971` and rely only on standard Lean
 axioms.
@@ -760,8 +760,8 @@ theorem mittagLeffler_orderType_eq_one {α : ℝ} (hα : 0 < α) (β : ℝ) :
             r ^ (1 / α) :=
           div_le_div_of_nonneg_right hlog_ge hrpow_pos.le
 
-/-- For $\alpha > 0$ and $\beta \in \mathbb{R}$, $E_{\alpha,\beta}$ is entire of order $1/\alpha$
-and order-$(1/\alpha)$ type $1$. -/
+/-- Lemma 2.1 (`pot_paper.tex:197-200`): for $\alpha > 0$ and $\beta \in \mathbb{R}$,
+$E_{\alpha,\beta}$ is entire of order $1/\alpha$ and order-$(1/\alpha)$ type $1$. -/
 theorem lem_mlf_entire {α : ℝ} (hα : 0 < α) (β : ℝ) :
     Differentiable ℂ (Complex.mittagLeffler (α : ℂ) (β : ℂ)) ∧
       TauCeti.OrderLE (Complex.mittagLeffler (α : ℂ) (β : ℂ)) (1 / α) ∧
@@ -772,11 +772,11 @@ theorem lem_mlf_entire {α : ℝ} (hα : 0 < α) (β : ℝ) :
   ⟨mittagLeffler_entire hα β, mittagLeffler_orderLE hα β, mittagLeffler_entireOrder_eq hα β,
     mittagLeffler_growthOrder_eq hα β, mittagLeffler_orderType_eq_one hα β⟩
 
-/-! ### 3. Differential recurrences and Case-1 repairs -/
+/-! ### 3. Differential recurrences and repairs (Lemma 2.2) -/
 
-/-- Counterexample refuting the literal factor $\alpha \lambda$ in the first Mittag-Leffler
-derivative identity: at $\alpha = 1$, $x = 1$, $\lambda = 2$, the left-hand side is
-$-4 \mathrm{e}^{-2}$ whereas the right-hand side is $-\mathrm{e}^{-2}$. -/
+/-- Counterexample refuting the literal factor $\alpha \lambda$ in Lemma 2.2, Equation (4): at
+$\alpha = 1$, $x = 1$, $\lambda = 2$, the left-hand side is $-4 \mathrm{e}^{-2}$ whereas the
+right-hand side is $-\mathrm{e}^{-2}$. -/
 theorem not_eqn_ML_recur1 :
     ¬ (∀ α : ℝ, 0 < α → α ≤ 1 → ∀ x > 0, ∀ lam > 0,
       α * lam * deriv (fun s ↦ Real.mittagLefflerOne α (-lam * s)) x =
@@ -834,8 +834,8 @@ theorem hasDerivAt_mittagLefflerOne_neg_mul {α : ℝ} (hα : 0 < α) (lam x : �
     rw [← hr]; field_simp [hα.ne']
   rw [hpr]; ring
 
-/-- Corrected form of the first Mittag-Leffler derivative identity (with $\alpha / \lambda$ in
-place of $\alpha \lambda$). -/
+/-- Lemma 2.2, Equation (4) (`pot_paper.tex:204-205`): corrected form of the first Mittag-Leffler
+derivative identity (with $\alpha / \lambda$ in place of $\alpha \lambda$). -/
 theorem eqn_ML_recur1_repaired {α : ℝ} (hα : 0 < α) {lam : ℝ} (hlam : lam ≠ 0) (x : ℝ) :
     HasDerivAt (fun s : ℝ ↦ Real.mittagLefflerOne α (-lam * s))
       (-lam / α * Real.mittagLeffler α α (-lam * x)) x ∧
@@ -846,7 +846,8 @@ theorem eqn_ML_recur1_repaired {α : ℝ} (hα : 0 < α) {lam : ℝ} (hlam : lam
   rw [hd.deriv]
   field_simp [hα.ne', hlam]
 
-/-- Repaired derivative identity `(α / lam) * deriv ... = -Real.mittagLeffler α α (-lam * x)`. -/
+/-- Repaired derivative identity `(α / lam) * deriv ... = -Real.mittagLeffler α α (-lam * x)`
+for Lemma 2.2, Equation (4). -/
 theorem eqn_ML_recur1_deriv_repaired {α : ℝ} (hα : 0 < α) {lam : ℝ} (hlam : lam ≠ 0) (x : ℝ) :
     (α / lam) * deriv (fun s : ℝ ↦ Real.mittagLefflerOne α (-lam * s)) x =
       -Real.mittagLeffler α α (-lam * x) :=
@@ -859,20 +860,21 @@ theorem eqn_ML_recur1_rpow {α : ℝ} (hα : 0 < α) (lam : ℝ) {s : ℝ} (hs :
       (-lam * s ^ (α - 1) * Real.mittagLeffler α α (-lam * s ^ α)) s :=
   Real.hasDerivAt_mittagLefflerOne_mul_rpow hα (-lam) hs
 
-/-- Real fractional power-kernel recurrence $\frac{\mathrm{d}}{\mathrm{d}x}
-\bigl(x^{\beta - 1} E_{\alpha,\beta}(\lambda x^\alpha)\bigr) = x^{\beta - 2}
-E_{\alpha,\beta-1}(\lambda x^\alpha)$ for $\alpha > 0$, $\beta > 1$, $\lambda \in \mathbb{R}$,
-and $x > 0$. -/
+/-- Lemma 2.2, Equation (5) (real case):
+$\frac{\mathrm{d}}{\mathrm{d}x} \bigl(x^{\beta - 1} E_{\alpha,\beta}(\lambda x^\alpha)\bigr) =
+x^{\beta - 2} E_{\alpha,\beta-1}(\lambda x^\alpha)$ for $\alpha > 0$, $\beta > 1$,
+$\lambda \in \mathbb{R}$, and $x > 0$. -/
 theorem eqn_ML_recur2_real {α : ℝ} (hα : 0 < α) (β lam : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ ↦ t ^ (β - 1) * Real.mittagLeffler α β (lam * t ^ α))
       (x ^ (β - 2) * Real.mittagLeffler α (β - 1) (lam * x ^ α)) x := by
   have hd := Real.hasDerivAt_rpow_mul_prabhakar hα β 1 lam hx
   simpa only [Real.prabhakar_one_gamma] using hd
 
-/-- Complex-parameter fractional power-kernel recurrence $\frac{\mathrm{d}}{\mathrm{d}x}
-\bigl(x^{\beta - 1} E_{\alpha,\beta}(\lambda x^\alpha)\bigr) = x^{\beta - 2}
-E_{\alpha,\beta-1}(\lambda x^\alpha)$ for $\mathrm{Re}(\alpha) > 0$, $\beta \in \mathbb{C}$
-(in particular $\mathrm{Re}(\beta) > 1$), $\lambda \in \mathbb{R}$, and $x > 0$. -/
+/-- Lemma 2.2, Equation (5) (`pot_paper.tex:207-211`): complex-parameter fractional power-kernel
+recurrence $\frac{\mathrm{d}}{\mathrm{d}x} \bigl(x^{\beta - 1} E_{\alpha,\beta}(\lambda
+x^\alpha)\bigr) = x^{\beta - 2} E_{\alpha,\beta-1}(\lambda x^\alpha)$ for
+$\mathrm{Re}(\alpha) > 0$, $\beta \in \mathbb{C}$ (in particular $\mathrm{Re}(\beta) > 1$),
+$\lambda \in \mathbb{R}$, and $x > 0$. -/
 theorem eqn_ML_recur2 {α : ℂ} (hα : 0 < α.re) (β : ℂ) (lam : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt
       (fun t : ℝ ↦ (t : ℂ) ^ (β - 1) * Complex.mittagLeffler α β ((lam : ℂ) * (t : ℂ) ^ α))
@@ -900,9 +902,9 @@ theorem eqn_ML_recur2 {α : ℂ} (hα : 0 < α.re) (β : ℂ) (lam : ℝ) {x : �
   linear_combination
     (lam : ℂ) * α * Complex.prabhakar α (α + β) 2 ((lam : ℂ) * (x : ℂ) ^ α) * hpow2
 
-/-- Counterexample refuting the spurious numerator factor $a$ in the third Mittag-Leffler
-derivative identity: at $\alpha = 1$, $\beta = 1$, $a = 2$, $z = 1$, the derivative is
-$2 \mathrm{e}^2$ whereas the claimed right-hand side is $4 \mathrm{e}^2$. -/
+/-- Counterexample refuting the spurious numerator factor $a$ in Lemma 2.2, Equation (6): at
+$\alpha = 1$, $\beta = 1$, $a = 2$, $z = 1$, the derivative is $2 \mathrm{e}^2$ whereas the
+claimed right-hand side is $4 \mathrm{e}^2$. -/
 theorem not_eqn_ML_recur3 :
     ¬ (∀ α β : ℂ, 0 < α.re → 0 < β.re → ∀ a : ℝ, ∀ z : ℂ, z ≠ 0 →
       deriv (fun w ↦ Complex.mittagLeffler α β ((a : ℂ) * w)) z =
@@ -927,8 +929,8 @@ theorem not_eqn_ML_recur3 :
   have hdiff : (2 : ℂ) * Complex.exp 2 = 0 := by linear_combination -h1
   exact mul_ne_zero two_ne_zero (Complex.exp_ne_zero 2) hdiff
 
-/-- Corrected form of the third Mittag-Leffler derivative identity (removing the spurious factor
-$a$ from the numerator of $1/(\alpha z)$). -/
+/-- Lemma 2.2, Equation (6) (`pot_paper.tex:213-217`): corrected form of the third Mittag-Leffler
+derivative identity (removing the spurious factor $a$ from the numerator of $1/(\alpha z)$). -/
 theorem eqn_ML_recur3_repaired {α β : ℂ} (hα : 0 < α.re) (a : ℝ) {z : ℂ} (hz : z ≠ 0) :
     HasDerivAt (fun w ↦ Complex.mittagLeffler α β ((a : ℂ) * w))
       (1 / (α * z) * (Complex.mittagLeffler α (β - 1) ((a : ℂ) * z) -
@@ -947,7 +949,7 @@ theorem eqn_ML_recur3_repaired {α β : ℂ} (hα : 0 < α.re) (a : ℝ) {z : �
   field_simp [hα_ne, hz]
   linear_combination hmul
 
-/-- Repaired `deriv` form of the third Mittag-Leffler derivative identity. -/
+/-- Repaired `deriv` form of Lemma 2.2, Equation (6). -/
 theorem eqn_ML_recur3_deriv_repaired {α β : ℂ} (hα : 0 < α.re) (a : ℝ) {z : ℂ} (hz : z ≠ 0) :
     deriv (fun w ↦ Complex.mittagLeffler α β ((a : ℂ) * w)) z =
       1 / (α * z) * (Complex.mittagLeffler α (β - 1) ((a : ℂ) * z) -
@@ -956,9 +958,9 @@ theorem eqn_ML_recur3_deriv_repaired {α β : ℂ} (hα : 0 < α.re) (a : ℝ) {
 
 /-! ### 4. Large-argument asymptotic expansion along the negative real axis -/
 
-/-- Poincaré asymptotic expansion of $E_{\alpha,\beta}(-z)$ as $z \to +\infty$ for $\alpha \in
-(0, 1]$, $\beta \in \mathbb{R}$, and $N \in \mathbb{N}$, together with the uniform remainder
-bound for all $z > 0$. -/
+/-- Lemma 2.3, Equation (7) (`pot_paper.tex:220-228`): Poincaré asymptotic expansion of
+$E_{\alpha,\beta}(-z)$ as $z \to +\infty$ for $\alpha \in (0, 1]$, $\beta \in \mathbb{R}$, and
+$N \in \mathbb{N}$, together with the uniform remainder bound for all $z > 0$. -/
 theorem lem_mlf_asymptotic {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) (β : ℝ) (N : ℕ) :
     ((fun z : ℝ ↦ Real.mittagLeffler α β (-z) -
         ∑ k ∈ Finset.Icc 1 N, (-1 : ℝ) ^ (k - 1) / Real.Gamma (β - α * k) / z ^ k) =O[atTop]

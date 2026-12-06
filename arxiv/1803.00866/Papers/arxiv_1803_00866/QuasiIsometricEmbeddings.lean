@@ -62,7 +62,8 @@ private lemma qi_of_wordLen_bounds {G₁ G₂ : Type*} [Group G₁] [Group G₂]
     Group.wordDist_def, Group.wordDist_def, ← map_inv, ← map_mul]
   obtain ⟨h1, h2⟩ := hb (x.toGroup⁻¹ * y.toGroup); rw [one_div] at h1; exact ⟨h1, h2⟩
 
-/-- **Theorem 3.7**: Word-length equivalence for `fnInclTn n : FnGroup n →* TnGroup n` (`2 ≤ n`). -/
+/-- **Theorem 3.7** (`paper00.tex:1014-1016`): Word-length equivalence for
+`fnInclTn n : FnGroup n →* TnGroup n` (`2 ≤ n`). -/
 theorem theorem_3_7_wordLen_equiv (n : ℕ) (hn : 2 ≤ n) [NeZero n] (ω : FnGroup n) :
     (1 / 18 : ℝ) * (wordLenFn n ω : ℝ) ≤ (wordLenTn n (fnInclTn n ω) : ℝ) ∧
       (wordLenTn n (fnInclTn n ω) : ℝ) ≤ (wordLenFn n ω : ℝ) := by
@@ -76,8 +77,8 @@ theorem theorem_3_7_wordLen_equiv (n : ℕ) (hn : 2 ≤ n) [NeZero n] (ω : FnGr
     exact_mod_cast wordLength_finiteGenSetFn_le_eighteen_mul_finiteGenSetTn (Fin n) g
   exact ⟨by linarith, hle⟩
 
-/-- **Theorem 3.7**: For `2 ≤ n`, `fnInclTn n : FnGroup n →* TnGroup n` is an `(18, 0)`-QI
-embedding. -/
+/-- **Theorem 3.7** (`paper00.tex:1014-1016`): For `2 ≤ n`, `fnInclTn n : FnGroup n →* TnGroup n`
+is an `(18, 0)`-QI embedding. -/
 theorem theorem_3_7_fn_undistorted_in_tn (n : ℕ) (hn : 2 ≤ n) :
     let _ : NeZero n := ⟨by omega⟩; let _ : Fact (Subgroup.closure (sigmaFn n) = ⊤) :=
       ⟨closure_sigmaFn_eq_top n hn⟩; let _ : Fact (Subgroup.closure (sigmaTn n) = ⊤) :=
@@ -124,7 +125,7 @@ private lemma caretEmbed_wordLength_bounds {ι₁ ι₂ : Type*} [LinearOrder ι
     dsimp [L]; positivity
   refine ⟨?_, hubR⟩; rw [one_div, inv_mul_eq_div, div_sub_div_same, div_le_iff₀ hLpos]; linarith
 
-/-- **Theorem 3.8**: Explicit two-sided linear word-length bounds for
+/-- **Theorem 3.8** (`paper00.tex:1022-1024`): Explicit two-sided linear word-length bounds for
 `phiStar n hn : TnGroup n →* TnGroup 2`. -/
 theorem theorem_3_8_wordLen_bounds (n : ℕ) (hn : 2 ≤ n) [NeZero n] (ω : TnGroup n) :
     (1 / (45 * ((n : ℝ) - 1))) * (wordLenTn n ω : ℝ) - (3 * (n : ℝ)) / (45 * ((n : ℝ) - 1)) ≤
@@ -145,8 +146,8 @@ theorem theorem_3_8_wordLen_bounds (n : ℕ) (hn : 2 ≤ n) [NeZero n] (ω : TnG
     show (3 : ℝ) * (Fintype.card (Fin 2) : ℝ) = 6 by norm_num, h3,
     show (Fintype.card (Fin n) : ℝ) = n by simp] at hb
 
-/-- **Theorem 3.8**: For `2 ≤ n`, `phiStar n hn : TnGroup n →* TnGroup 2` is a quasi-isometric
-embedding. -/
+/-- **Theorem 3.8** (`paper00.tex:1022-1024`): For `2 ≤ n`, `phiStar n hn : TnGroup n →* TnGroup 2`
+is a quasi-isometric embedding. -/
 theorem theorem_3_8_tn_to_t2_qi (n : ℕ) (hn : 2 ≤ n) :
     let _ : NeZero n := ⟨by omega⟩; let _ : Fact (Subgroup.closure (sigmaTn n) = ⊤) :=
       ⟨closure_sigmaTn_eq_top n hn⟩; let _ : Fact (Subgroup.closure (sigmaTn 2) = ⊤) :=
@@ -175,8 +176,8 @@ theorem phiStarGeneral_injective (m l : ℕ) (hm : 2 ≤ m) (hl : 1 ≤ l) [NeZe
     (ArityTree.allRightTree (Fin m) l) (numLeaves_allRightTree_fin m l)
   exact congrArg op (hinj (MulOpposite.op_injective hab))
 
-/-- **Corollary 3.8.1**: Explicit word-length bounds for `phiStarGeneral m l hm hl`
-(`2 ≤ m`, `1 ≤ l`). -/
+/-- **Corollary 3.8.1** (`paper00.tex:1043-1046`): Explicit word-length bounds for
+`phiStarGeneral m l hm hl` (`2 ≤ m`, `1 ≤ l`). -/
 theorem corollary_3_8_1_wordLen_bounds (m l : ℕ) (hm : 2 ≤ m) (hl : 1 ≤ l) [NeZero m]
     (ω : TnGroup (l * (m - 1) + 1)) :
     (1 / (45 * (l : ℝ) * ((m : ℝ) - 1))) * (wordLenTn (l * (m - 1) + 1) ω : ℝ) -
@@ -193,8 +194,8 @@ theorem corollary_3_8_1_wordLen_bounds (m l : ℕ) (hm : 2 ≤ m) (hl : 1 ≤ l)
   simp only [numInternal_allRightTree, Fintype.card_fin] at hb
   rwa [Nat.cast_sub (by omega), Nat.cast_one] at hb
 
-/-- **Corollary 3.8.1**: For `2 ≤ m` and `1 ≤ l`, `phiStarGeneral m l hm hl` is a quasi-isometric
-embedding. -/
+/-- **Corollary 3.8.1** (`paper00.tex:1043-1046`): For `2 ≤ m` and `1 ≤ l`,
+`phiStarGeneral m l hm hl` is a quasi-isometric embedding. -/
 theorem corollary_3_8_1_general_qi (m l : ℕ) (hm : 2 ≤ m) (hl : 1 ≤ l) :
     let _ : NeZero m := ⟨by omega⟩; let _ : Fact (Subgroup.closure (sigmaTn (l * (m - 1) + 1)) =
       ⊤) := ⟨closure_sigmaTn_eq_top _ (by have := Nat.mul_pos hl (by omega : 0 < m - 1); omega)⟩

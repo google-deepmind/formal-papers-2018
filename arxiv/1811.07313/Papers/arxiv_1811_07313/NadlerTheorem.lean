@@ -353,8 +353,9 @@ private lemma ptSetDist_eq_zero_of_orbit_tendsto_zero {X : Type*} {s : ℝ} {σ 
   exact le_antisymm (ge_of_tendsto hrhs_zero (Eventually.of_forall hbound))
     (hσ.ptSetDist_nonneg_wpb (hT.isWPBClosedBoundedMap.nonempty uStar) uStar)
 
-/-- **Nadler's Fixed-Point Theorem on Weak Partial $b$-Metric Spaces** (explicit constant form):
-every $\mathcal{H}_{\sigma_b}^+$-contraction $T : X \to \mathcal{P}(X)$ with constant $k \in (0, 1)$
+/-- **Nadler's Fixed-Point Theorem on Weak Partial $b$-Metric Spaces** (explicit constant form;
+Section 4, Theorem 4.1, label: `TH1`, `main.tex:241-305`): every
+$\mathcal{H}_{\sigma_b}^+$-contraction $T : X \to \mathcal{P}(X)$ with constant $k \in (0, 1)$
 on a nonempty complete weak partial $b$-metric space $(X, \sigma)$ admits a fixed point
 $u \in T(u)$. -/
 theorem IsHausdorffPlusContractionWith.exists_fixedPt {X : Type*} [Nonempty X] {s : ℝ}
@@ -397,9 +398,10 @@ theorem IsHausdorffPlusContractionWith.exists_fixedPt {X : Type*} [Nonempty X] {
       (hpt_zero.trans huStar_self.symm)
   exact hnotMem uStar hmem
 
-/-- **Nadler's Fixed-Point Theorem on Weak Partial $b$-Metric Spaces**: every
-$\mathcal{H}_{\sigma_b}^+$-contraction $T : X \to \mathcal{P}(X)$ on a nonempty complete weak
-partial $b$-metric space $(X, \sigma)$ admits a fixed point $u \in T(u)$. -/
+/-- **Nadler's Fixed-Point Theorem on Weak Partial $b$-Metric Spaces** (Section 4, Theorem 4.1,
+label: `TH1`, `main.tex:241-305`): every $\mathcal{H}_{\sigma_b}^+$-contraction
+$T : X \to \mathcal{P}(X)$ on a nonempty complete weak partial $b$-metric space $(X, \sigma)$
+admits a fixed point $u \in T(u)$. -/
 theorem IsHausdorffPlusContraction.exists_fixedPt {X : Type*} [Nonempty X] {s : ℝ}
     {σ : X → X → ℝ} (hσ : IsWeakPartialBMetric s σ) (hcomp : IsWeakPartialBComplete σ)
     {T : X → Set X} (hT : IsHausdorffPlusContraction σ T) :
@@ -407,9 +409,10 @@ theorem IsHausdorffPlusContraction.exists_fixedPt {X : Type*} [Nonempty X] {s : 
   rcases isHausdorffPlusContraction_iff.mp hT with ⟨_, _, hkT⟩
   exact hkT.exists_fixedPt hσ hcomp
 
-/-- Bundled hyperspace formulation of Nadler's fixed-point theorem: every map
-$T : X \to CB^\sigma(X)$ whose carrier correspondence is an $\mathcal{H}_{\sigma_b}^+$-contraction
-on a nonempty complete weak partial $b$-metric space admits some $u \in X$ with $u \in T(u)$. -/
+/-- Bundled hyperspace formulation of Nadler's fixed-point theorem (Section 4, Theorem 4.1,
+label: `TH1`): every map $T : X \to CB^\sigma(X)$ whose carrier correspondence is an
+$\mathcal{H}_{\sigma_b}^+$-contraction on a nonempty complete weak partial $b$-metric space admits
+some $u \in X$ with $u \in T(u)$. -/
 theorem WPBClosedBoundeds.exists_fixedPt_of_isHausdorffPlusContraction {X : Type*} [Nonempty X]
     {s : ℝ} {σ : X → X → ℝ} (hσ : IsWeakPartialBMetric s σ) (hcomp : IsWeakPartialBComplete σ)
     {T : X → WPBClosedBoundeds σ} (hT : IsHausdorffPlusContraction σ (fun x ↦ (T x : Set X))) :
@@ -417,17 +420,19 @@ theorem WPBClosedBoundeds.exists_fixedPt_of_isHausdorffPlusContraction {X : Type
   rcases hT.exists_fixedPt hσ hcomp with ⟨u, hu⟩
   exact ⟨u, isMultivaluedFixedPt_iff.mp hu⟩
 
-/-- **Beg–Pathak Multivalued Fixed-Point Theorem** (explicit constant form): every
-$\mathcal{H}_q^+$-contraction $T : X \to \mathcal{P}(X)$ with constant $k \in (0, 1)$ on a nonempty
-complete weak partial metric space $(X, q)$ admits a fixed point $u \in T(u)$. -/
+/-- **Beg–Pathak Multivalued Fixed-Point Theorem** (explicit constant form; Section 2,
+Theorem 2.1, `main.tex:125-128`): every $\mathcal{H}_q^+$-contraction $T : X \to \mathcal{P}(X)$
+with constant $k \in (0, 1)$ on a nonempty complete weak partial metric space $(X, q)$ admits a
+fixed point $u \in T(u)$. -/
 theorem IsHausdorffPlusContractionWith.exists_fixedPt_of_isWeakPartialMetric {X : Type*}
     [Nonempty X] {q : X → X → ℝ} (hq : IsWeakPartialMetric q) (hcomp : IsWeakPartialBComplete q)
     {k : ℝ} {T : X → Set X} (hT : IsHausdorffPlusContractionWith q k T) :
     ∃ u : X, IsMultivaluedFixedPt T u :=
   hT.exists_fixedPt hq.isWeakPartialBMetric hcomp
 
-/-- **Beg–Pathak Multivalued Fixed-Point Theorem**: every $\mathcal{H}_q^+$-contraction on a
-nonempty complete weak partial metric space $(X, q)$ admits a fixed point $u \in T(u)$. -/
+/-- **Beg–Pathak Multivalued Fixed-Point Theorem** (Section 2, Theorem 2.1, `main.tex:125-128`):
+every $\mathcal{H}_q^+$-contraction on a nonempty complete weak partial metric space $(X, q)$
+admits a fixed point $u \in T(u)$. -/
 theorem IsHausdorffPlusContraction.exists_fixedPt_of_isWeakPartialMetric {X : Type*} [Nonempty X]
     {q : X → X → ℝ} (hq : IsWeakPartialMetric q) (hcomp : IsWeakPartialBComplete q)
     {T : X → Set X} (hT : IsHausdorffPlusContraction q T) :

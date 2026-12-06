@@ -622,9 +622,9 @@ private lemma toyPixelConst_mem_fourAtom (p : Fin 2 × Fin 2) (b : Bool) (a : Fi
     · simp only [toyPixelConst, mem_toyFourAtomModel_constAtoms] at hca
       simp [hca]
 
-/-- Exact classification theorem for all $16$ $2 \times 2$ images (`eq:solution_bar` $\iff$
-`eq:imagewithline_small`, `main.tex:5745-5769`): `toyFourAtomModel` models `v ≤ I` iff `img`
-contains an all-black vertical bar in column 0 or column 1. -/
+/-- Exact classification theorem for all $16$ $2 \times 2$ images (Eq. (16) $\iff$ Eq. (18),
+`main.tex:5745-5769`): `toyFourAtomModel` models `v ≤ I` iff `img` contains an all-black vertical
+bar in column 0 or column 1. -/
 theorem toyFourAtomModel_classifies_image (img : Fin 2 × Fin 2 → Bool) :
     toyFourAtomModel.modelLe (.singleton .v) (toyImageTerm img) ↔
       ∃ j : Fin 2, ∀ i : Fin 2, img (i, j) = true := by
@@ -679,9 +679,9 @@ def toyT1Const : Fin 4 → ToyConst
 def toyT2Const : Fin 4 → ToyConst
   | 0 => .c₃ | 1 => .c₄ | 2 => .c₅ | 3 => .c₆
 
-/-- The 16-atom freest model of the $2 \times 2$ toy problem (`fig:atomsFreest`,
-`main.tex:5977-6181`), with atoms indexed by pairs `(k, l) : Fin 4 × Fin 4` selecting one constant
-from `T₁⁺` and one constant from `T₂⁺`. -/
+/-- The 16-atom freest model of the $2 \times 2$ toy problem (Figure 1, `main.tex:5977-6181`),
+with atoms indexed by pairs `(k, l) : Fin 4 × Fin 4` selecting one constant from `T₁⁺` and one
+constant from `T₂⁺`. -/
 def toyFreest16Model : AtomizedModel ToyConst (Fin 4 × Fin 4) where
   constAtoms c := {p | c = .v ∨ c = toyT1Const p.1 ∨ c = toyT2Const p.2}
 
@@ -690,8 +690,8 @@ lemma mem_toyFreest16Model_constAtoms (c : ToyConst) (p : Fin 4 × Fin 4) :
     p ∈ toyFreest16Model.constAtoms c ↔ c = .v ∨ c = toyT1Const p.1 ∨ c = toyT2Const p.2 :=
   Iff.rfl
 
-/-- The 3-atom least-free model of the $2 \times 2$ toy problem (`fig:atomsLeastFree`,
-`main.tex:6186-6228`), whose 3 atoms are the constant complements of `T₁⁻`, `T₂⁻`, and `T₃⁻`. -/
+/-- The 3-atom least-free model of the $2 \times 2$ toy problem (Figure 2, `main.tex:6186-6228`),
+whose 3 atoms are the constant complements of `T₁⁻`, `T₂⁻`, and `T₃⁻`. -/
 def toyLeastFreeModel : AtomizedModel ToyConst (Fin 3) where
   constAtoms c := match c with
     | .v => Set.univ
@@ -812,8 +812,8 @@ private lemma freest16_const_imp {c : ToyConst} {b : FreeSemilatSup ToyConst}
       | c₅ => exact Or.inr (Or.inr (Or.inl (elim_t2 2 rfl)))
       | c₆ => exact Or.inr (Or.inr (Or.inl (elim_t2 3 rfl)))
 
-/-- `toyFreest16Model` (`fig:atomsFreest`) is strictly freer than `toyFourAtomModel`
-(`picture:atoms22`), separating `c₅ ≤ c₁` (`main.tex:5970-5973, 6280`). -/
+/-- `toyFreest16Model` (Figure 1) is strictly freer than `toyFourAtomModel` (Section 3.1 diagram,
+`main.tex:5700`), separating `c₅ ≤ c₁` (`main.tex:5970-5973, 6280`). -/
 theorem toyFreest16_strictlyFreer_fourAtom :
     IsStrictlyFreer toyFreest16Model.constAtoms toyFourAtomModel.constAtoms := by
   rw [IsStrictlyFreer_def, isFreer_iff_pos]
@@ -845,8 +845,8 @@ theorem toyFreest16_strictlyFreer_fourAtom :
   · rw [← AtomizedModel.modelLe_iff_satisfiesPos, AtomizedModel.modelLe_iff]
     intro φ hφ; simp at hφ
 
-/-- `toyFreest16Model` (`fig:atomsFreest`) is strictly freer than `toyLeastFreeModel`
-(`fig:atomsLeastFree`), separating `v ≤ c₁` (`main.tex:5970-5973, 6280`). -/
+/-- `toyFreest16Model` (Figure 1) is strictly freer than `toyLeastFreeModel` (Figure 2),
+separating `v ≤ c₁` (`main.tex:5970-5973, 6280`). -/
 theorem toyFreest16_strictlyFreer_leastFree :
     IsStrictlyFreer toyFreest16Model.constAtoms toyLeastFreeModel.constAtoms := by
   rw [IsStrictlyFreer_def, isFreer_iff_pos]

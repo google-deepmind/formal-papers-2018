@@ -10,7 +10,8 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1807_09139.Constructions
+public import PaperLib.Combinatorics.SpectralGraph.HammingSpectrum
+import Papers.arxiv_1807_09139.Constructions
 
 /-!
 # Slice Reduction, Uniformity, and Lower Bounds on Hamming Graphs
@@ -49,10 +50,12 @@ of $U_{[i, j-1]}(n - 1, q)$ (as proved at line 235 and used downstream at lines 
 391, and 416), and its proof implicitly requires $q \ge 2$ so that an index $k \ne m$ exists.
 `lemma_reduction_3` formalizes the intended codomain dimension on `Fin n → Fin q` with `2 ≤ q`,
 and `reduction_3_literal_counterexample` constructs an explicit witness to the literal dimension
-mismatch. See `README.md` (`Formalization Notes`).
+mismatch. Similarly, Lemma 6 (`MSV2.tex`, line 240) uses distinct slice indices
+$0, \ldots, q - 2, q - 1$, so `lemma_nizhnya_ocenka` makes the implicit guard `2 ≤ q` explicit.
+See `README.md` (`Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function
 
@@ -65,7 +68,7 @@ section Uniformity
 /-- A function `f : (Fin n → Fin q) → ℝ` is uniform if for every coordinate `r : Fin n`
 (when `n = m + 1`), there exists `l : Fin q` such that all slices `f_k^r` for `k ≠ l` agree;
 for `n = 0` this holds vacuously. -/
-def IsUniform : {n q : ℕ} → ((Fin n → Fin q) → ℝ) → Prop
+@[expose, nolint defsWithUnderscore] def IsUniform : {n q : ℕ} → ((Fin n → Fin q) → ℝ) → Prop
   | 0, _, _ => True
   | _ + 1, _, f => ∀ r : Fin (_ + 1), ∃ l : Fin _, ∀ k m : Fin _,
       k ≠ l → m ≠ l → SimpleGraph.uniformHammingSlice f r k = SimpleGraph.uniformHammingSlice f r m
@@ -134,7 +137,7 @@ theorem ncard_support_eq_zero_iff {V : Type*} [Finite V] (f : V → ℝ) :
 
 /-- Swapping `k` and `m` in coordinate `r` is an involution on `Fin (n + 1) → Fin q`, preserving
 support cardinality, spectral membership, and uniformity, while moving slice `r k` to `r m`. -/
-def coordSwap {n q : ℕ} (r : Fin (n + 1)) (k m : Fin q) :
+@[expose, nolint defsWithUnderscore] def coordSwap {n q : ℕ} (r : Fin (n + 1)) (k m : Fin q) :
     ((Fin (n + 1) → Fin q) → ℝ) → ((Fin (n + 1) → Fin q) → ℝ) :=
   fun f x ↦ f (fun i ↦ if i = r then Equiv.swap k m (x r) else x i)
 
@@ -421,7 +424,7 @@ end Uniformity
 
 section Reduction
 
-/-- **Lemma 3**: slice properties for `f ∈ U_i(n + 1, q)`:
+/-- **Lemma 3** (`MSV2.tex:192-201`): slice properties for `f ∈ U_i(n + 1, q)`:
 1. `f_k^r - f_m^r ∈ U_{i - 1}(n, q)` for all `k, m : Fin q`,
 2. `∑ k : Fin q, f_k^r ∈ U_i(n, q)`,
 3. `f_k^r ∈ U_{i - 1}(n, q) ⊔ U_i(n, q)` for all `k : Fin q`. -/
@@ -438,7 +441,7 @@ theorem lemma_reduction_1 {n q : ℕ} {i : ℤ} {f : (Fin (n + 1) → Fin q) →
    SimpleGraph.sum_uniformHammingSlice_mem_eigenspace hf r,
    fun k ↦ SimpleGraph.uniformHammingSlice_mem_eigenspace_sup hf r k⟩
 
-/-- **Lemma 4**: slice properties for `f ∈ U_{[i, j]}(n + 1, q)`:
+/-- **Lemma 4** (`MSV2.tex:220-229`): slice properties for `f ∈ U_{[i, j]}(n + 1, q)`:
 1. `f_k^r - f_m^r ∈ U_{[i - 1, j - 1]}(n, q)` for all `k, m : Fin q`,
 2. `∑ k : Fin q, f_k^r ∈ U_{[i, j]}(n, q)`,
 3. `f_k^r ∈ U_{[i - 1, j]}(n, q)` for all `k : Fin q`. -/
@@ -454,9 +457,9 @@ theorem lemma_reduction_2 {n q : ℕ} {i j : ℤ} {f : (Fin (n + 1) → Fin q) �
    SimpleGraph.sum_uniformHammingSlice_mem_eigenspaceSum hf r,
    fun k ↦ SimpleGraph.uniformHammingSlice_mem_eigenspaceSum hf r k⟩
 
-/-- **Lemma 5**: if `f ∈ U_{[i, j]}(n + 1, q)` and every slice `f_k^r` for `k ≠ m` vanishes
-identically (with `2 ≤ q`), then `f_m^r ∈ U_{[i, j - 1]}(n, q)`. (Amends the codomain dimension
-index `n` to `n - 1` and makes the `2 ≤ q` guard explicit; see `README.md`.) -/
+/-- **Lemma 5** (`MSV2.tex:231-233`): if `f ∈ U_{[i, j]}(n + 1, q)` and every slice `f_k^r` for
+`k ≠ m` vanishes identically (with `2 ≤ q`), then `f_m^r ∈ U_{[i, j - 1]}(n, q)`. (Amends the
+codomain dimension index `n` to `n - 1` and makes the `2 ≤ q` guard explicit; see `README.md`.) -/
 theorem lemma_reduction_3 {n q : ℕ} (hq : 2 ≤ q) {i j : ℤ}
     {f : (Fin (n + 1) → Fin q) → ℝ}
     (hf : f ∈ SimpleGraph.uniformHammingEigenspaceSum (n + 1) q i j)
@@ -627,8 +630,8 @@ theorem reduction_3_literal_counterexample :
     rw [hc, hn] at hv
     norm_num at hv
 
-/-- **Lemma 6** (slice lower bound): when `2 ≤ q` and all slices `f_k^r` for `k.1 ≤ q - 2`
-coincide (`= f_0^r`), the support size satisfies
+/-- **Lemma 6** (`MSV2.tex:239-241`): slice lower bound: when `2 ≤ q` and all slices `f_k^r` for
+`k.1 ≤ q - 2` coincide (`= f_0^r`), the support size satisfies
 `|f| ≥ (q - 2) * |f_0^r| + |f_{q - 2}^r - f_{q - 1}^r|`. -/
 theorem lemma_nizhnya_ocenka {n q : ℕ} (hq : 2 ≤ q) (f : (Fin (n + 1) → Fin q) → ℝ)
     (r : Fin (n + 1))

@@ -20,8 +20,9 @@ public import Mathlib.Algebra.Group.Equiv.Opposite
 
 Right-action Thompson groups `FnGroup n`, `TnGroup n`, `ThompsonF`, and `ThompsonT`,
 $n$-adic and dyadic subdivisions, piecewise-linear realizations, canonical generating sets,
-word lengths, minimal caret counts, and caret-replacement homomorphisms (`psiStar`, `phiStar`,
-`phiStarGeneral`), with `@[simp]` and `_def` bridge lemmas under standard Lean axioms.
+word lengths, minimal caret counts (`numLeaves_allRightTree_fin`), and caret-replacement
+homomorphisms (`psiStar`, `phiStar`, `phiStarGeneral`), with `@[simp]` and `_def` bridge lemmas
+under standard Lean axioms.
 -/
 
 public section
@@ -31,13 +32,17 @@ namespace Papers.arxiv_1803_00866
 open MulOpposite (op unop)
 open PaperLib (ArityTree)
 
-/-- Generalized Thompson's group $F_n$ under right-action diagrammatic composition. -/
+/-- **Definition 2.3** (`def1`, `paper00.tex:211-214`): Generalized Thompson's group $F_n$ under
+right-action diagrammatic composition. -/
 abbrev FnGroup (n : ℕ) [NeZero n] := (ThompsonGroupVn.thompsonFn (Fin n))ᵐᵒᵖ
-/-- Generalized Thompson's group $T_n$ under right-action diagrammatic composition. -/
+/-- **Definition 2.6** (`paper00.tex:412-416`): Generalized Thompson's group $T_n$ under
+right-action diagrammatic composition. -/
 abbrev TnGroup (n : ℕ) [NeZero n] := (ThompsonGroupVn.thompsonTn (Fin n))ᵐᵒᵖ
-/-- Classical Thompson's group $F = F_2$ under right-action composition. -/
+/-- **Definition 2.2** (`paper00.tex:158-162`): Classical Thompson's group $F = F_2$ under
+right-action composition. -/
 abbrev ThompsonF := FnGroup 2
-/-- Classical Thompson's group $T = T_2$ under right-action composition. -/
+/-- **Definition 2.5** (`paper00.tex:343-346`): Classical Thompson's group $T = T_2$ under
+right-action composition. -/
 abbrev ThompsonT := TnGroup 2
 
 /-- Group isomorphism identifying `ThompsonT` with `(ThompsonGroupV.thompsonT)ᵐᵒᵖ`. -/
@@ -49,7 +54,8 @@ def mulEquivThompsonT : ThompsonT ≃* (ThompsonGroupV.thompsonT)ᵐᵒᵖ :=
 /-- An $n$-adic subdivision of `[0, 1]` into `M ≥ 1` subintervals. -/
 abbrev IsNAdicSubdiv (n M : ℕ) (a : Fin (M + 1) → ℝ) : Prop :=
   ThompsonGroupVn.IsNAdicSubdiv n M a
-/-- A dyadic subdivision of `[0, 1]` into `M ≥ 1` subintervals. -/
+/-- **Definition 2.1** (`paper00.tex:142-149`): A dyadic subdivision of `[0, 1]` into
+`M ≥ 1` subintervals. -/
 abbrev IsDyadicSubdiv (M : ℕ) (a : Fin (M + 1) → ℝ) : Prop :=
   ThompsonGroupVn.IsNAdicSubdiv 2 M a
 
@@ -64,10 +70,12 @@ theorem isStrictLtDyadicSubdiv_def (M : ℕ) (a : Fin (M + 1) → ℝ) :
         a i.castSucc = (ℓ : ℝ) / (2 : ℝ) ^ k ∧
         a i.succ = ((ℓ + 1 : ℕ) : ℝ) / (2 : ℝ) ^ k) := by rfl
 
-/-- Piecewise-linear realization of $F_n$ as a subgroup of `unitInterval ≃ₜ unitInterval`. -/
+/-- Piecewise-linear realization of $F_n$ (`def1`, `paper00.tex:211-214`) as a subgroup of
+`unitInterval ≃ₜ unitInterval`. -/
 noncomputable abbrev ThompsonFInterval (n : ℕ) (hn : 2 ≤ n) :=
   ThompsonGroupVn.thompsonFnIntervalSubgroup n hn
-/-- Piecewise-linear realization of $T_n$ as a subgroup of `UnitAddCircle ≃ₜ UnitAddCircle`. -/
+/-- Piecewise-linear realization of $T_n$ (`paper00.tex:412-416`) as a subgroup of
+`UnitAddCircle ≃ₜ UnitAddCircle`. -/
 noncomputable abbrev ThompsonTCircle (n : ℕ) (hn : 2 ≤ n) :=
   ThompsonGroupVn.thompsonTnCircleSubgroup n hn
 
