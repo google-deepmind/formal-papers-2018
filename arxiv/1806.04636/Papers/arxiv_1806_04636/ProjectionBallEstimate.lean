@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.Support
 # Projection Ball Estimates (Lemma 4.3)
 
 Formalization of Lemma 4.3 from Bilel Selmi, *Multifractal dimensions for projections of
-measures* (`arXiv:1806.04636v1`, `main.tex`, lines 1139–1154),
+measures* (`arXiv:1806.04636v2`, `main.tex`, lines 1139–1154),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Lemma 4.3 (1)** (`ae_rpow_radialConv_le_measure_projectedClosedBall`): for every `P ∈ G_{n,m}`,
@@ -132,7 +132,7 @@ theorem radialConv_pos {n : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin n))) [Is
 
 /-! ### 2. Lemma 4.3(1): Lower Bound on Projected Ball Measures -/
 
-/-- **Lemma 4.3 (1) (`main.tex:1142-1147`)**: for every `P ∈ G_{n,m}`, `μ`-almost
+/-- **Lemma 4.3 (1)** (`main.tex:1142-1147`): for every `P ∈ G_{n,m}`, `μ`-almost
 every `x`, and sufficiently small `r > 0`,
 `r ^ ε * radialConv μ m r x ≤ (projectedMeasure μ P).real (closedBall (orthProjMap P x) r)`. -/
 theorem ae_rpow_radialConv_le_measure_projectedClosedBall {n m : ℕ} (hm1 : 1 ≤ m)
@@ -248,7 +248,8 @@ private lemma radialConv_dirac_zero_unit {n m : ℕ} {x : EuclideanSpace ℝ (Fi
   rw [ite_eq_right_iff.mpr (fun h ↦ False.elim (hnot h)), hx, div_one]
 
 /-- Counterexample showing no subspace `P ∈ G_{2,1}` satisfies the literal uniform-in-`x`
-assertion of Lemma 4.3(2) (`main.tex:1148-1152`) for `μ = Measure.dirac 0` and `ε = 1/2`. -/
+assertion of Lemma 4.3(2) (`main.tex:1148-1152`) for `μ = Measure.dirac 0` and
+`ε = 1/2`. -/
 theorem not_exists_lemma4_3_part2_dirac :
     ¬ ∃ P : projectionGrassmannian (EuclideanSpace ℝ (Fin 2)) 1,
       ∀ x : EuclideanSpace ℝ (Fin 2), ∀ᶠ r in 𝓝[>] (0 : ℝ),
@@ -286,7 +287,8 @@ theorem dirac_counterexample_lemma4_3_part2 :
   fun h ↦ not_exists_lemma4_3_part2_dirac h.exists
 
 /-- Even restricting `x` to `μ.support` does not rescue the `∀ᵐ V, ∀ x` quantifier order in
-Lemma 4.3(2), as witnessed by `μ = (1/2) δ₀ + (1/2) μ_B` on the closed unit disk `B ⊆ ℝ²`. -/
+Lemma 4.3(2) (`main.tex:1148-1152`), as witnessed by `μ = (1/2) δ₀ + (1/2) μ_B` on
+the closed unit disk `B ⊆ ℝ²`. -/
 theorem support_counterexample_lemma4_3_part2 :
     ∃ μ : Measure (EuclideanSpace ℝ (Fin 2)), IsProbabilityMeasure μ ∧ IsCompact μ.support ∧
       (¬ ∃ P : projectionGrassmannian (EuclideanSpace ℝ (Fin 2)) 1,
@@ -665,8 +667,8 @@ private lemma tsum_ofReal_mul_rpow_lt_top {c₂ ε : ℝ} (hc₂ : 0 < c₂) (h�
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun k ↦ mul_nonneg hc₂.le (pow_nonneg hq_pos.le k)) hsum]
   exact ENNReal.ofReal_lt_top
 
-/-- **Repaired Lemma 4.3(2), fixed-`x` version (`[FN, Lemma 2.1]`)**: for any fixed
-`x ∈ ℝⁿ`, for `γ_{n,m}`-almost every `P ∈ G_{n,m}` and sufficiently small `r > 0`,
+/-- **Repaired Lemma 4.3(2), fixed-`x` version (`[FN, Lemma 2.1]`)** (`main.tex:1148-1152`):
+for any fixed `x ∈ ℝⁿ`, for `γ_{n,m}`-almost every `P ∈ G_{n,m}` and sufficiently small `r > 0`,
 `(projectedMeasure μ P).real (closedBall (orthProjMap P x) r) ≤ r ^ (-ε) * radialConv μ m r x`. -/
 theorem ae_measure_projectedClosedBall_le_rpow_radialConv {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m ≤ n)
     (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ] {ε : ℝ} (hε : 0 < ε)
@@ -696,10 +698,10 @@ theorem ae_measure_projectedClosedBall_le_rpow_radialConv {n m : ℕ} (hm1 : 1 �
     filter_upwards [ae_lt_top (Measurable.tsum hmeas) htsum_lt.ne] with P hP
     exact eventually_projectedClosedBall_le_of_tsum_lt_top μ hε P x hP
 
-/-- **Repaired Lemma 4.3(2), Fubini `(γ_{n,m} ⊗ ν)`-a.e. version**: for any finite Borel measure
-`ν` on `ℝⁿ`, for `γ_{n,m}`-almost every `P ∈ G_{n,m}` and `ν`-almost every `x`,
-`(projectedMeasure μ P).real (closedBall (orthProjMap P x) r) ≤ r ^ (-ε) * radialConv μ m r x`
-for sufficiently small `r > 0`. -/
+/-- **Repaired Lemma 4.3(2), Fubini `(γ_{n,m} ⊗ ν)`-a.e. version** (`main.tex:1148-1152`):
+for any finite Borel measure `ν` on `ℝⁿ`, for `γ_{n,m}`-almost every `P ∈ G_{n,m}` and `ν`-almost
+every `x`, `(projectedMeasure μ P).real (closedBall (orthProjMap P x) r) ≤
+r ^ (-ε) * radialConv μ m r x` for sufficiently small `r > 0`. -/
 theorem ae_grassmann_ae_projectedClosedBall_le_rpow_radialConv {n m : ℕ} (hm1 : 1 ≤ m)
     (hmn : m ≤ n) (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ]
     {ε : ℝ} (hε : 0 < ε) (ν : Measure (EuclideanSpace ℝ (Fin n))) [IsFiniteMeasure ν] :

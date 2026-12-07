@@ -1,5 +1,7 @@
 # Sub-Gaussian Norms and Exponential Moment Bounds for Root-of-Unity Subset Sums
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record one minor statement discrepancy observed while formalizing the compiled LaTeX source `main.tex` (`arXiv:1803.04521v1`) of Romeo Meštrović, *A note on some sub-Gaussian random variables*. The discrepancy has a machine-checked counterexample on the paper's exact probability space `SubsetOmega N m` equipped with `uniformSubsetMeasure N m`, together with the amended statements proved in `Papers/arxiv_1803_04521/ExponentialBounds.lean` and `Papers/arxiv_1803_04521/Errata.lean`.

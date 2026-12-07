@@ -30,11 +30,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Variations of MSPEC: Uniform/Integral Weights and Polynomial Domain
 
-This module formalizes Subsections 6.1 and 6.2 (`subsec:uniform`, `subsec:polynomial domain`) of
-Sergio Cabello, Kshitij Jain, Anna Lubiw, and Debajyoti Mondal,
-*Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
+This module formalizes Subsections 6.1 and 6.2 (`main.tex:541–592`) of Sergio Cabello,
+Kshitij Jain, Anna Lubiw, and Debajyoti Mondal, *Minimum Shared-Power Edge Cut*
+(`arXiv:1806.04742v1`):
 
-* **Subsection 6.1 (`subsec:uniform`)**:
+* **Subsection 6.1 (`main.tex:541–557`)**:
   - `exists_isOptimal_nat_of_nat_weights`: integral edge weights admit an integral optimal power
     assignment (via Egerváry's theorem, `exists_nat_cut_matching_duality`).
   - `isOptimal_le_of_weights_le`: every optimal power assignment is bounded above by any uniform
@@ -46,7 +46,7 @@ Sergio Cabello, Kshitij Jain, Anna Lubiw, and Debajyoti Mondal,
     `dinitz_unit_vertex_cap_phases_le`).
   - `integral_mspec_exact_discretization`: for integer weights bounded by `W`, `discretizedGraph`
     with `W + 1` copies and `α = 1` solves MSPEC **exactly** in `O(n^{1/2} m W^{5/2})` time.
-* **Subsection 6.2 (`subsec:polynomial domain`)**:
+* **Subsection 6.2 (`main.tex:561–592`)**:
   - `domain_shift_min`: shifting nonzero minimum domain values `min D^v` out of the objective and
     edge weights.
   - `PolyDomainVert`, `polyDomainGraph`, `polyDomainCost`, `polyDomainPowerOfCut`: the weighted
@@ -583,6 +583,15 @@ def IsPolyDomainSep (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α)
     (K : Finset (PolyDomainVert α s t c)) : Prop :=
   (polyDomainGraph G w s t c d).IsVertexSeparator .src .snk K ∧
     ∀ v, .copy v ⟨c v, Nat.lt_succ_self _⟩ ∉ K
+
+/-- Characterization of `IsPolyDomainSep`. -/
+theorem isPolyDomainSep_iff {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
+    {c : {x : α // x ≠ s ∧ x ≠ t} → ℕ} {d : ∀ v, Fin (c v + 1) → ℝ}
+    {K : Finset (PolyDomainVert α s t c)} :
+    IsPolyDomainSep G w s t c d K ↔
+      (polyDomainGraph G w s t c d).IsVertexSeparator .src .snk K ∧
+        ∀ v, .copy v ⟨c v, Nat.lt_succ_self _⟩ ∉ K :=
+  Iff.rfl
 
 /-- Number of copies of `v` in `K`. -/
 def polyCopyCount [DecidableEq α] {s t : α} {c : {x : α // x ≠ s ∧ x ≠ t} → ℕ}

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ $\mathcal{F}_T(t; t_0, y, z, u)$ (2.16), and trajectory fixed-point identity (2.
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section II, equations (2.8)–(2.10) and (2.13)–(2.17).
 
 ## Formalization Notes
@@ -49,7 +49,7 @@ $\mathcal{F}_T(t; t_0, y, z, u)$ (2.16), and trajectory fixed-point identity (2.
 * Equation (2.15) prints $x_\varepsilon$ in place of $x$ inside $\Xi(t; t_0, y, x, u)$.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Matrix Topology
@@ -64,7 +64,7 @@ attribute [local instance] Matrix.instL2OpNormedAddCommGroup Matrix.instL2OpNorm
 section SupNorm
 
 /-- Supremum norm `‖g‖_{[a, b]} := sup_{s ∈ [a, b]} ‖g(s)‖` on a compact interval `[a, b]`. -/
-noncomputable def supNormOn {E : Type*} [NormedAddCommGroup E]
+@[expose] noncomputable def supNormOn {E : Type*} [NormedAddCommGroup E]
     (g : ℝ → E) (a b : ℝ) : ℝ :=
   ⨆ s : Icc a b, ‖g s‖
 
@@ -245,7 +245,7 @@ section SysFundamentalMatrix
 
 /-- Fundamental matrix solution `Φ(t, s)` of `∂_t Φ(t, s) = A(t, y(t), u(t)) Φ(t, s)` with
 `Φ(s, s) = I_n` on `[t₀, τ]` for a `NonlinearControlSystem` (equation (2.8)). -/
-noncomputable def sysFundamentalMatrix {n m k : ℕ}
+@[expose] noncomputable def sysFundamentalMatrix {n m k : ℕ}
     (sys : NonlinearControlSystem n m k) (hreg : IsCaratheodoryRegular sys)
     {t₀ τ : ℝ} (ht₀ : 0 ≤ t₀) (ht₀τ : t₀ ≤ τ)
     {y : ℝ → EuclideanSpace ℝ (Fin k)} {u : ℝ → EuclideanSpace ℝ (Fin m)}
@@ -453,7 +453,7 @@ private lemma integrableOn_gramianIntegrand {n m k : ℕ}
 /-- Observability Gramian matrix
 `\Psi(t; t_0, y, u) := \int_{t_0}^t \Phi'(s, t_0) C'(s, u(s)) C(s, u(s)) \Phi(s, t_0) ds`
 (equation (2.9)). -/
-noncomputable def gramianPsi {n m k : ℕ}
+@[expose] noncomputable def gramianPsi {n m k : ℕ}
     (sys : NonlinearControlSystem n m k) (hreg : IsCaratheodoryRegular sys)
     {t₀ τ : ℝ} (ht₀ : 0 ≤ t₀) (ht₀τ : t₀ ≤ τ)
     {y : ℝ → EuclideanSpace ℝ (Fin k)} {u : ℝ → EuclideanSpace ℝ (Fin m)}
@@ -542,7 +542,7 @@ theorem gramianPsi_posSemidef {n m k : ℕ}
   exact Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _
 
 /-- Nonlinear integral forcing operator `\Xi(t; t_0, y, d, u)` (equation (2.10)). -/
-noncomputable def nonlinearOpXi {n m k : ℕ}
+@[expose] noncomputable def nonlinearOpXi {n m k : ℕ}
     (sys : NonlinearControlSystem n m k) (hreg : IsCaratheodoryRegular sys)
     {t₀ τ : ℝ} (ht₀ : 0 ≤ t₀) (ht₀τ : t₀ ≤ τ)
     {y : ℝ → EuclideanSpace ℝ (Fin k)} {u : ℝ → EuclideanSpace ℝ (Fin m)}
@@ -614,7 +614,7 @@ end GramianAndXi
 section FixedPointOperator
 
 /-- Fixed-point operator `\mathcal{F}_T(t; t_0, y, z, u)` (equation (2.16)). -/
-noncomputable def fixedPointOp {n m k : ℕ}
+@[expose] noncomputable def fixedPointOp {n m k : ℕ}
     (sys : NonlinearControlSystem n m k) (hreg : IsCaratheodoryRegular sys)
     {t₀ τ : ℝ} (ht₀ : 0 ≤ t₀) (ht₀τ : t₀ ≤ τ)
     {y : ℝ → EuclideanSpace ℝ (Fin k)} {u : ℝ → EuclideanSpace ℝ (Fin m)}

@@ -1,5 +1,7 @@
 # Rectifying Curves on a Smooth Surface Immersed in the Euclidean Space
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Section 4, Note following Theorem 4.1 (`main.tex`, lines 223–225) and Theorem 4.2 (`main.tex`, lines 226–314) — non-vanishing curvature of the image curve**:

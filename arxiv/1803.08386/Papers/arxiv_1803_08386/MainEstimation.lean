@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_1803_08386.GramianOperator
 /-!
 # Persistence of Excitation, Contraction Operator, and Approximate SEDP Convergence
 
-Section II of Tsinias–Kitsos (`arXiv:1803.08386v1`): persistence-of-excitation assumption **A1**
+Section II of Tsinias–Kitsos (`arXiv:1803.08386v3`): persistence-of-excitation assumption **A1**
 (2.11), contraction assumption **A2** (2.12), contraction time selection (2.21), Case I and Case II
 constructive estimation algorithms (2.28)–(2.35), Proposition 2.1, and Remark 2.1(i)–(ii) (2.7).
 
@@ -36,7 +36,7 @@ constructive estimation algorithms (2.28)–(2.35), Proposition 2.1, and Remark 
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section II, equations (2.7), (2.11)–(2.12), (2.18)–(2.35), Proposition 2.1, and Remark 2.1.
 
 ## Formalization Notes
@@ -54,7 +54,7 @@ constructive estimation algorithms (2.28)–(2.35), Proposition 2.1, and Remark 
   `approxSEDP_history_over_Ici_of_complete` reconstructs $x(s)$ from full $[t_0, \tau]$-histories.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Matrix Topology
@@ -72,7 +72,7 @@ section Assumptions
 For every `t₀ ∈ I` and all `τ > t₀` sufficiently close to `t₀`, every admissible input
 `u ∈ U_{[t₀, τ]}` and output `y ∈ Y_{[t₀, τ], u}`, the observability Gramian `Ψ(t; t₀, y, u)`
 is positive definite for all `t ∈ (t₀, τ]`. -/
-def HasPersistenceOfExcitationA1 {n m k : ℕ}
+@[expose] def HasPersistenceOfExcitationA1 {n m k : ℕ}
     (sys : NonlinearControlSystem n m k) (hreg : IsCaratheodoryRegular sys)
     (U : InputFamily m) (I : Set ℝ) : Prop :=
   I.Nonempty ∧ ∃ hI0 : I ⊆ Ici 0,
@@ -98,7 +98,7 @@ For every `t₀ ∈ I`, `T > t₀` sufficiently close to `t₀`, `u ∈ U_{[t₀
 `ℓ ∈ (0, 1)`, and `R, θ > 0`, there exists `τ ∈ (t₀, min (t₀ + θ) T)` such that
 `‖Ψ⁻¹(t) [Ξ(t, d₁) - Ξ(t, d₂)]‖ ≤ ℓ ‖d₁ - d₂‖_{[t₀, τ]}` for all `t ∈ (t₀, τ]` and all
 continuous `d₁, d₂` on `[t₀, τ]` bounded by `R`. -/
-def HasContractionPropertyA2 {n m k : ℕ}
+@[expose] def HasContractionPropertyA2 {n m k : ℕ}
     (sys : NonlinearControlSystem n m k) (hreg : IsCaratheodoryRegular sys)
     (U : InputFamily m) (I : Set ℝ) : Prop :=
   I.Nonempty ∧ ∃ hI0 : I ⊆ Ici 0,

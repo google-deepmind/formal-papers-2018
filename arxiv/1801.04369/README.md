@@ -1,7 +1,9 @@
-# Is Profile Likelihood a True Likelihood? An Argument in Favor (`arXiv:1801.04369v1`)
+# Is Profile Likelihood a True Likelihood? An Argument in Favor (`arXiv:1801.04369v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical content of Oliver J. Maclaren, *"Is profile likelihood a
-true likelihood? An argument in favor"* (`arXiv:1801.04369v1`), developed in Lean 4 under standard
+true likelihood? An argument in favor"* (`arXiv:1801.04369v4`), developed in Lean 4 under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes
@@ -15,7 +17,7 @@ No statement discrepancies were identified in this formalization.
   Auckland 1142, New Zealand)
 - **Copyright**: Copyright © 2018 Oliver J. Maclaren, retained under the Creative Commons
   Attribution 4.0 International license.
-- **Source**: https://arxiv.org/abs/1801.04369 (`arXiv:1801.04369v1`, submitted 2018-01-12,
+- **Source**: https://arxiv.org/abs/1801.04369 (`arXiv:1801.04369v4`, submitted 2018-01-12,
   `math.ST`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical
   URL https://creativecommons.org/licenses/by/4.0/, full legal code
@@ -25,13 +27,13 @@ No statement discrepancies were identified in this formalization.
   Liability) of the CC BY 4.0 legal code (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_1801_04369/*.lean`) and
   companion documentation (`README.md`) are an AI-generated formalization adapted from
-  `arXiv:1801.04369v1` by translating and proving its mathematical definitions, equations,
+  `arXiv:1801.04369v4` by translating and proving its mathematical definitions, equations,
   structural claims, and worked examples in Lean 4. No endorsement by, or affiliation with, the
   original author or copyright holder is implied.
 
 ## Mathematical Scope
 
-`arXiv:1801.04369v1` combines formal mathematical definitions, numbered equations, structural claims,
+`arXiv:1801.04369v4` combines formal mathematical definitions, numbered equations, structural claims,
 and an explicit discrete counterexample with methodological and philosophical discussion on
 statistical inference.
 

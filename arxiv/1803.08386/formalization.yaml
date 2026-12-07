@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1803.08386"
     source_category: "arxiv"
     arxiv: "1803.08386"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "arXiv math.OC (2018)"
 
 related_formalizations:
@@ -42,9 +42,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
@@ -53,3 +53,32 @@ fidelity:
 
 review:
   status: "agent-reviewed"
+
+alignment:
+  - tex: "Definition 2.1 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:73-78)"
+    lean: "Papers.arxiv_1803_08386.IsObservableOver"
+    file: "Papers/arxiv_1803_08386/Defs.lean"
+  - tex: "Definition 2.2 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:84-86)"
+    lean: "Papers.arxiv_1803_08386.IsSEDPSolvableOver"
+    file: "Papers/arxiv_1803_08386/Defs.lean"
+  - tex: "Definition 2.3 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:89-104)"
+    lean: "Papers.arxiv_1803_08386.IsApproxSEDPSolvableOver"
+    file: "Papers/arxiv_1803_08386/Defs.lean"
+  - tex: "Remark 2.1 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:113-118)"
+    lean:
+      - "Papers.arxiv_1803_08386.uniform_traj_approx_of_approxSEDP"
+      - "Papers.arxiv_1803_08386.approxSEDP_history_over_Ici_of_complete"
+      - "Papers.arxiv_1803_08386.remark21ii_not_isObservableOver_Ici"
+    file: "Papers/arxiv_1803_08386/MainEstimation.lean"
+  - tex: "Proposition 2.1 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:147-148)"
+    lean: "Papers.arxiv_1803_08386.proposition_2_1"
+    file: "Papers/arxiv_1803_08386/MainEstimation.lean"
+  - tex: "Proposition 3.1 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:342-343)"
+    lean: "Papers.arxiv_1803_08386.proposition_3_1"
+    file: "Papers/arxiv_1803_08386/TriangularEstimation.lean"
+  - tex: "Example 3.1 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:421-444)"
+    lean: "Papers.arxiv_1803_08386.example_3_1"
+    file: "Papers/arxiv_1803_08386/TriangularEstimation.lean"
+  - tex: "Proposition 4.1 (Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex:447-475)"
+    lean: "Papers.arxiv_1803_08386.proposition_4_1"
+    file: "Papers/arxiv_1803_08386/HybridObserver.lean"

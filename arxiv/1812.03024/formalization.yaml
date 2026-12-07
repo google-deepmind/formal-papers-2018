@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1812.03024"
     source_category: "arxiv"
     arxiv: "1812.03024"
+    arxiv_version: "v1"
     submitted_date: "2018-12-07"
     doi: "10.1016/j.exmath.2019.05.003"
     venue: "Expositiones Mathematicae 38 (2020), 537-547"

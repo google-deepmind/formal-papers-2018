@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Data.ENat.Lattice
 
 This module formalizes Section 6.3 (distances and shortest paths on weighted directed graphs) from
 Francesco Dagnino's paper *Coaxioms: flexible coinductive definitions by inference systems*
-(`arXiv:1808.02943v4`, DOI `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
+(`arXiv:1808.02943v5`, DOI `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,13 +42,13 @@ Francesco Dagnino's paper *Coaxioms: flexible coinductive definitions by inferen
 
 ## Source correspondence
 
-- `examples.tex` (`arXiv:1808.02943v4`, §6.3): weighted graphs (`271-280`), `dist` (`281-305`),
+- `examples.tex` (`arXiv:1808.02943v5`, §6.3): weighted graphs (`271-280`), `dist` (`281-305`),
   5-node graph (`306-339`, Fig. 2), completeness (`343-364`), Facts 6.1–6.4 and soundness
   (`365-435`), and `minPath` (`439-474`, Fig. 3).
 
 ## Formalization notes
 
-- **Fact 6.1 (`examples.tex:368` in `arXiv:1808.02943v4`)**: The forward direction fails when
+- **Fact 6.1 (`examples.tex:368` in `arXiv:1808.02943v5`)**: The forward direction fails when
   `v = u` or an intermediate vertex visits `u` early (since `dist(u, u, 0)` terminates proof
   trees). On `Fin 2` (`0 ↔ 1`, unit weight), `starOneCounterTree` has depth `0` while `[0, 1, 0]`
   has length `2` (`fact_starone_counterexample`, `fact_starone_counterexample_all`), and for

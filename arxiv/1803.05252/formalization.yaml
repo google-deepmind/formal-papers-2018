@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1803.05252"
     source_category: "arxiv"
     arxiv: "1803.05252"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2018-03-14"
     updated_date: "2018-03-15"
     venue: "arXiv cs.LG (2018)"

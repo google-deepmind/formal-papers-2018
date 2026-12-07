@@ -28,6 +28,7 @@ sources:
     url: "https://arxiv.org/abs/1804.02484"
     source_category: "arxiv"
     arxiv: "1804.02484"
+    arxiv_version: "v4"
     doi: "10.22331/q-2020-02-20-234"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

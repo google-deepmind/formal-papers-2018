@@ -611,8 +611,9 @@ theorem tendsto_expectedRenewals_atTop {p u₀ : ℝ → ℝ}
     (densityMeasure_singleton_zero_lt_one p)
   refine htop.congr' ?_
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with τ hτ
-  exact (expectedRenewals_eq_delayedRenewalCDF hp
-    (ClassicalDensitySpace.continuousDensitySpace hu₀) hτ).symm
+  exact (expectedRenewals_eq_delayedRenewalCDF (ContinuousDensitySpace.l1DensitySpace hp)
+    (ContinuousDensitySpace.l1DensitySpace
+      (ClassicalDensitySpace.continuousDensitySpace hu₀)) hτ).symm
 
 private theorem delayedRenewalCDF_generalizedInverse_strong {p u₀ : ℝ → ℝ}
     (hp : p ∈ ContinuousDensitySpace) (hu₀ : u₀ ∈ ClassicalDensitySpace) :
@@ -623,21 +624,24 @@ private theorem delayedRenewalCDF_generalizedInverse_strong {p u₀ : ℝ → �
   have hprob_p : IsProbabilityMeasure (densityMeasure p) := isProbabilityMeasure_densityMeasure hp
   have hprob_u₀ : IsProbabilityMeasure (densityMeasure u₀) :=
     isProbabilityMeasure_densityMeasure (ClassicalDensitySpace.continuousDensitySpace hu₀)
-  have hu₀_c := ClassicalDensitySpace.continuousDensitySpace hu₀
+  have hp_c : p ∈ L1DensitySpace := ContinuousDensitySpace.l1DensitySpace hp
+  have hu₀_c : u₀ ∈ L1DensitySpace :=
+    ContinuousDensitySpace.l1DensitySpace (ClassicalDensitySpace.continuousDensitySpace hu₀)
   have hstrict :
       StrictMonoOn (delayedRenewalCDF (densityMeasure p) (densityMeasure u₀)) (Ici 0) := by
     intro a ha b hb hab
-    rw [← expectedRenewals_eq_delayedRenewalCDF hp hu₀_c ha,
-      ← expectedRenewals_eq_delayedRenewalCDF hp hu₀_c hb]
+    rw [← expectedRenewals_eq_delayedRenewalCDF hp_c hu₀_c ha,
+      ← expectedRenewals_eq_delayedRenewalCDF hp_c hu₀_c hb]
     exact strictMonoOn_expectedRenewals hp hu₀ ha hb hab
   have hA_cont : ContinuousOn (expectedRenewals p u₀) (Ici 0) :=
     fun τ hτ ↦ (hasDerivWithinAt_expectedRenewals hp hu₀ hτ).continuousWithinAt
   have hcont : ContinuousOn (delayedRenewalCDF (densityMeasure p) (densityMeasure u₀)) (Ici 0) :=
-    hA_cont.congr fun τ hτ ↦ (expectedRenewals_eq_delayedRenewalCDF hp hu₀_c hτ).symm
+    hA_cont.congr fun τ hτ ↦ (expectedRenewals_eq_delayedRenewalCDF hp_c hu₀_c hτ).symm
   have htop : Tendsto (delayedRenewalCDF (densityMeasure p) (densityMeasure u₀)) atTop atTop :=
     tendsto_delayedRenewalCDF_atTop (densityMeasure_singleton_zero_lt_one p)
   have h0 : delayedRenewalCDF (densityMeasure p) (densityMeasure u₀) 0 = 0 := by
-    rw [← expectedRenewals_eq_delayedRenewalCDF hp hu₀_c le_rfl, expectedRenewals_zero]
+    rw [← expectedRenewals_eq_delayedRenewalCDF hp_c hu₀_c le_rfl,
+      expectedRenewals_zero]
   simpa [renewalTimeScale_def] using
     generalizedInverse_eq_of_strictMonoOn hstrict hcont htop h0
 
@@ -651,8 +655,9 @@ theorem expectedRenewals_renewalTimeScale {p u₀ : ℝ → ℝ}
   have hτ0 : 0 ≤ renewalTimeScale (densityMeasure p) (densityMeasure u₀) t := by
     rw [renewalTimeScale_def]
     exact generalizedInverse_nonneg _ t
-  rw [expectedRenewals_eq_delayedRenewalCDF hp
-    (ClassicalDensitySpace.continuousDensitySpace hu₀) hτ0]
+  rw [expectedRenewals_eq_delayedRenewalCDF (ContinuousDensitySpace.l1DensitySpace hp)
+    (ContinuousDensitySpace.l1DensitySpace
+      (ClassicalDensitySpace.continuousDensitySpace hu₀)) hτ0]
   exact (delayedRenewalCDF_generalizedInverse_strong hp hu₀).1 t ht
 
 /-- **Left-inverse identity `τ(A(τ)) = τ`** (`solutions.tex:136, 178`):
@@ -662,8 +667,9 @@ theorem renewalTimeScale_expectedRenewals {p u₀ : ℝ → ℝ}
     (hp : p ∈ ContinuousDensitySpace) (hu₀ : u₀ ∈ ClassicalDensitySpace)
     {τ : ℝ} (hτ : 0 ≤ τ) :
     renewalTimeScale (densityMeasure p) (densityMeasure u₀) (expectedRenewals p u₀ τ) = τ := by
-  rw [expectedRenewals_eq_delayedRenewalCDF hp
-    (ClassicalDensitySpace.continuousDensitySpace hu₀) hτ]
+  rw [expectedRenewals_eq_delayedRenewalCDF (ContinuousDensitySpace.l1DensitySpace hp)
+    (ContinuousDensitySpace.l1DensitySpace
+      (ClassicalDensitySpace.continuousDensitySpace hu₀)) hτ]
   exact (delayedRenewalCDF_generalizedInverse_strong hp hu₀).2 τ hτ
 
 /-- **Strict monotonicity of the intrinsic time scale `τ(t)` for strong solutions**

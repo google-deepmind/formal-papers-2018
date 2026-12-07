@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Maximal Monotone Topological Degree, Normalization, and Solvability
 
-Stabilized finite-rank degree and solvability theorem (`arXiv:1805.07335v1`, Section 2):
+Stabilized finite-rank degree and solvability theorem (`arXiv:1805.07335v2`, Section 2):
 
 1. **Eventual constancy of finite-rank Brouwer degrees**
    (`eventually_constant_finiteDimBrouwerDegree`,
@@ -38,7 +38,7 @@ Stabilized finite-rank degree and solvability theorem (`arXiv:1805.07335v1`, Sec
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 2:
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 2:
 - Definition 2.3 and Equation (2.4) (lines 311–325)
 - Proposition 2.4 (stabilization in $n$, lines 327–423)
 - Theorem 2.5 (solvability, lines 428–457)

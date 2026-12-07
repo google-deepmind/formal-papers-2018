@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -15,7 +15,7 @@ public import Papers.arxiv_1801_03450.DoiOnsagerDerivative
 # Jacobian Matrix $a_{nm}(u)$ and Spectral Action at $u = 0$ for the 2D Doi–Onsager Model
 
 This module formalizes the Jacobian matrix analysis in Section 4 (`main.tex:538–565`) of
-Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v1`):
+Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v4`):
 
 * `doiJacobianEntry`: $a_{nm}(u) := \langle D\Gamma[u](\phi_n), \phi_m \rangle_{L^2}$ in the
   cosine basis $\phi_n(\theta) = \frac{1}{\sqrt{\pi}} \cos(2(n+1)\theta)$ (`doiBasisY n`);
@@ -35,7 +35,7 @@ Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.034
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -225,6 +225,11 @@ private lemma integral_eval_sub_mul_doiBasisFn (K : DoiKernel) (m : ℕ) (θ' : 
     _ = Real.sqrt Real.pi * K.coeff m * Real.cos (2 * ((m : ℝ) + 1) * θ') := by
           field_simp [hpi.ne']
 
+private lemma continuous_doiBasisFn (k : ℕ) : Continuous (doiBasisFn k) := by
+  rw [show doiBasisFn k = fun θ ↦ (1 / Real.sqrt Real.pi) * Real.cos (2 * ((k : ℝ) + 1) * θ) from
+    funext (doiBasisFn_apply k)]
+  fun_prop
+
 private lemma doiRep_doiBasisY_eq_on_Icc (n : ℕ) :
     Set.EqOn (fun θ : ℝ ↦ doiRep (doiBasisY n) (proj2pi θ)) (doiBasisFn n)
       (Icc 0 (2 * Real.pi)) := by
@@ -235,7 +240,7 @@ private lemma doiRep_doiBasisY_eq_on_Icc (n : ℕ) :
     exact h1.symm.trans h2
   have hcont1 : Continuous fun θ : ℝ ↦ doiRep (doiBasisY n) (proj2pi θ) :=
     (doiRep (doiBasisY n)).continuous.comp (continuous_projIcc (h := Real.two_pi_pos.le))
-  have hcont2 : Continuous (doiBasisFn n) := continuous_const.mul (by fun_prop)
+  have hcont2 : Continuous (doiBasisFn n) := continuous_doiBasisFn n
   have heq_Ioo : Set.EqOn (fun θ : ℝ ↦ doiRep (doiBasisY n) (proj2pi θ)) (doiBasisFn n)
       (Ioo 0 (2 * Real.pi)) := by
     intro θ hθ; by_contra hne
@@ -270,8 +275,8 @@ noncomputable def doiJacobianEntry (K : DoiKernel) (u : DoiY) (n m : ℕ) : ℝ 
 theorem inner_doiGammaFDeriv_doiBasisY_eq (K : DoiKernel) (u : DoiY) (n m : ℕ) :
     ⟪doiGammaFDeriv K u (doiBasisY n), doiBasisY m⟫_ℝ =
       (1 + 4 * (((m : ℝ) + 1) ^ 2)) * doiJacobianEntry K u n m := by
-  rw [real_inner_comm, inner_doiBasisY_eq_mul_inner_doiBasisX, real_inner_comm,
-    ← doiEmbed_doiBasisY m]
+  rw [real_inner_comm, inner_doiBasisY_eq_mul_inner_doiBasisX (doiGammaFDeriv K u (doiBasisY n)) m,
+    real_inner_comm, ← doiEmbed_doiBasisY m]
   rfl
 
 /-- Exact Gibbs-measure covariance representation (`main.tex:547–549`) of the Jacobian entry:
@@ -290,8 +295,8 @@ theorem doiJacobianEntry_eq (K : DoiKernel) (u : DoiY) (n m : ℕ) :
       ∫ θ in (0 : ℝ)..(2 * Real.pi),
         doiRep (doiGammaFDeriv K u (doiBasisY n)) (proj2pi θ) * doiBasisFn m θ := by
     dsimp only [doiJacobianEntry]
-    change ⟪(doiEmbed (doiGammaFDeriv K u (doiBasisY n)) : L2_2pi),
-      (doiEmbed (doiBasisY m) : L2_2pi)⟫_ℝ = _
+    change ⟪(doiEmbed (doiGammaFDeriv K u (doiBasisY n)) : L2TwoPi),
+      (doiEmbed (doiBasisY m) : L2TwoPi)⟫_ℝ = _
     rw [L2.inner_def, intervalIntegral.integral_of_le Real.two_pi_pos.le,
       integral_Ioc_eq_integral_Ioo, doiEmbed_doiBasisY]
     refine integral_congr_ae ?_
@@ -347,8 +352,8 @@ theorem doiJacobianEntry_eq (K : DoiKernel) (u : DoiY) (n m : ℕ) :
   rw [hinner_int,
     intervalIntegral.integral_congr fun θ hθ ↦ hpt θ (Set.uIcc_of_le Real.two_pi_pos.le ▸ hθ)]
   let c_n : ℝ := ∫ θ' in (0 : ℝ)..(2 * Real.pi), doiBasisFn n θ' * w θ'
-  have hfn_cont : Continuous (doiBasisFn n) := continuous_const.mul (by fun_prop)
-  have hfm_cont : Continuous (doiBasisFn m) := continuous_const.mul (by fun_prop)
+  have hfn_cont : Continuous (doiBasisFn n) := continuous_doiBasisFn n
+  have hfm_cont : Continuous (doiBasisFn m) := continuous_doiBasisFn m
   have hint_A : IntervalIntegrable
       (fun θ : ℝ ↦ (c_n * ∫ θ' in (0 : ℝ)..(2 * Real.pi), K.eval (θ - θ') * w θ') *
         doiBasisFn m θ) volume 0 (2 * Real.pi) := by
@@ -512,7 +517,7 @@ $$|a_{nm}(u)| \le |k_{m+1}|.$$ -/
 theorem abs_doiJacobianEntry_le (K : DoiKernel) (u : DoiY) (n m : ℕ) :
     |doiJacobianEntry K u n m| ≤ |K.coeff m| := by
   have : IsProbabilityMeasure (doiGibbsMeasure u) := isProbabilityMeasure_doiGibbsMeasure u
-  rw [doiJacobianEntry_eq, abs_mul]
+  rw [doiJacobianEntry_eq K u n m, abs_mul]
   have hgr := abs_integral_mul_sub_integral_le (μ := doiGibbsMeasure u)
     (f := fun θ : ℝ ↦ Real.cos (2 * ((n : ℝ) + 1) * θ))
     (g := fun θ : ℝ ↦ Real.cos (2 * ((m : ℝ) + 1) * θ))
@@ -532,7 +537,7 @@ theorem doiJacobianEntry_zero (K : DoiKernel) (n m : ℕ) :
         ∫ _ in (0 : ℝ)..(2 * Real.pi), (1 : ℝ) :=
       intervalIntegral.integral_congr fun θ _ ↦ by
         rw [doiExp_apply]
-        have h0 : doiRep (0 : DoiY) = 0 := map_zero doiRepCLM
+        have h0 : doiRep (0 : DoiY) = 0 := (doiRepCLM_apply 0).symm.trans (map_zero doiRepCLM)
         simp [h0]
     rw [hcongr]
     simp [sub_zero]
@@ -543,7 +548,7 @@ theorem doiJacobianEntry_zero (K : DoiKernel) (n m : ℕ) :
         Real.cos (2 * ((k : ℝ) + 1) * θ) * Real.exp (-doiRep (0 : DoiY) (proj2pi θ)) =
         ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.cos (2 * ((k : ℝ) + 1) * θ) :=
       intervalIntegral.integral_congr fun θ _ ↦ by
-        have h0 : doiRep (0 : DoiY) = 0 := map_zero doiRepCLM
+        have h0 : doiRep (0 : DoiY) = 0 := (doiRepCLM_apply 0).symm.trans (map_zero doiRepCLM)
         simp [h0]
     rw [hcongr, integral_cos_two_succ_zero, mul_zero]
   have hint_prod :
@@ -556,7 +561,7 @@ theorem doiJacobianEntry_zero (K : DoiKernel) (n m : ℕ) :
         Real.pi * ∫ θ in (0 : ℝ)..(2 * Real.pi), doiBasisFn n θ * doiBasisFn m θ := by
       rw [← intervalIntegral.integral_const_mul]
       refine intervalIntegral.integral_congr fun θ _ ↦ ?_
-      have h0 : doiRep (0 : DoiY) = 0 := map_zero doiRepCLM
+      have h0 : doiRep (0 : DoiY) = 0 := (doiRepCLM_apply 0).symm.trans (map_zero doiRepCLM)
       simp only [h0, ContinuousMap.zero_apply, neg_zero, Real.exp_zero, mul_one, doiBasisFn_apply]
       have hpi : 0 < Real.pi := Real.pi_pos
       calc
@@ -571,7 +576,7 @@ theorem doiJacobianEntry_zero (K : DoiKernel) (n m : ℕ) :
               rw [Real.mul_self_sqrt hpi.le]
     have hinner : ∫ θ in (0 : ℝ)..(2 * Real.pi), doiBasisFn n θ * doiBasisFn m θ =
         ⟪doiBasisX n, doiBasisX m⟫_ℝ := by
-      change _ = ⟪(doiBasisX n : L2_2pi), (doiBasisX m : L2_2pi)⟫_ℝ
+      change _ = ⟪(doiBasisX n : L2TwoPi), (doiBasisX m : L2TwoPi)⟫_ℝ
       rw [L2.inner_def, intervalIntegral.integral_of_le Real.two_pi_pos.le,
         integral_Ioc_eq_integral_Ioo]
       refine integral_congr_ae ?_
@@ -582,7 +587,7 @@ theorem doiJacobianEntry_zero (K : DoiKernel) (n m : ℕ) :
     split_ifs with hnm
     · field_simp [hpi_ne]
     · simp
-  rw [doiJacobianEntry_eq, hint_cos n, hint_cos m, hint_prod]
+  rw [doiJacobianEntry_eq K 0 n m, hint_cos n, hint_cos m, hint_prod]
   split_ifs with hnm
   · subst hnm; ring
   · ring
@@ -650,7 +655,7 @@ theorem inner_doiGammaFDeriv_zero_symm (K : DoiKernel) (u v : DoiY) :
 
 private lemma doiExp_zero_even :
     ∀ θ : ℝ, doiExp 0 (proj2pi (2 * Real.pi - θ)) = doiExp 0 (proj2pi θ) := fun θ ↦ by
-  have h0 : doiRep (0 : DoiY) = 0 := map_zero doiRepCLM
+  have h0 : doiRep (0 : DoiY) = 0 := (doiRepCLM_apply 0).symm.trans (map_zero doiRepCLM)
   simp [doiExp_apply, h0]
 
 /-- The trivial state $u \equiv 0$ is a fixed point of $\Gamma$: $\Gamma[0] = 0$. -/
@@ -658,10 +663,10 @@ theorem doiGammaY_zero (K : DoiKernel) : doiGammaY K 0 = 0 := by
   refine eq_zero_of_forall_mem_orthogonal_span doiBasisY dense_span_doiBasisY fun m ↦ ?_
   rw [inner_doiBasisY_eq_mul_inner_doiBasisX]
   have hx0 : ⟪doiBasisX m, doiEmbed (doiGammaY K 0)⟫_ℝ = 0 := by
-    change ⟪(doiBasisX m : L2_2pi), (doiEmbed (doiGammaY K 0) : L2_2pi)⟫_ℝ = 0
+    change ⟪(doiBasisX m : L2TwoPi), (doiEmbed (doiGammaY K 0) : L2TwoPi)⟫_ℝ = 0
     rw [L2.inner_def]
     have hcongr : ∫ θ in Ioo 0 (2 * Real.pi),
-        inner ℝ ((doiBasisX m : L2_2pi) θ) ((doiEmbed (doiGammaY K 0) : L2_2pi) θ) =
+        inner ℝ ((doiBasisX m : L2TwoPi) θ) ((doiEmbed (doiGammaY K 0) : L2TwoPi) θ) =
         ∫ θ in (0 : ℝ)..(2 * Real.pi),
           doiBasisFn m θ * ((doiIntCLM (doiExp 0))⁻¹ *
             ∫ θ' in (0 : ℝ)..(2 * Real.pi),
@@ -671,8 +676,9 @@ theorem doiGammaY_zero (K : DoiKernel) : doiGammaY K 0 = 0 := by
       filter_upwards [coeFn_doiBasisX m, coe_doiEmbed_ae_doiRep (doiGammaY K 0),
         ae_restrict_mem measurableSet_Ioo] with θ h1 h2 hθ
       have hrep_smul : ∀ (c : ℝ) (w : DoiY) (t : Set.Icc (0 : ℝ) (2 * Real.pi)),
-          doiRep (c • w) t = c * doiRep w t := fun c w t ↦
-        congrFun (congrArg DFunLike.coe (doiRepCLM.map_smul c w)) t
+          doiRep (c • w) t = c * doiRep w t := fun c w t ↦ by
+        simpa only [doiRepCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] using
+          congrFun (congrArg DFunLike.coe (doiRepCLM.map_smul c w)) t
       have hproj_θ : ↑(projIcc 0 (2 * Real.pi) Real.two_pi_pos.le θ) = θ :=
         congrArg Subtype.val (projIcc_of_mem Real.two_pi_pos.le (Ioo_subset_Icc_self hθ))
       rw [h1, h2, doiGammaY_eq_inv_smul_doiConvY, hrep_smul,
@@ -684,7 +690,7 @@ theorem doiGammaY_zero (K : DoiKernel) : doiGammaY K 0 = 0 := by
         ∫ θ' in (0 : ℝ)..(2 * Real.pi),
           K.eval (θ - θ') * Real.exp (-doiRep 0 (proj2pi θ')) = 0 := by
       intro θ
-      have h0 : doiRep (0 : DoiY) = 0 := map_zero doiRepCLM
+      have h0 : doiRep (0 : DoiY) = 0 := (doiRepCLM_apply 0).symm.trans (map_zero doiRepCLM)
       have hc : ∫ θ' in (0 : ℝ)..(2 * Real.pi),
           K.eval (θ - θ') * Real.exp (-doiRep 0 (proj2pi θ')) =
           ∫ θ' in (0 : ℝ)..(2 * Real.pi), K.eval (θ' + (-θ)) :=
@@ -696,7 +702,8 @@ theorem doiGammaY_zero (K : DoiKernel) : doiGammaY K 0 = 0 := by
           rw [show x + 2 * Real.pi = x + Real.pi + Real.pi by ring, K.eval_add_pi, K.eval_add_pi])
         (-θ)]
       have h_eq : (fun t : ℝ ↦ K.eval t) =
-          fun t : ℝ ↦ ∑' n : ℕ, K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * t) := rfl
+          fun t : ℝ ↦ ∑' n : ℕ, K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * t) := by
+        funext t; exact K.eval_eq t
       rw [h_eq, intervalIntegral_tsum_two_pi_jac (fun n ↦ by fun_prop)
         (fun n t ↦ by
           rw [Real.norm_eq_abs, abs_mul, abs_of_neg (K.coeff_neg n)]

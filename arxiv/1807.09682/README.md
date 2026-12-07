@@ -1,5 +1,7 @@
 # Wasserstein Metric-Driven Bayesian Inversion with Applications to Signal Processing (`arXiv:1807.09682v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Source verified: `Revised_paper.tex` (`arXiv:1807.09682v3`, submitted `2018-12-26`).

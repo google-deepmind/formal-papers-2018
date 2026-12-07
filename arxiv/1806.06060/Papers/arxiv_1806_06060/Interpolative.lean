@@ -49,7 +49,7 @@ two-ideal generalization, and completeness counterexamples) are proved in
   is proved in `InterpolativeProps.lean` and documented in `README.md` (`## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -146,32 +146,39 @@ private lemma tsum_rpow_mul_rpow_le {a b : ℕ → ℝ} {θ : ℝ}
 
 /-! ### 2. Interpolative nonlinear ideal construction and properties -/
 
-/-- Interpolative domination witness: a Lipschitz operator $S \in \mathfrak{A}^L(X, G)$ into a
-real Banach space $G$ dominates $T : X \to F$ with exponent $\theta \in \mathbb{R}$ via
+/-- Definition 3 (Eq. (10) `main.tex:753-758`):
+interpolative domination witness $S \in \mathfrak{A}^L(X, G)$ into a real Banach space $G$
+dominating $T : X \to F$ with exponent $\theta \in \mathbb{R}$ via
 $\|T x' - T x''\|_F \le \|S x' - S x''\|_G^{1-\theta} \cdot d_X(x', x'')^\theta$ for all
 $x', x'' \in X$. -/
+@[expose]
 def IsInterpolativeFactor (A : NormedNonlinearIdeal) (θ : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F)
     (G : RealBanachSpace) (S : LipOp X G) : Prop :=
   A.mem S ∧ ∀ x' x'' : X,
     ‖T x' - T x''‖ ≤ ‖S x' - S x''‖ ^ (1 - θ) * dist x' x'' ^ θ
 
-/-- Membership predicate for the interpolative component $\mathfrak{A}^L_\theta(X, F)$: there
-exist a real Banach space $G$ and an interpolative witness $S \in \mathfrak{A}^L(X, G)$ dominating
-$T$ with exponent $\theta$. -/
+/-- Membership predicate for the interpolative component $\mathfrak{A}^L_\theta(X, F)$
+(Definition 3, `main.tex:753-758`): there exist a real Banach space $G$ and an
+interpolative witness $S \in \mathfrak{A}^L(X, G)$ dominating $T$ with exponent $\theta$. -/
+@[expose]
 def interpMem (A : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   ∃ (G : RealBanachSpace) (S : LipOp X G), IsInterpolativeFactor A θ T G S
 
 /-- Set of admissible witness values $\mathbf{A}^L(S)^{1-\theta}$ over all interpolative
-witnesses $(G, S)$ for $T$ with exponent $\theta$. -/
+witnesses $(G, S)$ for $T$ with exponent $\theta$ (Definition 3, Eq. (11)
+`main.tex:758-763`). -/
+@[expose]
 def interpValueSet (A : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : Set ℝ :=
   {v : ℝ | ∃ (G : RealBanachSpace) (S : LipOp X G),
     IsInterpolativeFactor A θ T G S ∧ v = A.pnorm S ^ (1 - θ)}
 
-/-- The interpolative norm $\mathbf{A}^L_\theta(T) := \inf \mathbf{A}^L(S)^{1-\theta}$ taken
-over all interpolative witnesses $(G, S)$ for $T$. -/
+/-- Definition 3 (Eq. (11) `main.tex:758-763`): the
+interpolative norm $\mathbf{A}^L_\theta(T) := \inf \mathbf{A}^L(S)^{1-\theta}$ taken over all
+interpolative witnesses $(G, S)$ for $T$. -/
+@[expose]
 def interpNorm (A : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : ℝ :=
   sInf (interpValueSet A θ T)
@@ -220,7 +227,8 @@ theorem interpNorm_nonneg (A : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetr
     simp [interpNorm, hemp]
 
 /-- Every operator $T \in \mathfrak{A}^L_\theta(X, F)$ satisfies
-$\mathrm{Lip}(T) \le \mathbf{A}^L_\theta(T)$ for $\theta < 1$. -/
+$\mathrm{Lip}(T) \le \mathbf{A}^L_\theta(T)$ for $\theta < 1$ (Definition 3,
+`main.tex:765`). -/
 theorem norm_le_interpNorm {A : NormedNonlinearIdeal} {θ : ℝ} (hθ1 : θ < 1)
     {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F} (hT : interpMem A θ T) :
     ‖T‖ ≤ interpNorm A θ T := by
@@ -482,14 +490,15 @@ private lemma isInterpolativeFactor_comp (A : NormedNonlinearIdeal) {θ : ℝ}
         (A.pnorm_compRight_le C hS) h1θ.le)
       (mul_nonneg (norm_nonneg B) (Real.rpow_nonneg C.lipConst_nonneg θ))
 
-/-- The interpolative normed nonlinear ideal $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$
-associated to a normed nonlinear ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ and parameter
-$0 \le \theta < 1$. -/
+/-- Proposition 20 (`main.tex:769-821`): the interpolative normed
+nonlinear ideal $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$ associated to a normed nonlinear
+ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ and parameter $0 \le \theta < 1$. -/
+@[expose]
 def NormedNonlinearIdeal.interp (A : NormedNonlinearIdeal) (θ : ℝ)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) : NormedNonlinearIdeal :=
   have h1θ : 0 < 1 - θ := sub_pos.2 hθ1
   NormedNonlinearIdeal.mkOfNorm
-    { mem := fun {X F} T ↦ interpMem A θ T
+    { memSet := fun {X F} ↦ {T | interpMem A θ T}
       rankOne_mem := fun {X F} g e ↦ by
         exact ⟨F, _, (isInterpolativeFactor_rankOne A hθ0 hθ1 g e).1⟩
       add_mem := fun {X F T₁ T₂} hT₁ hT₂ ↦ by
@@ -592,7 +601,8 @@ theorem NormedNonlinearIdeal.interp_pnorm_eq (A : NormedNonlinearIdeal) {θ : �
 
 /-- The interpolative ideal $\mathfrak{A}^L_\theta$ is injective
 ($(\mathfrak{A}^L_\theta)_{\mathrm{inj}} = \mathfrak{A}^L_\theta$) for every normed nonlinear
-ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ and $0 \le \theta < 1$. -/
+ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ and $0 \le \theta < 1$ (Proposition 20,
+`main.tex:769-821`). -/
 theorem NormedNonlinearIdeal.isInjective_interp (A : NormedNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     (A.interp θ hθ0 hθ1).toNonlinearIdeal.IsInjective := by
@@ -606,7 +616,8 @@ theorem NormedNonlinearIdeal.isInjective_interp (A : NormedNonlinearIdeal) {θ :
   simpa [LipOp.compLeft_apply, ← map_sub, (injEmb F).norm_map] using h
 
 /-- Norm equality $(\mathbf{A}^L_\theta)_{\mathrm{inj}}(T) = \mathbf{A}^L_\theta(T)$ on the
-interpolative ideal $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$ for $0 \le \theta < 1$. -/
+interpolative ideal $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$ for $0 \le \theta < 1$
+(Proposition 20, `main.tex:769-821`). -/
 theorem NormedNonlinearIdeal.inj_pnorm_interp_eq (A : NormedNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X : PointedMetricSpace} {F : RealBanachSpace}
     (T : LipOp X F) :
@@ -852,9 +863,9 @@ private lemma interp_tail_factor_bound (A : BanachNonlinearIdeal) {θ : ℝ}
           rw [Real.mul_rpow (by positivity) hW_pos.le, ← Real.rpow_mul hW_pos.le,
             div_mul_cancel₀ θ h1θ.ne', ← Real.rpow_add hW_pos, add_sub_cancel, Real.rpow_one]
 
-/-- Completeness of the interpolative ideal $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$ for
-$0 \le \theta < 1$ whenever the starting ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ is a Banach
-nonlinear ideal. -/
+/-- Proposition 20 (`main.tex:769-771,822-832`): completeness of the
+interpolative ideal $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$ for $0 \le \theta < 1$
+whenever the starting ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ is a Banach nonlinear ideal. -/
 theorem BanachNonlinearIdeal.isComplete_interp (A : BanachNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     (NormedNonlinearIdeal.interp A.toPNormedNonlinearIdeal θ hθ0 hθ1).IsComplete := by
@@ -944,8 +955,9 @@ theorem BanachNonlinearIdeal.isComplete_interp (A : BanachNonlinearIdeal) {θ : 
     _ < ε / 2 + ε / 2 := add_lt_add h1 h2
     _ = ε := add_halves ε
 
-/-- Bundled Banach nonlinear ideal structure on $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$
-for any Banach nonlinear ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ and $0 \le \theta < 1$. -/
+/-- Proposition 20 (`main.tex:769-833`): bundled Banach nonlinear ideal
+structure on $[\mathfrak{A}^L_\theta, \mathbf{A}^L_\theta]$ for any Banach nonlinear ideal
+$[\mathfrak{A}^L, \mathbf{A}^L]$ and $0 \le \theta < 1$. -/
 def BanachNonlinearIdeal.interp (A : BanachNonlinearIdeal) (θ : ℝ)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) : BanachNonlinearIdeal where
   toPNormedNonlinearIdeal := NormedNonlinearIdeal.interp A.toPNormedNonlinearIdeal θ hθ0 hθ1

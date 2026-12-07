@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 This module formalizes inference systems, their inductive, coinductive, and coaxiom-generated
 fixed-point semantics, continuity of the one-step inference operator, reasoning principles, and
 corules from Francesco Dagnino's paper *Coaxioms: flexible coinductive definitions by inference
-systems* (`arXiv:1808.02943v4`, DOI `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
+systems* (`arXiv:1808.02943v5`, DOI `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,10 +51,10 @@ systems* (`arXiv:1808.02943v4`, DOI `10.23638/LMCS-15(1:26)2019`), under standar
 
 ## Source correspondence
 
-- `coaxioms.tex` (`arXiv:1808.02943v4`, §2):
+- `coaxioms.tex` (`arXiv:1808.02943v5`, §2):
   - Rules and axioms (`coaxioms.tex:4-9`): `InferenceRule`, `InferenceRule.axiom`,
     `InferenceSystem`.
-- `sem-coaxioms.tex` (`arXiv:1808.02943v4`, §2.2):
+- `sem-coaxioms.tex` (`arXiv:1808.02943v5`, §2.2):
   - One-step inference operator (`sem-coaxioms.tex:6-12`): `InferenceSystem.op`, `mem_op`,
     `monotone_op`, `op_image_axiom`.
   - Closed/consistent sets and interpretations (`sem-coaxioms.tex:13-18`):
@@ -64,16 +64,16 @@ systems* (`arXiv:1808.02943v4`, DOI `10.23638/LMCS-15(1:26)2019`), under standar
     `ind_eq_iUnion_iterate`, `isDownwardContinuous_op`, `coind_eq_iInter_iterate`.
   - Coaxiom semantics (`sem-coaxioms.tex:27-37`): `InferenceSystem.extendWith`,
     `InferenceSystem.restrictTo`, `InferenceSystem.gen`.
-- `fixed-point.tex` (`arXiv:1808.02943v4`, §3.3):
+- `fixed-point.tex` (`arXiv:1808.02943v5`, §3.3):
   - Theorem 3.14: `op_extendWith`, `op_restrictTo`,
     `closureFixedPoint_op_eq_ind_extendWith`, `interiorFixedPoint_op_eq_coind_restrictTo`,
     `gen_eq_boundedFixedPoint`, `isFixedPt_gen`, `isGreatest_gen`, `gen_empty_eq_ind`,
     `gen_univ_eq_coind`, `gen_mono_coaxioms`.
-- `reasoning.tex` (`arXiv:1808.02943v4`, §5):
+- `reasoning.tex` (`arXiv:1808.02943v5`, §5):
   - Completeness (`reasoning.tex:15-23`): `bounded_coinduction`.
   - Soundness (`reasoning.tex:58-64`): `gen_subset_iInf_iterate`, `gen_subset_iInter_iterate`,
     `gen_eq_iInf_iterate`, `gen_eq_iInter_iterate`.
-- `corules.tex` (`arXiv:1808.02943v4`, §7):
+- `corules.tex` (`arXiv:1808.02943v5`, §7):
   - Definition 7.1 and corule semantics (`corules.tex:13-58`): `InferenceSystem.genCorules`,
     `genCorules_eq_boundedFixedPointFun`, `isFixedPt_genCorules`, `isGreatest_genCorules`,
     `genCorules_axioms_eq_gen`, `genCorules_eq_gen`, `genCorules_eq_gen_self`,

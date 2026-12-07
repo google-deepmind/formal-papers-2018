@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Data.Nat.Choose.Central
 # Sharpness and Non-Vacuity Witnesses for the Hypercube Theorem
 
 This module formalizes the sharpness example accompanying Theorem 1 (lines 206–212) of
-Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`),
+Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`),
 together with a concrete intended-domain non-vacuity witness for `thm_main`:
 
 1. **General block sharpness construction (`exists_zero_inner_sharpness_witness_split`)**: for any
@@ -42,7 +42,7 @@ together with a concrete intended-domain non-vacuity witness for `thm_main`:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Sharpness example for Theorem 1 (lines 206–212):
     `exists_zero_inner_sharpness_witness_split`, `exists_zero_inner_sharpness_witness`.
 -/

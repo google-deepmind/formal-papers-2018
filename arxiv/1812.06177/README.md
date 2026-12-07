@@ -1,5 +1,7 @@
 # Simple Concurrent Labeling Algorithms for Connected Components (`arXiv:1812.06177`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of S. Cliff Liu and Robert E. Tarjan, *Simple Concurrent Labeling
 Algorithms for Connected Components* (`arXiv:1812.06177`), verified entirely under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -24,32 +26,22 @@ statements plus 3 definitions and 2 remarks) and all unnumbered constructions an
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-- **Theorem 2 (`main.tex:209`, `arXiv:1812.06177`)**:
-  The paper claims that algorithms `R` and `RA` perform identical parent updates in every step.
-  This claim is refuted under all standing assumptions (finite connected simple graph with
-  `n = 8 > 1` vertices and `m = 7 > 0` edges) by
-  `Papers.arxiv_1812_06177.not_R_RA_same_parent_updates` (standing-hypothesis witness
-  `Papers.arxiv_1812_06177.rrCounterexampleGraph_valid` on the 8-vertex path
-  `0 - 7 - 2 - 3 - 4 - 5 - 6 - 1`), where `R` and `RA` agree through round 2 and diverge in round 3
-  both at the connect/root-update step (at vertex `1`) and after shortcutting (at vertex `6`).
-  Downstream results not formalized (depend on refuted Theorem 2): None — every Section 5.3 lemma
-  (Lemmas 21, 23, 26, 27, 29–31, and Corollary 28) and Theorem 20 are proved directly and
-  unconditionally for both `Algo.R` and `Algo.RA` without invoking Theorem 2.
-
 ## Formalization Notes
 
 1. **Theorem 2 (`main.tex:209–226`, `arXiv:1812.06177`)**:
-   As noted in `## Refuted Key Results`, `R` and `RA` can diverge starting in round 3
-   (`Papers.arxiv_1812_06177.not_R_RA_same_parent_updates` on `rrCounterexampleGraph`, witness
-   `Papers.arxiv_1812_06177.rrCounterexampleGraph_valid`). In the proof sketched at
-   `main.tex:212–225`, replacing each original edge `(v, w)` by `(p(v), p(w))` after a `shortcut`
-   round does not preserve the set of `parent-connect` messages on trees of height `≥ 2`, because
-   subsequent `alter` steps map previous parents rather than original endpoints. The paper's
-   `O(lg n)` bound (Theorem 20) nevertheless holds for **both** `R` and `RA`; we prove all of
-   Section 5.3 (Lemmas 21, 23, 26, 27, 29–31, Corollary 28, and Theorem 20) directly for both
-   `Algo.R` and `Algo.RA`.
+   The claim that algorithms `R` and `RA` perform identical parent updates in every step is negated
+   under all standing assumptions (finite connected simple graph with `n = 8 > 1` vertices and
+   `m = 7 > 0` edges) in `Papers.arxiv_1812_06177.not_R_RA_same_parent_updates` (standing-hypothesis
+   witness `Papers.arxiv_1812_06177.rrCounterexampleGraph_valid` on `rrCounterexampleGraph`, the
+   8-vertex path `0 - 7 - 2 - 3 - 4 - 5 - 6 - 1`), where `R` and `RA` agree through round 2 and
+   diverge in round 3 both at the connect/root-update step (at vertex `1`) and after shortcutting
+   (at vertex `6`). In the proof sketched at `main.tex:212–225`, replacing each original edge
+   `(v, w)` by `(p(v), p(w))` after a `shortcut` round does not preserve the set of
+   `parent-connect` messages on trees of height `≥ 2`, because subsequent `alter` steps map previous
+   parents rather than original endpoints. The paper's `O(lg n)` bound (Theorem 20) nevertheless
+   holds for **both** `R` and `RA`; no downstream results are omitted, as every Section 5.3 lemma
+   (Lemmas 21, 23, 26, 27, 29–31, and Corollary 28) and Theorem 20 are proved directly and
+   unconditionally for both `Algo.R` and `Algo.RA` without invoking Theorem 2.
 2. **Lemma 11 (`main.tex:565–571`, `arXiv:1812.06177`)**:
    The statement at `main.tex:566` literally reads "After `d - i` rounds of algorithm `A`, each
    green vertex has a path of at most `d - i` current edges connecting it with `u`." That literal

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Ashwin Renganathan, "Koopman-Based
    Approach to Non-intrusive Projection-Based Reduced-Order Modeling with Black-Box
-   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v1),
-   https://arxiv.org/abs/1811.05765v1, DOI: https://doi.org/10.2514/1.J058744. Original paper
+   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v2),
+   https://arxiv.org/abs/1811.05765v2, DOI: https://doi.org/10.2514/1.J058744. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -56,7 +56,7 @@ ROMs, and Monte Carlo UQ via Epanechnikov kernel density estimation under standa
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1811.05765v1`), Section I (line
+Corresponds to `main.tex` (`arXiv:1811.05765v2`), Section I (line
 95) and Section V (, lines 527–740):
 * Subsection V.A (, lines 533–577, `\eqref{e:SE_kernel}`,
   `\eqref{e:log_ML}`): squared-exponential kernel, joint/conditional Gaussian laws, nodal
@@ -71,7 +71,7 @@ Corresponds to `main.tex` (`arXiv:1811.05765v1`), Section I (line
 
 ## Formalization Notes
 
-* **Subsection V.A, Eq. (27) (, line 575, `arXiv:1811.05765v1`)**: The printed
+* **Subsection V.A, Eq. (27) (, line 575, `arXiv:1811.05765v2`)**: The printed
   formula $-\frac{1}{2}(\tilde{\mathbf{y}}^j)^\top \mathbf{R}^{-1}\tilde{\mathbf{y}}^j -
   \frac{1}{2}\log|\mathbf{R}| - \frac{M}{2}\log(2\pi)$ omits $\sigma^{-2}$ on the quadratic form
   and $-\frac{M}{2}\log(\sigma^2)$ from $\log|\sigma^2\mathbf{R}|$, matching `krigLogML` only when

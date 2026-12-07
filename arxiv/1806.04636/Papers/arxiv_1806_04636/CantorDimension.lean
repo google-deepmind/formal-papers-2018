@@ -24,7 +24,7 @@ Formalization of the exact closed-ball/cylinder correspondence under the canonic
 $\{0, 1\}^{\mathbb{N}}$, local multifractal dimension computation from cylinder asymptotics, and the
 ultrametric multifractal dimension equality (via prefix-minimal disjoint cylinder covers and
 `IsUltrametricDist.exists_disjoint_closedBall_covering_ae`) for Example 3.2 of Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 988–1005), proved under standard Lean axioms.
 
 ## Source correspondence

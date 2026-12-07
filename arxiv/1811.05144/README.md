@@ -1,10 +1,12 @@
 # Sensitivity Analysis of a Stationary Point Set Map under Total Perturbations. Part 1: Lipschitzian Stability
 
-Formalization in Lean 4 of Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, *"Sensitivity Analysis of a Stationary Point Set Map under Total Perturbations. Part 1: Lipschitzian Stability"*, `arXiv:1811.05144v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, *"Sensitivity Analysis of a Stationary Point Set Map under Total Perturbations. Part 1: Lipschitzian Stability"*, `arXiv:1811.05144v2`.
 
 ## Formalization Notes
 
-1. **Example 4.3 (lines 926–944) and Remark 4.3 (lines 946–948) of `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`)**:
+1. **Example 4.3 (lines 926–944) and Remark 4.3 (lines 946–948) of `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`)**:
    - **Note**: In Example 4.3, the problem data are $f_0(x, w) = x^2(w - 2)$ and $F(x, w) = w(x - 1)$ on $X = \mathbb{R}$, $W = \mathbb{R}$ around $(\bar{x}, \bar{w}) = (1, 1)$. Evaluating the partial derivatives at $(\bar{x}, \bar{w}) = (1, 1)$ gives $\nabla_x f_0(1, 1) = 2 \cdot 1 \cdot (1 - 2) = -2$ and $\nabla_x F(1, 1) = 1 \neq 0$, so the unique Lagrange multiplier solving $\nabla_x f_0(1, 1) + \lambda \nabla_x F(1, 1) = 0$ is $\lambda = 2 > 0$ (placing $(1, 1)$ in the nondegenerate boundary case $\lambda > 0$ of Section 4 rather than the degenerate case $\lambda = 0$), and $\nabla^2_{xx} f_0(1, 1) = 2(1 - 2) = -2$ (rather than $-4$).
    - **Formalization**: The qualitative conclusion of Example 4.3 — that $S$ has the Aubin (Lipschitz-like) property around $(1, 1)$ even though $\nabla_w F(1, 1) = 1 - 1 = 0$ (Remark 4.3) — remains completely valid and is proved via Remark 4.1 (`NondegSuffCond` at $\lambda = 2$) in `Papers.arxiv_1811_05144.ex43_nondegSuffCond_and_hasAubinPropertyAt` (`Papers/arxiv_1811_05144/BoundaryExamples.lean`). For completeness, `Papers.arxiv_1811_05144.ex43Deg_degSuffCond_and_hasAubinPropertyAt` also formalizes the companion degenerate ($\lambda = 0$, $\nabla_w F(1, 1) = 0$) instance $f_0(x, w) = (x - 1)^2 + (w - 1)(x - 1)$ with $F(x, w) = w(x - 1)$ at $(1, 1)$, verifying Theorem 4.2(b) directly.
 
@@ -13,10 +15,10 @@ Formalization in Lean 4 of Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Ye
 - **Title**: Sensitivity Analysis of a Stationary Point Set Map under Total Perturbations. Part 1: Lipschitzian Stability
 - **Authors**: Duong Thi Kim Huyen, Jen-Chih Yao, Nguyen Dong Yen
 - **Copyright**: Copyright © 2018 Duong Thi Kim Huyen, Jen-Chih Yao, Nguyen Dong Yen (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/1811.05144 (`arXiv:1811.05144v1`, published in *Journal of Optimization Theory and Applications* **181** (2019), 716–736, DOI `10.1007/s10957-018-1294-5`)
+- **Source**: https://arxiv.org/abs/1811.05144 (`arXiv:1811.05144v2`, published in *Journal of Optimization Theory and Applications* **181** (2019), 716–736, DOI `10.1007/s10957-018-1294-5`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code at https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Pursuant to Section 5 of CC BY 4.0, the original paper and this adapted formalization are provided "as-is" without warranties of any kind.
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_1811_05144/*.lean` and `README.md`) is an AI-generated adaptation in which the mathematical definitions, lemmas, theorems, remarks, and worked examples of `arXiv:1811.05144v1` are translated and proved in Lean 4 under standard Lean axioms. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_1811_05144/*.lean` and `README.md`) is an AI-generated adaptation in which the mathematical definitions, lemmas, theorems, remarks, and worked examples of `arXiv:1811.05144v2` are translated and proved in Lean 4 under standard Lean axioms. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
@@ -26,7 +28,7 @@ for $C^2$ scalar-constrained parametric optimization problems under total pertur
 
 All declarations live in `namespace Papers.arxiv_1811_05144` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical inner-product-space and variational-analysis carriers (`WithLp 2 (X × W)`, `VariationalAnalysis.innerFrechetNormalCone`, `VariationalAnalysis.innerLimitingNormalCone`, `VariationalAnalysis.innerRegularCoderivative`, `VariationalAnalysis.innerLimitingCoderivative`, `VariationalAnalysis.innerLimitingSubdiff`, `VariationalAnalysis.innerSecondOrderSubdiff`, and `VariationalAnalysis.HasAubinPropertyAt`).
 
-See `## Formalization Notes` for a factual note regarding the Lagrange multiplier value $\lambda = 2 > 0$ in Example 4.3 (`arXiv:1811.05144v1`).
+See `## Formalization Notes` for a factual note regarding the Lagrange multiplier value $\lambda = 2 > 0$ in Example 4.3 (`arXiv:1811.05144v2`).
 
 ## Section-to-Module Map
 

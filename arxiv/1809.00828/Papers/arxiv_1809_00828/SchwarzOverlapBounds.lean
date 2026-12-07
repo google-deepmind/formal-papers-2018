@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Spectral and Preconditioned Conjugate Gradient (PCG) convergence consequences of the
 Additive-Schwarz lemma from Sections 3.1–3.2 of Jomo et al., *Robust and parallel scalable
-iterative solutions for large-scale finite cell analyses* (`arXiv:1809.00828v1`):
+iterative solutions for large-scale finite cell analyses* (`arXiv:1809.00828v2`):
 
 1. **Single-block small-eigenvalue inheritance**: if a vector `v` is supported in a single
    block `ℬ b₀`, then `v ⬝ᵥ S⁻¹ v ≤ v ⬝ᵥ A v`, so `S⁻¹` inherits small cut-cell eigenvalues
@@ -61,7 +61,7 @@ iterative solutions for large-scale finite cell analyses* (`arXiv:1809.00828v1`)
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   - Section 3.1 (line 63):
     `dotProduct_inv_blockSchwarzPrecond_le_of_supp`,
     `minEigenvalue_inv_blockSchwarzPrecond_le_of_eigenvector_supp`,

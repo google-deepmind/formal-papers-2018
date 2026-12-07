@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Sharpness Witnesses and Statement Discrepancies for Maximal Monotone Degree Theory
 
 Explicit counterexamples on canonical Banach and Hilbert carriers documenting the statement
-discrepancies and missing hypotheses in `arXiv:1805.07335v1`.
+discrepancies and missing hypotheses in `arXiv:1805.07335v2`.
 
 ## Main declarations
 
@@ -67,7 +67,7 @@ discrepancies and missing hypotheses in `arXiv:1805.07335v1`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`):
+Corresponds to `main.tex` (`arXiv:1805.07335v2`):
 - Section 1, introductory discussion of single-valuedness and continuity of $J$ (`main.tex`,
   line 70).
 - Section 1, Proposition 1.3 and Lemma 1.6 on sequential norm-to-weak$^*$ upper semicontinuity and

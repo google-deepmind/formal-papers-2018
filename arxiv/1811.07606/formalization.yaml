@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1811.07606"
     source_category: "arxiv"
     arxiv: "1811.07606"
+    arxiv_version: "v1"
     submitted_date: "2018-11-19"
     doi: "10.4995/agt.2019.10776"
     venue: "Appl. Gen. Topol. 20, no. 1 (2019), 237-249"

@@ -1,5 +1,7 @@
 # Primitive Abundant and Weird Numbers with Many Prime Factors (`arXiv:1802.07178v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies found while formalizing the compiled source (`main.tex`, `arXiv:1802.07178v2`). Each entry states the exact source location, gives a compiling Lean counterexample on genuine natural numbers satisfying the source's stated hypotheses, and points to the amended theorem in `Papers.arxiv_1802_07178`.

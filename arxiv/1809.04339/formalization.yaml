@@ -24,7 +24,8 @@ sources:
     year: 2018
     url: "https://arxiv.org/abs/1809.04339v2"
     source_category: "arxiv"
-    arxiv: "1809.04339v2"
+    arxiv: "1809.04339"
+    arxiv_version: "v2"
     language: "en"
     note: "OPODIS 2018 camera-ready preprint (arXiv:1809.04339v2); arXiv open-access under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)."
 

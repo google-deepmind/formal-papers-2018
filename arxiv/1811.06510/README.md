@@ -1,12 +1,14 @@
 # Anti-concentration in most directions
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Anup Rao and Amir Yehudayoff, *"Anti-concentration in most
-directions"* (`arXiv:1811.06510v2`).
+directions"* (`arXiv:1811.06510v4`).
 
 ## Formalization Notes
 
 The following formalization notes document three statement/proof discrepancies and two explicit
-domain-guard clarifications identified in `main.tex` (`arXiv:1811.06510v2`, revised `2019-03-04`,
+domain-guard clarifications identified in `main.tex` (`arXiv:1811.06510v4`, revised `2019-03-04`,
 first submitted `2018-11-15`) during formalization. The three source discrepancies are verified via
 compiling Lean 4 counterexamples on intended-domain objects in `Papers/arxiv_1811_06510/Errata.lean`
 and resolved in the main formalization modules.
@@ -110,7 +112,7 @@ and resolved in the main formalization modules.
 - **Title**: *Anti-concentration in most directions*
 - **Author(s)**: Anup Rao, Amir Yehudayoff
 - **Copyright**: Copyright © 2018 Anup Rao, Amir Yehudayoff (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1811.06510 (`arXiv:1811.06510v2`, submitted `2018-11-15`, revised `2019-03-04`); arXiv math.PR (2018)
+- **Source**: https://arxiv.org/abs/1811.06510 (`arXiv:1811.06510v4`, submitted `2018-11-15`, revised `2019-03-04`); arXiv math.PR (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -118,7 +120,7 @@ and resolved in the main formalization modules.
 ## Scope
 
 This formalization covers all definitions, claims, lemmas, theorems, sharpness constructions, and
-the real two-cube extension in `main.tex` (`arXiv:1811.06510v2`,
+the real two-cube extension in `main.tex` (`arXiv:1811.06510v4`,
 revised `2019-03-04`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
 no custom axioms or external `megatheorem` axioms.
 

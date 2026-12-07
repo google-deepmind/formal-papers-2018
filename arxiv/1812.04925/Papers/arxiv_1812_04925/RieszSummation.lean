@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 # Abel Summation Identities and $L^1$ Integrability of Riesz Sums
 
 Formalization of the Abel summation identities and Lemma 3.7 (`main.tex:378–401`)
-of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`):
+of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`):
 
 * **Abel summation for $A^0(t)$ (Eq. (12))**: `rieszSum_zero_eq_abel_integral`.
 * **Fractional Abel identity for $A^k(x)$ (Eq. (14))**: `rieszSum_eq_integral_rieszSum_zero`.
@@ -36,7 +36,7 @@ of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:181
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3 (Lemma 3.7, Eqs. (12)–(14), lines 378–401).
+- `main.tex` (`arXiv:1812.04925v2`), Section 3 (Lemma 3.7, Eqs. (12)–(14), lines 378–401).
 
 ## Formalization notes
 

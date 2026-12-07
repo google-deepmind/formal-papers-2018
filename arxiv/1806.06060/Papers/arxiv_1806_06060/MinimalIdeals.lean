@@ -43,18 +43,21 @@ $\mathfrak{A}$.
 
 - `main.tex` (`arXiv:1806.06060v1`), Subsection 3.2
   (lines 655–719):
-  - Proposition 15: `OperatorIdeal.min`, `OperatorIdeal.mem_min_iff`.
-  - Proposition 16: `isMonotoneSemiProcedure_min`.
-  - Remark 4: `min_le_approximableNonlinearIdeal`, `min_le_of_isClosed`.
-  - Proposition 18: `exists_finiteRank_factorization_of_finiteRankLip`,
+  - Proposition 15 (lines 658–669): `OperatorIdeal.min`,
+    `OperatorIdeal.mem_min_iff`.
+  - Proposition 16 (lines 671–674): `isMonotoneSemiProcedure_min`.
+  - Remark 4 (lines 677–683): `min_le_approximableNonlinearIdeal`,
+    `min_le_of_isClosed`.
+  - Proposition 18 (lines 697–708):
+    `exists_finiteRank_factorization_of_finiteRankLip`,
     `idealProduct_finiteRank_iff`, `idealProduct_approximable_iff`.
-  - Eq. (9): `exists_finiteRankLinear_factorization`,
+  - Eq. (9) (line 691): `exists_finiteRankLinear_factorization`,
     `exists_approximableLinear_factorization`.
-  - Proposition 17: `min_eq_approximableNonlinearIdeal_of_isClosed`,
-    `approximableLinearIdeal_min_eq`.
+  - Proposition 17 (lines 685–688):
+    `min_eq_approximableNonlinearIdeal_of_isClosed`, `approximableLinearIdeal_min_eq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,36 +72,37 @@ namespace Papers.arxiv_1806_06060
 nonlinear operator ideal $\mathfrak{B}^L$: operators $T : X \to F$ factoring as $T = V \circ U$
 through some real Banach space $M$ with $V \in \mathfrak{A}(M, F)$ and
 $U \in \mathfrak{B}^L(X, M)$. -/
-def IdealProduct (A : OperatorIdeal) (B : NonlinearIdeal) {X : PointedMetricSpace}
+@[expose]
+def IdealProduct (A : OperatorIdeal ℝ) (B : NonlinearIdeal) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   ∃ (M : RealBanachSpace) (V : M →L[ℝ] F) (U : LipOp X M),
     A.mem V ∧ B.mem U ∧ T = U.compLeft V
 
 /-- Definitional characterization of membership in the ideal product
 $\mathfrak{A} \circ \mathfrak{B}^L$. -/
-theorem idealProduct_def (A : OperatorIdeal) (B : NonlinearIdeal) {X : PointedMetricSpace}
+theorem idealProduct_def (A : OperatorIdeal ℝ) (B : NonlinearIdeal) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) :
     IdealProduct A B T ↔
       ∃ (M : RealBanachSpace) (V : M →L[ℝ] F) (U : LipOp X M),
-        A.mem V ∧ B.mem U ∧ T = U.compLeft V :=
-  Iff.rfl
+        A.mem V ∧ B.mem U ∧ T = U.compLeft V := by rfl
 
-/-- The minimal nonlinear ideal $(\mathfrak{A})^L_{\mathrm{min}} :=
-\mathfrak{G} \circ \mathfrak{A} \circ \mathfrak{G}^L$ associated to a linear operator ideal
-$\mathfrak{A}$, consisting of operators factoring as $B \circ T_0 \circ C$ with
-$C \in \mathfrak{G}^L(X, G_0)$, $T_0 \in \mathfrak{A}(G_0, F_0)$, and
+/-- Proposition 15 (`main.tex:658-669`): the minimal nonlinear ideal
+$(\mathfrak{A})^L_{\mathrm{min}} := \mathfrak{G} \circ \mathfrak{A} \circ \mathfrak{G}^L$
+associated to a linear operator ideal $\mathfrak{A}$, consisting of operators factoring as
+$B \circ T_0 \circ C$ with $C \in \mathfrak{G}^L(X, G_0)$, $T_0 \in \mathfrak{A}(G_0, F_0)$, and
 $B \in \mathfrak{G}(F_0, F)$. -/
-def OperatorIdeal.min (A : OperatorIdeal) : NonlinearIdeal where
-  mem {X F} T :=
+@[expose]
+def OperatorIdeal.min (A : OperatorIdeal ℝ) : NonlinearIdeal where
+  memSet {X F} := {T |
     ∃ (G₀ F₀ : RealBanachSpace) (B : F₀ →L[ℝ] F) (T₀ : G₀ →L[ℝ] F₀) (C : LipOp X G₀),
-      approximableLinearIdeal.mem B ∧ A.mem T₀ ∧ approximableNonlinearIdeal.mem C ∧
-      T = C.compLeft (B.comp T₀)
+      (approximableLinearIdeal ℝ).mem B ∧ A.mem T₀ ∧ approximableNonlinearIdeal.mem C ∧
+      T = C.compLeft (B.comp T₀)}
   rankOne_mem {X F} g e := by
     let B : realBanach →L[ℝ] F := (ContinuousLinearMap.id ℝ ℝ).smulRight e
     let T₀ : realBanach →L[ℝ] realBanach :=
       (ContinuousLinearMap.id ℝ ℝ).smulRight (1 : ℝ)
-    have hB : approximableLinearIdeal.mem B :=
-      approximableLinearIdeal.rankOne_mem (E := realBanach) (F := F)
+    have hB : (approximableLinearIdeal ℝ).mem B :=
+      (approximableLinearIdeal ℝ).rankOne_mem (E := realBanach) (F := F)
         (ContinuousLinearMap.id ℝ ℝ) e
     have hT₀ : A.mem T₀ :=
       A.rankOne_mem (E := realBanach) (F := realBanach)
@@ -119,14 +123,16 @@ def OperatorIdeal.min (A : OperatorIdeal) : NonlinearIdeal where
     let C : LipOp X G₀ :=
       C₁.compLeft (lpSum1TwoInl G₁ G₂).toContinuousLinearMap +
       C₂.compLeft (lpSum1TwoInr G₁ G₂).toContinuousLinearMap
-    have hB₁' : approximableLinearIdeal.mem (B₁.comp (lpSum1TwoFst F₁ F₂)) := by
-      simpa using approximableLinearIdeal.comp_mem
+    have hB₁' : (approximableLinearIdeal ℝ).mem (B₁.comp (lpSum1TwoFst F₁ F₂)) := by
+      have h := (approximableLinearIdeal ℝ).comp_mem
         (ContinuousLinearMap.id ℝ F) (lpSum1TwoFst F₁ F₂) hB₁
-    have hB₂' : approximableLinearIdeal.mem (B₂.comp (lpSum1TwoSnd F₁ F₂)) := by
-      simpa using approximableLinearIdeal.comp_mem
+      rwa [ContinuousLinearMap.id_comp] at h
+    have hB₂' : (approximableLinearIdeal ℝ).mem (B₂.comp (lpSum1TwoSnd F₁ F₂)) := by
+      have h := (approximableLinearIdeal ℝ).comp_mem
         (ContinuousLinearMap.id ℝ F) (lpSum1TwoSnd F₁ F₂) hB₂
-    have hB : approximableLinearIdeal.mem B :=
-      approximableLinearIdeal.add_mem hB₁' hB₂'
+      rwa [ContinuousLinearMap.id_comp] at h
+    have hB : (approximableLinearIdeal ℝ).mem B :=
+      (approximableLinearIdeal ℝ).add_mem hB₁' hB₂'
     have hT₀ : A.mem T₀ :=
       A.add_mem
         (A.comp_mem (lpSum1TwoInl F₁ F₂).toContinuousLinearMap (lpSum1TwoFst G₁ G₂) hS₁)
@@ -160,36 +166,37 @@ def OperatorIdeal.min (A : OperatorIdeal) : NonlinearIdeal where
     rintro X₀ X F R₀ B T A₀ ⟨G₀, F₀, B', T₀, C', hB', hT₀, hC', rfl⟩
     refine ⟨G₀, F₀, B.comp B', T₀, C'.compRight A₀, ?_, hT₀,
       approximableNonlinearIdeal.compRight_mem A₀ hC', ?_⟩
-    · simpa using approximableLinearIdeal.comp_mem B (ContinuousLinearMap.id ℝ F₀) hB'
+    · have h := (approximableLinearIdeal ℝ).comp_mem B (ContinuousLinearMap.id ℝ F₀) hB'
+      rwa [ContinuousLinearMap.comp_id] at h
     · ext x; rfl
 
 /-- Characterization of membership in the minimal nonlinear ideal
-$(\mathfrak{A})^L_{\mathrm{min}}$. -/
+$(\mathfrak{A})^L_{\mathrm{min}}$ (Proposition 15, `main.tex:658-669`). -/
 @[simp]
-theorem OperatorIdeal.mem_min_iff (A : OperatorIdeal) {X : PointedMetricSpace}
+theorem OperatorIdeal.mem_min_iff (A : OperatorIdeal ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) :
     A.min.mem T ↔
       ∃ (G₀ F₀ : RealBanachSpace) (B : F₀ →L[ℝ] F) (T₀ : G₀ →L[ℝ] F₀) (C : LipOp X G₀),
-        approximableLinearIdeal.mem B ∧ A.mem T₀ ∧ approximableNonlinearIdeal.mem C ∧
-        T = C.compLeft (B.comp T₀) :=
-  Iff.rfl
+        (approximableLinearIdeal ℝ).mem B ∧ A.mem T₀ ∧ approximableNonlinearIdeal.mem C ∧
+        T = C.compLeft (B.comp T₀) := by rfl
 
-/-- The minimal ideal construction `OperatorIdeal.min` is a monotone Lipschitz
-semi-procedure. -/
+/-- Proposition 16 (`main.tex:671-674`): the minimal ideal construction
+`OperatorIdeal.min` is a monotone Lipschitz semi-procedure. -/
 theorem isMonotoneSemiProcedure_min : IsMonotoneSemiProcedure OperatorIdeal.min := by
   rintro A B hAB X F T ⟨G₀, F₀, B', T₀, C', hB', hT₀, hC', rfl⟩
   exact ⟨G₀, F₀, B', T₀, C', hB', hAB hT₀, hC', rfl⟩
 
-/-- Every minimal nonlinear ideal $(\mathfrak{A})^L_{\mathrm{min}}$ is contained in the
-approximable nonlinear ideal $\mathfrak{G}^L$. -/
-theorem min_le_approximableNonlinearIdeal (A : OperatorIdeal) :
+/-- Remark 4 (1) (`main.tex:677-683`): every minimal nonlinear ideal
+$(\mathfrak{A})^L_{\mathrm{min}}$ is contained in the approximable nonlinear ideal
+$\mathfrak{G}^L$. -/
+theorem min_le_approximableNonlinearIdeal (A : OperatorIdeal ℝ) :
     A.min ≤ approximableNonlinearIdeal := by
   rintro X F T ⟨G₀, F₀, B', T₀, C', -, -, hC', rfl⟩
   exact approximableNonlinearIdeal.compLeft_mem (B'.comp T₀) hC'
 
-/-- If $\mathfrak{B}^L$ is any closed nonlinear ideal, then
-$(\mathfrak{A})^L_{\mathrm{min}} \subseteq \mathfrak{B}^L$. -/
-theorem min_le_of_isClosed (A : OperatorIdeal) {B : NonlinearIdeal} (hB : B.IsClosed) :
+/-- Remark 4 (2) (`main.tex:677-683`): if $\mathfrak{B}^L$ is any closed
+nonlinear ideal, then $(\mathfrak{A})^L_{\mathrm{min}} \subseteq \mathfrak{B}^L$. -/
+theorem min_le_of_isClosed (A : OperatorIdeal ℝ) {B : NonlinearIdeal} (hB : B.IsClosed) :
     A.min ≤ B := fun {_ _ _} hT ↦
   approximableNonlinearIdeal_le_of_isClosed hB (min_le_approximableNonlinearIdeal A hT)
 
@@ -249,19 +256,19 @@ private lemma tendsto_clm_apply_of_tendsto {E F : RealBanachSpace}
 
 /-! ### 3. Finite-rank and approximable factorization and collapse of minimal ideals -/
 
-/-- Every Lipschitz finite-rank operator $T \in \mathfrak{F}^L(X, F)$ factors as
-$T = V \circ U$ through a real Banach space $F_0$ with $V \in \mathfrak{F}(F_0, F)$,
-$U \in \mathfrak{F}^L(X, F_0)$, and exact norm preservation $\|V\| \cdot \mathrm{Lip}(U) =
-\mathrm{Lip}(T)$. -/
+/-- Proposition 18 (`main.tex:697-708`): every Lipschitz finite-rank
+operator $T \in \mathfrak{F}^L(X, F)$ factors as $T = V \circ U$ through a real Banach space
+$F_0$ with $V \in \mathfrak{F}(F_0, F)$, $U \in \mathfrak{F}^L(X, F_0)$, and exact norm
+preservation $\|V\| \cdot \mathrm{Lip}(U) = \mathrm{Lip}(T)$. -/
 theorem exists_finiteRank_factorization_of_finiteRankLip {X : PointedMetricSpace}
     {F : RealBanachSpace} {T : LipOp X F} (hT : finiteRankNonlinearIdeal.mem T) :
     ∃ (F₀ : RealBanachSpace) (V : F₀ →L[ℝ] F) (U : LipOp X F₀),
-      finiteRankLinearIdeal.mem V ∧ finiteRankNonlinearIdeal.mem U ∧
+      (finiteRankLinearIdeal ℝ).mem V ∧ finiteRankNonlinearIdeal.mem U ∧
       T = U.compLeft V ∧ ‖V‖ * ‖U‖ = ‖T‖ := by
   obtain ⟨m, g, e, rfl⟩ := (mem_finiteRankNonlinearIdeal_iff T).1 hT
   by_cases hzero : ∑ j : Fin m, rankOne (g j) (e j) = 0
   · rw [hzero]
-    refine ⟨realBanach, 0, 0, finiteRankLinearIdeal.zero_mem realBanach F,
+    refine ⟨realBanach, 0, 0, (finiteRankLinearIdeal ℝ).zero_mem realBanach F,
       finiteRankNonlinearIdeal.zero_mem X realBanach, ?_, by simp⟩
     ext x; simp
   let S : Submodule ℝ F := Submodule.span ℝ (Set.range e)
@@ -271,7 +278,7 @@ theorem exists_finiteRank_factorization_of_finiteRankLip {X : PointedMetricSpace
   let V : F₀ →L[ℝ] F := S.subtypeL
   let e₀ : Fin m → F₀ := fun j ↦ ⟨e j, Submodule.subset_span ⟨j, rfl⟩⟩
   let U : LipOp X F₀ := ∑ j : Fin m, rankOne (g j) (e₀ j)
-  have hV_fin : finiteRankLinearIdeal.mem V := by
+  have hV_fin : (finiteRankLinearIdeal ℝ).mem V := by
     rw [mem_finiteRankLinearIdeal_iff, isFiniteRankLinear_iff_hasFiniteRange]
     exact LinearMap.HasFiniteRange.of_finite_dom
   have hU_fin : finiteRankNonlinearIdeal.mem U :=
@@ -309,10 +316,11 @@ theorem exists_finiteRank_factorization_of_finiteRankLip {X : PointedMetricSpace
   refine ⟨F₀, V, U, hV_fin, hU_fin, hfac, ?_⟩
   rw [hV_norm, one_mul, hU_norm]
 
-/-- Finite-rank factorization identity: $\mathfrak{F} \circ \mathfrak{F}^L = \mathfrak{F}^L$. -/
+/-- Finite-rank factorization identity: $\mathfrak{F} \circ \mathfrak{F}^L = \mathfrak{F}^L$
+(Proposition 18, `main.tex:697-708`). -/
 theorem idealProduct_finiteRank_iff {X : PointedMetricSpace} {F : RealBanachSpace}
     (T : LipOp X F) :
-    IdealProduct finiteRankLinearIdeal finiteRankNonlinearIdeal T ↔
+    IdealProduct (finiteRankLinearIdeal ℝ) finiteRankNonlinearIdeal T ↔
       finiteRankNonlinearIdeal.mem T := by
   constructor
   · rintro ⟨M, V, U, -, hU, rfl⟩
@@ -322,10 +330,11 @@ theorem idealProduct_finiteRank_iff {X : PointedMetricSpace} {F : RealBanachSpac
     exact ⟨F₀, V, U, hV, hU, hfac⟩
 
 /-- Approximable factorization identity:
-$\mathfrak{G} \circ \mathfrak{G}^L = \mathfrak{G}^L$. -/
+$\mathfrak{G} \circ \mathfrak{G}^L = \mathfrak{G}^L$ (Proposition 18,
+`main.tex:697-708`). -/
 theorem idealProduct_approximable_iff {X : PointedMetricSpace} {F : RealBanachSpace}
     (T : LipOp X F) :
-    IdealProduct approximableLinearIdeal approximableNonlinearIdeal T ↔
+    IdealProduct (approximableLinearIdeal ℝ) approximableNonlinearIdeal T ↔
       approximableNonlinearIdeal.mem T := by
   constructor
   · rintro ⟨M, V, U, -, hU, rfl⟩
@@ -379,13 +388,13 @@ theorem idealProduct_approximable_iff {X : PointedMetricSpace} {F : RealBanachSp
       rw [← tendsto_add_atTop_iff_nat 1]
       simpa [hΔ_partial] using htend
     have hfac_n : ∀ n : ℕ, ∃ (G : RealBanachSpace) (Vn : G →L[ℝ] F) (Un : LipOp X G),
-        finiteRankLinearIdeal.mem Vn ∧ finiteRankNonlinearIdeal.mem Un ∧
+        (finiteRankLinearIdeal ℝ).mem Vn ∧ finiteRankNonlinearIdeal.mem Un ∧
         Δ n = Un.compLeft Vn ∧ ‖Vn‖ ≤ Real.sqrt ‖Δ n‖ ∧ ‖Un‖ ≤ Real.sqrt ‖Δ n‖ := by
       intro n
       obtain ⟨G, V₀, U₀, hV₀, hU₀, hΔn, hprod⟩ :=
         exists_finiteRank_factorization_of_finiteRankLip (hΔ_fin n)
       by_cases h0 : ‖Δ n‖ = 0
-      · refine ⟨G, 0, 0, finiteRankLinearIdeal.zero_mem G F,
+      · refine ⟨G, 0, 0, (finiteRankLinearIdeal ℝ).zero_mem G F,
           finiteRankNonlinearIdeal.zero_mem X G, ?_, by simp [h0], by simp [h0]⟩
         rw [norm_eq_zero.1 h0]; ext x; simp
       · have hpos : 0 < ‖Δ n‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm h0)
@@ -400,7 +409,7 @@ theorem idealProduct_approximable_iff {X : PointedMetricSpace} {F : RealBanachSp
         let cV : ℝ := Real.sqrt ‖Δ n‖ / ‖V₀‖
         let cU : ℝ := Real.sqrt ‖Δ n‖ / ‖U₀‖
         refine ⟨G, cV • V₀, cU • U₀,
-          finiteRankLinearIdeal.smul_mem cV hV₀,
+          (finiteRankLinearIdeal ℝ).smul_mem cV hV₀,
           finiteRankNonlinearIdeal.smul_mem cU hU₀, ?_, ?_, ?_⟩
         · ext x
           change Δ n x = (cV • V₀) ((cU • U₀) x)
@@ -511,11 +520,11 @@ theorem idealProduct_approximable_iff {X : PointedMetricSpace} {F : RealBanachSp
       (mem_approximableNonlinearIdeal_iff_seq U).2 ⟨Upart, hUpart_fin, hU_lim⟩
     let Vterm : ℕ → M →L[ℝ] F := fun n ↦ (Vn n).comp (lpSum2Proj G n)
     let Vpart : ℕ → M →L[ℝ] F := fun N ↦ ∑ n ∈ Finset.range N, Vterm n
-    have hVpart_fin : ∀ N, finiteRankLinearIdeal.mem (Vpart N) := fun N ↦
-      finiteRankLinearIdeal.sum_mem (Finset.range N) fun n _ ↦ by
-        have h := finiteRankLinearIdeal.comp_mem (ContinuousLinearMap.id ℝ F) (lpSum2Proj G n)
+    have hVpart_fin : ∀ N, (finiteRankLinearIdeal ℝ).mem (Vpart N) := fun N ↦
+      (finiteRankLinearIdeal ℝ).sum_mem (Finset.range N) fun n _ ↦ by
+        have h := (finiteRankLinearIdeal ℝ).comp_mem (ContinuousLinearMap.id ℝ F) (lpSum2Proj G n)
           (hVn_fin n)
-        simpa using h
+        rwa [ContinuousLinearMap.id_comp] at h
     have hVpart_cauchy : CauchySeq Vpart := by
       rw [Metric.cauchySeq_iff]
       intro ε hε
@@ -568,7 +577,7 @@ theorem idealProduct_approximable_iff {X : PointedMetricSpace} {F : RealBanachSp
       · exact hbound n m hn hnm
       · rw [norm_sub_rev]; exact hbound m n hm hmn
     obtain ⟨V, hV_lim⟩ := cauchySeq_tendsto_of_complete hVpart_cauchy
-    have hV_approx : approximableLinearIdeal.mem V :=
+    have hV_approx : (approximableLinearIdeal ℝ).mem V :=
       (mem_approximableLinearIdeal_iff_seq V).2 ⟨Vpart, hVpart_fin, hV_lim⟩
     refine ⟨M, V, U, hV_approx, hU_approx, ?_⟩
     ext x
@@ -629,18 +638,18 @@ theorem idealProduct_approximable_iff {X : PointedMetricSpace} {F : RealBanachSp
       rwa [hfun] at hcomp
     exact (tendsto_nhds_unique hlim1 (by simpa [hdiag_eq] using hlim2)).symm
 
-/-- Linear finite-rank factorization ($\mathfrak{F} \circ \mathfrak{F} = \mathfrak{F}$): every
-finite-rank bounded linear operator factors as $S = V \circ U$ through a real Banach space $G$ with
-finite-rank linear factors $V, U$ satisfying $\|V\| \le \sqrt{\|S\|}$ and
-$\|U\| \le \sqrt{\|S\|}$. -/
+/-- Linear finite-rank factorization (Eq. (9) `main.tex:691`,
+$\mathfrak{F} \circ \mathfrak{F} = \mathfrak{F}$): every finite-rank bounded linear operator factors
+as $S = V \circ U$ through a real Banach space $G$ with finite-rank linear factors $V, U$
+satisfying $\|V\| \le \sqrt{\|S\|}$ and $\|U\| \le \sqrt{\|S\|}$. -/
 theorem exists_finiteRankLinear_factorization {E F : RealBanachSpace} {S : E →L[ℝ] F}
-    (hS : finiteRankLinearIdeal.mem S) :
+    (hS : (finiteRankLinearIdeal ℝ).mem S) :
     ∃ (G : RealBanachSpace) (V : G →L[ℝ] F) (U : E →L[ℝ] G),
-      finiteRankLinearIdeal.mem V ∧ finiteRankLinearIdeal.mem U ∧
+      (finiteRankLinearIdeal ℝ).mem V ∧ (finiteRankLinearIdeal ℝ).mem U ∧
       S = V.comp U ∧ ‖V‖ ≤ Real.sqrt ‖S‖ ∧ ‖U‖ ≤ Real.sqrt ‖S‖ := by
   by_cases h0 : ‖S‖ = 0
-  · refine ⟨realBanach, 0, 0, finiteRankLinearIdeal.zero_mem realBanach F,
-      finiteRankLinearIdeal.zero_mem E realBanach, ?_, by simp [h0], by simp [h0]⟩
+  · refine ⟨realBanach, 0, 0, (finiteRankLinearIdeal ℝ).zero_mem realBanach F,
+      (finiteRankLinearIdeal ℝ).zero_mem E realBanach, ?_, by simp [h0], by simp [h0]⟩
     rw [norm_eq_zero.1 h0]; ext x; simp
   have hpos : 0 < ‖S‖ := lt_of_le_of_ne (norm_nonneg S) (Ne.symm h0)
   have hrange : S.toLinearMap.HasFiniteRange :=
@@ -650,10 +659,10 @@ theorem exists_finiteRankLinear_factorization {E F : RealBanachSpace} {S : E →
   let G : RealBanachSpace := ⟨S.toLinearMap.range⟩
   let V₀ : G →L[ℝ] F := S.toLinearMap.range.subtypeL
   let U₀ : E →L[ℝ] G := S.codRestrict S.toLinearMap.range fun x ↦ LinearMap.mem_range_self _ x
-  have hV₀_fin : finiteRankLinearIdeal.mem V₀ :=
+  have hV₀_fin : (finiteRankLinearIdeal ℝ).mem V₀ :=
     (mem_finiteRankLinearIdeal_iff V₀).2
       ((isFiniteRankLinear_iff_hasFiniteRange V₀).2 LinearMap.HasFiniteRange.of_finite_dom)
-  have hU₀_fin : finiteRankLinearIdeal.mem U₀ := by
+  have hU₀_fin : (finiteRankLinearIdeal ℝ).mem U₀ := by
     rw [mem_finiteRankLinearIdeal_iff, isFiniteRankLinear_iff_hasFiniteRange]
     exact Module.Finite.iff_fg.mp inferInstance
   have hfac : S = V₀.comp U₀ := by ext x; rfl
@@ -663,8 +672,8 @@ theorem exists_finiteRankLinear_factorization {E F : RealBanachSpace} {S : E →
   let cV : ℝ := Real.sqrt ‖S‖
   let cU : ℝ := Real.sqrt ‖S‖ / ‖S‖
   refine ⟨G, cV • V₀, cU • U₀,
-    finiteRankLinearIdeal.smul_mem cV hV₀_fin,
-    finiteRankLinearIdeal.smul_mem cU hU₀_fin, ?_, ?_, ?_⟩
+    (finiteRankLinearIdeal ℝ).smul_mem cV hV₀_fin,
+    (finiteRankLinearIdeal ℝ).smul_mem cU hU₀_fin, ?_, ?_, ?_⟩
   · ext x
     change S x = (cV • V₀) ((cU • U₀) x)
     conv_lhs => rw [hfac]
@@ -679,15 +688,16 @@ theorem exists_finiteRankLinear_factorization {E F : RealBanachSpace} {S : E →
   · rw [norm_smul, hU₀_norm, Real.norm_eq_abs,
       abs_of_pos (div_pos (Real.sqrt_pos.2 hpos) hpos), div_mul_cancel₀ _ hpos.ne']
 
-/-- Linear approximable factorization ($\mathfrak{G} \circ \mathfrak{G} = \mathfrak{G}$): every
-approximable linear operator factors as the composition of two approximable linear operators. -/
+/-- Linear approximable factorization (Eq. (9) `main.tex:691`,
+$\mathfrak{G} \circ \mathfrak{G} = \mathfrak{G}$): every approximable linear operator factors as
+the composition of two approximable linear operators. -/
 theorem exists_approximableLinear_factorization {E F : RealBanachSpace} {T : E →L[ℝ] F}
-    (hT : approximableLinearIdeal.mem T) :
+    (hT : (approximableLinearIdeal ℝ).mem T) :
     ∃ (M : RealBanachSpace) (B : M →L[ℝ] F) (A : E →L[ℝ] M),
-      approximableLinearIdeal.mem B ∧ approximableLinearIdeal.mem A ∧ T = B.comp A := by
-  have hfin_fac : ∀ {S : E →L[ℝ] F}, finiteRankLinearIdeal.mem S →
+      (approximableLinearIdeal ℝ).mem B ∧ (approximableLinearIdeal ℝ).mem A ∧ T = B.comp A := by
+  have hfin_fac : ∀ {S : E →L[ℝ] F}, (finiteRankLinearIdeal ℝ).mem S →
       ∃ (G : RealBanachSpace) (V : G →L[ℝ] F) (U : E →L[ℝ] G),
-        finiteRankLinearIdeal.mem V ∧ finiteRankLinearIdeal.mem U ∧
+        (finiteRankLinearIdeal ℝ).mem V ∧ (finiteRankLinearIdeal ℝ).mem U ∧
         S = V.comp U ∧ ‖V‖ ≤ Real.sqrt ‖S‖ ∧ ‖U‖ ≤ Real.sqrt ‖S‖ :=
     fun hS ↦ exists_finiteRankLinear_factorization hS
   obtain ⟨u, hu_fin, hut⟩ := (mem_approximableLinearIdeal_iff_seq T).1 hT
@@ -704,10 +714,10 @@ theorem exists_approximableLinear_factorization {E F : RealBanachSpace} {T : E �
     match n with
     | 0 => u (φ 0)
     | k + 1 => u (φ (k + 1)) - u (φ k)
-  have hΔ_fin : ∀ n, finiteRankLinearIdeal.mem (Δ n) := by
+  have hΔ_fin : ∀ n, (finiteRankLinearIdeal ℝ).mem (Δ n) := by
     intro n; cases n with
     | zero => exact hu_fin (φ 0)
-    | succ k => exact finiteRankLinearIdeal.sub_mem (hu_fin (φ (k + 1))) (hu_fin (φ k))
+    | succ k => exact (finiteRankLinearIdeal ℝ).sub_mem (hu_fin (φ (k + 1))) (hu_fin (φ k))
   have hΔ_partial : ∀ n : ℕ, ∑ k ∈ Finset.range (n + 1), Δ k = u (φ n) := by
     intro n; induction n with
     | zero => simp [Δ]
@@ -745,11 +755,11 @@ theorem exists_approximableLinear_factorization {E F : RealBanachSpace} {T : E �
     (pow_le_pow_left₀ (norm_nonneg _) (hVn_le n) 2).trans_eq (Real.sq_sqrt (norm_nonneg _))
   let Uterm : ℕ → E →L[ℝ] M := fun n ↦ (lpSum2In G n).toContinuousLinearMap.comp (Un n)
   let Upart : ℕ → E →L[ℝ] M := fun N ↦ ∑ n ∈ Finset.range N, Uterm n
-  have hUpart_fin : ∀ N, finiteRankLinearIdeal.mem (Upart N) := fun N ↦
-    finiteRankLinearIdeal.sum_mem (Finset.range N) fun n _ ↦ by
-      have h := finiteRankLinearIdeal.comp_mem (lpSum2In G n).toContinuousLinearMap
+  have hUpart_fin : ∀ N, (finiteRankLinearIdeal ℝ).mem (Upart N) := fun N ↦
+    (finiteRankLinearIdeal ℝ).sum_mem (Finset.range N) fun n _ ↦ by
+      have h := (finiteRankLinearIdeal ℝ).comp_mem (lpSum2In G n).toContinuousLinearMap
         (ContinuousLinearMap.id ℝ E) (hUn_fin n)
-      simpa using h
+      rwa [ContinuousLinearMap.comp_id] at h
   have hUpart_cauchy : CauchySeq Upart := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
@@ -825,11 +835,11 @@ theorem exists_approximableLinear_factorization {E F : RealBanachSpace} {T : E �
   obtain ⟨U, hU_lim⟩ := cauchySeq_tendsto_of_complete hUpart_cauchy
   let Vterm : ℕ → M →L[ℝ] F := fun n ↦ (Vn n).comp (lpSum2Proj G n)
   let Vpart : ℕ → M →L[ℝ] F := fun N ↦ ∑ n ∈ Finset.range N, Vterm n
-  have hVpart_fin : ∀ N, finiteRankLinearIdeal.mem (Vpart N) := fun N ↦
-    finiteRankLinearIdeal.sum_mem (Finset.range N) fun n _ ↦ by
-      have h := finiteRankLinearIdeal.comp_mem (ContinuousLinearMap.id ℝ F) (lpSum2Proj G n)
+  have hVpart_fin : ∀ N, (finiteRankLinearIdeal ℝ).mem (Vpart N) := fun N ↦
+    (finiteRankLinearIdeal ℝ).sum_mem (Finset.range N) fun n _ ↦ by
+      have h := (finiteRankLinearIdeal ℝ).comp_mem (ContinuousLinearMap.id ℝ F) (lpSum2Proj G n)
         (hVn_fin n)
-      simpa using h
+      rwa [ContinuousLinearMap.id_comp] at h
   have hVpart_cauchy : CauchySeq Vpart := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
@@ -919,22 +929,23 @@ theorem exists_approximableLinear_factorization {E F : RealBanachSpace} {T : E �
     rwa [hfun] at hcomp
   exact (tendsto_nhds_unique hlim1 (by simpa [hdiag_eq] using hlim2)).symm
 
-/-- For every closed linear operator ideal $\mathfrak{A}$, the associated minimal nonlinear ideal
-coincides with the approximable nonlinear ideal:
-$(\mathfrak{A})^L_{\mathrm{min}} = \mathfrak{G}^L$. -/
-theorem min_eq_approximableNonlinearIdeal_of_isClosed {A : OperatorIdeal} (hA : A.IsClosedIdeal) :
-    A.min = approximableNonlinearIdeal := by
+/-- Proposition 17 (`main.tex:685-688`): for every closed linear operator
+ideal $\mathfrak{A}$, the associated minimal nonlinear ideal coincides with the approximable
+nonlinear ideal: $(\mathfrak{A})^L_{\mathrm{min}} = \mathfrak{G}^L$. -/
+theorem min_eq_approximableNonlinearIdeal_of_isClosed {A : OperatorIdeal ℝ}
+    (hA : A.IsClosedIdeal) : A.min = approximableNonlinearIdeal := by
   refine le_antisymm (fun {_ _ _} h ↦ min_le_approximableNonlinearIdeal A h) ?_
   intro X F T hT
-  have hGA : approximableLinearIdeal ≤ A := approximableLinearIdeal_le_of_isClosed hA
+  have hGA : approximableLinearIdeal ℝ ≤ A := approximableLinearIdeal_le_of_isClosed hA
   obtain ⟨G₀, V, C, hV, hC, rfl⟩ := (idealProduct_approximable_iff T).2 hT
   obtain ⟨F₀, B, T₀, hB, hT₀, rfl⟩ := exists_approximableLinear_factorization hV
   exact isMonotoneSemiProcedure_min hGA ⟨G₀, F₀, B, T₀, C, hB, hT₀, hC, rfl⟩
 
-/-- The minimal nonlinear ideal generated by $\mathfrak{G}$ equals $\mathfrak{G}^L$:
-$(\mathfrak{G})^L_{\mathrm{min}} = \mathfrak{G}^L$. -/
+/-- Proposition 17 (`main.tex:685-688`): the minimal nonlinear ideal generated
+by $\mathfrak{G}$ equals $\mathfrak{G}^L$, i.e. $(\mathfrak{G})^L_{\mathrm{min}} =
+\mathfrak{G}^L$. -/
 theorem approximableLinearIdeal_min_eq :
-    approximableLinearIdeal.min = approximableNonlinearIdeal :=
-  min_eq_approximableNonlinearIdeal_of_isClosed isClosedIdeal_approximableLinearIdeal
+    (approximableLinearIdeal ℝ).min = approximableNonlinearIdeal :=
+  min_eq_approximableNonlinearIdeal_of_isClosed (isClosedIdeal_approximableLinearIdeal ℝ)
 
 end Papers.arxiv_1806_06060

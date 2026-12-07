@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1808.04789"
-  description: "Lean 4 formalization of \"Some results on $\\eta$-Ricci Soliton and gradient $\\rho$-Einstein soliton in a complete Riemannian manifold\" (arXiv:1808.04789v1)."
+  description: "Lean 4 formalization of \"Some results on $\\eta$-Ricci Soliton and gradient $\\rho$-Einstein soliton in a complete Riemannian manifold\" (arXiv:1808.04789v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1808.04789"
     source_category: "arxiv"
     arxiv: "1808.04789"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.DG (2018)"
 
 related_formalizations:

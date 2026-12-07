@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_1810_11421"
-  description: "Lean 4 formalization of \"Mining Maximal Induced Bicliques using Odd Cycle Transversals\" (arXiv:1810.11421v1)."
+  description: "Lean 4 formalization of \"Mining Maximal Induced Bicliques using Odd Cycle Transversals\" (arXiv:1810.11421v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -22,10 +22,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2018
-    url: "https://arxiv.org/abs/1810.11421v1"
+    url: "https://arxiv.org/abs/1810.11421v2"
     source_category: "arxiv"
     arxiv: "1810.11421"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."
 

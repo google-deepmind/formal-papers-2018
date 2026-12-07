@@ -536,8 +536,8 @@ section LeftRightRelations
 
 variable {V : Type*}
 
-/-- **Relation P1 (`T`-alike)** (`main.tex:560–562`): cotree edges `α, β ∈ E^T_H` are `T`-alike if
-there exists a cotree edge `γ ∈ E^T_H` with
+/-- **Relation P1 (`T`-alike)** (Definition 1, `main.tex:560–562`): cotree edges `α, β ∈ E^T_H`
+are `T`-alike if there exists a cotree edge `γ ∈ E^T_H` with
 `src(γ) ≺ src(α) ≤ src(β) ≺ tgt(α) ∧ tgt(β) ∧ tgt(γ) ≺ tgt(α) ∧ tgt(β)`. -/
 def IsTAlike [Finite V] {H T : SimpleGraph V} {r : V} (hTr : IsTremauxTree H r T)
     (α β : H.edgeSet) : Prop :=
@@ -681,6 +681,24 @@ def LiteralP3 [Finite V] {H T : SimpleGraph V} {r : V} (hTr : IsTremauxTree H r 
     TreeLt hTr.isTree r
       (treeMeet hTr.isTree r (tremauxTgt hTr α) (tremauxTgt hTr β))
       (treeMeet hTr.isTree r (tremauxTgt hTr β) (tremauxTgt hTr γ))
+
+theorem literalP3_iff [Finite V] {H T : SimpleGraph V} {r : V} (hTr : IsTremauxTree H r T)
+    {α β : H.edgeSet} :
+    LiteralP3 hTr α β ↔
+      α.1 ∉ T.edgeSet ∧ β.1 ∉ T.edgeSet ∧
+      ∃ γ δ : H.edgeSet, γ.1 ∉ T.edgeSet ∧ δ.1 ∉ T.edgeSet ∧
+        tremauxSrc hTr γ = tremauxSrc hTr δ ∧
+        TreeLt hTr.isTree r (tremauxSrc hTr γ) (tremauxSrc hTr α) ∧
+        tremauxSrc hTr α = tremauxSrc hTr β ∧
+        TreeLt hTr.isTree r (tremauxSrc hTr α)
+          (treeMeet hTr.isTree r (tremauxTgt hTr α) (tremauxTgt hTr β)) ∧
+        TreeLt hTr.isTree r
+          (treeMeet hTr.isTree r (tremauxTgt hTr α) (tremauxTgt hTr β))
+          (treeMeet hTr.isTree r (tremauxTgt hTr α) (tremauxTgt hTr γ)) ∧
+        TreeLt hTr.isTree r
+          (treeMeet hTr.isTree r (tremauxTgt hTr α) (tremauxTgt hTr β))
+          (treeMeet hTr.isTree r (tremauxTgt hTr β) (tremauxTgt hTr γ)) :=
+  Iff.rfl
 
 /-- **Vacuity of the literal printed P3 prose** (`main.tex:568`): in any rooted tree, no triple
 `(a, b, c)` can satisfy both `a ∧ b ≺ a ∧ c` and `a ∧ b ≺ b ∧ c`, so `LiteralP3` is always

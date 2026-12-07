@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Triangular Control Systems and Nilpotent Fundamental Matrix Expansion
 
-Section III of Tsinias–Kitsos (`arXiv:1803.08386v1`): triangular nonlinear control systems (3.1),
+Section III of Tsinias–Kitsos (`arXiv:1803.08386v3`): triangular nonlinear control systems (3.1),
 matrix representation (3.2), triangular regularity hypothesis **H1** (line 316), lower-triangular
 vanishing, factorial iterated-integral upper bounds, and right-Lebesgue-point asymptotic expansion
 (3.4)–(3.7) of the fundamental matrix $\Phi(t, t_0)$.
@@ -42,7 +42,7 @@ vanishing, factorial iterated-integral upper bounds, and right-Lebesgue-point as
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section III, equations (3.1)–(3.2), hypothesis **H1** (line 316), and equations (3.4)–(3.7).
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ vanishing, factorial iterated-integral upper bounds, and right-Lebesgue-point as
 * None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Interval Matrix Topology
@@ -77,7 +77,7 @@ structure TriangularControlSystem (n m : ℕ) where
   fLast : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → ℝ
 
 /-- Embed a `TriangularControlSystem n m` into `NonlinearControlSystem n m 1` (equation (3.2)). -/
-noncomputable def TriangularControlSystem.toNonlinearControlSystem {n m : ℕ}
+@[expose] noncomputable def TriangularControlSystem.toNonlinearControlSystem {n m : ℕ}
     (sys : TriangularControlSystem n m) : NonlinearControlSystem n m 1 where
   A t y u := Matrix.of fun i j ↦ if j.1 = i.1 + 1 then sys.a j t (y 0) u else 0
   f t y x u := (WithLp.equiv 2 (Fin n → ℝ)).symm fun i ↦
@@ -111,7 +111,7 @@ theorem TriangularControlSystem.toNonlinearControlSystem_C_apply {n m : ℕ}
 3. Local Lipschitz continuity of `a_j`, `fInit_i` in `x₁` and of `fLast` in `x`;
 4. Local uniform essential boundedness of `a_j`, `fInit_i`, and `fLast(·, 0, ·)` on bounded
    `(t, x₁, u)`-balls. -/
-def HasTriangularRegularityH1 {n m : ℕ} (sys : TriangularControlSystem n m) : Prop :=
+@[expose] def HasTriangularRegularityH1 {n m : ℕ} (sys : TriangularControlSystem n m) : Prop :=
   (∀ j : Fin n, 0 < j.1 → ∀ t ≥ (0 : ℝ),
     Continuous fun p : ℝ × EuclideanSpace ℝ (Fin m) ↦ sys.a j t p.1 p.2) ∧
   (∀ i : Fin n, i.1 + 1 < n → ∀ t ≥ (0 : ℝ),
@@ -655,19 +655,28 @@ theorem abs_triangular_fundamentalMatrix_le {n m : ℕ}
   exact hind (j.1 - i.1) i rfl hij t ht
 
 /-- Right Lebesgue point predicate at `t₀` with right limit `L`:
+`g` is interval integrable on `[t₀, t]` for `t > t₀` near `t₀` and
 `(t - t₀)⁻¹ ∫_{t₀}^t |g(s) - L| ds → 0` as `t → t₀⁺`. -/
-def IsRightLebesguePointAt (g : ℝ → ℝ) (t₀ L : ℝ) : Prop :=
+@[expose] def IsRightLebesguePointAt (g : ℝ → ℝ) (t₀ L : ℝ) : Prop :=
+  (∀ᶠ t in 𝓝[>] t₀, IntervalIntegrable g volume t₀ t) ∧
   Tendsto (fun t ↦ (t - t₀)⁻¹ * ∫ s in t₀..t, |g s - L|) (𝓝[>] t₀) (𝓝 0)
 
 theorem isRightLebesguePointAt_def (g : ℝ → ℝ) (t₀ L : ℝ) :
     IsRightLebesguePointAt g t₀ L =
-      Tendsto (fun t ↦ (t - t₀)⁻¹ * ∫ s in t₀..t, |g s - L|) (𝓝[>] t₀) (𝓝 0) := rfl
+      ((∀ᶠ t in 𝓝[>] t₀, IntervalIntegrable g volume t₀ t) ∧
+        Tendsto (fun t ↦ (t - t₀)⁻¹ * ∫ s in t₀..t, |g s - L|) (𝓝[>] t₀) (𝓝 0)) := rfl
 
 /-- Asymptotic coefficient `E_{i, j} := (∏_{r = i+1}^j a₀(r)) / (j - i)!` for `i ≤ j`
 (equations (3.5)–(3.6)). -/
-noncomputable def triangularCoeffLimit {n : ℕ} (a₀ : Fin n → ℝ) (i j : Fin n) : ℝ :=
+@[expose] noncomputable def triangularCoeffLimit {n : ℕ} (a₀ : Fin n → ℝ) (i j : Fin n) : ℝ :=
   (∏ r ∈ Finset.Ioc i.1 j.1, if hr : r < n then a₀ ⟨r, hr⟩ else 1) /
     ((j.1 - i.1).factorial : ℝ)
+
+/-- Definitional unfolding equation for `triangularCoeffLimit`. -/
+theorem triangularCoeffLimit_def {n : ℕ} (a₀ : Fin n → ℝ) (i j : Fin n) :
+    triangularCoeffLimit a₀ i j =
+      (∏ r ∈ Finset.Ioc i.1 j.1, if hr : r < n then a₀ ⟨r, hr⟩ else 1) /
+        ((j.1 - i.1).factorial : ℝ) := rfl
 
 /-- Nonvanishing of `E_{i, j}` whenever `i.1 ≤ j.1` and `a₀ r ≠ 0` for all `0 < r.1`. -/
 theorem triangularCoeffLimit_ne_zero {n : ℕ} {a₀ : Fin n → ℝ}
@@ -795,7 +804,7 @@ theorem triangular_fundamentalMatrix_tendsto_asymptotic {n m : ℕ}
         let epsR : ℝ → ℝ := fun r ↦ if r = t₀ then E' else Φ r t₀ i1 j / (r - t₀) ^ d
         let g₁ : ℝ → ℝ := fun t ↦ (t - t₀)⁻¹ * ∫ r in t₀..t, |sys.a i1 r (y r 0) (u r) - a₁|
         let g₂ : ℝ → ℝ := fun t ↦ (t - t₀)⁻¹ * ∫ r in t₀..t, |epsR r - E'|
-        have hg₁_tend : Tendsto g₁ (𝓝[>] t₀) (𝓝 0) := hLeb i1 (by dsimp [i1]; omega)
+        have hg₁_tend : Tendsto g₁ (𝓝[>] t₀) (𝓝 0) := (hLeb i1 (by dsimp [i1]; omega)).2
         have hcont_Φ_all : ContinuousOn (fun r ↦ Φ r t₀ i1 j) (Icc t₀ τ) :=
           continuousOn_pi.mp (continuousOn_pi.mp
             (continuousOn_sysFundamentalMatrix sys.toNonlinearControlSystem hreg

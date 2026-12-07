@@ -1,5 +1,7 @@
 # Indefinite Integration Operators Identities and their Approximations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Frank Stenger, *Indefinite Integration Operators Identities and their
 Approximations* (`arXiv:1809.05607v2`, compiled source `arx13.tex`, whose LaTeX `\title` reads
 *Indefinite Integration Operator Identities and their Polynomial Approximations*).

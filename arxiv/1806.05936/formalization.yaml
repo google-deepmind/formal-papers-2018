@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1806.05936"
-  description: "Lean 4 formalization of \"Optimal bounds for single-source Kolmogorov extractors\" (arXiv:1806.05936v1)."
+  description: "Lean 4 formalization of \"Optimal bounds for single-source Kolmogorov extractors\" (arXiv:1806.05936v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,9 +25,9 @@ sources:
     url: "https://arxiv.org/abs/1806.05936"
     source_category: "arxiv"
     arxiv: "1806.05936"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2018-06-15"
-    updated_date: "2018-06-15"
+    updated_date: "2019-11-24"
 
 classification:
   arxiv:

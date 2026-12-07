@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -15,11 +15,11 @@ public import Papers.arxiv_1801_03450.DoiOnsagerJacobian
 # Main Bifurcation and Stability Theorem (Theorem 4.4) for the 2D Doi–Onsager Model
 
 This module formalizes **Theorem 4.4** (`main.tex:485–491`, proof at `main.tex:527–581`) of
-Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v1`):
+Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v4`):
 
 * **Theorem 4.4(1) (`unique_trivial_solution_doiOpY`)**: global degree
   $\deg_{S_+}(A_\lambda, B_R(0)) = 1$ (`sPlusDegree_doiOpAsYDual_ball_eq_one`) and uniqueness of
-  the trivial solution $u \equiv 0$ for $|\lambda| < \|\hat{K}\|_\infty^{-1}$ (in particular for
+  the trivial solution $u \equiv 0$ for $\lambda < \|\hat{K}\|_\infty^{-1}$ (in particular for
   $0 \le \lambda < \|\hat{K}\|_\infty^{-1}$), proved via degree excision on isolated zeros
   (Lemma 4.6);
 * **Theorem 4.4(2) (`isCrandallRabinowitzAt_doiOpY`, `exists_bifurcation_branch_doiOpY`)**:
@@ -28,13 +28,13 @@ Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.034
   resolving the proof sign typo $2 k_n^{-1}$ vs $-2 k_n^{-1}$ in `main.tex:566`; see `README.md`);
 * **Theorem 4.4(3) (`linear_stability_trivial_doiOpY`, `linear_instability_trivial_doiOpY`)**:
   linear stability (strict positive-definite coercivity of $\mathrm{Id} - \lambda D\Gamma[0]$) of
-  $u \equiv 0$ for $0 < \lambda < \lambda_1 = -2 k_1^{-1}$, and linear instability (an unstable
+  $u \equiv 0$ for $\lambda < \lambda_1 = -2 k_1^{-1}$, and linear instability (an unstable
   negative-eigenvalue mode along $\phi_0$) for $\lambda > \lambda_1$.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -577,14 +577,14 @@ private lemma sPlusDegree_linear_shift_eq_one_abstract {H : Type*}
   rw [hdeg₂, hexc, hdeg₃]
 
 private lemma sPlusDegree_doiOpAsYDual_nhds_zero_eq_one (K : DoiKernel) {lam : ℝ}
-    (hlam : |lam| < K.supNorm⁻¹) {u : DoiY} (hu : doiOpY K lam u = 0)
+    (hlam : lam < K.supNorm⁻¹) {u : DoiY} (hu : doiOpY K lam u = 0)
     {r₀ : ℝ} (hr₀ : 0 < r₀) :
     ∃ r ∈ Ioo (0 : ℝ) r₀,
       sPlusDegree (ContinuousLinearMap.id ℝ DoiY) doiGalerkinFiltration
         (doiOpAsYDual K lam) (Metric.ball u r) = 1 := by
   have : TopologicalSpace.SeparableSpace DoiY := separableSpace_doiY
-  have hlam_div : |lam| < 1 / K.supNorm := by rwa [one_div]
-  have hlam_mul : |lam| * K.supNorm < 1 := (lt_div_iff₀ K.supNorm_pos).mp hlam_div
+  have hlam_div : lam < 1 / K.supNorm := by rwa [one_div]
+  have hlam_mul : lam * K.supNorm < 1 := (lt_div_iff₀ K.supNorm_pos).mp hlam_div
   let T_lin : DoiY →L[ℝ] DoiY := lam • doiGammaFDeriv K u
   let dA : DoiY →L[ℝ] DoiY := 1 - T_lin
   have hdA_fderiv : HasFDerivAt (fun w : DoiY ↦ w - lam • doiGammaY K w) dA u :=
@@ -633,13 +633,17 @@ private lemma sPlusDegree_doiOpAsYDual_nhds_zero_eq_one (K : DoiKernel) {lam : �
     rw [show (1 - t • T_lin : DoiY →L[ℝ] DoiY) = 1 - (t * lam) • doiGammaFDeriv K u by
       dsimp only [T_lin]; rw [smul_smul]]
     refine LinearMap.ker_eq_bot.mp (ker_sub_smul_doiGammaFDeriv_eq_bot K u ?_)
-    rw [abs_mul, abs_of_nonneg ht.1]
-    have htm : t * |lam| ≤ 1 * |lam| := mul_le_mul_of_nonneg_right ht.2 (abs_nonneg _)
-    rw [one_mul] at htm
-    calc
-      t * |lam| * K.supNorm ≤ |lam| * K.supNorm :=
-        mul_le_mul_of_nonneg_right htm K.supNorm_pos.le
-      _ < 1 := hlam_mul
+    by_cases h0 : 0 ≤ lam
+    · have htm : t * lam ≤ 1 * lam := mul_le_mul_of_nonneg_right ht.2 h0
+      rw [one_mul] at htm
+      calc
+        t * lam * K.supNorm ≤ lam * K.supNorm :=
+          mul_le_mul_of_nonneg_right htm K.supNorm_pos.le
+        _ < 1 := hlam_mul
+    · push Not at h0
+      have hnonpos : t * lam * K.supNorm ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos ht.1 h0.le) K.supNorm_pos.le
+      linarith
   exact ⟨r, hr_mem, hdeg_eq.trans
     (sPlusDegree_linear_shift_eq_one_abstract surjective_inclusionInDoubleDual_doiY
       doiGalerkinFiltration hcomp hinj_t u hr_mem.1)⟩
@@ -668,7 +672,8 @@ private lemma sPlusDegree_biUnion_finset_balls (K : DoiKernel) (lam : ℝ)
     refine ⟨isAdmissibleMap_doiOpAsYDual K lam isOpen_empty Bornology.isBounded_empty
       (fun _ h ↦ by simp at h), ?_⟩
     refine sPlusDegree_eq_brouwerDegree_of_forall_eq 0 0 fun n _ ↦ ?_
-    have hemp : galerkinDomain doiGalerkinFiltration (∅ : Set DoiY) n = ∅ := rfl
+    have hemp : galerkinDomain doiGalerkinFiltration (∅ : Set DoiY) n = ∅ := by
+      rw [galerkinDomain_def, Set.preimage_empty]
     rw [hemp]
     exact Dynamics.brouwerDegree_empty _ _
   | insert a T' ha ih =>
@@ -732,10 +737,10 @@ private lemma sPlusDegree_biUnion_finset_balls (K : DoiKernel) (lam : ℝ)
     rw [hadd, hball_deg a haS, hdeg_T', Finset.card_insert_of_notMem ha, Nat.cast_add, Nat.cast_one]
     ring
 
-/-! ### Part 2: Uniqueness of the Trivial Solution for $|\lambda| < \|\hat{K}\|_\infty^{-1}$
+/-! ### Part 2: Uniqueness of the Trivial Solution for $\lambda < \|\hat{K}\|_\infty^{-1}$
 (Theorem 4.4(1)) -/
 
-private lemma exists_finset_zero_cover_doiOpY (K : DoiKernel) {lam : ℝ} (hlam : |lam| < K.supNorm⁻¹)
+private lemma exists_finset_zero_cover_doiOpY (K : DoiKernel) {lam : ℝ} (hlam : lam < K.supNorm⁻¹)
     {R : ℝ} (hsol_in_ball : ∀ w : DoiY, doiOpY K lam w = 0 → w ∈ Metric.ball (0 : DoiY) R) :
     ∃ (S_fin : Finset DoiY) (r_w : DoiY → ℝ),
       (∀ w ∈ S_fin, doiOpY K lam w = 0) ∧
@@ -802,10 +807,11 @@ private lemma exists_finset_zero_cover_doiOpY (K : DoiKernel) {lam : ℝ} (hlam 
   rw [← Finset.mem_coe, ← hZ_eq_S]
   exact ⟨subset_closure (hsol_in_ball w hw), hw⟩
 
-/-- **Theorem 4.4, Part 1** (`main.tex:485–489`): If $|\lambda| < \|\hat{K}\|_\infty^{-1}$ (in
-particular, if $0 \le \lambda < \|\hat{K}\|_\infty^{-1}$), then the trivial solution $u \equiv 0$ is
-the unique solution in $Y$ to $A[u] = u - \lambda \Gamma[u] = 0$. -/
-theorem unique_trivial_solution_doiOpY (K : DoiKernel) {lam : ℝ} (hlam : |lam| < K.supNorm⁻¹)
+/-- **Theorem 4.4, Part 1** (`main.tex:485–489`): If
+$\lambda < \|\hat{K}\|_\infty^{-1}$ (in particular, if $0 \le \lambda < \|\hat{K}\|_\infty^{-1}$),
+then the trivial solution $u \equiv 0$ is the unique solution in $Y$ to
+$A[u] = u - \lambda \Gamma[u] = 0$. -/
+theorem unique_trivial_solution_doiOpY (K : DoiKernel) {lam : ℝ} (hlam : lam < K.supNorm⁻¹)
     {u : DoiY} (hu : doiOpY K lam u = 0) : u = 0 := by
   classical
   have : TopologicalSpace.SeparableSpace DoiY := separableSpace_doiY
@@ -1159,10 +1165,10 @@ private lemma isCrandallRabinowitzAt_congr {E F : Type*} [NormedAddCommGroup E] 
     Bifurcation.IsCrandallRabinowitzAt f lam₁ v₀ := by
   subst hfg; subst hlam; exact hg
 
-/-- **Theorem 4.4, Part 2a** (`main.tex:490`): For every $n \in \mathbb{N}$, the Doi–Onsager
-equation $A[u] = u - \lambda \Gamma[u] = 0$ satisfies the Crandall–Rabinowitz simple-eigenvalue
-bifurcation condition at $(\lambda_n, 0)$ with $\lambda_n = -2 k_{n+1}^{-1}$ and kernel generator
-$\phi_n = \mathrm{doiBasisY}\,n$. -/
+/-- **Theorem 4.4, Part 2a** (`main.tex:490`): For every $n \in \mathbb{N}$, the
+Doi–Onsager equation $A[u] = u - \lambda \Gamma[u] = 0$ satisfies the Crandall–Rabinowitz
+simple-eigenvalue bifurcation condition at $(\lambda_n, 0)$ with $\lambda_n = -2 k_{n+1}^{-1}$ and
+kernel generator $\phi_n = \mathrm{doiBasisY}\,n$. -/
 theorem isCrandallRabinowitzAt_doiOpY (K : DoiKernel) (n : ℕ) :
     Bifurcation.IsCrandallRabinowitzAt
       (fun p : ℝ × DoiY ↦ -(doiOpY K p.1 p.2)) (-2 * (K.coeff n)⁻¹) (doiBasisY n) := by
@@ -1179,8 +1185,8 @@ theorem isCrandallRabinowitzAt_doiOpY (K : DoiKernel) (n : ℕ) :
     field_simp [hkn]
   exact isCrandallRabinowitzAt_congr hF_eq hμ_eq (isCrandallRabinowitzAt_doiOpY_normalForm K n)
 
-/-- **Theorem 4.4, Part 2b** (`main.tex:490`): For every $n \in \mathbb{N}$, a non-trivial
-smooth branch of solutions $(\lambda(s), s\phi_n + s z(s))$
+/-- **Theorem 4.4, Part 2b** (`main.tex:490`): For every $n \in \mathbb{N}$, a
+non-trivial smooth branch of solutions $(\lambda(s), s\phi_n + s z(s))$
 ($s \in (-\varepsilon, \varepsilon) \setminus \{0\}$) bifurcates from the trivial solution
 $u \equiv 0$ at $\lambda_n = -2 k_{n+1}^{-1}$ along $\phi_n = \mathrm{doiBasisY}\,n$, with
 $z(s)$ lying in a closed complement $Z$ of $\mathrm{span}\{\phi_n\}$ and exhausting all
@@ -1281,24 +1287,25 @@ private lemma coercive_of_orthogonal_eigenbasis {H : Type*}
     rw [dense_iff_closure_eq.mp hdense]; trivial
   exact hcl.closure_subset_iff.mpr hS_bound hv_cl
 
-/-- **Theorem 4.4, Part 3a** (`main.tex:490, 580`): For $0 < \lambda < \lambda_1 := -2 k_1^{-1}$
-(where $k_1 = K.\mathrm{coeff}\,0 < 0$), the linearization $\mathrm{Id} - \lambda D\Gamma[0]$ of
-$A_\lambda$ at the trivial solution $u \equiv 0$ is strictly coercive and positive definite on $Y$:
+/-- **Theorem 4.4, Part 3a** (`main.tex:490, 580`): For all
+$\lambda < \lambda_1 := -2 k_1^{-1}$ (where $k_1 = K.\mathrm{coeff}\,0 < 0$), the linearization
+$\mathrm{Id} - \lambda D\Gamma[0]$ of $A_\lambda$ at the trivial solution $u \equiv 0$ is
+strictly coercive and positive definite on $Y$:
 $$\langle (\mathrm{Id} - \lambda D\Gamma[0]) v, v \rangle_Y \ge
-    \left(1 + \frac{\lambda k_1}{2}\right) \|v\|_Y^2
-    \quad \text{with } 1 + \frac{\lambda k_1}{2} > 0.$$ -/
+    \min\!\left(1, 1 + \frac{\lambda k_1}{2}\right) \|v\|_Y^2
+    \quad \text{with } \min\!\left(1, 1 + \frac{\lambda k_1}{2}\right) > 0.$$ -/
 theorem linear_stability_trivial_doiOpY (K : DoiKernel) {lam : ℝ}
-    (hlam0 : 0 < lam) (hlam1 : lam < -2 * (K.coeff 0)⁻¹) :
-    0 < 1 + lam * K.coeff 0 / 2 ∧
-      ∀ v : DoiY, (1 + lam * K.coeff 0 / 2) * ‖v‖ ^ 2 ≤
+    (hlam1 : lam < -2 * (K.coeff 0)⁻¹) :
+    0 < min 1 (1 + lam * K.coeff 0 / 2) ∧
+      ∀ v : DoiY, min 1 (1 + lam * K.coeff 0 / 2) * ‖v‖ ^ 2 ≤
         ⟪(1 - lam • doiGammaFDeriv K 0) v, v⟫_ℝ := by
   have hk0_neg : K.coeff 0 < 0 := K.coeff_neg 0
-  have hc₀_pos : 0 < 1 + lam * K.coeff 0 / 2 := by
+  have h1_pos : 0 < 1 + lam * K.coeff 0 / 2 := by
     have hmul : lam * K.coeff 0 > (-2 * (K.coeff 0)⁻¹) * K.coeff 0 :=
       mul_lt_mul_of_neg_right hlam1 hk0_neg
     have hinv : (-2 * (K.coeff 0)⁻¹) * K.coeff 0 = -2 := by field_simp [hk0_neg.ne]
     linarith
-  refine ⟨hc₀_pos, ?_⟩
+  refine ⟨lt_min zero_lt_one h1_pos, ?_⟩
   refine coercive_of_orthogonal_eigenbasis doiBasisY dense_span_doiBasisY
     (fun a b ↦ by
       rw [inner_doiBasisY_eq, inner_doiBasisY_eq]
@@ -1310,14 +1317,34 @@ theorem linear_stability_trivial_doiOpY (K : DoiKernel) {lam : ℝ}
     (fun m ↦ by
       rw [sub_apply, one_apply_eq_self, smul_apply, doiGammaFDeriv_zero_doiBasisY, smul_smul]
       module)
-    (fun m ↦ by
-      have hkm : K.coeff 0 ≤ K.coeff m := K.coeff_strictMono.monotone (Nat.zero_le m)
-      linarith [mul_le_mul_of_nonneg_left hkm hlam0.le])
+    (fun m ↦ ?_)
+  by_cases h0 : 0 ≤ lam
+  · have hkm : K.coeff 0 ≤ K.coeff m := K.coeff_strictMono.monotone (Nat.zero_le m)
+    exact (min_le_right _ _).trans (by linarith [mul_le_mul_of_nonneg_left hkm h0])
+  · push Not at h0
+    have hkm_neg : K.coeff m < 0 := K.coeff_neg m
+    exact (min_le_left _ _).trans
+      (le_add_of_nonneg_right (div_nonneg (mul_nonneg_of_nonpos_of_nonpos h0.le hkm_neg.le)
+        (by norm_num)))
 
-/-- **Theorem 4.4, Part 3b** (`main.tex:490, 580`): For $\lambda > \lambda_1 := -2 k_1^{-1}$
-(where $k_1 = K.\mathrm{coeff}\,0 < 0$), the first Fourier mode $\phi_0 = \mathrm{doiBasisY}\,0$
-is an unstable eigenmode of the linearization $\mathrm{Id} - \lambda D\Gamma[0]$ with strictly
-negative eigenvalue $1 + \frac{\lambda k_1}{2} < 0$. -/
+/-- Corollary of `linear_stability_trivial_doiOpY` in the nonnegative regime
+$0 \le \lambda < \lambda_1 := -2 k_1^{-1}$, where the coercivity constant simplifies to
+$1 + \lambda k_1 / 2$. -/
+theorem linear_stability_trivial_doiOpY_of_nonneg (K : DoiKernel) {lam : ℝ}
+    (hlam0 : 0 ≤ lam) (hlam1 : lam < -2 * (K.coeff 0)⁻¹) :
+    0 < 1 + lam * K.coeff 0 / 2 ∧
+      ∀ v : DoiY, (1 + lam * K.coeff 0 / 2) * ‖v‖ ^ 2 ≤
+        ⟪(1 - lam • doiGammaFDeriv K 0) v, v⟫_ℝ := by
+  have hk0_neg : K.coeff 0 < 0 := K.coeff_neg 0
+  have hmin : min 1 (1 + lam * K.coeff 0 / 2) = 1 + lam * K.coeff 0 / 2 :=
+    min_eq_right (by linarith [mul_nonpos_of_nonneg_of_nonpos hlam0 hk0_neg.le])
+  simpa [hmin] using linear_stability_trivial_doiOpY K hlam1
+
+/-- **Theorem 4.4, Part 3b** (`main.tex:490, 580`): For
+$\lambda > \lambda_1 := -2 k_1^{-1}$ (where $k_1 = K.\mathrm{coeff}\,0 < 0$), the first Fourier
+mode $\phi_0 = \mathrm{doiBasisY}\,0$ is an unstable eigenmode of the linearization
+$\mathrm{Id} - \lambda D\Gamma[0]$ with strictly negative eigenvalue
+$1 + \frac{\lambda k_1}{2} < 0$. -/
 theorem linear_instability_trivial_doiOpY (K : DoiKernel) {lam : ℝ}
     (hlam1 : -2 * (K.coeff 0)⁻¹ < lam) :
     (1 - lam • doiGammaFDeriv K 0) (doiBasisY 0) = (1 + lam * K.coeff 0 / 2) • doiBasisY 0 ∧

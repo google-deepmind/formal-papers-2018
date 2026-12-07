@@ -22,7 +22,7 @@ import TauCeti.NumberTheory.DiophantineApproximation.Kronecker
 # $\mathbb{Q}$-Linearly Independent Frequencies and Isometric $\ell_1$ Identifications
 
 Formalization of Section 4.3 (Eq. (27), Theorem 4.7, Corollary 4.9, `main.tex:654–705`) of
-Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`):
+Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`):
 
 - Kronecker's theorem on trigonometric polynomials
   (`verticalLineSupNorm_eq_sum_abs_of_linearIndependent`)
@@ -48,7 +48,7 @@ Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.0
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 4.3 (Eq. (27), Theorem 4.7, Corollary 4.9,
+- `main.tex` (`arXiv:1812.04925v2`), Section 4.3 (Eq. (27), Theorem 4.7, Corollary 4.9,
   lines 654–705).
 
 ## Formalization notes

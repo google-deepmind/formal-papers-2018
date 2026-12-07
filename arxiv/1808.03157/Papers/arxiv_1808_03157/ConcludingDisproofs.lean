@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Conlon, "The Ramsey number
    of books", Advances in Combinatorics 2019:3, 12 pp. (DOI: 10.19086/aic.10808),
-   arXiv:1808.03157v2 (updated 23 October 2019; published 30 October 2019),
+   arXiv:1808.03157v3 (updated 23 October 2019; published 30 October 2019),
    https://arxiv.org/abs/1808.03157. Original paper copyright (c) 2019 D. Conlon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Data.Nat.Bitwise
 
 This module formalizes the multicolour and $s$-uniform hypergraph lower bounds, reductions, and
 asymptotic disproofs from the concluding remarks of David Conlon's paper *"The Ramsey number of
-books"* (`arXiv:1808.03157v2`, *Advances in Combinatorics* 2019:3), proved unconditionally under
+books"* (`arXiv:1808.03157v3`, *Advances in Combinatorics* 2019:3), proved unconditionally under
 standard Lean axioms.
 
 Product colourings and probabilistic union bounds yield $r(k; q) - 1 \ge 2^{qk/4}$ and hence

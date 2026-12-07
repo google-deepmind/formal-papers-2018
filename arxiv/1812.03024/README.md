@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1812.03024` — *Dickson's Lemma, Higman's Theorem and Beyond: a survey of some basic results in order theory*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Compiled source: `main.tex` (`arXiv:1812.03024`, submitted 2018-12-07; published in
@@ -41,7 +43,7 @@ the formalization:
 - **Title**: *Dickson's Lemma, Higman's Theorem and Beyond: a survey of some basic results in order theory*
 - **Author(s)**: Erhard Aichinger, Florian Aichinger
 - **Copyright**: Copyright © 2018 Erhard Aichinger and Florian Aichinger (retained under the source license)
-- **Source**: [https://arxiv.org/abs/1812.03024](https://arxiv.org/abs/1812.03024) (`arXiv:1812.03024`, submitted 2018-12-07; published in *Expositiones Mathematicae* 38 (2020), 537–547, DOI `10.1016/j.exmath.2019.05.003`)
+- **Source**: [https://arxiv.org/abs/1812.03024](https://arxiv.org/abs/1812.03024) (`arXiv:1812.03024v1`, submitted 2018-12-07; published in *Expositiones Mathematicae* 38 (2020), 537–547, DOI `10.1016/j.exmath.2019.05.003`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is provided as-is and without warranties as set forth in Section 5 of the CC BY 4.0 license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_1812_03024/`, together with `README.md`, are an AI-generated formalization adapted from the source preprint (mathematical definitions, theorems, and proofs translated and formalized in Lean 4). No endorsement by or affiliation with the original authors or copyright holders is implied.

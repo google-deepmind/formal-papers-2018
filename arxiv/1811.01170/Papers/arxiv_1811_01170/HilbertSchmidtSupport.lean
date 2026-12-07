@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 Formalization of the Hilbert–Schmidt `H`-support characterization (`\label{tCRT23}`), the support
 vector field representation, and the nuclearity part of Theorem `\label{thMX1}` from Section 4.5
 of Anar Dosi, *Separable morphisms of operator Hilbert systems, Pietsch factorizations and
-entanglement breaking maps* (`arXiv:1811.01170v1`). See
+entanglement breaking maps* (`arXiv:1811.01170v2`). See
 `Papers.«arxiv-1811.01170».MaximalSupportSeparability` for the separability characterization,
 counterexample in `dim H = 3`, `ℓ²` trigonometric example, and Corollary `\label{corCHe2}`.
 

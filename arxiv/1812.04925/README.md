@@ -1,20 +1,22 @@
-# On Bohr's Theorem for General Dirichlet Series (`arXiv:1812.04925v1`)
+# On Bohr's Theorem for General Dirichlet Series (`arXiv:1812.04925v2`)
 
-Lean 4 formalization of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`), building on canonical carriers from `Mathlib` and `TauCeti`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`), building on canonical carriers from `Mathlib` and `TauCeti`.
 
 ## Source & Attribution
 
 - **Title**: *On Bohr's theorem for general Dirichlet series*
 - **Author(s)**: Ingo Schoolmann
 - **Copyright**: Copyright © 2018 Ingo Schoolmann (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1812.04925 (`arXiv:1812.04925v1`)
+- **Source**: https://arxiv.org/abs/1812.04925 (`arXiv:1812.04925v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-- **Missing factor $(k + 1)$ in Proposition 3.4 / Eq. (10) and proof of Theorem 3.2 (`main.tex:346, 366` in `arXiv:1812.04925v1`)**: Proposition 3.4, Eq. (10) (`main.tex:346`) states
+- **Missing factor $(k + 1)$ in Proposition 3.4 / Eq. (10) and proof of Theorem 3.2 (`main.tex:346, 366` in `arXiv:1812.04925v2`)**: Proposition 3.4, Eq. (10) (`main.tex:346`) states
   $$\sup_{x \ge 0} \|R_x^k(D)\|_\infty \le \frac{e}{\pi} \frac{\Gamma(k+1)}{k} \|D\|_\infty,$$
   and the proof of Theorem 3.2 (`main.tex:366`) states the corresponding bound with $3 \frac{e}{\pi}$. When estimating the vertical-line Perron integral, $\int_{-\infty}^\infty (\max(x^{-1}, |y|))^{-(1+k)}\,dy = 2 \frac{k+1}{k} x^k$ rather than $\frac{2}{k} x^k$ because the central interval $[-x^{-1}, x^{-1}]$ contributes $2 x^k$. At $k = 1$, $x = 1$, $\lambda_n = n$, and $D(s) = 1$, the left-hand side is $1$ while $\frac{e}{\pi} \frac{\Gamma(2)}{1} \|D\|_\infty = \frac{e}{\pi} < 1$.
   - `Papers.arxiv_1812_04925.counterexample_stau_constant` and `Papers.arxiv_1812_04925.not_forall_rieszMeanSupNorm_le_unrepaired` verify under standard Lean axioms alone that the unrepaired inequality does not hold in general.

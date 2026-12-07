@@ -38,7 +38,7 @@ parametrizations of the normalized Euler-Bernoulli beam:
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1810_13276
 
@@ -267,7 +267,7 @@ noncomputable def coeffD0 (c0 : ℕ → ℝ) (k : ℕ) : ℝ :=
 
 /-- Definitional unfolding for `coeffD0`. -/
 theorem coeffD0_def (c0 : ℕ → ℝ) (k : ℕ) :
-    coeffD0 c0 k = ∑ i ∈ Finset.range (k + 1), beamEta (k - i) * c0 i := rfl
+    coeffD0 c0 k = ∑ i ∈ Finset.range (k + 1), beamEta (k - i) * c0 i := by rfl
 
 /-- Zeroth cubic coefficient `d_{0,0} = 0`. -/
 @[simp, grind =]
@@ -282,7 +282,7 @@ noncomputable def coeffBetaEven (c0 : ℕ → ℝ) (k : ℕ) : ℝ :=
 
 /-- Definitional unfolding for `coeffBetaEven`. -/
 theorem coeffBetaEven_def (c0 : ℕ → ℝ) (k : ℕ) :
-    coeffBetaEven c0 k = ∑ i ∈ Finset.range (k + 1), beamMu (k - i) * c0 i := rfl
+    coeffBetaEven c0 k = ∑ i ∈ Finset.range (k + 1), beamMu (k - i) * c0 i := by rfl
 
 /-- Zeroth control-input coefficient `\beta_0 = 2 c_{0,0}`. -/
 @[simp, grind =]
@@ -296,7 +296,7 @@ noncomputable def coeffC (c0 : ℕ → ℝ) (k i : ℕ) : ℝ :=
 
 /-- Definitional unfolding for `coeffC`. -/
 theorem coeffC_def (c0 : ℕ → ℝ) (k i : ℕ) :
-    coeffC c0 k i = (-1 : ℝ) ^ i * (2 / ((4 * i + 2).factorial : ℝ)) * c0 (k - i) := rfl
+    coeffC c0 k i = (-1 : ℝ) ^ i * (2 / ((4 * i + 2).factorial : ℝ)) * c0 (k - i) := by rfl
 
 /-- Base index `i = 0` of `coeffC` recovers `c_{k,0}`. -/
 @[simp, grind =]
@@ -315,7 +315,8 @@ noncomputable def coeffD (c0 : ℕ → ℝ) (k i : ℕ) : ℝ :=
 
 /-- Definitional unfolding for `coeffD`. -/
 theorem coeffD_def (c0 : ℕ → ℝ) (k i : ℕ) :
-    coeffD c0 k i = (-1 : ℝ) ^ i * (6 / ((4 * i + 3).factorial : ℝ)) * coeffD0 c0 (k - i) := rfl
+    coeffD c0 k i =
+      (-1 : ℝ) ^ i * (6 / ((4 * i + 3).factorial : ℝ)) * coeffD0 c0 (k - i) := by rfl
 
 /-- Base index `i = 0` of `coeffD` recovers `d_{k,0}`. -/
 @[simp, grind =]
@@ -334,7 +335,7 @@ noncomputable def alphaEvenOfC0 (c0 : ℕ → ℝ) : ℕ → ℝ → ℝ :=
 
 /-- Definitional unfolding for `alphaEvenOfC0`. -/
 theorem alphaEvenOfC0_def (c0 : ℕ → ℝ) :
-    alphaEvenOfC0 c0 = alphaEvenPoly (coeffC c0) (coeffD c0) := rfl
+    alphaEvenOfC0 c0 = alphaEvenPoly (coeffC c0) (coeffD c0) := by rfl
 
 /-! ### Coefficient Recurrences and Existence of Formal Parametrizations -/
 
@@ -1153,9 +1154,9 @@ theorem isEvenFormalDiffParam_alphaEvenOfC0 (c0 : ℕ → ℝ) :
 
 /-! ### Discrete Convolution Representations for `d_{k,0}` and `\beta_{2k}` -/
 
-/-- Any sequence `d0 : ℕ → ℝ` starting at `d0 0 = 0` and satisfying the closed-order
-recurrence in terms of `c0 : ℕ → ℝ` coincides with the `beamEta` discrete convolution
-`coeffD0 c0`. -/
+/-- **Lemma 5** (Section 3, Equations (15)–(16), `ECC2019_Arxiv.tex:392-421`): any sequence
+`d0 : ℕ → ℝ` starting at `d0 0 = 0` and satisfying the closed-order recurrence in terms of
+`c0 : ℕ → ℝ` coincides with the `beamEta` discrete convolution `coeffD0 c0`. -/
 theorem eq_coeffD0_of_recurrence {c0 d0 : ℕ → ℝ}
     (hd0_zero : d0 0 = 0)
     (hd0_rec : ∀ k : ℕ, d0 (k + 1) =
@@ -1174,9 +1175,9 @@ theorem eq_coeffD0_of_recurrence {c0 d0 : ℕ → ℝ}
       have him : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
       rw [ih (m - i) (by omega)]
 
-/-- Any sequences `d0, β2 : ℕ → ℝ` satisfying `d0 0 = 0`, `c0 0 = (1 / 2) * β2 0`, and the
-closed-order recurrences in terms of `c0 : ℕ → ℝ` satisfy `β2 k = coeffBetaEven c0 k` for all
-`k : ℕ`. -/
+/-- **Lemma 6** (Section 3, Equations (18)–(19), `ECC2019_Arxiv.tex:424-458`): any sequences
+`d0, β2 : ℕ → ℝ` satisfying `d0 0 = 0`, `c0 0 = (1 / 2) * β2 0`, and the closed-order
+recurrences in terms of `c0 : ℕ → ℝ` satisfy `β2 k = coeffBetaEven c0 k` for all `k : ℕ`. -/
 theorem eq_coeffBetaEven_of_recurrence {c0 d0 β2 : ℕ → ℝ}
     (hd0_zero : d0 0 = 0)
     (hd0_rec : ∀ k : ℕ, d0 (k + 1) =
@@ -1230,9 +1231,10 @@ private lemma iteratedDeriv_two_alphaEvenPoly_zero (c d : ℕ → ℕ → ℝ) (
   simp
   ring
 
-/-- Uniqueness of even formal differential parametrizations from the quadratic Taylor
-coefficients `c0 k = (1 / 2) * iteratedDeriv 2 (αEven k) 0`: every spatial profile `αEven k`
-agrees on `[0, 1]` with `alphaEvenOfC0 c0 k` and `βEven = coeffBetaEven c0`. -/
+/-- **Theorem 3** (Section 3, `ECC2019_Arxiv.tex:336-350`): uniqueness of even-order formal
+differential parametrizations from the quadratic Taylor coefficients
+`c0 k = (1 / 2) * iteratedDeriv 2 (αEven k) 0`; every spatial profile `αEven k` agrees on `[0, 1]`
+with `alphaEvenOfC0 c0 k` and `βEven = coeffBetaEven c0`. -/
 theorem formalDiffParam_unique_of_c0 {αEven : ℕ → ℝ → ℝ} {βEven : ℕ → ℝ}
     (hparam : IsEvenFormalDiffParam αEven βEven) :
     (∀ (k : ℕ) (z : ℝ), z ∈ Set.Icc (0 : ℝ) 1 →
@@ -1241,8 +1243,8 @@ theorem formalDiffParam_unique_of_c0 {αEven : ℕ → ℝ → ℝ} {βEven : �
   generalize hc0_def : (fun n ↦ (1 / 2) * iteratedDeriv 2 (αEven n) 0) = c0
   have hc0_apply : ∀ n : ℕ, c0 n = (1 / 2) * iteratedDeriv 2 (αEven n) 0 := fun n ↦
     congrFun hc0_def.symm n
-  have hgen := isEvenFormalDiffParam_alphaEvenOfC0 c0
-  have ⟨hcd, _, hsucc, hbc⟩ := hparam
+  have hgen := isEvenFormalDiffParam_iff.mp (isEvenFormalDiffParam_alphaEvenOfC0 c0)
+  have ⟨hcd, _, hsucc, hbc⟩ := isEvenFormalDiffParam_iff.mp hparam
   have ⟨hcd_gen, _, hsucc_gen, hbc_gen⟩ := hgen
   have hmem0 : (0 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨le_rfl, zero_le_one⟩
   have hmem1 : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
@@ -1416,12 +1418,12 @@ noncomputable def EvenFormalDiffParam.ofSeq (c0 : ℕ → ℝ) : EvenFormalDiffP
 /-- Spatial profile component of `EvenFormalDiffParam.ofSeq c0`. -/
 @[simp, grind =]
 theorem EvenFormalDiffParam.ofSeq_α (c0 : ℕ → ℝ) (k : ℕ) (z : Set.Icc (0 : ℝ) 1) :
-    (EvenFormalDiffParam.ofSeq c0).α k z = alphaEvenOfC0 c0 k z := rfl
+    (EvenFormalDiffParam.ofSeq c0).α k z = alphaEvenOfC0 c0 k z := by rfl
 
 /-- Control-input coefficient component of `EvenFormalDiffParam.ofSeq c0`. -/
 @[simp, grind =]
 theorem EvenFormalDiffParam.ofSeq_β (c0 : ℕ → ℝ) :
-    (EvenFormalDiffParam.ofSeq c0).β = coeffBetaEven c0 := rfl
+    (EvenFormalDiffParam.ofSeq c0).β = coeffBetaEven c0 := by rfl
 
 /-- Extract the generating sequence `c_{k,0} = (1 / 2) * \alpha_{2k}''(0)` from an
 `EvenFormalDiffParam`. -/
@@ -1439,7 +1441,9 @@ theorem EvenFormalDiffParam.toSeq_eq_of_ext (P : EvenFormalDiffParam)
   have heq_Icc : ∀ z ∈ Set.Icc (0 : ℝ) 1, Classical.choose P.exists_ext k z = αExt k z := by
     intro z hz
     rw [hchoose.1 k ⟨z, hz⟩, hagree k ⟨z, hz⟩]
-  have hd2 := iteratedDeriv_eqOn_Icc_of_eqOn_Icc (hchoose.2.1 k) (hparam.1 k) heq_Icc 2 0 hmem0
+  have hd2 := iteratedDeriv_eqOn_Icc_of_eqOn_Icc
+    ((isEvenFormalDiffParam_iff.mp hchoose.2).1 k)
+    ((isEvenFormalDiffParam_iff.mp hparam).1 k) heq_Icc 2 0 hmem0
   dsimp only [EvenFormalDiffParam.toSeq]
   rw [hd2]
 
@@ -1463,8 +1467,9 @@ theorem EvenFormalDiffParam.ofSeq_toSeq (P : EvenFormalDiffParam) :
   · exact (huniq.1 k z z.2).symm.trans (hchoose.1 k z)
   · exact congrFun huniq.2.symm k
 
-/-- Bijective correspondence between arbitrary real sequences `(c_{k,0})_{k \in \mathbb{N}}` and
-even-order formal differential parametrizations of the Euler-Bernoulli beam. -/
+/-- **Corollary 4** (Section 3, `ECC2019_Arxiv.tex:353-366`): bijective correspondence between
+arbitrary real sequences `(c_{k,0})_{k \in \mathbb{N}}` and even-order formal differential
+parametrizations of the Euler-Bernoulli beam. -/
 noncomputable def evenFormalDiffParamEquiv : (ℕ → ℝ) ≃ EvenFormalDiffParam where
   toFun := EvenFormalDiffParam.ofSeq
   invFun := EvenFormalDiffParam.toSeq
@@ -1474,11 +1479,11 @@ noncomputable def evenFormalDiffParamEquiv : (ℕ → ℝ) ≃ EvenFormalDiffPar
 /-- Forward evaluation of `evenFormalDiffParamEquiv`. -/
 @[simp, grind =]
 theorem evenFormalDiffParamEquiv_apply (c0 : ℕ → ℝ) :
-    evenFormalDiffParamEquiv c0 = EvenFormalDiffParam.ofSeq c0 := rfl
+    evenFormalDiffParamEquiv c0 = EvenFormalDiffParam.ofSeq c0 := by rfl
 
 /-- Inverse evaluation of `evenFormalDiffParamEquiv`. -/
 @[simp, grind =]
 theorem evenFormalDiffParamEquiv_symm_apply (P : EvenFormalDiffParam) :
-    evenFormalDiffParamEquiv.symm P = P.toSeq := rfl
+    evenFormalDiffParamEquiv.symm P = P.toSeq := by rfl
 
 end Papers.arxiv_1810_13276

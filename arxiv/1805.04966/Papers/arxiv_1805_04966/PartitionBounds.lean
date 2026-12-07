@@ -18,7 +18,7 @@ public import PaperLib.Combinatorics.SimpleGraph.GraphBurning
 # General Bounds and Extremal Characterizations for the $k$-Partition Dimension
 
 This module formalizes the general bounds, relations with the $k$-metric dimension, and extremal
-characterizations of Section 4 of `arXiv:1805.04966v1`, together with all six concrete
+characterizations of Section 4 of `arXiv:1805.04966v2`, together with all six concrete
 graph-family examples attaining `kPartitionDim G k = n`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ graph-family examples attaining `kPartitionDim G k = n`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`), Section 4:
+Corresponds to `main.tex` (`arXiv:1805.04966v2`), Section 4:
 * Theorem 14 (`main.tex:285-287`): `two_le_kPartitionDim_one`, `le_kPartitionDim_of_le`,
   `kPartitionDim_mono`, `trivialInequality`.
 * Theorem 15 (`main.tex:291-293`): `kPartitionDim_eq_self_iff`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Positivity
 # Zimand's Unbounded-Advice Extractor Bound and Asymptotic Loss
 
 This module proves the exact `- d`-free conclusion of Zimand's unbounded-advice theorem
-(Theorem 5.2 of `arXiv:1806.05936v1`, `dimension_extractors_6.tex` lines 1099–1104) together with
+(Theorem 5.2 of `arXiv:1806.05936v2`, `dimension_extractors_6.tex` lines 1099–1104) together with
 its asymptotic `n - o(n)` consequence:
 
 - `Papers.arxiv_1806_05936.plainComplexity_pos`: every binary word has plain Kolmogorov complexity
@@ -46,7 +46,7 @@ its asymptotic `n - o(n)` consequence:
 
 - `dimension_extractors_6.tex`, Section 5, Theorem 5.2 (Zimand,
   lines 1099–1104).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

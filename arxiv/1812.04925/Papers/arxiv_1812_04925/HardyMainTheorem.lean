@@ -22,7 +22,7 @@ import Papers.arxiv_1812_04925.RieszSummation
 Formalization of Lemma 3.5 (`main.tex:352, 548–565`), Theorem 3.2 (`main.tex:324–329`, Main
 result / Eq. (5) at `main.tex:160–165`, proof at `main.tex:366`), and Remark 3.3
 (`main.tex:330–335`) of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series*
-(`arXiv:1812.04925v1`).
+(`arXiv:1812.04925v2`).
 
 ## Main declarations
 
@@ -31,7 +31,7 @@ result / Eq. (5) at `main.tex:160–165`, proof at `main.tex:366`), and Remark 3
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 1 (Main result / Eq. (5), lines 160–165) and
+- `main.tex` (`arXiv:1812.04925v2`), Section 1 (Main result / Eq. (5), lines 160–165) and
   Section 3 (Theorem 3.2, Remark 3.3, Lemma 3.5, lines 323–368 and 547–565).
 
 ## Formalization notes

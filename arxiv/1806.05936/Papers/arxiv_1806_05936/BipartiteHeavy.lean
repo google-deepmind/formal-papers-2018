@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Heavy Subsets in Equal-Sided Bipartite Graphs
 
 This module proves the bipartite heavy-subset lemma underlying the base case `k = 2` of Lemma 3.12
-(`lem:seq`) in Bienvenu–Csima–Harrison-Trainor (`arXiv:1806.05936v1`, Section 3.3, lines 704–762).
+(`lem:seq`) in Bienvenu–Csima–Harrison-Trainor (`arXiv:1806.05936v2`, Section 3.3, lines 704–762).
 
 ## Main declarations
 
@@ -30,9 +30,9 @@ This module proves the bipartite heavy-subset lemma underlying the base case `k 
 
 ## Source correspondence
 
-- `dimension_extractors_6.tex` (`arXiv:1806.05936v1`, Section 3.3,
+- `dimension_extractors_6.tex` (`arXiv:1806.05936v2`, Section 3.3,
   lines 704–762, Cases 1 and 2 of the `k = 2` base case of Lemma 3.12).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

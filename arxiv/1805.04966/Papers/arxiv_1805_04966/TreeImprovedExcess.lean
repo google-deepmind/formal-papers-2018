@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 
 This module formalizes the maximum terminal degree $\tau(T)$, the level partition
 $\mathcal{M}_1(T), \dots, \mathcal{M}_r(T)$ and improved excess parameter $\mathcal{I}_k(T)$ from
-Section 4.1 of `arXiv:1805.04966v1`, proves its telescoping supremum formula, compares it with
+Section 4.1 of `arXiv:1805.04966v2`, proves its telescoping supremum formula, compares it with
 $\dim_k(T)$, and evaluates $\mathcal{I}_1(T)$, $\mathcal{I}_2(T)$, and $\mathcal{I}_3(T)$.
 
 ## Main declarations
@@ -35,7 +35,7 @@ $\dim_k(T)$, and evaluates $\mathcal{I}_1(T)$, $\mathcal{I}_2(T)$, and $\mathcal
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`, Section 4.1):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`, Section 4.1):
 * $\tau(T)$, level partition $\mathcal{M}_i(T)$, and $\mathcal{I}_k(T)$ (`main.tex:439-445`):
   `maxTerminalDegree`, `levelValues`, `levelPart`, `levelPartition`, `ncard_levelPart_eq_one_iff`,
   `levelMaxTerminal`, `treeImprovedExcess`.

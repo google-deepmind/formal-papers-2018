@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v1,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import PaperLib.Analysis.ODE.Caratheodory
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
-# Joint Non-Vacuity Witnesses for arXiv:1803.08386v1
+# Joint Non-Vacuity Witnesses for arXiv:1803.08386v3
 
 Concrete non-degenerate (`n = 2`, `m = 1`, `k = 1`) system witnesses proving joint
 satisfiability of all hypotheses of every main theorem in this formalization:
@@ -46,7 +46,7 @@ satisfiability of all hypotheses of every main theorem in this formalization:
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Propositions 2.1, 3.1, 4.1, Remark 2.1(ii), and Example 3.1 (lines 421–444).
 
 ## Formalization Notes
@@ -127,6 +127,7 @@ theorem canonicalIntegrator_hasNonvanishingSuperdiagH2 :
   refine ⟨1, zero_lt_one, fun _ _ _ _ _ _ ↦ ⟨fun _ _ ↦ one_ne_zero, fun _ ↦ 1,
     fun _ _ ↦ one_ne_zero, fun _ _ ↦ ?_⟩⟩
   rw [isRightLebesguePointAt_def]
+  refine ⟨Eventually.of_forall fun _ ↦ intervalIntegrable_const, ?_⟩
   simp only [canonicalIntegrator_a_apply, sub_self, abs_zero, intervalIntegral.integral_zero,
     mul_zero]
   exact tendsto_const_nhds

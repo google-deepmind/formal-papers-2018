@@ -16,7 +16,7 @@ public import Mathlib.Order.Setoid.Partition
 /-!
 # Core Definitions for the $k$-Partition Dimension of Graphs
 
-This module defines the core notions from Sections 2 and 3 of `arXiv:1805.04966v1`:
+This module defines the core notions from Sections 2 and 3 of `arXiv:1805.04966v2`:
 distinguishing sets $\mathcal{D}_G(x, y)$ with extrema $\mathfrak{d}(G)$ and
 $\mathfrak{d}^*(G)$, $k$-metric generators, bases, dimension, and dimensionality, set distances
 $d_G(a, S)$, $k$-partition generators, bases, dimension, and dimensionality, together with
@@ -35,7 +35,7 @@ Section 2 remarks, Proposition 1, and Corollary 2.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`):
 * Section 2: $k$-metric and $k$-partition generators, bases, dimensions,
   and same-part / cross-part distinguishing characterizations (Equation (1)).
 * Section 3: distinguishing sets $\mathcal{D}_G(x,y)$,

@@ -45,7 +45,7 @@ systems* (`arXiv:1807.11211v1`, Section 1 and Section 2 arithmetic):
    `completeTripleFour` ($K_4^3$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -79,6 +79,7 @@ theorem card_edgeSet_completeGraphFour : Fintype.card completeGraphFour.edgeSet 
 /-- The balanced $3$-partite triple count
 $f(n) = \lfloor n / 3 \rfloor \lfloor (n + 1) / 3 \rfloor \lfloor (n + 2) / 3 \rfloor$
 (`main.tex:125`). -/
+@[expose]
 def balancedPartiteCount (n : ℕ) : ℕ :=
   (n / 3) * ((n + 1) / 3) * ((n + 2) / 3)
 
@@ -87,6 +88,7 @@ lemma balancedPartiteCount_def (n : ℕ) :
     balancedPartiteCount n = (n / 3) * ((n + 1) / 3) * ((n + 2) / 3) := rfl
 
 /-- The trace capacity function $\Phi(m) = m + \lfloor m^2 / 3 \rfloor$. -/
+@[expose]
 def traceBound (m : ℕ) : ℕ := m + m ^ 2 / 3
 
 /-- Definitional unfolding of `traceBound`. -/
@@ -131,7 +133,7 @@ theorem balancedPartiteCount_three_mul_add_two (k : ℕ) :
   rw [balancedPartiteCount_def, h0, h1, h2]
   ring
 
-/-- Sharp repaired Observation 3 (`main.tex:160–161`) for $n = 3k$ ($k \ge 1$):
+/-- Sharp repaired **Observation 3 (`main.tex:160–161`)** for $n = 3k$ ($k \ge 1$):
 $f(3k) - f(3k - 1) = k^2$. -/
 theorem balancedPartiteCount_sub_pred_three_mul {k : ℕ} (hk : 1 ≤ k) :
     balancedPartiteCount (3 * k) - balancedPartiteCount (3 * k - 1) = k ^ 2 := by
@@ -141,13 +143,15 @@ theorem balancedPartiteCount_sub_pred_three_mul {k : ℕ} (hk : 1 ≤ k) :
   have hsub : (m + 1) ^ 3 = (m ^ 3 + 2 * m ^ 2 + m) + (m + 1) ^ 2 := by ring
   rw [hsub, Nat.add_sub_cancel_left]
 
-/-- Observation 3 (`main.tex:162`) for $n = 3k + 1$: $f(3k + 1) - f(3k) = k^2$. -/
+/-- **Observation 3 (`main.tex:162`)** for $n = 3k + 1$:
+$f(3k + 1) - f(3k) = k^2$. -/
 theorem balancedPartiteCount_sub_pred_three_mul_add_one (k : ℕ) :
     balancedPartiteCount (3 * k + 1) - balancedPartiteCount (3 * k) = k ^ 2 := by
   rw [balancedPartiteCount_three_mul_add_one, balancedPartiteCount_three_mul]
   omega
 
-/-- Observation 3 (`main.tex:163`) for $n = 3k + 2$: $f(3k + 2) - f(3k + 1) = k^2 + k$. -/
+/-- **Observation 3 (`main.tex:163`)** for $n = 3k + 2$:
+$f(3k + 2) - f(3k + 1) = k^2 + k$. -/
 theorem balancedPartiteCount_sub_pred_three_mul_add_two (k : ℕ) :
     balancedPartiteCount (3 * k + 2) - balancedPartiteCount (3 * k + 1) = k ^ 2 + k := by
   rw [balancedPartiteCount_three_mul_add_two, balancedPartiteCount_three_mul_add_one]
@@ -388,6 +392,7 @@ theorem IsThreePartition.card_add_eq {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The complete $3$-partite triple system on parts `A, B, C : Finset V`, consisting of all
 triples `{a, b, c}` with `a ∈ A`, `b ∈ B`, `c ∈ C` (`Abstract`, `main.tex:111–112`). -/
+@[expose]
 def completeThreePartite {V : Type*} [Fintype V] [DecidableEq V]
     (A B C : Finset V) (hP : IsThreePartition A B C) : UniformHypergraph 3 V where
   edges := (A ×ˢ B ×ˢ C).image (fun p ↦ {p.1, p.2.1, p.2.2})
@@ -601,6 +606,7 @@ theorem card_edges_completeThreePartite_le {V : Type*} [Fintype V] [DecidableEq 
 
 /-- Residue-class part `A_r = {i : Fin n | i.1 % 3 = r}` for the canonical balanced $3$-partition
 of `Fin n`. -/
+@[expose]
 def modThreePart (n r : ℕ) : Finset (Fin n) :=
   univ.filter (fun i : Fin n ↦ i.1 % 3 = r)
 
@@ -648,6 +654,7 @@ theorem isThreePartition_modThreePart (n : ℕ) :
 
 /-- The canonical balanced complete $3$-partite triple system on `Fin n` (`Abstract`,
 `main.tex:111–112`). -/
+@[expose]
 def balancedThreePartite (n : ℕ) : UniformHypergraph 3 (Fin n) :=
   completeThreePartite (modThreePart n 2) (modThreePart n 1) (modThreePart n 0)
     (isThreePartition_modThreePart n)
@@ -736,15 +743,18 @@ theorem bergeK4Expansion_cards :
 
 /-- The family $\mathcal{B} = \mathcal{B}(K_4)$ of non-isolated $3$-uniform Berge-$K_4$
 hypergraphs (`main.tex:118, 124, 128`). -/
+@[expose]
 def bergeK4Family : Set (Σ m : ℕ, UniformHypergraph 3 (Fin m)) :=
   {F | F.2.IsExactBerge completeGraphFour ∧ ∀ v : Fin F.1, ∃ e ∈ F.2.edges, v ∈ e}
 
 /-- The reduced forbidden family $\mathcal{B} \setminus \{B^*\}$ (`Corollary 2`, `main.tex:139`),
 excluding hypergraphs isomorphic to the $10$-vertex expansion $B^*$. -/
+@[expose]
 def bergeK4WithoutExpansion : Set (Σ m : ℕ, UniformHypergraph 3 (Fin m)) :=
   {F ∈ bergeK4Family | ¬ F.2.IsIso bergeK4Expansion}
 
 /-- `H` contains a Berge-$K_4$ copy whose $6$ triples span at most `bound` vertices in total. -/
+@[expose]
 def ContainsBoundedBergeK4 {V : Type*} [DecidableEq V]
     (H : UniformHypergraph 3 V) (bound : ℕ) : Prop :=
   ∃ b : BergeCopy completeGraphFour H,
@@ -1225,7 +1235,7 @@ theorem bergeExtremalNumber_le_turanNumber_bergeK4WithoutExpansion (n : ℕ) :
 
 /-- The $3$-uniform hypergraph $K_4^3 - e$ on `Fin 4` with three triples
 `{0, 1, 2}`, `{0, 1, 3}`, `{1, 2, 3}` (`main.tex:167`). -/
-def k4MinusEdge : UniformHypergraph 3 (Fin 4) where
+@[expose] def k4MinusEdge : UniformHypergraph 3 (Fin 4) where
   edges := {{0, 1, 2}, {0, 1, 3}, {1, 2, 3}}
   edge_card e he := by
     rcases mem_insert.mp he with rfl | h1

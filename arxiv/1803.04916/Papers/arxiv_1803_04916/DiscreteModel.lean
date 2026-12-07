@@ -17,7 +17,7 @@ import Mathlib.Tactic.Ring
 # Model A: Discrete Particle Process and Removal of Space (Sections 3.B–3.C)
 
 This module formalizes Sections 3.B and 3.C of Luca Curcuraci, *"On non-commutativity in quantum
-theory (II): toy models for non-commutative kinematics"* (`arXiv:1803.04916v1`,
+theory (II): toy models for non-commutative kinematics"* (`arXiv:1803.04916v2`,
 `b2.tex`), building on Section 3.A
 (`Papers.«arxiv-1803.04916».RandomWalk`), verified in Lean 4 with standard Lean axioms (`propext`,
 `Classical.choice`, and `Quot.sound`).

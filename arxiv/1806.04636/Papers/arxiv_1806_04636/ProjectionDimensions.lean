@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
 # Projection Dimensions of Measures (Propositions 4.1–4.2, Theorem 4.1, and Remark 4.1)
 
 Formalization of Section 4 of Bilel Selmi, *Multifractal dimensions for projections of measures*
-(`arXiv:1806.04636v1`, `main.tex:1157-1286`), under standard Lean
+(`arXiv:1806.04636v2`, `main.tex:1157-1286`), under standard Lean
 axioms: convolution indices, Propositions 4.1–4.2, Theorem 4.1(1)–(2), Remark 4.1 (`q = 0`), and a
 joint non-vacuity witness on `ℝ²`.
 
@@ -281,8 +281,8 @@ private lemma eventually_localMultifractalRatio_eq_real {n : ℕ}
     localMultifractalRatio_eq_real_of_pos_ne_top q (support_ball_pos ν hxν hr.1)
       (measure_ne_top ν _) (support_ball_pos μ hxμ hr.1) (measure_ne_top μ _)
 
-/-- **Proposition 4.1 (unconditional form for all $q \in \mathbb{R}$)**:
-for $\nu$-almost every $x$, $\underline{\alpha}_{\mu,\nu}^{q,m}(x) =
+/-- **Proposition 4.1** (`main.tex:1177-1189`, unconditional form for all
+$q \in \mathbb{R}$): for $\nu$-almost every $x$, $\underline{\alpha}_{\mu,\nu}^{q,m}(x) =
 \underline{\alpha}_{\mu,\nu}^q(x)$ and
 $\overline{\alpha}_{\mu,\nu}^{q,m}(x) = \overline{\alpha}_{\mu,\nu}^q(x)$. -/
 theorem ae_convLocalMultifractalDim_eq {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
@@ -314,8 +314,9 @@ theorem ae_convLocalMultifractalDim_eq {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
     (eventually_localMultifractalRatio_eq_real μ ν hxμ hxν)
     (hpos inferInstance hxν) (hpos inferInstance hxμ) hxν_bd hxμ_bd
 
-/-- **Proposition 4.1 (lower index)**: for all $q \in \mathbb{R}$,
-$\underline{\alpha}_{\mu,\nu}^{q,m}(x) = \underline{\alpha}_{\mu,\nu}^q(x)$ for $\nu$-a.e. $x$. -/
+/-- **Proposition 4.1 (lower index)** (`main.tex:1177-1188`): for all
+$q \in \mathbb{R}$, $\underline{\alpha}_{\mu,\nu}^{q,m}(x) = \underline{\alpha}_{\mu,\nu}^q(x)$
+for $\nu$-a.e. $x$. -/
 theorem ae_lowerConvMultifractalDim_eq {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
     (μ ν : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hKμ : IsCompact μ.support) {s : ℝ} (hs0 : 0 ≤ s) (hsm : s ≤ m)
@@ -324,8 +325,9 @@ theorem ae_lowerConvMultifractalDim_eq {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
     ∀ᵐ x ∂ν, lowerConvMultifractalDim μ ν m q x = lowerLocalMultifractalDim μ ν q x :=
   (ae_convLocalMultifractalDim_eq hm1 hmn μ ν hKμ hs0 hsm hE hsupp hνμ q).mono fun _ h ↦ h.1
 
-/-- **Proposition 4.1 (upper index)**: for all $q \in \mathbb{R}$,
-$\overline{\alpha}_{\mu,\nu}^{q,m}(x) = \overline{\alpha}_{\mu,\nu}^q(x)$ for $\nu$-a.e. $x$. -/
+/-- **Proposition 4.1 (upper index)** (`main.tex:1177-1188`): for all
+$q \in \mathbb{R}$, $\overline{\alpha}_{\mu,\nu}^{q,m}(x) = \overline{\alpha}_{\mu,\nu}^q(x)$
+for $\nu$-a.e. $x$. -/
 theorem ae_upperConvMultifractalDim_eq {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
     (μ ν : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hKμ : IsCompact μ.support) {s : ℝ} (hs0 : 0 ≤ s) (hsm : s ≤ m)
@@ -334,7 +336,7 @@ theorem ae_upperConvMultifractalDim_eq {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
     ∀ᵐ x ∂ν, upperConvMultifractalDim μ ν m q x = upperLocalMultifractalDim μ ν q x :=
   (ae_convLocalMultifractalDim_eq hm1 hmn μ ν hKμ hs0 hsm hE hsupp hνμ q).mono fun _ h ↦ h.2
 
-/-- **Proposition 4.1 (1) (`main.tex:1180-1183`)**: if $q > 0$, then
+/-- **Proposition 4.1 (1)** (`main.tex:1180-1183`): if $q > 0$, then
 $\underline{\alpha}_{\mu,\nu}^{q,m}(x) = \underline{\alpha}_{\mu,\nu}^q(x)$ for $\nu$-a.e. $x$. -/
 theorem ae_lowerConvMultifractalDim_eq_of_pos {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
     (μ ν : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -375,7 +377,7 @@ theorem ae_lowerConvMultifractalDim_eq_of_pos {n m : ℕ} (hm1 : 1 ≤ m) (hmn :
     linarith [mul_le_mul_of_nonneg_left h2 hq.le]
   linarith
 
-/-- **Proposition 4.1 (2) (`main.tex:1184-1188`)**: if $q \le 0$ and
+/-- **Proposition 4.1 (2)** (`main.tex:1184-1188`): if $q \le 0$ and
 $\underline{\alpha}_{\mu,\nu}^q(x) \le m(1 - q)$, then
 $\underline{\alpha}_{\mu,\nu}^{q,m}(x) = \underline{\alpha}_{\mu,\nu}^q(x)$ for $\nu$-a.e. $x$. -/
 theorem ae_lowerConvMultifractalDim_eq_of_nonpos {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)
@@ -456,7 +458,7 @@ private lemma projected_ball_pos {n m : ℕ} (μ : Measure (EuclideanSpace ℝ (
     (Metric.ball (orthProjMap P x) r) (Metric.ball_mem_nhds _ hr)).trans_le
     (measure_mono Metric.ball_subset_closedBall)
 
-/-- **Proposition 4.2 (`main.tex:1237-1247`)**: for any $q \in \mathbb{R}$, for
+/-- **Proposition 4.2** (`main.tex:1237-1247`): for any $q \in \mathbb{R}$, for
 $\gamma_{n,m}$-almost every $V \in G_{n,m}$ and $\nu$-almost every $x$,
 $\underline{\alpha}_{\mu_V,\nu_V}^q(\pi_V(x)) = \underline{\alpha}_{\mu,\nu}^{q,m}(x)$ and
 $\overline{\alpha}_{\mu_V,\nu_V}^q(\pi_V(x)) = \overline{\alpha}_{\mu,\nu}^{q,m}(x)$. -/
@@ -587,8 +589,8 @@ private lemma hausdorffDim_projected_eq_of_ae {n m : ℕ} (hm1 : 1 ≤ m) (hmn :
     by rw [upperMultifractalHausdorffDim_eq_essSup, essSup_projectedMeasure ν P hm,
       essSup_congr_ae hPl, upperMultifractalHausdorffDim_eq_essSup]; exact essSup_congr_ae h41⟩
 
-/-- **Theorem 4.1(2) (unconditional form for all $q \in \mathbb{R}$)**: for
-$\gamma_{n,m}$-almost every $V \in G_{n,m}$,
+/-- **Theorem 4.1(2)** (`main.tex:1261-1277`, unconditional form for all $q \in \mathbb{R}$):
+for $\gamma_{n,m}$-almost every $V \in G_{n,m}$,
 $\underline{\dim}_{\mu_V}^q(\nu_V) = \underline{\dim}_\mu^q(\nu)$ and
 $\overline{\dim}_{\mu_V}^q(\nu_V) = \overline{\dim}_\mu^q(\nu)$. -/
 theorem projectionDimensions_hausdorff {n m : ℕ} (hm1 : 1 ≤ m) (hmn : m < n)

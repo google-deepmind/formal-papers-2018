@@ -1,5 +1,7 @@
 # Inner Product in Highest-Weight Representation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Chuanzhong Li, Zhisheng Liu, and Bao Shou, *Inner Product in Highest-Weight Representation*, `arXiv:1803.02679v2` (`2024-07-09`, `inner_product.tex`).
 
 ## Source & Attribution

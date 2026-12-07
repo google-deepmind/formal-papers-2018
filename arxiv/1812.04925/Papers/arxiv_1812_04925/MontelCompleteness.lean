@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 $\mathcal{D}_\infty(\lambda)$
 
 Formalization of Theorem 4.10 (`main.tex:708–719`) and Theorem 5.1 (`main.tex:731–753`) of Ingo
-Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`).
+Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 4.4 (Theorem 4.10, lines 706–719) and Section 5
+- `main.tex` (`arXiv:1812.04925v2`), Section 4.4 (Theorem 4.10, lines 706–719) and Section 5
   (Theorem 5.1, lines 723–753).
 
 ## Formalization notes

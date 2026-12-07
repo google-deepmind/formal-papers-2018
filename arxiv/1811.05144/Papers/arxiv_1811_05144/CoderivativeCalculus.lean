@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, "Sensitivity Analysis of a Stationary Point
-Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v1),
+Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v2),
 https://arxiv.org/abs/1811.05144 (DOI: 10.1007/s10957-018-1294-5). Original paper copyright (c)
 2018 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
-# Levy–Mordukhovich and Lee–Yen Coderivative Estimates (`arXiv:1811.05144v1`)
+# Levy–Mordukhovich and Lee–Yen Coderivative Estimates (`arXiv:1811.05144v2`)
 
 Exact Fréchet and limiting coderivative formulas for the partial normal-cone mapping
 `M(x, w) = N_{C(w)}(x)`, equivalence of regularity conditions `(C1)` and `(C0)` under `MFCQ`,
@@ -38,7 +38,7 @@ limiting coderivative upper estimate (Lemma 2.2).
 
 ## Source correspondence
 
-Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`, Section 2): Lemma 2.2
+Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`, Section 2): Lemma 2.2
 (`innerLimitingCoderivative_stationarySet_subset_of_satisfiesC0`) and Lemma 2.3
 (`leeYenLowerEst_subset_innerRegularCoderivative_stationarySet`,
 `innerRegularCoderivative_stationarySet_subset_innerLimitingCoderivative_stationarySet`,

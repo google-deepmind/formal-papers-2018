@@ -11,7 +11,7 @@ import Mathlib.SetTheory.Cardinal.NatCard
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import Mathlib.SetTheory.Cardinal.NatCard
 # Motivation via Perron's Formula and the Point-Count Formula
 
 This module formalizes Section 2 ("Motivation for the Definition") of Michael Montoro's
-*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v1`). We establish the
+*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v2`). We establish the
 classical Perron formula and its Mellin transform derivation, prove truncated symmetric Mellin
 inversion at both continuity points and discrete jump discontinuities under one-sided Dini
 regularity (Lemma 8, converging to `jumpMidpoint`), prove the Mellin transform identity and Perron

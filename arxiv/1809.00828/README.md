@@ -1,21 +1,23 @@
-# Formalization of `arXiv:1809.00828v1`
+# Formalization of `arXiv:1809.00828v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the finite cell discretization, multi-level $hp$-refinement block structure,
 spectral pseudoinverse stabilization, Additive-Schwarz conditioning, and parallel assembly theory in
 J. N. Jomo et al., *Robust and parallel scalable iterative solutions for large-scale finite cell
-analyses* (`arXiv:1809.00828v1`).
+analyses* (`arXiv:1809.00828v2`).
 
 ## Formalization Notes
 
 This document records statement discrepancies identified between the compiled LaTeX source of
 J. N. Jomo et al., *Robust and parallel scalable iterative solutions for large-scale finite cell
-analyses* (`arXiv:1809.00828v1`), and the Lean 4 formalization in
+analyses* (`arXiv:1809.00828v2`), and the Lean 4 formalization in
 [`Papers/arxiv_1809_00828/`](Papers/arxiv_1809_00828/), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ### 1. Remark 3 (`preconditioning/preconditioning.tex:120-122`)
 
-### Source Statement (`arXiv:1809.00828v1`)
+### Source Statement (`arXiv:1809.00828v2`)
 
 In Section 3.2 (*Stabilization using pseudo inverses*), Remark 3 discusses the effect of replacing
 singular or near-singular submatrix inverses with relative-threshold pseudoinverses (Eq. (10)):
@@ -91,7 +93,7 @@ and `x_ker = x_ref - x_keep`:
 
 ### 2. Section 3.2 Truncated-Block Multiplicity Bound `≤ 2^d` on Locally Refined Multi-Level `hp` Overlay Meshes (`preconditioning/preconditioning.tex:82`)
 
-### Source Statement (`arXiv:1809.00828v1`)
+### Source Statement (`arXiv:1809.00828v2`)
 
 In Section 3.2 (*Selecting suitable blocks*, Figure 3 and Table 3,
 `preconditioning/preconditioning.tex:82`), after describing 1D block truncation on a multi-level
@@ -159,7 +161,7 @@ are imposed or polynomial completeness on hanging interfaces is relaxed.
 
 ### 3. Block-Selection Threshold Convention (Section 3.2 Eq. (8) vs. Figure 9)
 
-### Source Statement (`arXiv:1809.00828v1`)
+### Source Statement (`arXiv:1809.00828v2`)
 
 In Section 3.2 (*Optimizing the number of blocks*, `preconditioning/preconditioning.tex:90-96`), the
 prose around Eq. (8) (`η_T = |T ∩ Ω_phys| / |T|`) selects blocks for elements whose volume fraction
@@ -177,7 +179,7 @@ Additive-Schwarz preconditioning at `η_bar = 1` without excluding intact interi
 At `η_bar = 0`, `computePreconditioner_eta_zero` retains only zero-volume exterior elements (if any),
 reducing to Jacobi diagonal scaling on physical DOFs.
 
-All remaining mathematical claims formalized from `arXiv:1809.00828v1` hold as stated without
+All remaining mathematical claims formalized from `arXiv:1809.00828v2` hold as stated without
 formalization notes.
 
 ## Source & Attribution
@@ -185,7 +187,7 @@ formalization notes.
 - **Title**: *Robust and parallel scalable iterative solutions for large-scale finite cell analyses*
 - **Author(s)**: John N. Jomo, Frits de Prenter, Mohamed Elhaddad, Davide D'Angella, Clemens V. Verhoosel, Stefan Kollmannsberger, Jan S. Kirschke, Vera Nübel, Harald van Brummelen, Ernst Rank (listed in `template/titleAndAuthors.tex` with `E. H. van Brummelen`)
 - **Copyright**: Copyright © 2018 John N. Jomo, Frits de Prenter, Mohamed Elhaddad, Davide D'Angella, Clemens V. Verhoosel, Stefan Kollmannsberger, Jan S. Kirschke, Vera Nübel, Harald van Brummelen, Ernst Rank (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1809.00828 (`arXiv:1809.00828v1`); DOI: https://doi.org/10.1016/j.finel.2019.01.009; arXiv math.NA (2018)
+- **Source**: https://arxiv.org/abs/1809.00828 (`arXiv:1809.00828v2`); DOI: https://doi.org/10.1016/j.finel.2019.01.009; arXiv math.NA (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (including these [Formalization Notes](#formalization-notes)) is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -194,7 +196,7 @@ formalization notes.
 
 - **Mathematical scope**: Covers all compiled mathematical definitions, constructions, theoretical
   estimates, algorithms, and remarks in Sections 2–4 and the mathematical convergence metrics
-  (Eq. (12)–(13)) and overlap counts (Table 3) of Section 5 of `arXiv:1809.00828v1`:
+  (Eq. (12)–(13)) and overlap counts (Table 3) of Section 5 of `arXiv:1809.00828v2`:
   - Section 2.1 (Eq. (1)): modified linear-elasticity FCM weak form,
     Walpole-projector coercivity, SPD stiffness matrix, non-vacuity witness, and the Sobolev–Korn–trace
     bridge (`FiniteCellSobolevBridge.lean`) connecting $C^0$ MLHP bases to `TauCeti.PDE`
@@ -218,7 +220,7 @@ formalization notes.
     ghost-element partition invariance with a 1D $P^1$ 1-layer sharpness counterexample
     (Section 4.2, Figure 4), and Algorithm 1 (`computePreconditioner`).
 - **Source discrepancies and conventions (`## Formalization Notes`)**:
-  1. **Remark 3 (`preconditioning/preconditioning.tex:120-122`, `arXiv:1809.00828v1`)**: Exact Krylov
+  1. **Remark 3 (`preconditioning/preconditioning.tex:120-122`, `arXiv:1809.00828v2`)**: Exact Krylov
      convergence with a singular stabilized preconditioner `S` for SPD `A` is stated to fail
      "unless `b` is exactly in the range `R(A)`," and the relative residual and relative energy error
      are stated to converge to at least `ε` and `√ε`. For SPD `A`,
@@ -232,7 +234,7 @@ formalization notes.
      `thresholdPseudoInv_remark3_rel_bounds` establish the sharp absolute, operator-norm relative,
      and kept-mode-dominant relative bounds.
   2. **Section 3.2 truncated-block multiplicity `≤ 2^d` (`preconditioning/preconditioning.tex:82`,
-     `arXiv:1809.00828v1`)**: The `≤ 2^d` multiplicity bound and `(p + 1)^d` block span hold on
+     `arXiv:1809.00828v2`)**: The `≤ 2^d` multiplicity bound and `(p + 1)^d` block span hold on
      Cartesian tensor-product multi-level $hp$ meshes (`blockMultiplicity_truncated_le_pow`,
      `qpPolynomial_span_truncatedBlock_on_leaf`). On general locally refined 2D/3D overlay meshes with
      arbitrary hanging nodes (`hangingEdgeMesh2D K`, `hangingFaceMesh3D K`), topological boundary

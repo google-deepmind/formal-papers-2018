@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.ContinuousMap
 Formalization of Section 4.3 (`\label{subsecCHe}`, `\label{lemCRT0}`, `\label{lemCRT1}`,
 `\label{remCRT1}`, `\label{corCHe1}`, and the concluding amplification remark at lines 3170–3177)
 of Anar Dosi's paper *Separable morphisms of operator Hilbert systems, Pietsch factorizations and
-entanglement breaking maps* (`arXiv:1811.01170`, `arXiv:1811.01170v1`).
+entanglement breaking maps* (`arXiv:1811.01170`, `arXiv:1811.01170v2`).
 
 ## Main declarations
 

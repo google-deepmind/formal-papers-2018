@@ -22,7 +22,7 @@ import PaperLib.MeasureTheory.Geometric.SubspaceBall
 # Unidimensionality, Ergodicity, and Classical $q = 0$ Specializations
 
 Formalization of Section 3 unidimensionality criteria, ergodicity, and Remark 3.3 from Bilel
-Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 773–964), under standard Lean axioms.
 
 ## Source correspondence
@@ -193,7 +193,7 @@ theorem multifractalHausdorff_support_iff_ac_singular' (μ ν : Measure X)
     multifractalHausdorffDim_le_of_multifractalHausdorffMeasure_eq_zero
     multifractalHausdorffMeasure_eq_zero_of_multifractalHausdorffDim_lt α).out 2 4
 
-/-- **Theorem 3.3 (`main.tex:773-820`)**: TFAE characterization of
+/-- **Theorem 3.3** (`main.tex:773-820`): TFAE characterization of
 $(q, \mu)$-unidimensionality of $\nu$ with common dimension $\alpha$. -/
 theorem isMultifractalUnidimensional_tfae (μ ν : Measure X) [IsProbabilityMeasure ν] (q α : ℝ) :
     List.TFAE
@@ -212,7 +212,7 @@ theorem isMultifractalUnidimensional_tfae (μ ν : Measure X) [IsProbabilityMeas
   tfae_have 2 ↔ 3 := multifractalHausdorff_support_iff_ac_singular μ ν q α
   tfae_finish
 
-/-- Equivalence between (1) and (2) in Theorem 3.3. -/
+/-- Equivalence between (1) and (2) in Theorem 3.3 (`main.tex:773-783`). -/
 theorem isMultifractalUnidimensional_iff_support_null (μ ν : Measure X) [IsProbabilityMeasure ν]
     (q α : ℝ) :
     (IsMultifractalUnidimensional μ ν q ∧ lowerMultifractalHausdorffDim μ ν q = (α : EReal)) ↔
@@ -232,7 +232,7 @@ theorem isMultifractalUnidimensional_iff_support_null' (μ ν : Measure X) [IsPr
   ((isMultifractalUnidimensional_tfae μ ν q α).out 1 3).trans
     (multifractalHausdorff_support_iff_ac_singular' μ ν q α).symm
 
-/-- Equivalence between (1) and (3) in Theorem 3.3. -/
+/-- Equivalence between (1) and (3) in Theorem 3.3 (`main.tex:785-795`). -/
 theorem isMultifractalUnidimensional_iff_ac_singular (μ ν : Measure X) [IsProbabilityMeasure ν]
     (q α : ℝ) :
     (IsMultifractalUnidimensional μ ν q ∧ lowerMultifractalHausdorffDim μ ν q = (α : EReal)) ↔
@@ -246,7 +246,7 @@ section PackingCriteria
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
-/-- **Theorem 3.4 (`main.tex:823-895`)**: TFAE characterization of exact
+/-- **Theorem 3.4** (`main.tex:823-895`): TFAE characterization of exact
 multifractal packing dimension $\overline{\mathrm{Dim}}_\mu^q(\nu) =
 \underline{\mathrm{Dim}}_\mu^q(\nu) = \alpha$. -/
 theorem isExactMultifractalPackingDim_tfae (μ ν : Measure X) [IsProbabilityMeasure ν] (q α : ℝ) :
@@ -269,7 +269,7 @@ theorem isExactMultifractalPackingDim_tfae (μ ν : Measure X) [IsProbabilityMea
     multifractalPackingMeasure_eq_zero_of_multifractalPackingDim_lt α).out 1 4
   tfae_finish
 
-/-- Equivalence between (1) and (2) in Theorem 3.4. -/
+/-- Equivalence between (1) and (2) in Theorem 3.4 (`main.tex:823-835`). -/
 theorem isExactMultifractalPackingDim_iff_support_null (μ ν : Measure X) [IsProbabilityMeasure ν]
     (q α : ℝ) :
     (IsExactMultifractalPackingDim μ ν q ∧ lowerMultifractalPackingDim μ ν q = (α : EReal)) ↔
@@ -289,7 +289,7 @@ theorem isExactMultifractalPackingDim_iff_support_null' (μ ν : Measure X) [IsP
       multifractalPackingDim_le_of_multifractalPackingMeasure_eq_zero
       multifractalPackingMeasure_eq_zero_of_multifractalPackingDim_lt α).out 3 4).symm
 
-/-- Equivalence between (1) and (3) in Theorem 3.4. -/
+/-- Equivalence between (1) and (3) in Theorem 3.4 (`main.tex:835-842`). -/
 theorem isExactMultifractalPackingDim_iff_ac_singular (μ ν : Measure X) [IsProbabilityMeasure ν]
     (q α : ℝ) :
     (IsExactMultifractalPackingDim μ ν q ∧ lowerMultifractalPackingDim μ ν q = (α : EReal)) ↔

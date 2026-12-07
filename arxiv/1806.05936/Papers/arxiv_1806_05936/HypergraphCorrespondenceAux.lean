@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Computability.RE
 
 This module provides the computable bit-vector encoding of `k`-uniform multi-hypergraphs on
 `Fin (2 ^ n)` together with the forward direction `(a) ⇒ (b)` of Theorem 3.5
-(`thm:graph-correspondence`) of `arXiv:1806.05936v1`, preserving the witness length function `f` via
+(`thm:graph-correspondence`) of `arXiv:1806.05936v2`, preserving the witness length function `f` via
 `thm_graph_correspondence_witness_f`.
 
 ## Main declarations
@@ -47,7 +47,7 @@ This module provides the computable bit-vector encoding of `k`-uniform multi-hyp
   - Theorem 3.5 (lines 426–446):
     `Papers.arxiv_1806_05936.exists_hasHypergraphWitnessB_of_ext_witness`,
     `Papers.arxiv_1806_05936.thm_graph_correspondence_witness_f`.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 -/
 
 public section

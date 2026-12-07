@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 # Embedding Sharpness, Non-Closed-Range Counterexample, and Unbounded Section 3 Witnesses
 
 Sharpness theorems and explicit Hilbert-space witnesses complementing Sections 2 and 3 of
-`arXiv:1805.07335v1`:
+`arXiv:1805.07335v2`:
 
 ## Main declarations
 

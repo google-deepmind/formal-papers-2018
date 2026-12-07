@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import Papers.arxiv_1811_06510.TwoCubeLayerCake
 
 This module formalizes Theorem 8 (Section 4, lines 1099–1125 and proof lines
 1779–1880) from Rao and Yehudayoff, *"Anti-concentration in most directions"*
-(`arXiv:1811.06510v2`, `CC BY 4.0`):
+(`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 * For every `β : ℝ` and `δ > 0`, there exists `C > 0` such that for any non-degenerate integer
   two-cube `A = twoCube u v ⊆ ℤ^n` (`∀ j, u j ≠ v j`) and any `B ⊆ pmOneFinset n` with
@@ -44,7 +44,7 @@ The proof combines Jensen's inequality with `lemma_techU` (`TwoCubeFourier`), `l
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Theorem 8 (lines 1099–1125, proof lines 1779–1880): `thm_mainTechU`.
 -/
 

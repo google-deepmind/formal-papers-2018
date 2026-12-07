@@ -5,7 +5,7 @@ public import Papers.arxiv_1810_00382.SquareNoFE
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Papers.arxiv_1810_00382.SquareNoFE
 # An Odd Shape Isospectral to the Square Outside Its $GL(2, \mathbb{R})$-Orbit
 
 This module formalizes the second part ("An Odd Shape") of Section 6 of Michael Montoro's
-*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v1`). We construct the 7-edge
+*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v2`). We construct the 7-edge
 star-shaped polygon $O$ bounded by segments $L_1, \dots, L_7$ (using the corrected segment $L_6$
 interval $1 \le x \le 2$; see `README.md`), prove that its radial profile is continuous and
 positive, show that $O$ has the exact same ray-parameter sequence $t_k = k + 1$ and lattice-point

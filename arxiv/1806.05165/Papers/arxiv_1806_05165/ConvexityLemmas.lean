@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omid Esrafilian, Rajeev Gangula, David
    Gesbert, "Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches",
-   arXiv:1806.05165 (v1), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
+   arXiv:1806.05165 (v2), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,13 +32,12 @@ import Mathlib.Analysis.Calculus.MeanValue
 /-!
 # Convexity Lemmas and Hessian Positivity Proofs for SCP Trajectory Design
 
-Formalizes Lemma 1 (`lem:lem1`), Proposition 1 (`lem:Proposition1`), Appendix B (`subsec:AppendA`)
-`2 × 2` Hessian decomposition `∇²h = M₁ + M₂` (eq. (38)–(40)) with exact partial-derivative
-identification, Appendix C (`subsec:Apx_Prop1`) `3 × 3` Sylvester positive-definiteness proof for
-`∇²c = (1 + q h)^{-2} (P + Q)` (eq. (41)–(49)) instantiated on `f(x) = (1+x)⁻¹`, `g(y) = y⁻¹`,
-`h(d) = d^(-λ)`, and convexity, strict convexity, strict monotonicity, and exact first derivatives
-of eq. (32c)–(32f), eq. (33), and Section V-C (`subsec:Opt_alt`). Corresponds to
-`arXiv:1806.05165v1` (`TrajectoryDesign.tex`). Standard Lean axioms only.
+Formalizes Lemma 1, Proposition 1, Appendix B `2 × 2` Hessian decomposition `∇²h = M₁ + M₂`
+(eq. (38)–(40)) with exact partial-derivative identification, Appendix C `3 × 3` Sylvester
+positive-definiteness proof for `∇²c = (1 + q h)^{-2} (P + Q)` (eq. (41)–(49)) instantiated on
+`f(x) = (1+x)⁻¹`, `g(y) = y⁻¹`, `h(d) = d^(-λ)`, and convexity, strict convexity, strict
+monotonicity, and exact first derivatives of eq. (32c)–(32f), eq. (33), and Section V-C.
+Corresponds to `arXiv:1806.05165v2` (`TrajectoryDesign.tex`). Standard Lean axioms only.
 -/
 
 public section
@@ -47,7 +46,7 @@ namespace Papers.arxiv_1806_05165
 
 open scoped Real Matrix InnerProductSpace ComplexOrder
 
-/-! ### 1. Composition Helpers, Lemma 1 (`lem:lem1`), and Appendix B (`subsec:AppendA`) -/
+/-! ### 1. Helpers, Lemma 1, and Appendix B -/
 
 private lemma strictMono_log_one_add_exp :
     StrictMono (fun u : ℝ ↦ Real.log (1 + Real.exp u)) := fun _ _ huv ↦
@@ -136,8 +135,8 @@ private lemma strictConvexOn_prod_add {E F : Type*} [AddCommMonoid E] [Module �
       hv.convexOn.2 hp.2 hq.2 ha.le hb.le hab
     have h2 := hu.2 hp.1 hq.1 h1 ha hb hab; simp only [smul_eq_mul] at h2; linarith
 
-/-- **Lemma 1 (`lem:lem1`, general form)**: if `φ > 0` on `s` and `log ∘ φ` is convex on `s`,
-then `x ↦ log(1 + φ x)` is convex on `s`. -/
+/-- **Lemma 1 (general form)**: if `φ > 0` on `s` and `log ∘ φ` is convex on `s`, then
+`x ↦ log(1 + φ x)` is convex on `s`. -/
 theorem convexOn_log_one_add_of_convexOn_log {E : Type*} [AddCommMonoid E] [Module ℝ E]
     {s : Set E} {φ : E → ℝ} (hpos : ∀ x ∈ s, 0 < φ x)
     (hlog : ConvexOn ℝ s (fun x ↦ Real.log (φ x))) :
@@ -146,9 +145,9 @@ theorem convexOn_log_one_add_of_convexOn_log {E : Type*} [AddCommMonoid E] [Modu
   exact ((Convex.logConvexOn_const hlc.convex zero_le_one).add hlc).convexOn_log
     fun x hx ↦ by linarith [hpos x hx]
 
-/-- **Lemma 1 (`lem:lem1`)**: if `f(x) > 0` on `sx`, `g(y) > 0` on `sy`, and
-`ĥ(x, y) = log(f(x) g(y))` is convex on `sx ×ˢ sy`, then `h(x, y) = log(1 + f(x) g(y))` is
-convex on `sx ×ˢ sy`. -/
+/-- **Lemma 1** (Section V-B, `TrajectoryDesign.tex:915-919`): if `f(x) > 0` on `sx`,
+`g(y) > 0` on `sy`, and `ĥ(x, y) = log(f(x) g(y))` is convex on `sx ×ˢ sy`, then
+`h(x, y) = log(1 + f(x) g(y))` is convex on `sx ×ˢ sy`. -/
 theorem convexOn_log_one_add_mul {E F : Type*} [AddCommMonoid E] [Module ℝ E]
     [AddCommMonoid F] [Module ℝ F] {sx : Set E} {sy : Set F} {f : E → ℝ} {g : F → ℝ}
     (hf : ∀ x ∈ sx, 0 < f x) (hg : ∀ y ∈ sy, 0 < g y)
@@ -156,7 +155,7 @@ theorem convexOn_log_one_add_mul {E F : Type*} [AddCommMonoid E] [Module ℝ E]
     ConvexOn ℝ (sx ×ˢ sy) (fun p : E × F ↦ Real.log (1 + f p.1 * g p.2)) :=
   convexOn_log_one_add_of_convexOn_log (fun p hp ↦ mul_pos (hf p.1 hp.1) (hg p.2 hp.2)) hhat
 
-/-- **Strict convexity variant of Lemma 1 (`lem:lem1`)**: if `f(x) > 0`, `g(y) > 0`, and
+/-- **Strict convexity variant of Lemma 1** (Section V-B): if `f(x) > 0`, `g(y) > 0`, and
 `log(f(x) g(y))` is strictly convex on `sx ×ˢ sy`, then `log(1 + f(x) g(y))` is strictly convex
 on `sx ×ˢ sy`. -/
 theorem strictConvexOn_log_one_add_mul {E F : Type*} [AddCommMonoid E] [Module ℝ E]
@@ -168,7 +167,7 @@ theorem strictConvexOn_log_one_add_mul {E F : Type*} [AddCommMonoid E] [Module �
     strictConvexOn_log_one_add_exp.convexOn hhat).congr fun p hp ↦ by
       dsimp only; rw [Real.exp_log (mul_pos (hf p.1 hp.1) (hg p.2 hp.2))]
 
-/-- First summand `M₁` in the Appendix B (`subsec:AppendA`) `2 × 2` Hessian decomposition. -/
+/-- First summand `M₁` in the Appendix B `2 × 2` Hessian decomposition. -/
 @[expose] noncomputable def appendixBM1 (f fx fxx g gy gyy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![g ^ 2 * (fxx * f - fx ^ 2) / (1 + f * g) ^ 2, 0;
      0, f ^ 2 * (gyy * g - gy ^ 2) / (1 + f * g) ^ 2]
@@ -176,7 +175,7 @@ lemma appendixBM1_def (f fx fxx g gy gyy : ℝ) : appendixBM1 f fx fxx g gy gyy 
     !![g ^ 2 * (fxx * f - fx ^ 2) / (1 + f * g) ^ 2, 0;
        0, f ^ 2 * (gyy * g - gy ^ 2) / (1 + f * g) ^ 2] := rfl
 
-/-- Second summand `M₂` in the Appendix B (`subsec:AppendA`) `2 × 2` Hessian decomposition. -/
+/-- Second summand `M₂` in the Appendix B `2 × 2` Hessian decomposition. -/
 @[expose] noncomputable def appendixBM2 (f fx fxx g gy gyy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![fxx * g / (1 + f * g) ^ 2, fx * gy / (1 + f * g) ^ 2;
      fx * gy / (1 + f * g) ^ 2, gyy * f / (1 + f * g) ^ 2]
@@ -184,7 +183,7 @@ lemma appendixBM2_def (f fx fxx g gy gyy : ℝ) : appendixBM2 f fx fxx g gy gyy 
     !![fxx * g / (1 + f * g) ^ 2, fx * gy / (1 + f * g) ^ 2;
        fx * gy / (1 + f * g) ^ 2, gyy * f / (1 + f * g) ^ 2] := rfl
 
-/-- Hessian matrix `∇²h` of `h(x, y) = log(1 + f(x) g(y))` in Appendix B (`subsec:AppendA`). -/
+/-- Hessian matrix `∇²h` of `h(x, y) = log(1 + f(x) g(y))` in Appendix B. -/
 @[expose] noncomputable def appendixBHessian (f fx fxx g gy gyy : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![(g ^ 2 * (fxx * f - fx ^ 2) + fxx * g) / (1 + f * g) ^ 2, fx * gy / (1 + f * g) ^ 2;
      fx * gy / (1 + f * g) ^ 2, (f ^ 2 * (gyy * g - gy ^ 2) + gyy * f) / (1 + f * g) ^ 2]
@@ -200,7 +199,7 @@ theorem appendixBHessian_eq_add (f fx fxx g gy gyy : ℝ) :
   ext i j; fin_cases i <;> fin_cases j <;> simp [add_div]
 
 /-- `2 × 2` determinant sum formula `det(A + B) = det(A) + det(B) + tr(A† B)` used in
-Appendix B (`subsec:AppendA`). -/
+Appendix B. -/
 theorem det_add_eq_det_add_det_add_trace_adjugate_mul (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     (A + B).det = A.det + B.det + (A.adjugate * B).trace := by
   simp only [Matrix.det_fin_two, Matrix.adjugate_fin_two, Matrix.trace_fin_two,
@@ -229,7 +228,7 @@ private lemma posSemidef_fin_two_of_diag_det {M : Matrix (Fin 2) (Fin 2) ℝ}
     exact nonneg_of_mul_nonneg_right (hid ▸ add_nonneg (sq_nonneg _)
       (mul_nonneg hdet (sq_nonneg _))) hpos
 
-/-- Appendix B (`subsec:AppendA`): `∇²h` is symmetric, has `0 ≤ det(M₁)`, `0 ≤ det(M₂)`,
+/-- Appendix B: `∇²h` is symmetric, has `0 ≤ det(M₁)`, `0 ≤ det(M₂)`,
 `0 ≤ tr(M₁† M₂)`, `0 ≤ det(∇²h)`, `0 ≤ tr(∇²h)`, and is positive semidefinite. -/
 theorem appendixBHessian_posSemidef {f fx fxx g gy gyy : ℝ} (hf : 0 < f) (hg : 0 < g)
     (hfx : fx ^ 2 ≤ fxx * f) (hgy : gy ^ 2 ≤ gyy * g) :
@@ -304,7 +303,7 @@ theorem appendixBHessian_posDef {f fx fxx g gy gyy : ℝ} (hf : 0 < f) (hg : 0 <
     linarith [hpsd.2.1, hpsd.2.2.1]
 
 /-- Exact second partial derivatives of `h(x, y) = log(1 + f(x) g(y))` match the four entries of
-`appendixBHessian (f x) (f' x) (f'' x) (g y) (g' y) (g'' y)` (Appendix B, `subsec:AppendA`). -/
+`appendixBHessian (f x) (f' x) (f'' x) (g y) (g' y) (g'' y)` (Appendix B). -/
 theorem appendixBHessian_of_hasDerivAt {f f' f'' g g' g'' : ℝ → ℝ} {x y : ℝ}
     (hf : 0 < f x) (hg : 0 < g y)
     (hf1 : HasDerivAt f (f' x) x) (hf2 : HasDerivAt f' (f'' x) x)
@@ -336,7 +335,7 @@ theorem appendixBHessian_of_hasDerivAt {f f' f'' g g' g'' : ℝ → ℝ} {x y : 
     simp only [appendixBHessian_def, Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero]
     field_simp [hden]; ring
 
-/-- Exact determinant formula for the Appendix B (`subsec:AppendA`) matrix `M₂`:
+/-- Exact determinant formula for the Appendix B matrix `M₂`:
 `det(M₂) = ((1 + f g)⁴)⁻¹ ((f'' f)(g'' g) - (f' g')²)`. -/
 theorem appendixBM2_det_eq (f fx fxx g gy gyy : ℝ) :
     (appendixBM2 f fx fxx g gy gyy).det =
@@ -376,10 +375,10 @@ theorem exists_counterexample_appendixB_detM2_exponent :
     exact h.congr_deriv (by norm_num)
   · rw [appendixBM2_det_eq]; norm_num
 
-/-! ### 2. Proposition 1 (`lem:Proposition1`) and Appendix C (`subsec:Apx_Prop1`) -/
+/-! ### 2. Proposition 1 and Appendix C -/
 
 /-- Function `c(x, y, d) = log(1 + ((1/(1+x))(1/y) + τ) / d^λ)` of Proposition 1
-(`lem:Proposition1`). -/
+(Section V-B, `TrajectoryDesign.tex:923-926`). -/
 @[expose] noncomputable def propC (τ lam x y d : ℝ) : ℝ :=
   Real.log (1 + ((1 / (1 + x)) * (1 / y) + τ) / d ^ lam)
 lemma propC_def (τ lam x y d : ℝ) :
@@ -400,8 +399,8 @@ private lemma strictConvexOn_neg_log_one_add :
   change -Real.log (1 + (a • x + b • y)) < a • (-Real.log (1 + x)) + b • (-Real.log (1 + y))
   rw [haff] at hconc; simp only [smul_eq_mul] at hconc ⊢; linarith
 
-/-- **Proposition 1 (`lem:Proposition1`, strict convexity)**: for any `τ ≥ 0` and `λ > 0`,
-`c(x, y, d) = log(1 + ((1/(1+x))(1/y) + τ) / d^λ)` is strictly convex on
+/-- **Proposition 1** (Section V-B, `TrajectoryDesign.tex:923-926`, strict convexity): for any
+`τ ≥ 0` and `λ > 0`, `c(x, y, d) = log(1 + ((1/(1+x))(1/y) + τ) / d^λ)` is strictly convex on
 `(-1, ∞) × (0, ∞) × (0, ∞)`. -/
 theorem strictConvexOn_propC {τ lam : ℝ} (hτ : 0 ≤ τ) (hlam : 0 < lam) :
     StrictConvexOn ℝ propCDomain (fun p : ℝ × ℝ × ℝ ↦ propC τ lam p.1 p.2.1 p.2.2) := by
@@ -441,15 +440,14 @@ theorem strictConvexOn_propC {τ lam : ℝ} (hτ : 0 ≤ τ) (hlam : 0 < lam) :
   rw [propC_def, Real.exp_add, Real.exp_log hqpos, mul_comm (-lam), Real.exp_mul,
     Real.exp_log hd, Real.rpow_neg hd.le, ← div_eq_mul_inv]
 
-/-- **Proposition 1 (`lem:Proposition1`)**: for any `τ > 0` and `λ > 0` (in fact `τ ≥ 0`),
-`c(x, y, d) = log(1 + ((1/(1+x))(1/y) + τ) / d^λ)` is convex on
+/-- **Proposition 1** (Section V-B, `TrajectoryDesign.tex:923-926`): for any `τ > 0` and `λ > 0`
+(in fact `τ ≥ 0`), `c(x, y, d) = log(1 + ((1/(1+x))(1/y) + τ) / d^λ)` is convex on
 `(-1, ∞) × (0, ∞) × (0, ∞)`. -/
 theorem convexOn_propC {τ lam : ℝ} (hτ : 0 ≤ τ) (hlam : 0 < lam) :
     ConvexOn ℝ propCDomain (fun p : ℝ × ℝ × ℝ ↦ propC τ lam p.1 p.2.1 p.2.2) :=
   (strictConvexOn_propC hτ hlam).convexOn
 
-/-- Euclidean-space formulation of Proposition 1 (`lem:Proposition1`) on `EuclideanSpace ℝ (Fin 3)`.
--/
+/-- Euclidean-space formulation of Proposition 1 (Section V-B) on `EuclideanSpace ℝ (Fin 3)`. -/
 theorem strictConvexOn_propC_euclidean {τ lam : ℝ} (hτ : 0 ≤ τ) (hlam : 0 < lam) :
     StrictConvexOn ℝ {p : EuclideanSpace ℝ (Fin 3) | -1 < p 0 ∧ 0 < p 1 ∧ 0 < p 2}
       (fun p : EuclideanSpace ℝ (Fin 3) ↦ propC τ lam (p 0) (p 1) (p 2)) := by
@@ -467,8 +465,7 @@ theorem strictConvexOn_propC_euclidean {τ lam : ℝ} (hτ : 0 ≤ τ) (hlam : 0
     (strictConvexOn_comp_affineMap (strictConvexOn_propC hτ hlam) L hlinj) ?_
   ext p; simp only [L, Set.mem_preimage, propCDomain_def, Set.mem_ofPred_eq]; rfl
 
-/-- Hessian `∇²ĉ` of `ĉ(x, y, d) = log(q(x, y) h(d))` in Appendix C (`subsec:Apx_Prop1`,
-eq. (41)). -/
+/-- Hessian `∇²ĉ` of `ĉ(x, y, d) = log(q(x, y) h(d))` in Appendix C (eq. (41)). -/
 @[expose] noncomputable def appendixCHessChat (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   !![(qxx * q - qx ^ 2) / q ^ 2, (qxy * q - qx * qy) / q ^ 2, 0;
@@ -480,14 +477,14 @@ lemma appendixCHessChat_def (q qx qy qxx qxy qyy h hd hdd : ℝ) :
          (qxy * q - qx * qy) / q ^ 2, (qyy * q - qy ^ 2) / q ^ 2, 0;
          0, 0, (hdd * h - hd ^ 2) / h ^ 2] := rfl
 
-/-- Matrix `P = (q h)² ∇²ĉ` in Appendix C (`subsec:Apx_Prop1`). -/
+/-- Matrix `P = (q h)² ∇²ĉ` in Appendix C. -/
 @[expose] noncomputable def appendixCP (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ := (q * h) ^ 2 • appendixCHessChat q qx qy qxx qxy qyy h hd hdd
 lemma appendixCP_def (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     appendixCP q qx qy qxx qxy qyy h hd hdd =
       (q * h) ^ 2 • appendixCHessChat q qx qy qxx qxy qyy h hd hdd := rfl
 
-/-- Symmetric `3 × 3` matrix `Q` in Appendix C (`subsec:Apx_Prop1`). -/
+/-- Symmetric `3 × 3` matrix `Q` in Appendix C. -/
 @[expose] noncomputable def appendixCQ (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   !![qxx * h, qxy * h, qx * hd; qxy * h, qyy * h, qy * hd; qx * hd, qy * hd, q * hdd]
@@ -495,7 +492,7 @@ lemma appendixCQ_def (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     appendixCQ q qx qy qxx qxy qyy h hd hdd =
       !![qxx * h, qxy * h, qx * hd; qxy * h, qyy * h, qy * hd; qx * hd, qy * hd, q * hdd] := rfl
 
-/-- Hessian `∇²c = (1 + q h)^{-2} (P + Q)` in Appendix C (`subsec:Apx_Prop1`). -/
+/-- Hessian `∇²c = (1 + q h)^{-2} (P + Q)` in Appendix C. -/
 @[expose] noncomputable def appendixCHessC (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   ((1 + q * h) ^ 2)⁻¹ •
@@ -510,8 +507,7 @@ theorem appendixCQ_isHermitian (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     (appendixCQ q qx qy qxx qxy qyy h hd hdd).IsHermitian := by
   rw [Matrix.isHermitian_iff_isSymm]; ext i j; fin_cases i <;> fin_cases j <;> simp [appendixCQ_def]
 
-/-- Exact Appendix C (`subsec:Apx_Prop1`) determinant expansion
-`det(Q) = h_d² (h m) + h_dd h (h q p)`. -/
+/-- Exact Appendix C determinant expansion `det(Q) = h_d² (h m) + h_dd h (h q p)`. -/
 theorem appendixCQ_det_eq (q qx qy qxx qxy qyy h hd hdd : ℝ) :
     (appendixCQ q qx qy qxx qxy qyy h hd hdd).det =
       hd ^ 2 * (h * (2 * qxy * qx * qy - qxx * qy ^ 2 - qyy * qx ^ 2)) +
@@ -546,9 +542,9 @@ private lemma appendixC_twoByTwo_pos {f fx fxx g gy gyy τ : ℝ} (hf : 0 < f) (
   have t3 : 0 ≤ τ ^ 2 * ((fxx * f) * (gyy * g) - fx ^ 2 * gy ^ 2) := by positivity
   linarith
 
-/-- **Appendix C (`subsec:Apx_Prop1`) Sylvester positive-definiteness of `Q`**: when `q(x, y) =
-f(x) g(y) + τ` (`τ ≥ 0`) with strictly log-convex positive `f, g, h`, all leading principal
-minors of `Q` are strictly positive and `Q.PosDef`. -/
+/-- **Appendix C Sylvester positive-definiteness of `Q`**: when
+`q(x, y) = f(x) g(y) + τ` (`τ ≥ 0`) with strictly log-convex positive `f, g, h`, all leading
+principal minors of `Q` are strictly positive and `Q.PosDef`. -/
 theorem appendixCQ_posDef {f fx fxx g gy gyy h hd hdd τ : ℝ} (hf : 0 < f) (hg : 0 < g)
     (hh : 0 < h) (hτ : 0 ≤ τ) (hfx : fx ^ 2 < fxx * f) (hgy : gy ^ 2 < gyy * g)
     (hhd : hd ^ 2 < hdd * h) :
@@ -582,8 +578,8 @@ theorem appendixCQ_posDef {f fx fxx g gy gyy h hd hdd τ : ℝ} (hf : 0 < f) (hg
       mul_nonneg (mul_nonneg (sq_nonneg hd) hh.le) hmp_pos.le
     linarith
 
-/-- **Appendix C (`subsec:Apx_Prop1`) Sylvester positive-definiteness of `∇²ĉ` (`eq. (41)`)**:
-when `q(x, y) = f(x) g(y) + τ` (`τ ≥ 0`) with strictly log-convex positive `f, g, h`,
+/-- **Appendix C Sylvester positive-definiteness of `∇²ĉ` (`eq. (41)`)**: when
+`q(x, y) = f(x) g(y) + τ` (`τ ≥ 0`) with strictly log-convex positive `f, g, h`,
 `(appendixCHessChat ...).PosDef`. -/
 theorem appendixCHessChat_posDef {f fx fxx g gy gyy h hd hdd τ : ℝ} (hf : 0 < f) (hg : 0 < g)
     (hh : 0 < h) (hτ : 0 ≤ τ) (hfx : fx ^ 2 < fxx * f) (hgy : gy ^ 2 < gyy * g)
@@ -624,7 +620,7 @@ theorem appendixCHessChat_posDef {f fx fxx g gy gyy h hd hdd τ : ℝ} (hf : 0 <
           (hdd * h - hd ^ 2)) / ((q ^ 2) ^ 2 * h ^ 2) := by ring
     rw [hid3]; positivity
 
-/-- **Appendix C (`subsec:Apx_Prop1`) positive definiteness of `∇²c = (1 + q h)^{-2} (P + Q)`**. -/
+/-- **Appendix C positive definiteness of `∇²c = (1 + q h)^{-2} (P + Q)`**. -/
 theorem appendixCHessC_posDef {f fx fxx g gy gyy h hd hdd τ : ℝ} (hf : 0 < f) (hg : 0 < g)
     (hh : 0 < h) (hτ : 0 ≤ τ) (hfx : fx ^ 2 < fxx * f) (hgy : gy ^ 2 < gyy * g)
     (hhd : hd ^ 2 < hdd * h) :

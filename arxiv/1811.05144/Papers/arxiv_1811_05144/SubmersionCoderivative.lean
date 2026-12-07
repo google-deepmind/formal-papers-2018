@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, "Sensitivity Analysis of a Stationary Point
-Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v1),
+Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v2),
 https://arxiv.org/abs/1811.05144 (DOI: 10.1007/s10957-018-1294-5). Original paper copyright (c)
 2018 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
-# Submersion Coderivative Calculus and Second-Order Subdifferentials (`arXiv:1811.05144v1`)
+# Submersion Coderivative Calculus and Second-Order Subdifferentials (`arXiv:1811.05144v2`)
 
 Exact Fréchet and limiting coderivative formulas for normal-cone multiplier mappings
 `q ↦ {y • Ψ(q) | y ∈ ∂δ_{(-∞, 0]}(F(q))}` via submersion preimage calculus, together with the
@@ -34,7 +34,7 @@ exact second-order subdifferential representation for `δ_{(-∞, 0]} ∘ F` (Le
 
 ## Source correspondence
 
-Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`, Section 2): Lemma 2.1 and eq. (6)
+Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`, Section 2): Lemma 2.1 and eq. (6)
 (`innerSecondOrderSubdiff_compositeIndicator_eq_of_hasMFCQAt`,
 `innerSecondOrderSubdiff_compositeIndicator_subset_of_hasMFCQAt`).
 -/

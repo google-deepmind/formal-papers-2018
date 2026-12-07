@@ -334,9 +334,9 @@ section KuratowskiModel
 
 variable {W V : Type*}
 
-/-- **Kuratowski's Theorem** (`main.tex:356–358`, citing Kuratowski 1930): a finite simple graph
-is planar if and only if it contains neither a subdivision of `K_5` nor a subdivision of
-`K_{3,3}`. Directly recalls `SimpleGraph.isTopologicallyPlanar_iff_isKuratowskiPlanar`. -/
+/-- **Kuratowski's Theorem** (Theorem 1, `main.tex:356–358`, citing Kuratowski 1930): a finite
+simple graph is planar if and only if it contains neither a subdivision of `K_5` nor a subdivision
+of `K_{3,3}`. Directly recalls `SimpleGraph.isTopologicallyPlanar_iff_isKuratowskiPlanar`. -/
 theorem kuratowski_theorem [Finite V] (G : SimpleGraph V) :
     G.IsTopologicallyPlanar ↔ G.IsKuratowskiPlanar :=
   SimpleGraph.isTopologicallyPlanar_iff_isKuratowskiPlanar G
@@ -383,6 +383,19 @@ def IsExactSubdivisionOf (H : SimpleGraph W) (K : SimpleGraph V) : Prop :=
         s(u₁, v₁) ≠ s(u₂, v₂) → ∀ z : V, z ∈ (P h₁).support → z ∈ (P h₂).support →
           (z = f u₁ ∨ z = f v₁) ∧ (z = f u₂ ∨ z = f v₂)) ∧
       (∀ e : Sym2 V, e ∈ K.edgeSet → ∃ u v : W, ∃ h : H.Adj u v, e ∈ (P h).edges)
+
+theorem isExactSubdivisionOf_iff {H : SimpleGraph W} {K : SimpleGraph V} :
+    IsExactSubdivisionOf H K ↔
+      ∃ f : W → V, Function.Injective f ∧
+        ∃ P : ∀ ⦃u v : W⦄, H.Adj u v → K.Walk (f u) (f v),
+          (∀ ⦃u v : W⦄ (h : H.Adj u v), P h.symm = (P h).reverse) ∧
+          (∀ ⦃u v : W⦄ (h : H.Adj u v), (P h).IsPath) ∧
+          (∀ ⦃u v : W⦄ (h : H.Adj u v) (w : W), f w ∈ (P h).support → w = u ∨ w = v) ∧
+          (∀ ⦃u₁ v₁ u₂ v₂ : W⦄ (h₁ : H.Adj u₁ v₁) (h₂ : H.Adj u₂ v₂),
+            s(u₁, v₁) ≠ s(u₂, v₂) → ∀ z : V, z ∈ (P h₁).support → z ∈ (P h₂).support →
+              (z = f u₁ ∨ z = f v₁) ∧ (z = f u₂ ∨ z = f v₂)) ∧
+          (∀ e : Sym2 V, e ∈ K.edgeSet → ∃ u v : W, ∃ h : H.Adj u v, e ∈ (P h).edges) :=
+  Iff.rfl
 
 theorem IsExactSubdivisionOf.isTopologicalMinor {H : SimpleGraph W} {K : SimpleGraph V}
     (h : IsExactSubdivisionOf H K) : SimpleGraph.IsTopologicalMinor H K := by

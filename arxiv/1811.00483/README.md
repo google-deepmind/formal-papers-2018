@@ -1,5 +1,7 @@
 # Computing the Width of Non-deterministic Automata (`arXiv:1811.00483`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Computing the Width of Non-deterministic Automata** by Denis Kuperberg and Anirban Majumdar (`arXiv:1811.00483`), proved unconditionally under standard Lean axioms across 30 submodules in `namespace Papers.arxiv_1811_00483` and exported via `Papers/arxiv_1811_00483.lean`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of **Computing the Width of Non-deterministic A
 - **Title**: *Computing the Width of Non-deterministic Automata*
 - **Author(s)**: Denis Kuperberg, Anirban Majumdar
 - **Copyright**: Copyright © 2018 Denis Kuperberg, Anirban Majumdar (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1811.00483 (`arXiv:1811.00483`); arXiv:1811.00483
+- **Source**: https://arxiv.org/abs/1811.00483 (`arXiv:1811.00483v4`); arXiv:1811.00483
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

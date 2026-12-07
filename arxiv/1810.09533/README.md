@@ -1,5 +1,7 @@
 # Asymptotic Uncertainty Quantification for Communities in Sparse Planted Bi-Section Models
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of B. J. K. Kleijn and J. van Waaij, *Asymptotic uncertainty quantification for communities in sparse planted bi-section models* (`arXiv:1810.09533v3`, `pbm-jspi2.tex`, updated 2023-03-02).
 
 ## Formalization Notes

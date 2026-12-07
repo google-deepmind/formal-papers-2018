@@ -35,17 +35,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Faster FPTAS via Discrete 2-Approximation and Non-Vacuity Witnesses
 
-This module formalizes Section 7 (`sec:speedup`) of Sergio Cabello, Kshitij Jain, Anna Lubiw, and
-Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`), together with concrete
-non-degenerate joint non-vacuity witnesses for the main theorems:
+This module formalizes Section 7 (`main.tex:618–662`) of Sergio Cabello, Kshitij Jain,
+Anna Lubiw, and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`), together
+with concrete non-degenerate joint non-vacuity witnesses for the main theorems:
 
 * **Discrete MSPEC (`discreteDomain`, `IsDiscreteFeasible`, `discreteMspecOpt`)**:
   - `card_discreteDomain_le` and `sum_card_discreteDomain_le`: `|D^v| ≤ deg(v) + 1` and
     `∑_{v ∈ V} |D^v| ≤ 2 * m + n`, certifying polynomial-domain solvability in `O(m³ / log m)`
     via Section 6.2 (`polyDomain_vertexSplit_maxFlow_minCut`).
   - `exists_isDiscreteOptimal`: finite attainment of `Z = discreteMspecOpt G w s t`.
-* **Theorem 7 (`theorem_two_approx`, `theorem:2-approx`, Panigrahi 2011) & Equation 3
-  (`eqn:OPT 2-approx`)**: `OPT ≤ Z ≤ 2 * OPT` (equivalently `Z / 2 ≤ OPT ≤ Z`).
+* **Theorem 6 (`theorem_two_approx`, Panigrahi 2011, `main.tex:637–647`) & Equation (3)
+  (`main.tex:652–655`)**: `OPT ≤ Z ≤ 2 * OPT` (equivalently `Z / 2 ≤ OPT ≤ Z`).
 * **Formalization Note Counterexample (`fast_fptas_literal_infeasible_counterexample`)**: proves
   that with the literal Section 7 copy count `c = ⌈2n / ε⌉₊` (`main.tex:659`), Algorithm 2 outputs
   an infeasible power assignment on `literalCopyCounterexampleGraph` (`Z = OPT = 2`, `n = 2`) for
@@ -104,6 +104,14 @@ theorem sum_card_discreteDomain_le (G : SimpleGraph α) [DecidableRel G.Adj] (w 
 vertex receives either `0` or the weight of one of its incident edges (lines 629, 646). -/
 def IsDiscretePowerAssignment (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α) (p : α → ℝ) : Prop :=
   IsPowerAssignment s t p ∧ ∀ v, p v = 0 ∨ ∃ u, G.Adj u v ∧ p v = w s(u, v)
+
+omit [Fintype α] [DecidableEq α] in
+/-- Characterization of `IsDiscretePowerAssignment`. -/
+theorem isDiscretePowerAssignment_iff {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
+    {p : α → ℝ} :
+    IsDiscretePowerAssignment G w s t p ↔
+      IsPowerAssignment s t p ∧ ∀ v, p v = 0 ∨ ∃ u, G.Adj u v ∧ p v = w s(u, v) :=
+  Iff.rfl
 
 /-- Feasibility for Discrete MSPEC. -/
 def IsDiscreteFeasible (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α) (p : α → ℝ) : Prop :=
@@ -271,7 +279,8 @@ theorem discrete_is_polyDomain (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sy
         · right; exact ⟨u, huv, heq.symm⟩
 
 omit [DecidableEq α] in
-/-- **Theorem 7 (`theorem:2-approx`, Panigrahi 2011) & Equation 3 (`eqn:OPT 2-approx`)**:
+/-- **Theorem 6 (Section 7, Panigrahi 2011, `main.tex:637–647`) & Equation (3)
+(`main.tex:652–655`)**:
 Discrete MSPEC is a 2-approximation for MSPEC:
 `mspecOpt G w s t ≤ discreteMspecOpt G w s t ≤ 2 * mspecOpt G w s t`, equivalently
 `discreteMspecOpt G w s t / 2 ≤ mspecOpt G w s t ≤ discreteMspecOpt G w s t`. -/
@@ -409,7 +418,7 @@ section FasterFPTAS
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- **Case-1 Source Discrepancy Disproof for Section 7 (`main.tex:659`)**:
+/-- **Source Discrepancy Counterexample for Section 7 (`main.tex:659`)**:
 on `literalCopyCounterexampleGraph` (`n = 2`, `OPT = 2`, `Z = discreteMspecOpt = 2`), for every
 `m ≥ 1` and `ε = 4 / (4 * m + 1) ∈ (0, 1)`, using the literal Section 7 copy count
 `c = ⌈2n / ε⌉₊ = 4 * m + 1` with `α = ε Z / (2n)` produces a unique minimum `s`–`t` vertex
@@ -532,7 +541,8 @@ repaired copy count `c = ⌈2n / ε⌉₊ + n`):
 1. returns a feasible MSPEC power assignment `p` with `totalPower p ≤ (1 + ε) * mspecOpt G w s t`;
 2. builds `G'` with `|V'| = n * c + 2` vertices and `|E'| ≤ m * c²` edges;
 3. for `0 < ε ≤ 1` and `1 ≤ n`, satisfies the `O(n³ m ε^{-2.5})` Dinitz complexity bound
-   `√|V'| * |E'| ≤ 40 * n ^ 3 * m / (ε ^ 2 * √ε)`. -/
+   `√|V'| * |E'| ≤ 40 * n ^ 3 * m / (ε ^ 2 * √ε)`, alongside the concrete Dinitz
+   phase and augmentation bounds on `computeMinVertexSepDinitzOut`. -/
 theorem theorem_fast_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 α → ℝ) (s t : α)
     (hst : s ≠ t) (hnadj : ¬ G.Adj s t) (hw : ∀ e, 0 ≤ w e) {ε : ℝ} (hε : 0 < ε) :
     let p := mspecFastFPTAS G w s t ε
@@ -547,9 +557,14 @@ theorem theorem_fast_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 �
         m * c ^ 2) ∧
     (ε ≤ 1 → 1 ≤ n →
       Real.sqrt ((n * c + 2 : ℕ) : ℝ) * ((m * c ^ 2 : ℕ) : ℝ) ≤
-        40 * (n : ℝ) ^ 3 * (m : ℝ) / (ε ^ 2 * Real.sqrt ε)) := by
-  classical
+        40 * (n : ℝ) ^ 3 * (m : ℝ) / (ε ^ 2 * Real.sqrt ε)) ∧
+    (1 ≤ n →
+      let G' := discretizedGraph G w s t (ε * discreteMspecOpt G w s t / (2 * n)) c
+      let out := @computeMinVertexSepDinitzOut _ _ _ G' (Classical.decRel _) .src .snk
+      out.phases ≤ 4 * Nat.sqrt (n * c + 2) + 3 ∧
+      out.augmentations ≤ out.phases * (2 * m * c ^ 2 + 3 * (n * c + 2))) := by
   intro p n m c
+  classical
   set Z := discreteMspecOpt G w s t
   have hcardV : Fintype.card (DiscretizedVert α s t c) = n * c + 2 := card_discretizedVert s t c
   have hcardE : 1 ≤ n →
@@ -557,6 +572,30 @@ theorem theorem_fast_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 �
     intro hn1
     have hc1 : 1 ≤ c := by dsimp [c, fastFptasCopies]; omega
     exact ncard_edgeSet_discretizedGraph_le G w hst (ε * Z / (2 * n)) hc1
+  have hdinitz : 1 ≤ n →
+      let G' := discretizedGraph G w s t (ε * Z / (2 * n)) c
+      let out := @computeMinVertexSepDinitzOut _ _ _ G' (Classical.decRel _) .src .snk
+      out.phases ≤ 4 * Nat.sqrt (n * c + 2) + 3 ∧
+      out.augmentations ≤ out.phases * (2 * m * c ^ 2 + 3 * (n * c + 2)) := by
+    intro hn1 G' out
+    obtain ⟨hph, haug, harcs, _⟩ := @computeMinVertexSepDinitzOut_spec _ _ _ G'
+      (Classical.decRel _) .src .snk
+    have hsqrt_eq : Nat.sqrt (Fintype.card (DiscretizedVert α s t c)) = Nat.sqrt (n * c + 2) :=
+      congrArg Nat.sqrt hcardV
+    have hE' : G'.edgeFinset.card ≤ m * c ^ 2 := by
+      rw [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
+      exact hcardE hn1
+    have hph' : out.phases ≤ 4 * Nat.sqrt (n * c + 2) + 3 := by
+      dsimp only [out, G']
+      rw [← hsqrt_eq]
+      exact hph
+    have hmul : 2 * G'.edgeFinset.card + 3 * Fintype.card (DiscretizedVert α s t c) ≤
+        2 * m * c ^ 2 + 3 * (n * c + 2) := by
+      rw [hcardV]
+      have h2 := Nat.mul_le_mul_left 2 hE'
+      rw [← mul_assoc] at h2
+      omega
+    exact ⟨hph', haug.trans (Nat.mul_le_mul_left _ (harcs.trans hmul))⟩
   have hruntime : ε ≤ 1 → 1 ≤ n →
       Real.sqrt ((n * c + 2 : ℕ) : ℝ) * ((m * c ^ 2 : ℕ) : ℝ) ≤
         40 * (n : ℝ) ^ 3 * (m : ℝ) / (ε ^ 2 * Real.sqrt ε) := by
@@ -651,7 +690,10 @@ theorem theorem_fast_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 �
       set G' := discretizedGraph G w s t αStep c
       set K := computeMinVertexSep G' .src .snk
       have hp_eq : p = approxPowerOfCut s t αStep c K := by
-        simp [p, mspecFastFPTAS, Z, n, not_le.mpr hZ_pos, hn_ne, αStep, c, G', K]
+        dsimp only [p, mspecFastFPTAS, Z, n, αStep, c, G', K]
+        split_ifs with hbad
+        · exact (not_or.mpr ⟨not_le.mpr hZ_pos, hn_ne⟩ hbad).elim
+        · rfl
       rw [hp_eq]
       have hK : G'.IsVertexSeparator .src .snk K ∧
           ∀ K', G'.IsVertexSeparator .src .snk K' → K.card ≤ K'.card :=
@@ -731,7 +773,7 @@ theorem theorem_fast_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 �
       have hε_bound : ε * (Z / 2) ≤ ε * mspecOpt G w s t :=
         mul_le_mul_of_nonneg_left hZhalf_le_opt hε.le
       linarith
-  exact ⟨hmain.1, hmain.2, hcardV, hcardE, hruntime⟩
+  exact ⟨hmain.1, hmain.2, hcardV, hcardE, hruntime, hdinitz⟩
 
 end FasterFPTAS
 
@@ -861,6 +903,37 @@ theorem barrier_coverage_nontrivial_witness :
         (hp_eq ▸ hp.feasible)
     exact (isShrinkageFeasible_iff.mp hfeas0).2 hreach
   exact ⟨hlt02, hreach, hpos, heq⟩
+
+/-- **Concrete Non-Degenerate Continuous Barrier Coverage Witness** (Section 3.2–3.3):
+two unit disks centered at `(1/2, 0)` and `(3/2, 0)` inside `[0, 2] × [-2, 2]`, certifying that
+the open-strip continuous barrier theorems `isContinuousShrinkageFeasible_iff_isShrinkageFeasible`
+and `unitDisk_minContinuousShrinkageOpt_eq_mspecOpt` are jointly satisfiable with no initial
+continuous crossing (`s = 0` infeasible) and strictly positive `minContinuousShrinkageOpt > 0`. -/
+theorem continuous_barrier_coverage_nontrivial_witness :
+    let c : Fin 2 → PlanePt := fun i =>
+      if i = 0 then WithLp.toLp 2 ![((1 : ℝ) / 2), 0]
+      else WithLp.toLp 2 ![((3 : ℝ) / 2), 0]
+    (0 : ℝ) < 2 ∧ (-2 : ℝ) < 2 ∧
+    (∀ i : Fin 2, (-2 : ℝ) < (c i) 1 - 1 ∧ (c i) 1 + 1 < 2) ∧
+    ¬ IsContinuousShrinkageFeasible c (fun _ => 1) 0 2 (-2) 2 (fun _ => 0) ∧
+    0 < minContinuousShrinkageOpt c (fun _ => 1) 0 2 (-2) 2 ∧
+    minContinuousShrinkageOpt c (fun _ => 1) 0 2 (-2) 2 =
+      mspecOpt (barrierGraph c (fun _ => 1) 0 2) (barrierWeight c (fun _ => 1) 0 2)
+        .left .right := by
+  intro c
+  obtain ⟨hlt02, hreach, hpos, heq⟩ := barrier_coverage_nontrivial_witness
+  have hy : (-2 : ℝ) < 2 := by norm_num
+  have hstrip : ∀ i : Fin 2, (-2 : ℝ) < (c i) 1 - 1 ∧ (c i) 1 + 1 < 2 := fun i => by
+    fin_cases i <;> simp [c]
+  have hnot_cont : ¬ IsContinuousShrinkageFeasible c (fun _ => 1) 0 2 (-2) 2 (fun _ => 0) := by
+    intro hfeas
+    have hcomb := (isContinuousShrinkageFeasible_iff_isShrinkageFeasible hlt02 hy
+      (fun i => Or.inr (hstrip i))).mp hfeas
+    exact (isShrinkageFeasible_iff.mp hcomb).2 hreach
+  have heq_cont := unitDisk_minContinuousShrinkageOpt_eq_mspecOpt c 0 2 (-2) 2 hlt02 hy hstrip
+  have hpos_cont : 0 < minContinuousShrinkageOpt c (fun _ => 1) 0 2 (-2) 2 := by
+    rw [heq_cont, ← heq]; exact hpos
+  exact ⟨hlt02, hy, hstrip, hnot_cont, hpos_cont, heq_cont⟩
 
 end JointNonVacuityWitnesses
 

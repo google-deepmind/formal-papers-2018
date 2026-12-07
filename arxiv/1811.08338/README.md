@@ -1,7 +1,9 @@
-# Causal Inference by String Diagram Surgery (`arXiv:1811.08338v1`)
+# Causal Inference by String Diagram Surgery (`arXiv:1811.08338v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Causal Inference by String Diagram Surgery* by Bart Jacobs, Aleks
-Kissinger, and Fabio Zanasi (`arXiv:1811.08338v1`), formalized in `namespace Papers.arxiv_1811_08338`
+Kissinger, and Fabio Zanasi (`arXiv:1811.08338v2`), formalized in `namespace Papers.arxiv_1811_08338`
 under standard Lean axioms.
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ under standard Lean axioms.
 - **Title**: *Causal Inference by String Diagram Surgery*
 - **Author(s)**: Bart Jacobs, Aleks Kissinger, and Fabio Zanasi
 - **Copyright**: Copyright © 2018 Bart Jacobs, Aleks Kissinger, and Fabio Zanasi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1811.08338 (`arXiv:1811.08338v1`)
+- **Source**: https://arxiv.org/abs/1811.08338 (`arXiv:1811.08338v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,15 +19,15 @@ under standard Lean axioms.
 ## Formalization Notes
 
 All core definitions, lemmas, propositions, theorems, and algebraic derivations in
-`arXiv:1811.08338v1` are formalized in `namespace Papers.arxiv_1811_08338` under standard Lean
+`arXiv:1811.08338v2` are formalized in `namespace Papers.arxiv_1811_08338` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). Below we record three clarifications and
 statement notes encountered during formalization, each accompanied by formal Lean witnesses.
 
 ---
 
-### 1. Two-Decimal Rounding of the First Entry of $\omega'$ (Section 7, p. 13, Eq. (14), `arXiv:1811.08338v1`)
+### 1. Two-Decimal Rounding of the First Entry of $\omega'$ (Section 7, p. 13, Eq. (14), `arXiv:1811.08338v2`)
 
-- **Location**: Section 7, p. 13 (`causal-strings.tex:1185-1239`, `arXiv:1811.08338v1`).
+- **Location**: Section 7, p. 13 (`causal-strings.tex:1185-1239`, `arXiv:1811.08338v2`).
 - **Source statement**: Starting from the observational joint distribution on $(S, T, C)$
   $$\omega = (0.5, 0.1, 0.01, 0.02, 0.1, 0.05, 0.02, 0.2)^\top,$$
   computing the comb disintegration `(f, g)` and applying Eq. (14) displays the two-decimal vector
@@ -55,9 +57,9 @@ statement notes encountered during formalization, each accompanied by formal Lea
 
 ---
 
-### 2. Full-Support Positivity Hypothesis in Theorem 8.1 (Section 8, p. 15, Eq. (15), `arXiv:1811.08338v1`)
+### 2. Full-Support Positivity Hypothesis in Theorem 8.1 (Section 8, p. 15, Eq. (15), `arXiv:1811.08338v2`)
 
-- **Location**: Section 8, p. 15 (`causal-strings.tex:1259-1275`, `arXiv:1811.08338v1`).
+- **Location**: Section 8, p. 15 (`causal-strings.tex:1259-1275`, `arXiv:1811.08338v2`).
 - **Source statement**: Theorem 8.1 states that whenever a morphism $\omega$ in $\mathsf{Syn}_G$
   factors as in Eq. (15) with $f_1, f_2, g$ avoiding generator $x$, the interventional distribution
   $\omega' = \mathcal{F}(\mathrm{cut}_X(\omega))$ is computable from the observational distribution
@@ -84,9 +86,9 @@ statement notes encountered during formalization, each accompanied by formal Lea
 
 ---
 
-### 3. Causal-Convexity Condition in the Semi-Markovian Converse Remark (Section 8, p. 15, `arXiv:1811.08338v1`)
+### 3. Causal-Convexity Condition in the Semi-Markovian Converse Remark (Section 8, p. 15, `arXiv:1811.08338v2`)
 
-- **Location**: Section 8, p. 15 (`causal-strings.tex:1294-1304`, `arXiv:1811.08338v1`).
+- **Location**: Section 8, p. 15 (`causal-strings.tex:1294-1304`, `arXiv:1811.08338v2`).
 - **Source statement**: After proving Theorem 8.1 and observing the forward implication that any
   semi-Markovian diagram of the form Eq. (15) has no confounding path between $X$ and any child of
   $X$, the prose remarks that conversely, if there is no confounding path between $X$ and any child

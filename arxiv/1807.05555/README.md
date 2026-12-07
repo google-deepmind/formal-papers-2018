@@ -1,5 +1,7 @@
 # Briefly on Bottom-up (`arXiv:1807.05555`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Paola Quaglia, *"Briefly on Bottom-up"* (`arXiv:1807.05555`), covering characteristic automata, bottom-up parsing tables, all six algorithms in the paper (Algorithms 1–6), Knuth's regularity theorem for characteristic strings, the strict inclusion hierarchy $\mathrm{SLR}(1) \subset \mathrm{LALR}(1) \subset \mathrm{LR}(1)$, and full end-to-end correctness of the symbolic LALR(1) lookahead-computation pipeline (symbolic automaton construction, equation-system reduction, and DeRemer–Pennello SCC digraph traversal).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete, `sorry`-free Lean 4 formalization of Paola Quaglia, *"Briefly on Botto
 - **Title**: *Briefly on Bottom-up*
 - **Author(s)**: Paola Quaglia
 - **Copyright**: Copyright © 2018 Paola Quaglia
-- **Source**: https://arxiv.org/abs/1807.05555 (`arXiv:1807.05555`)
+- **Source**: https://arxiv.org/abs/1807.05555 (`arXiv:1807.05555v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

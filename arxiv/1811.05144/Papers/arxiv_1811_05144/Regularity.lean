@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, "Sensitivity Analysis of a Stationary Point
-Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v1),
+Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v2),
 https://arxiv.org/abs/1811.05144 (DOI: 10.1007/s10957-018-1294-5). Original paper copyright (c)
 2018 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Topology.MetricSpace.Sequences
 
 /-!
-# Second-Order Regularity Conditions and Graph Closedness (`arXiv:1811.05144v1`)
+# Second-Order Regularity Conditions and Graph Closedness (`arXiv:1811.05144v2`)
 
 Second-order operators, tangent and normal cones, regularity conditions `(C0)` and `(C1)`,
 interior and boundary sufficient and necessary conditions for local Lipschitz-likeness,
@@ -38,7 +38,7 @@ Lee–Yen estimate sets `Γ̂(x')` and `Γ(x')`, and local closedness of
 
 ## Source correspondence
 
-Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`): Section 2 `Ω₁` (`omega1`),
+Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`): Section 2 `Ω₁` (`omega1`),
 condition `(C0)` and eq. (8) (`omega2`, `SatisfiesC0`), eq. (10), condition `(C1)`, and `Γ(x')`
 (`SatisfiesC1`, `leeYenLowerEst`, `leeYenUpperEst`), Section 3 eqs. (11)–(13) (`InteriorCQ`,
 `InteriorNecCond`, `InteriorSuffCond`), Section 4 nondegenerate boundary case eqs. (19), (22),

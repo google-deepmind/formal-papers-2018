@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    "Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete
-   Riemannian manifold", arXiv:1808.04789v1, https://arxiv.org/abs/1808.04789. Original paper
+   Riemannian manifold", arXiv:1808.04789v2, https://arxiv.org/abs/1808.04789. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Geometry.Sphere.Connected
 
 Formalizes Section 3 of Absos Ali Shaikh and Chandan Kumar Mondal, *Some results on
 $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold*
-(`arXiv:1808.04789v1`):
+(`arXiv:1808.04789v2`):
 
 1. Scalar curvature trace identities for almost $\eta$-Ricci solitons (`Eq. (3)`) and
    gradient almost $\eta$-Ricci solitons (`Eq. (4)`).
@@ -66,7 +66,7 @@ $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemanni
 
 ## Source correspondence
 
-* `arXiv:1808.04789v1`, Section 3:
+* `arXiv:1808.04789v2`, Section 3:
   * Theorem 1:
     `laplaceBeltrami_sub_eq_zero_of_soliton_potentials`,
     `exists_add_const_of_isAlmostEtaRicciSoliton_of_isGradientAlmostEtaRicciSoliton`.

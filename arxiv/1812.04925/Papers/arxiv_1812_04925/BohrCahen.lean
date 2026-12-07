@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 Formalization of Section 2.1 (Proposition 2.4, Corollary 2.5, Eq. (7)), Section 3
 (Remark 3.1), and Section 4 (Eq. (25), $L(\lambda) = 0 \implies$ Bohr's theorem) of Ingo
-Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`).
+Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`).
 -/
 
 @[expose] public section

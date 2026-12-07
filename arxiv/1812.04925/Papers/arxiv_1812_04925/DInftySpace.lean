@@ -21,7 +21,7 @@ public import Papers.arxiv_1812_04925.RieszApprox
 Formalization of Corollary 3.9 (`main.tex:532–544`) and the normed space structures on
 $(\mathcal{D}_\infty^{ext}(\lambda), \|\cdot\|_\infty)$ and
 $(\mathcal{D}_\infty(\lambda), \|\cdot\|_\infty)$ (`main.tex:536, 730`) of Ingo Schoolmann,
-*On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`).
+*On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ $(\mathcal{D}_\infty(\lambda), \|\cdot\|_\infty)$ (`main.tex:536, 730`) of Ingo 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Sections 3 and 5 (Corollary 3.9, lines 531–544 and 730).
+- `main.tex` (`arXiv:1812.04925v2`), Sections 3 and 5 (Corollary 3.9, lines 531–544 and 730).
 
 ## Formalization notes
 

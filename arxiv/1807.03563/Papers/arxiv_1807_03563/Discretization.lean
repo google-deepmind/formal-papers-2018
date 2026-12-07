@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,12 +20,12 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Isogeometric Galerkin Discretization of Symm's Equation (`arXiv:1807.03563v1`)
+# Isogeometric Galerkin Discretization of Symm's Equation (`arXiv:1807.03563v2`)
 
 Formalization of the continuous variational problem (`BIE.tex:78–90`), Section 3.3
 (`Igabem.tex:18–62`), and the Galerkin energy orthogonality identities of Section 5.1
 (`Examples.tex:12–16`) of Falini, Giannelli, Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM
-with hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`),
+with hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`),
 proved under standard Lean axioms:
 
 1. **Hierarchical Spline Subspaces, Continuous & Discrete Variational Problems (`BIE.tex:78–90`,
@@ -35,18 +35,18 @@ proved under standard Lean axioms:
      `liftedHierarchicalSubspace`), and linear independence on $(a, b)$
      (`exists_mem_Ioo_hierarchicalCombo_ne_zero`, `hierarchicalCombo_eq_zero_iff`).
    * Slobodeckij $H^{1/2}(\Gamma)$ test space predicate (`MemBoundaryHHalf`), continuous
-     variational problem `\eqref{weakpb}` (`IsSymmVariationalSolution`), discrete Galerkin problem
-     `\eqref{weakpb2}` (`IsDiscreteGalerkinSolution`), restriction to active hierarchical basis
+     variational problem Eq. (7) (`IsSymmVariationalSolution`), discrete Galerkin problem
+     Eq. (9) (`IsDiscreteGalerkinSolution`), restriction to active hierarchical basis
      and $S_{\mathcal{H}}$ (`isSymmVariationalSolution_restrict_basis`,
      `isSymmVariationalSolution_restrict_subspace`), and equivalence with testing over
      $S_{\mathcal{H}}$ (`isDiscreteGalerkinSolution_iff_forall_mem_span`).
 2. **System Matrix, Right-Hand Sides, Positive Definiteness & Unique Solvability
    (`Igabem.tex:41–61`)**:
-   * Logarithmic matrix $A$ (`igaLogMatrix`, `\eqref{Gmatrix}`), single-layer Galerkin matrix
+   * Logarithmic matrix $A$ (`igaLogMatrix`, Eq. (11)), single-layer Galerkin matrix
      $-\frac{1}{2\pi} A$ (`igaGalerkinMatrix`), right-hand sides $\beta_1$, $\beta_2$, and
      $\frac{1}{2}\beta_1 - \frac{1}{2\pi}\beta_2$ (`igaRhsIndirectVec`, `igaRhsDoubleLayerVec`,
-     `igaRhsDirectVec`, `\eqref{Kt}`), and equivalence with $-\frac{1}{2\pi} A\alpha = \beta$
-     (`\eqref{sistlin}`).
+     `igaRhsDirectVec`, Eq. (12)), and equivalence with $-\frac{1}{2\pi} A\alpha = \beta$
+     (Eq. (10)).
    * Symmetry (`igaLogMatrix_isSymm`, `igaGalerkinMatrix_isSymm`), symmetric positive definiteness
      of $-\frac{1}{2\pi} A$ and negative definiteness of $A$ (`igaGalerkinMatrix_posDef`,
      `neg_igaLogMatrix_posDef`), and unique solvability (`existsUnique_mulVec_igaGalerkinMatrix`,
@@ -85,11 +85,11 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-* `BIE.tex` (`arXiv:1807.03563v1`, lines 78–90):
-  `\eqref{weakpb}`, continuous bilinear/linear variational problem over $H^{1/2}(\Gamma)$.
-* `Igabem.tex` (`arXiv:1807.03563v1`, lines 18–62):
-  `\eqref{weakpb2}`, `\eqref{sistlin}`, `\eqref{Gmatrix}`, `\eqref{Kt}`, symmetry and SPD system.
-* `Examples.tex` (`arXiv:1807.03563v1`, lines 12–16): energy norm,
+* `BIE.tex` (`arXiv:1807.03563v2`, lines 78–90):
+  Eq. (7), continuous bilinear/linear variational problem over $H^{1/2}(\Gamma)$.
+* `Igabem.tex` (`arXiv:1807.03563v2`, lines 18–62):
+  Eq. (9), Eq. (10), Eq. (11), Eq. (12), symmetry and SPD system.
+* `Examples.tex` (`arXiv:1807.03563v2`, lines 12–16): energy norm,
   $\vertiii{\phi_h}^2 = \alpha^\top \beta$, and Galerkin orthogonality.
 -/
 
@@ -239,7 +239,7 @@ theorem memBoundaryHHalf_def (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a 
         IntegrableOn (BoundaryElement.slobodeckijIntegrand F FDeriv ψ)
           (Set.Ioc a b ×ˢ Set.Ioc a b) (volume.prod volume) := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem memBoundaryHHalf_iff (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (ψ : ℝ → ℝ) :
     MemBoundaryHHalf F FDeriv a b ψ ↔
       IntegrableOn (fun t ↦ (ψ t) ^ 2 * ‖FDeriv t‖) (Set.Ioc a b) volume ∧
@@ -615,7 +615,8 @@ theorem exists_lipschitzOnWith_basis_Ioo {k : ℕ → ℝ} {d m : ℕ} {a b : �
     intro x hx y hy; rw [hzero x hx, hzero y hy, dist_self]; positivity
 
 /-- Every degree $d \ge 1$ hierarchical B-spline belongs to `MemBoundaryHHalf` on any regular
-$C^1$ chord-arc curve $F : [a, b] \to \mathbb{R}^2$. -/
+$C^1$ open chord-arc curve $F : [a, b] \to \mathbb{R}^2$ (see `ClosedCurveRegularity` for
+closed chord-arc curves). -/
 theorem memBoundaryHHalf_hierarchicalBasis {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)}
     {k₀ : ℕ → ℝ} {d m₀ : ℕ} {a b : ℝ} (hk₀ : BSpline.IsSimpleOpenKnot k₀ d m₀ a b)
     (hd : 1 ≤ d) (hF_cont : ContinuousOn F (Set.Icc a b))
@@ -632,7 +633,7 @@ theorem memBoundaryHHalf_hierarchicalBasis {F FDeriv : ℝ → EuclideanSpace �
   rw [heq]
   exact memBoundaryHHalf_of_lipschitzOnWith hk₀.lt_endpoints.le hF_cont hFD_cont hc hchord hK
 
-/-- Continuous variational formulation `\eqref{weakpb}` of Symm's boundary integral equation
+/-- Continuous variational formulation Eq. (7) of Symm's boundary integral equation
 (`BIE.tex:79–84`): $\mathcal{A}(\phi, \psi) = \mathcal{F}(\psi)$ for every test function
 $\psi \in H^{1/2}(\Gamma)$ (`MemBoundaryHHalf`). -/
 def IsSymmVariationalSolution (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
@@ -646,14 +647,14 @@ theorem isSymmVariationalSolution_def (F FDeriv : ℝ → EuclideanSpace ℝ (Fi
       ∀ ψ : ℝ → ℝ, MemBoundaryHHalf F FDeriv a b ψ →
         symmBilinearForm F FDeriv a b φ ψ = symmLinearForm FDeriv a b f ψ := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSymmVariationalSolution_iff (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     (f φ : ℝ → ℝ) :
     IsSymmVariationalSolution F FDeriv a b f φ ↔
       ∀ ψ : ℝ → ℝ, MemBoundaryHHalf F FDeriv a b ψ →
         symmBilinearForm F FDeriv a b φ ψ = symmLinearForm FDeriv a b f ψ := by rfl
 
-/-- Discrete Galerkin variational formulation `\eqref{weakpb2}` (`Igabem.tex:22–27`):
+/-- Discrete Galerkin variational formulation Eq. (9) (`Igabem.tex:22–27`):
 $\mathcal{A}(\phi_h, B_i^{\mathcal{H}}) = \mathcal{F}(B_i^{\mathcal{H}})$ for every active
 hierarchical basis element $i \in \mathcal{H}$, where $\phi_h = \sum_j \alpha_j B_j^{\mathcal{H}}$.
 -/
@@ -674,7 +675,7 @@ theorem isDiscreteGalerkinSolution_def (F FDeriv : ℝ → EuclideanSpace ℝ (F
           (BSpline.hierarchicalBasis k₀ d m₀ i.val.1 i.val.2) =
         symmLinearForm FDeriv a b f (BSpline.hierarchicalBasis k₀ d m₀ i.val.1 i.val.2) := by rfl
 
-@[simp, grind =] theorem isDiscreteGalerkinSolution_iff (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2))
+@[grind =] theorem isDiscreteGalerkinSolution_iff (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2))
     (a b : ℝ) (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ) (f : ℝ → ℝ)
     (α : BSpline.activeHierarchicalBasis k₀ d m₀ M Ω → ℝ) :
     IsDiscreteGalerkinSolution F FDeriv a b k₀ d m₀ M Ω f α ↔
@@ -743,7 +744,7 @@ private lemma symmLinearForm_hierarchicalCombo
   exact Finset.sum_congr rfl fun i _ ↦ intervalIntegral.integral_const_mul (β i) _
 
 /-- Equivalence between basis-wise Galerkin testing (`IsDiscreteGalerkinSolution`) and testing
-against every $\psi_h \in S_{\mathcal{H}}$ (`\eqref{weakpb2}`, `Igabem.tex:22–27`). -/
+against every $\psi_h \in S_{\mathcal{H}}$ (Eq. (9), `Igabem.tex:22–27`). -/
 theorem isDiscreteGalerkinSolution_iff_forall_mem_span
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (k₀ : ℕ → ℝ) (d m₀ M : ℕ)
     (Ω : ℕ → Set ℝ) (f : ℝ → ℝ) (α : BSpline.activeHierarchicalBasis k₀ d m₀ M Ω → ℝ)
@@ -767,7 +768,7 @@ theorem isDiscreteGalerkinSolution_iff_forall_mem_span
     exact Finset.sum_congr rfl fun i _ ↦ by rw [hsol i]
   · exact fun hspan i ↦ hspan _ (Submodule.subset_span ⟨i, rfl⟩)
 
-/-- Restricting a continuous variational solution (`\eqref{weakpb}`, `IsSymmVariationalSolution`)
+/-- Restricting a continuous variational solution (Eq. (7), `IsSymmVariationalSolution`)
 to active hierarchical basis functions lying in `MemBoundaryHHalf`. -/
 theorem isSymmVariationalSolution_restrict_basis
     {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ} {f φ : ℝ → ℝ}
@@ -780,7 +781,7 @@ theorem isSymmVariationalSolution_restrict_basis
       symmLinearForm FDeriv a b f (BSpline.hierarchicalBasis k₀ d m₀ i.val.1 i.val.2) :=
   hsol _ (hmem i)
 
-/-- Restricting a continuous variational solution (`\eqref{weakpb}`, `IsSymmVariationalSolution`)
+/-- Restricting a continuous variational solution (Eq. (7), `IsSymmVariationalSolution`)
 to every test function $\psi_h \in S_{\mathcal{H}}$. -/
 theorem isSymmVariationalSolution_restrict_subspace
     {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ} {f φ : ℝ → ℝ}
@@ -804,7 +805,7 @@ theorem isSymmVariationalSolution_restrict_subspace
 
 /-! ### 2. System Matrix, Right-Hand Sides, Positive Definiteness, and Unique Solvability -/
 
-/-- Logarithmic interaction matrix $A^{(i,j)}$ (`\eqref{Gmatrix}`, `Igabem.tex:52–53`):
+/-- Logarithmic interaction matrix $A^{(i,j)}$ (Eq. (11), `Igabem.tex:52–53`):
 $A^{(i,j)} = \int_\Gamma (B_i^{\mathcal{H}} \circ \mathbf{F}^{-1})(x) \int_\Gamma U(x, y)
 (B_j^{\mathcal{H}} \circ \mathbf{F}^{-1})(y)\,d\gamma_y\,d\gamma_x$. -/
 noncomputable def igaLogMatrix (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
@@ -829,7 +830,7 @@ theorem igaLogMatrix_def (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : 
       (BSpline.hierarchicalBasis k₀ d m₀ i.val.1 i.val.2) := by rfl
 
 /-- Single-layer Galerkin matrix $-\frac{1}{2\pi} A$ appearing on the left-hand side of
-`\eqref{sistlin}` (`Igabem.tex:43`). -/
+Eq. (10) (`Igabem.tex:43`). -/
 noncomputable def igaGalerkinMatrix (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ) :
     Matrix (BSpline.activeHierarchicalBasis k₀ d m₀ M Ω)
@@ -855,7 +856,7 @@ theorem igaGalerkinMatrix_apply_eq_symmBilinearForm (F FDeriv : ℝ → Euclidea
     BoundaryElement.singleLayerFormParam_eq_neg_logKernelEntry]
 
 /-- Indirect right-hand side vector $\beta_1^{(i)} = \int_\Gamma u_D(x)(B_i^{\mathcal{H}} \circ
-\mathbf{F}^{-1})(x)\,d\gamma_x$ (`\eqref{Kt}`, `Igabem.tex:58`). -/
+\mathbf{F}^{-1})(x)\,d\gamma_x$ (Eq. (12), `Igabem.tex:58`). -/
 noncomputable def igaRhsIndirectVec (FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ) (uD : ℝ → ℝ)
     (i : BSpline.activeHierarchicalBasis k₀ d m₀ M Ω) : ℝ :=
@@ -874,7 +875,7 @@ theorem igaRhsIndirectVec_def (FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b
     igaRhsIndirectVec FDeriv a b k₀ d m₀ M Ω uD i = BoundaryElement.boundaryL2Inner FDeriv a b
       (BSpline.hierarchicalBasis k₀ d m₀ i.val.1 i.val.2) uD := by rfl
 
-/-- Double-layer normal-derivative moment vector $\beta_2^{(i)}$ (`\eqref{Kt}`, `Igabem.tex:59–61`):
+/-- Double-layer normal-derivative moment vector $\beta_2^{(i)}$ (Eq. (12), `Igabem.tex:59–61`):
 $\beta_2^{(i)} = \int_\Gamma (B_i^{\mathcal{H}} \circ \mathbf{F}^{-1})(x)
 \int_\Gamma \frac{\partial U}{\partial n_y}(x, y) u_D(y)\,d\gamma_y\,d\gamma_x$. -/
 noncomputable def igaRhsDoubleLayerVec (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
@@ -1034,7 +1035,7 @@ theorem dotProduct_igaGalerkinMatrix_mulVec
   exact Finset.sum_congr rfl fun i _ ↦ by
     rw [symmBilinearForm_hierarchicalCombo_eq_mulVec F FDeriv a b k₀ d m₀ M Ω α hin hout i]
 
-/-- Quadratic-form evaluation for the raw logarithmic matrix `igaLogMatrix` (`\eqref{Gmatrix}`):
+/-- Quadratic-form evaluation for the raw logarithmic matrix `igaLogMatrix` (Eq. (11)):
 $\alpha^\top (A\alpha) = -2\pi\,\mathcal{A}(\phi_h, \phi_h)$. -/
 theorem dotProduct_igaLogMatrix_mulVec
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ)
@@ -1056,8 +1057,8 @@ theorem dotProduct_igaLogMatrix_mulVec
   have hpi : 2 * Real.pi ≠ 0 := by positivity
   rw [← hgal]; field_simp [hpi]
 
-/-- **Indirect IgA-BEM algebraic equivalence** (`\eqref{weakpb2}` $\leftrightarrow$
-`\eqref{sistlin}`, `Igabem.tex:22–58`): `IsDiscreteGalerkinSolution` for `symmRhsIndirect uD` is
+/-- **Indirect IgA-BEM algebraic equivalence** (Eq. (9) $\leftrightarrow$
+Eq. (10), `Igabem.tex:22–58`): `IsDiscreteGalerkinSolution` for `symmRhsIndirect uD` is
 equivalent to $-\frac{1}{2\pi} A\alpha = \beta_1$. -/
 theorem isDiscreteGalerkinSolution_indirect_iff_mulVec
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ)
@@ -1080,8 +1081,8 @@ theorem isDiscreteGalerkinSolution_indirect_iff_mulVec
     symmLinearForm_apply, show symmRhsIndirect uD = uD from funext (symmRhsIndirect_apply uD),
     igaRhsIndirectVec_apply]
 
-/-- **Direct IgA-BEM algebraic equivalence** (`\eqref{weakpb2}` $\leftrightarrow$
-`\eqref{sistlin}`, `Igabem.tex:22–61`): `IsDiscreteGalerkinSolution` for `symmRhsDirect` is
+/-- **Direct IgA-BEM algebraic equivalence** (Eq. (9) $\leftrightarrow$
+Eq. (10), `Igabem.tex:22–61`): `IsDiscreteGalerkinSolution` for `symmRhsDirect` is
 equivalent to $-\frac{1}{2\pi} A\alpha = \frac{1}{2}\beta_1 - \frac{1}{2\pi}\beta_2$. -/
 theorem isDiscreteGalerkinSolution_direct_iff_mulVec
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ)
@@ -1186,10 +1187,10 @@ theorem igaGalerkinMatrix_posDef {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)}
     (hierarchicalCombo_mem_hierarchicalGalerkinSubspace k₀ d m₀ M Ω α)
     (exists_mem_Ioo_hierarchicalCombo_ne_zero hk₀ hΩ hα)
 
-/-- **Symmetric negative definiteness of the raw logarithmic matrix $A$** (`\eqref{Gmatrix}`):
+/-- **Symmetric negative definiteness of the raw logarithmic matrix $A$** (Eq. (11)):
 under the hypotheses of `igaGalerkinMatrix_posDef`, $-A$ is symmetric positive definite
 (`(-igaLogMatrix).PosDef`), confirming that $-\frac{1}{2\pi} A$ (rather than $A$) is the positive
-definite matrix in `\eqref{sistlin}`. -/
+definite matrix in Eq. (10). -/
 theorem neg_igaLogMatrix_posDef {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
     {k₀ : ℕ → ℝ} {d m₀ M : ℕ} {Ω : ℕ → Set ℝ}
     (hk₀ : BSpline.IsSimpleOpenKnot k₀ d m₀ a b)
@@ -1220,7 +1221,7 @@ theorem neg_igaLogMatrix_posDef {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} 
     rw [show (2 * Real.pi) * -(1 / (2 * Real.pi)) = -1 by field_simp [hpi], neg_one_smul]
   rw [heq]; exact Matrix.PosDef.smul hpd (by positivity : 0 < 2 * Real.pi)
 
-/-- **Unique solvability of the discrete IgA-BEM linear system `\eqref{sistlin}`**
+/-- **Unique solvability of the discrete IgA-BEM linear system Eq. (10)**
 (`Igabem.tex:41–49`): whenever `igaGalerkinMatrix` (`-\frac{1}{2\pi} A`) is symmetric positive
 definite, every right-hand side $\beta \in \mathbb{R}^{N_{\mathcal{H}}}$ admits a unique discrete
 coefficient vector $\alpha$ solving $-\frac{1}{2\pi} A\alpha = \beta$. -/
@@ -1241,7 +1242,7 @@ theorem existsUnique_mulVec_igaGalerkinMatrix {F FDeriv : ℝ → EuclideanSpace
   · dsimp only at hα
     rw [← hα, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul G hdet, Matrix.one_mulVec]
 
-/-- **Unique solvability of the indirect discrete Galerkin problem `\eqref{weakpb2}`**
+/-- **Unique solvability of the indirect discrete Galerkin problem Eq. (9)**
 (`Igabem.tex:22–58`) when `igaGalerkinMatrix` is positive definite. -/
 theorem existsUnique_isDiscreteGalerkinSolution_indirect
     {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
@@ -1261,7 +1262,7 @@ theorem existsUnique_isDiscreteGalerkinSolution_indirect
   simp_rw [isDiscreteGalerkinSolution_indirect_iff_mulVec F FDeriv a b k₀ d m₀ M Ω uD _ hin hout]
   exact existsUnique_mulVec_igaGalerkinMatrix hposDef (igaRhsIndirectVec FDeriv a b k₀ d m₀ M Ω uD)
 
-/-- **Unique solvability of the direct discrete Galerkin problem `\eqref{weakpb2}`**
+/-- **Unique solvability of the direct discrete Galerkin problem Eq. (9)**
 (`Igabem.tex:22–61`) when `igaGalerkinMatrix` is positive definite. -/
 theorem existsUnique_isDiscreteGalerkinSolution_direct
     {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
@@ -1418,10 +1419,10 @@ theorem symmEnergyNormSq_sub_eq
     BoundaryElement.singleLayerFormParam_neg_left, BoundaryElement.singleLayerFormParam_neg_left]
   linarith [horth, hsymm]
 
-/-- **Galerkin energy orthogonality from continuous variational solution** (`\eqref{weakpb}`,
-`\eqref{weakpb2}`, `Examples.tex:15`): if $\phi$ solves `\eqref{weakpb}`
+/-- **Galerkin energy orthogonality from continuous variational solution** (Eq. (7),
+Eq. (9), `Examples.tex:15`): if $\phi$ solves Eq. (7)
 (`IsSymmVariationalSolution`), $\phi_h = \mathrm{hierarchicalCombo}\ \alpha$ solves
-`\eqref{weakpb2}` (`IsDiscreteGalerkinSolution`), and every active basis function lies in
+Eq. (9) (`IsDiscreteGalerkinSolution`), and every active basis function lies in
 `MemBoundaryHHalf`, then $\vertiii{\phi - \phi_h}^2 = \vertiii{\phi}^2 - \vertiii{\phi_h}^2$. -/
 theorem symmEnergyNormSq_sub_eq_of_isSymmVariationalSolution
     {F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ} {k₀ : ℕ → ℝ} {d m₀ M : ℕ}

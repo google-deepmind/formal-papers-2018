@@ -13,17 +13,18 @@ import TauCeti.Topology.ContinuousMap.Compact
 /-!
 # Lipschitz Summing Operators and Pietsch Domination
 
-Weak-* compact dual unit ball `DualUnitBall`, Section 1 sequence norms, Farmer–Johnson Lipschitz
-$p$-summing maps $\Pi_p^L(X, Y)$, and the general Lipschitz $(p, \theta)$-summing Pietsch
-domination theorem with its $\theta = 0$ Farmer–Johnson corollary.
+Weak-* compact dual unit ball `DualUnitBall` (over a generic scalar field `𝕜` with `[RCLike 𝕜]`),
+Section 1 sequence norms, Farmer–Johnson Lipschitz $p$-summing maps $\Pi_p^L(X, Y)$, and the
+general Lipschitz $(p, \theta)$-summing Pietsch domination theorem with its $\theta = 0$
+Farmer–Johnson corollary.
 
 ## Main declarations
 
 - `DualUnitBall`, `evalDualCont`, `evalDualRpow`,
   `evalDualLp`,
   `exists_dualUnitBall_measure_of_summingENorm_le_ofReal`,
-  `exists_dualUnitBall_measure_of_summingENorm_ne_top`: weak-* compact Borel dual
-  unit ball $B_{E^*}$, $L^p(\tau)$ evaluation operator, and TauCeti Pietsch bridge.
+  `exists_dualUnitBall_measure_of_summingENorm_ne_top`: weak-* compact Borel dual unit ball
+  $B_{E^*}$, $L^p(\tau)$ evaluation operator, and TauCeti Pietsch bridge over `[RCLike 𝕜]`.
 - `lipLpNorm`, `lipWeakLpNorm`, `linearDeltaNorm`,
   `lipDeltaNorm`: Section 1 finite-family norms with attainment and composition
   bounds.
@@ -43,7 +44,7 @@ domination theorem with its $\theta = 0$ Farmer–Johnson corollary.
   and Theorem 4).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -54,29 +55,30 @@ namespace Papers.arxiv_1806_06060
 
 /-! ### 1. Weak-* compact Borel dual unit ball `DualUnitBall E` -/
 
-/-- Closed unit ball $B_{E^*}$ of the continuous dual of a real Banach space, equipped with the
-weak-* topology and Borel measurable structure. -/
-structure DualUnitBall (E : RealBanachSpace) where
+/-- Closed unit ball $B_{E^*}$ of the continuous dual of a `𝕜`-Banach space (`[RCLike 𝕜]`),
+equipped with the weak-* topology and Borel measurable structure (`main.tex:56`). -/
+structure DualUnitBall {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) where
   /-- Underlying point of the weak-* closed unit ball of `E^*`. -/
-  val : (WeakDual.toStrongDual ⁻¹' closedBall (0 : StrongDual ℝ E) 1 : Set (WeakDual ℝ E))
+  val : (WeakDual.toStrongDual ⁻¹' closedBall (0 : StrongDual 𝕜 E) 1 : Set (WeakDual 𝕜 E))
 
 namespace DualUnitBall
 
-variable {E : RealBanachSpace}
+variable {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜}
 
-instance instFunLike : FunLike (DualUnitBall E) E ℝ where
-  coe φ x := (φ.val : WeakDual ℝ E) x
+instance instFunLike : FunLike (DualUnitBall E) E 𝕜 where
+  coe φ x := (φ.val : WeakDual 𝕜 E) x
   coe_injective φ ψ h := by cases φ; cases ψ; congr 1; exact Subtype.ext (DFunLike.coe_injective h)
 
 @[ext] theorem ext {φ ψ : DualUnitBall E} (h : ∀ x : E, φ x = ψ x) : φ = ψ := DFunLike.ext φ ψ h
 
 @[simp] theorem coe_mk
-    (v : (WeakDual.toStrongDual ⁻¹' closedBall (0 : StrongDual ℝ E) 1 : Set (WeakDual ℝ E)))
-    (x : E) : (⟨v⟩ : DualUnitBall E) x = (v : WeakDual ℝ E) x := rfl
+    (v : (WeakDual.toStrongDual ⁻¹' closedBall (0 : StrongDual 𝕜 E) 1 : Set (WeakDual 𝕜 E)))
+    (x : E) : (⟨v⟩ : DualUnitBall E) x = (v : WeakDual 𝕜 E) x := rfl
 
-/-- Underlying bounded linear functional in `StrongDual ℝ E`. -/
-def toStrongDual (φ : DualUnitBall E) : StrongDual ℝ E :=
-  WeakDual.toStrongDual (φ.val : WeakDual ℝ E)
+/-- Underlying bounded linear functional in `StrongDual 𝕜 E`. -/
+@[expose]
+def toStrongDual (φ : DualUnitBall E) : StrongDual 𝕜 E :=
+  WeakDual.toStrongDual (φ.val : WeakDual 𝕜 E)
 
 @[simp] theorem toStrongDual_apply (φ : DualUnitBall E) (x : E) : φ.toStrongDual x = φ x := rfl
 
@@ -84,21 +86,26 @@ def toStrongDual (φ : DualUnitBall E) : StrongDual ℝ E :=
 theorem norm_le_one (φ : DualUnitBall E) : ‖φ.toStrongDual‖ ≤ 1 :=
   mem_closedBall_zero_iff.mp φ.val.2
 
-/-- Pointwise evaluation bound `|φ x| ≤ ‖x‖` on `DualUnitBall E`. -/
-theorem abs_apply_le (φ : DualUnitBall E) (x : E) : |φ x| ≤ ‖x‖ := by
-  simpa [Real.norm_eq_abs] using φ.toStrongDual.le_of_opNorm_le φ.norm_le_one x
+/-- Pointwise evaluation bound `‖φ x‖ ≤ ‖x‖` on `DualUnitBall E`. -/
+theorem norm_apply_le (φ : DualUnitBall E) (x : E) : ‖φ x‖ ≤ ‖x‖ := by
+  simpa only [toStrongDual_apply, one_mul] using φ.toStrongDual.le_of_opNorm_le φ.norm_le_one x
+
+/-- Pointwise evaluation bound `|φ x| ≤ ‖x‖` on real `DualUnitBall E`. -/
+theorem abs_apply_le {E : RealBanachSpace} (φ : DualUnitBall E) (x : E) : |φ x| ≤ ‖x‖ := by
+  simpa [Real.norm_eq_abs] using φ.norm_apply_le x
 
 theorem map_zero (φ : DualUnitBall E) : φ 0 = 0 := φ.toStrongDual.map_zero
 theorem map_add (φ : DualUnitBall E) (x y : E) : φ (x + y) = φ x + φ y :=
   φ.toStrongDual.map_add x y
-theorem map_smul (φ : DualUnitBall E) (c : ℝ) (x : E) : φ (c • x) = c * φ x :=
+theorem map_smul (φ : DualUnitBall E) (c : 𝕜) (x : E) : φ (c • x) = c * φ x :=
   φ.toStrongDual.map_smul c x
 
 /-- Construct an element of `DualUnitBall E` from a bounded functional of norm at most `1`. -/
-def ofStrongDual (ξ : StrongDual ℝ E) (hξ : ‖ξ‖ ≤ 1) : DualUnitBall E :=
+@[expose]
+def ofStrongDual (ξ : StrongDual 𝕜 E) (hξ : ‖ξ‖ ≤ 1) : DualUnitBall E :=
   ⟨⟨StrongDual.toWeakDual ξ, by simpa using hξ⟩⟩
 
-@[simp] theorem ofStrongDual_apply (ξ : StrongDual ℝ E) (hξ : ‖ξ‖ ≤ 1) (x : E) :
+@[simp] theorem ofStrongDual_apply (ξ : StrongDual 𝕜 E) (hξ : ‖ξ‖ ≤ 1) (x : E) :
     ofStrongDual ξ hξ x = ξ x := rfl
 
 instance instTopologicalSpace : TopologicalSpace (DualUnitBall E) :=
@@ -110,9 +117,9 @@ theorem isEmbedding_val : Topology.IsEmbedding (DualUnitBall.val (E := E)) where
 
 instance instT2Space : T2Space (DualUnitBall E) := isEmbedding_val.t2Space
 
-private def homeomorphBall (E : RealBanachSpace) :
+private def homeomorphBall (E : BanachSpace 𝕜) :
     DualUnitBall E ≃ₜ
-      (WeakDual.toStrongDual ⁻¹' closedBall (0 : StrongDual ℝ E) 1 : Set (WeakDual ℝ E)) where
+      (WeakDual.toStrongDual ⁻¹' closedBall (0 : StrongDual 𝕜 E) 1 : Set (WeakDual 𝕜 E)) where
   toFun := DualUnitBall.val
   invFun v := ⟨v⟩
   left_inv φ := by cases φ; rfl
@@ -135,21 +142,24 @@ instance instBorelSpace : BorelSpace (DualUnitBall E) := ⟨rfl⟩
 end DualUnitBall
 
 /-- Continuous evaluation functional `φ ↦ φ x` on `DualUnitBall E`. -/
-def evalDualCont {E : RealBanachSpace} (x : E) : C(DualUnitBall E, ℝ) where
+@[expose]
+def evalDualCont {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} (x : E) : C(DualUnitBall E, 𝕜) where
   toFun φ := φ x
   continuous_toFun := (WeakDual.eval_continuous x).comp
     (continuous_subtype_val.comp DualUnitBall.isEmbedding_val.continuous)
 
-@[simp] theorem evalDualCont_apply {E : RealBanachSpace} (x : E) (φ : DualUnitBall E) :
-    evalDualCont x φ = φ x := rfl
+@[simp] theorem evalDualCont_apply {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} (x : E)
+    (φ : DualUnitBall E) : evalDualCont x φ = φ x := rfl
 
-/-- Continuous evaluation power `φ ↦ |φ x| ^ p` on `DualUnitBall E` for `0 ≤ p`. -/
-def evalDualRpow {E : RealBanachSpace} (x : E) {p : ℝ} (hp : 0 ≤ p) : C(DualUnitBall E, ℝ) where
-  toFun φ := |φ x| ^ p
-  continuous_toFun := ((evalDualCont x).continuous.abs).rpow_const fun _ ↦ Or.inr hp
+/-- Continuous evaluation power `φ ↦ ‖φ x‖ ^ p` on `DualUnitBall E` for `0 ≤ p`. -/
+@[expose]
+def evalDualRpow {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} (x : E) {p : ℝ} (hp : 0 ≤ p) :
+    C(DualUnitBall E, ℝ) where
+  toFun φ := ‖φ x‖ ^ p
+  continuous_toFun := ((evalDualCont x).continuous.norm).rpow_const fun _ ↦ Or.inr hp
 
-@[simp] theorem evalDualRpow_apply {E : RealBanachSpace} (x : E) {p : ℝ} (hp : 0 ≤ p)
-    (φ : DualUnitBall E) : evalDualRpow x hp φ = |φ x| ^ p := rfl
+@[simp] theorem evalDualRpow_apply {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} (x : E) {p : ℝ}
+    (hp : 0 ≤ p) (φ : DualUnitBall E) : evalDualRpow x hp φ = ‖φ x‖ ^ p := rfl
 
 private lemma continuousMap_integrable {K : Type*} [TopologicalSpace K] [CompactSpace K]
     [MeasurableSpace K] [BorelSpace K] (μ : Measure K) [IsFiniteMeasure μ] (h : C(K, ℝ)) :
@@ -157,58 +167,60 @@ private lemma continuousMap_integrable {K : Type*} [TopologicalSpace K] [Compact
   Integrable.of_bound h.continuous.aestronglyMeasurable ‖h‖ (ae_of_all _ h.norm_coe_le_norm)
 
 private lemma norm_toLp_apply_le_of_prob {K : Type*} [TopologicalSpace K] [CompactSpace K]
-    [MeasurableSpace K] [BorelSpace K] (p : ℝ≥0∞) [Fact (1 ≤ p)] (μ : Measure K)
-    [IsProbabilityMeasure μ] (h : C(K, ℝ)) :
-    ‖(ContinuousMap.toLp p μ ℝ : C(K, ℝ) →L[ℝ] Lp ℝ p μ) h‖ ≤ ‖h‖ := by
+    [MeasurableSpace K] [BorelSpace K] {𝕜 : Type} [RCLike 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (μ : Measure K) [IsProbabilityMeasure μ] (h : C(K, 𝕜)) :
+    ‖(ContinuousMap.toLp p μ 𝕜 : C(K, 𝕜) →L[𝕜] Lp 𝕜 p μ) h‖ ≤ ‖h‖ := by
   have h1 : measureUnivNNReal μ = 1 :=
     NNReal.coe_inj.1 (by change (μ Set.univ).toReal = 1; rw [measure_univ, ENNReal.toReal_one])
-  have hle := ContinuousMap.toLp_norm_le (E := ℝ) (p := p) (𝕜 := ℝ) μ
+  have hle := ContinuousMap.toLp_norm_le (E := 𝕜) (p := p) (𝕜 := 𝕜) μ
   rw [h1, NNReal.coe_one, Real.one_rpow] at hle
-  exact ((ContinuousMap.toLp p μ ℝ : C(K, ℝ) →L[ℝ] Lp ℝ p μ).le_opNorm h).trans
+  exact ((ContinuousMap.toLp p μ 𝕜 : C(K, 𝕜) →L[𝕜] Lp 𝕜 p μ).le_opNorm h).trans
     (mul_le_of_le_one_left (norm_nonneg h) hle)
 
-/-- Bounded linear evaluation map `E →L[ℝ] C(DualUnitBall E, ℝ)`. -/
-def evalDualContL (E : RealBanachSpace) : E →L[ℝ] C(DualUnitBall E, ℝ) :=
+/-- Bounded linear evaluation map `E →L[𝕜] C(DualUnitBall E, 𝕜)`. -/
+@[expose]
+def evalDualContL {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) : E →L[𝕜] C(DualUnitBall E, 𝕜) :=
   LinearMap.mkContinuous
     { toFun := fun x : E ↦ evalDualCont x
       map_add' := fun x y ↦ by ext φ; exact φ.map_add x y
       map_smul' := fun c x ↦ by ext φ; exact φ.map_smul c x }
     1 fun x ↦ (ContinuousMap.norm_le (evalDualCont x)
       (mul_nonneg zero_le_one (norm_nonneg x))).2 fun φ ↦ by
-        rw [one_mul, Real.norm_eq_abs, evalDualCont_apply]; exact φ.abs_apply_le x
+        rw [one_mul, evalDualCont_apply]; exact φ.norm_apply_le x
 
-@[simp] theorem evalDualContL_apply (E : RealBanachSpace) (x : E) :
+@[simp] theorem evalDualContL_apply {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) (x : E) :
     evalDualContL E x = evalDualCont x := rfl
 
-/-- Canonical evaluation operator `E →L[ℝ] Lp ℝ p τ` sending `x` to `φ ↦ φ x`. -/
-def evalDualLp (E : RealBanachSpace) (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] : E →L[ℝ] Lp ℝ p τ :=
-  (ContinuousMap.toLp p τ ℝ).comp (evalDualContL E)
+/-- Canonical evaluation operator `E →L[𝕜] Lp 𝕜 p τ` sending `x` to `φ ↦ φ x`. -/
+@[expose]
+def evalDualLp {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] : E →L[𝕜] Lp 𝕜 p τ :=
+  (ContinuousMap.toLp p τ 𝕜).comp (evalDualContL E)
 
-@[simp] theorem evalDualLp_apply (E : RealBanachSpace) (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] (x : E) :
-    evalDualLp E p τ x = ContinuousMap.toLp p τ ℝ (evalDualCont x) := rfl
+@[simp] theorem evalDualLp_apply {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) (p : ℝ≥0∞)
+    [Fact (1 ≤ p)] (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] (x : E) :
+    evalDualLp E p τ x = ContinuousMap.toLp p τ 𝕜 (evalDualCont x) := rfl
 
-private theorem coeFn_evalDualLp (E : RealBanachSpace) (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] (x : E) :
+private theorem coeFn_evalDualLp {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) (p : ℝ≥0∞)
+    [Fact (1 ≤ p)] (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] (x : E) :
     evalDualLp E p τ x =ᵐ[τ] fun φ : DualUnitBall E ↦ φ x := by
   rw [evalDualLp_apply]; exact (ContinuousMap.coeFn_toLp τ _).trans (.of_eq rfl)
 
-/-- The `Lᵖ` norm of `evalDualLp E p τ x` equals `(∫ φ, |φ x| ^ p.toReal ∂τ) ^ (1 / p.toReal)`. -/
-theorem norm_evalDualLp_apply {E : RealBanachSpace} {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
-    (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] (x : E) :
-    ‖evalDualLp E p τ x‖ = (∫ φ : DualUnitBall E, |φ x| ^ p.toReal ∂τ) ^ (1 / p.toReal) := by
+/-- The `Lᵖ` norm of `evalDualLp E p τ x` equals `(∫ φ, ‖φ x‖ ^ p.toReal ∂τ) ^ (1 / p.toReal)`. -/
+theorem norm_evalDualLp_apply {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} {p : ℝ≥0∞}
+    [Fact (1 ≤ p)] (hp : p ≠ ∞) (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ]
+    (x : E) :
+    ‖evalDualLp E p τ x‖ = (∫ φ : DualUnitBall E, ‖φ x‖ ^ p.toReal ∂τ) ^ (1 / p.toReal) := by
   have hp0 : p ≠ 0 := (one_pos.trans_le Fact.out).ne'
   have hmem : MemLp (fun φ : DualUnitBall E ↦ φ x) p τ :=
     (Lp.memLp (evalDualLp E p τ x)).ae_eq (coeFn_evalDualLp E p τ x)
   rw [Lp.norm_def, eLpNorm_congr_ae (coeFn_evalDualLp E p τ x),
     hmem.eLpNorm_eq_integral_rpow_norm hp0 hp, ENNReal.toReal_ofReal (by positivity), one_div]
-  simp_rw [Real.norm_eq_abs]
 
 /-- For any probability measure `τ` on `DualUnitBall E`, `evalDualLp E p τ` has `p`-summing gauge
 at most `1`. -/
-theorem summingENorm_evalDualLp_le_one (E : RealBanachSpace) (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] :
+theorem summingENorm_evalDualLp_le_one {𝕜 : Type} [RCLike 𝕜] (E : BanachSpace 𝕜) (p : ℝ≥0∞)
+    [Fact (1 ≤ p)] (τ : Measure (DualUnitBall E)) [IsProbabilityMeasure τ] :
     (evalDualLp E p τ).summingENorm p ≤ 1 := by
   rcases eq_or_ne p ∞ with rfl | hp
   · rw [ContinuousLinearMap.summingENorm_top]
@@ -216,24 +228,24 @@ theorem summingENorm_evalDualLp_le_one (E : RealBanachSpace) (p : ℝ≥0∞) [F
       refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ ?_
       rw [one_mul, evalDualLp_apply]
       have heval : ‖evalDualCont x‖ ≤ ‖x‖ := (ContinuousMap.norm_le _ (norm_nonneg x)).2 fun φ ↦
-        by simpa [evalDualCont_apply, Real.norm_eq_abs] using φ.abs_apply_le x
+        by simpa [evalDualCont_apply] using φ.norm_apply_le x
       exact (norm_toLp_apply_le_of_prob ∞ τ (evalDualCont x)).trans heval
     rw [← ofReal_norm, ← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hnorm
   · have hq : 0 < p.toReal := ENNReal.toReal_pos (one_pos.trans_le Fact.out).ne' hp
     rw [← ENNReal.ofReal_one, ContinuousLinearMap.summingENorm_le_ofReal_iff zero_le_one]
     intro n x
-    set W := TauCeti.weakLpNorm (𝕜 := ℝ) p x; have hW : 0 ≤ W := apply_nonneg _ _
-    have hint (i : Fin n) : Integrable (fun φ : DualUnitBall E ↦ |φ (x i)| ^ p.toReal) τ :=
+    set W := TauCeti.weakLpNorm (𝕜 := 𝕜) p x; have hW : 0 ≤ W := apply_nonneg _ _
+    have hint (i : Fin n) : Integrable (fun φ : DualUnitBall E ↦ ‖φ (x i)‖ ^ p.toReal) τ :=
       continuousMap_integrable τ (evalDualRpow (x i) hq.le)
     have hsum : ∑ i : Fin n, ‖evalDualLp E p τ (x i)‖ ^ p.toReal ≤ (1 * W) ^ p.toReal :=
       calc
         ∑ i : Fin n, ‖evalDualLp E p τ (x i)‖ ^ p.toReal
-            = ∑ i : Fin n, ∫ φ : DualUnitBall E, |φ (x i)| ^ p.toReal ∂τ :=
+            = ∑ i : Fin n, ∫ φ : DualUnitBall E, ‖φ (x i)‖ ^ p.toReal ∂τ :=
           Finset.sum_congr rfl fun i _ ↦ by
             rw [norm_evalDualLp_apply hp τ (x i),
               ← Real.rpow_mul (integral_nonneg fun _ ↦ by positivity),
               one_div_mul_cancel hq.ne', Real.rpow_one]
-        _ = ∫ φ : DualUnitBall E, ∑ i : Fin n, |φ (x i)| ^ p.toReal ∂τ :=
+        _ = ∫ φ : DualUnitBall E, ∑ i : Fin n, ‖φ (x i)‖ ^ p.toReal ∂τ :=
           (integral_finsetSum Finset.univ fun i _ ↦ hint i).symm
         _ ≤ ∫ _ : DualUnitBall E, W ^ p.toReal ∂τ :=
           integral_mono (integrable_finsetSum Finset.univ fun i _ ↦ hint i) (integrable_const _)
@@ -241,7 +253,7 @@ theorem summingENorm_evalDualLp_le_one (E : RealBanachSpace) (p : ℝ≥0∞) [F
               have hφ := TauCeti.sum_norm_eval_rpow_le_weakLpNorm p hp x φ.toStrongDual
               have hWφ := Real.rpow_le_rpow (mul_nonneg hW (norm_nonneg _))
                 (mul_le_of_le_one_right hW φ.norm_le_one) hq.le
-              simpa [Real.norm_eq_abs] using hφ.trans hWφ
+              simpa using hφ.trans hWφ
         _ = (1 * W) ^ p.toReal := by simp
     rw [PiLp.norm_eq_sum hq, one_div, Real.rpow_inv_le_iff_of_pos
       (Finset.sum_nonneg fun _ _ ↦ by positivity) (by positivity) hq]
@@ -249,18 +261,18 @@ theorem summingENorm_evalDualLp_le_one (E : RealBanachSpace) (p : ℝ≥0∞) [F
 
 /-- Bridge from TauCeti Pietsch domination on `WeakDual` to a regular Borel probability measure on
 `DualUnitBall E`. -/
-theorem exists_dualUnitBall_measure_of_summingENorm_le_ofReal {E : RealBanachSpace}
-    {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) {R : E →L[ℝ] H} {C : ℝ} (hC : 0 ≤ C)
+theorem exists_dualUnitBall_measure_of_summingENorm_le_ofReal {𝕜 : Type} [RCLike 𝕜]
+    {E : BanachSpace 𝕜} {H : Type*} [SeminormedAddCommGroup H] [NormedSpace 𝕜 H]
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) {R : E →L[𝕜] H} {C : ℝ} (hC : 0 ≤ C)
     (hR : R.summingENorm p ≤ ENNReal.ofReal C) :
     ∃ τ : Measure (DualUnitBall E), IsProbabilityMeasure τ ∧ τ.Regular ∧
-      ∀ x : E, ‖R x‖ ≤ C * (∫ φ : DualUnitBall E, |φ x| ^ p.toReal ∂τ) ^ (1 / p.toReal) := by
-  let mWD : MeasurableSpace (WeakDual ℝ E) := borel (WeakDual ℝ E)
-  have hBorel : BorelSpace (WeakDual ℝ E) := ⟨rfl⟩
+      ∀ x : E, ‖R x‖ ≤ C * (∫ φ : DualUnitBall E, ‖φ x‖ ^ p.toReal ∂τ) ^ (1 / p.toReal) := by
+  let mWD : MeasurableSpace (WeakDual 𝕜 E) := borel (WeakDual 𝕜 E)
+  have hBorel : BorelSpace (WeakDual 𝕜 E) := ⟨rfl⟩
   obtain ⟨ν, _, _, hRν⟩ := R.exists_isProbabilityMeasure_of_summingENorm_le_ofReal hp hC hR
   have hint (h : C(DualUnitBall E, ℝ)) :
       Integrable (fun φ : (WeakDual.toStrongDual ⁻¹'
-        closedBall (0 : StrongDual ℝ E) 1 : Set (WeakDual ℝ E)) ↦ h ⟨φ⟩) ν :=
+        closedBall (0 : StrongDual 𝕜 E) 1 : Set (WeakDual 𝕜 E)) ↦ h ⟨φ⟩) ν :=
     Integrable.of_bound
       (h.continuous.comp (DualUnitBall.homeomorphBall E).symm.continuous).aestronglyMeasurable
       ‖h‖ (ae_of_all _ fun φ ↦ h.norm_coe_le_norm ⟨φ⟩)
@@ -273,19 +285,19 @@ theorem exists_dualUnitBall_measure_of_summingENorm_le_ofReal {E : RealBanachSpa
   refine ⟨τ, hτ_prob, hτ_reg, fun x ↦ ?_⟩
   have h1 := hτL (evalDualRpow x (ENNReal.toReal_nonneg (a := p)))
   rw [show L 1 = 1 by simp [L], div_one] at h1
-  have heq : ∫ ψ : DualUnitBall E, |ψ x| ^ p.toReal ∂τ =
-      ∫ φ, ‖(φ : WeakDual ℝ E) x‖ ^ p.toReal ∂ν := by simpa [L, Real.norm_eq_abs] using h1
+  have heq : ∫ ψ : DualUnitBall E, ‖ψ x‖ ^ p.toReal ∂τ =
+      ∫ φ, ‖(φ : WeakDual 𝕜 E) x‖ ^ p.toReal ∂ν := by simpa [L] using h1
   rw [heq]; exact hRν x
 
 /-- Every absolutely `p`-summing operator (`1 ≤ p < ∞`) on `E` is dominated by a regular Borel
 probability measure on `DualUnitBall E` with constant `(R.summingENorm p).toReal`. -/
-theorem exists_dualUnitBall_measure_of_summingENorm_ne_top {E : RealBanachSpace}
-    {H : Type*} [SeminormedAddCommGroup H] [NormedSpace ℝ H]
-    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) {R : E →L[ℝ] H}
+theorem exists_dualUnitBall_measure_of_summingENorm_ne_top {𝕜 : Type} [RCLike 𝕜]
+    {E : BanachSpace 𝕜} {H : Type*} [SeminormedAddCommGroup H] [NormedSpace 𝕜 H]
+    {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞) {R : E →L[𝕜] H}
     (hR : R.summingENorm p ≠ ∞) :
     ∃ τ : Measure (DualUnitBall E), IsProbabilityMeasure τ ∧ τ.Regular ∧
       ∀ x : E, ‖R x‖ ≤ (R.summingENorm p).toReal *
-        (∫ φ : DualUnitBall E, |φ x| ^ p.toReal ∂τ) ^ (1 / p.toReal) :=
+        (∫ φ : DualUnitBall E, ‖φ x‖ ^ p.toReal ∂τ) ^ (1 / p.toReal) :=
   exists_dualUnitBall_measure_of_summingENorm_le_ofReal hp ENNReal.toReal_nonneg
     (ENNReal.ofReal_toReal hR).ge
 
@@ -293,12 +305,14 @@ theorem exists_dualUnitBall_measure_of_summingENorm_ne_top {E : RealBanachSpace}
 
 /-- Strong weighted $\ell_p$-norm $\left(\sum_{j=1}^m |\sigma_j|^p d(x'_j, x''_j)^p\right)^{1/p}$
 of a finite sequence triple $(\sigma, x', x'')$. -/
+@[expose]
 def lipLpNorm (p : ℝ) {X : PointedMetricSpace} {m : ℕ}
     (σ : Fin m → ℝ) (x' x'' : Fin m → X) : ℝ :=
   (∑ j : Fin m, |σ j| ^ p * dist (x' j) (x'' j) ^ p) ^ (1 / p)
 
 /-- Weak Lipschitz $\ell_p$-norm $\sup_{f \in B_{X^\#}}
 \left(\sum_{j=1}^m |\sigma_j|^p |f(x'_j) - f(x''_j)|^p\right)^{1/p}$. -/
+@[expose]
 def lipWeakLpNorm (p : ℝ) {X : PointedMetricSpace} {m : ℕ}
     (σ : Fin m → ℝ) (x' x'' : Fin m → X) : ℝ :=
   sSup {v : ℝ | ∃ f : LipUnitBall X,
@@ -306,14 +320,17 @@ def lipWeakLpNorm (p : ℝ) {X : PointedMetricSpace} {m : ℕ}
 
 /-- Linear $\delta_{p,\theta}$-norm $\sup_{\xi \in B_{E^*}}
 \left(\sum_{j=1}^m \bigl(|\xi(x_j)|^{1-\theta} \|x_j\|^\theta\bigr)^{p/(1-\theta)}
-\right)^{(1-\theta)/p}$ of a finite sequence in a real Banach space. -/
-def linearDeltaNorm (p θ : ℝ) {E : RealBanachSpace} {m : ℕ} (x : Fin m → E) : ℝ :=
+\right)^{(1-\theta)/p}$ of a finite sequence in a `𝕜`-Banach space (`main.tex:76`). -/
+@[expose]
+def linearDeltaNorm {𝕜 : Type} [RCLike 𝕜] (p θ : ℝ) {E : BanachSpace 𝕜} {m : ℕ}
+    (x : Fin m → E) : ℝ :=
   sSup {v : ℝ | ∃ ξ : DualUnitBall E,
-    v = (∑ j : Fin m, (|ξ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p)}
+    v = (∑ j : Fin m, (‖ξ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p)}
 
 /-- Lipschitz $\delta_{p,\theta}^L$-norm $\sup_{f \in B_{X^\#}}
 \left(\sum_{j=1}^m \bigl(|\sigma_j| |f(x'_j) - f(x''_j)|^{1-\theta} d(x'_j, x''_j)^\theta
 \bigr)^{p/(1-\theta)}\right)^{(1-\theta)/p}$. -/
+@[expose]
 def lipDeltaNorm (p θ : ℝ) {X : PointedMetricSpace} {m : ℕ}
     (σ : Fin m → ℝ) (x' x'' : Fin m → X) : ℝ :=
   sSup {v : ℝ | ∃ f : LipUnitBall X,
@@ -329,8 +346,8 @@ theorem lipWeakLpNorm_nonneg (p : ℝ) {X : PointedMetricSpace} {m : ℕ}
   Real.sSup_nonneg fun _ ⟨_, hv⟩ ↦
     hv ▸ Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity) _
 
-theorem linearDeltaNorm_nonneg (p θ : ℝ) {E : RealBanachSpace} {m : ℕ} (x : Fin m → E) :
-    0 ≤ linearDeltaNorm p θ x :=
+theorem linearDeltaNorm_nonneg {𝕜 : Type} [RCLike 𝕜] (p θ : ℝ) {E : BanachSpace 𝕜} {m : ℕ}
+    (x : Fin m → E) : 0 ≤ linearDeltaNorm p θ x :=
   Real.sSup_nonneg fun _ ⟨_, hv⟩ ↦
     hv ▸ Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦ by positivity) _
 
@@ -378,12 +395,12 @@ private lemma continuous_lipDeltaTerm {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 
       fun _ ↦ Or.inr (div_nonneg hp (sub_nonneg.2 hθ))).rpow_const
     fun _ ↦ Or.inr (div_nonneg (sub_nonneg.2 hθ) hp)
 
-private lemma continuous_linearDeltaTerm {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1)
-    {E : RealBanachSpace} {m : ℕ} (x : Fin m → E) :
+private lemma continuous_linearDeltaTerm {𝕜 : Type} [RCLike 𝕜] {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1)
+    {E : BanachSpace 𝕜} {m : ℕ} (x : Fin m → E) :
     Continuous fun ξ : DualUnitBall E ↦
-      (∑ j : Fin m, (|ξ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) :=
+      (∑ j : Fin m, (‖ξ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) :=
   (continuous_finset_sum' Finset.univ _ fun j _ ↦
-    ((((evalDualCont (x j)).continuous.abs).rpow_const
+    ((((evalDualCont (x j)).continuous.norm).rpow_const
       fun _ ↦ Or.inr (sub_nonneg.2 hθ)).mul continuous_const).rpow_const
       fun _ ↦ Or.inr (div_nonneg hp (sub_nonneg.2 hθ))).rpow_const
     fun _ ↦ Or.inr (div_nonneg (sub_nonneg.2 hθ) hp)
@@ -422,25 +439,25 @@ theorem exists_attaining_lipDeltaNorm {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 
         dist (x' j) (x'' j) ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) :=
   (exists_sSup_eq_of_continuous (continuous_lipDeltaTerm hp hθ σ x' x'')).1
 
-theorem le_linearDeltaNorm {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1) {E : RealBanachSpace} {m : ℕ}
-    (x : Fin m → E) (ξ : DualUnitBall E) :
-    (∑ j : Fin m, (|ξ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) ≤
+theorem le_linearDeltaNorm {𝕜 : Type} [RCLike 𝕜] {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1)
+    {E : BanachSpace 𝕜} {m : ℕ} (x : Fin m → E) (ξ : DualUnitBall E) :
+    (∑ j : Fin m, (‖ξ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) ≤
       linearDeltaNorm p θ x :=
   (exists_sSup_eq_of_continuous (continuous_linearDeltaTerm hp hθ x)).2 ξ
 
-theorem linearDeltaNorm_le_iff {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1) {E : RealBanachSpace} {m : ℕ}
-    (x : Fin m → E) {C : ℝ} :
+theorem linearDeltaNorm_le_iff {𝕜 : Type} [RCLike 𝕜] {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1)
+    {E : BanachSpace 𝕜} {m : ℕ} (x : Fin m → E) {C : ℝ} :
     linearDeltaNorm p θ x ≤ C ↔
       ∀ ξ : DualUnitBall E,
-        (∑ j : Fin m, (|ξ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) ≤ C :=
+        (∑ j : Fin m, (‖ξ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) ≤ C :=
   ⟨fun h ξ ↦ (le_linearDeltaNorm hp hθ x ξ).trans h,
    fun h ↦ csSup_le ⟨_, 0, rfl⟩ fun _ ⟨ξ, hξ⟩ ↦ hξ ▸ h ξ⟩
 
 /-- Attainment of `linearDeltaNorm` by weak-* compactness of `DualUnitBall E`. -/
-theorem exists_attaining_linearDeltaNorm {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1)
-    {E : RealBanachSpace} {m : ℕ} (x : Fin m → E) :
+theorem exists_attaining_linearDeltaNorm {𝕜 : Type} [RCLike 𝕜] {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1)
+    {E : BanachSpace 𝕜} {m : ℕ} (x : Fin m → E) :
     ∃ ξ : DualUnitBall E, linearDeltaNorm p θ x =
-      (∑ j : Fin m, (|ξ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) :=
+      (∑ j : Fin m, (‖ξ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ (p / (1 - θ))) ^ ((1 - θ) / p) :=
   (exists_sSup_eq_of_continuous (continuous_linearDeltaTerm hp hθ x)).1
 
 /-- At `θ = 0`, `lipDeltaNorm p 0` agrees with `lipWeakLpNorm p`. -/
@@ -557,6 +574,7 @@ theorem lipLpNorm_comp_le {p : ℝ} (hp : 0 < p) {Y Z : PointedMetricSpace}
 /-! ### 3. Farmer–Johnson Lipschitz `p`-summing maps -/
 
 /-- Predicate expressing that `T : LipMap X Y` is Lipschitz `p`-summing with constant `C`. -/
+@[expose]
 def IsLipPSummingWith (p C : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   0 ≤ C ∧ ∀ (m : ℕ) (σ : Fin m → ℝ) (x' x'' : Fin m → X),
     lipLpNorm p σ (T ∘ x') (T ∘ x'') ≤ C * lipWeakLpNorm p σ x' x''
@@ -571,15 +589,17 @@ theorem isLipPSummingWith_iff_nonneg (p C : ℝ) {X Y : PointedMetricSpace} (T :
     h.2 m (fun j ↦ |σ j|) (fun j ↦ abs_nonneg (σ j)) x' x''
 
 /-- Predicate expressing that `T : LipMap X Y` is Lipschitz `p`-summing. -/
+@[expose]
 def IsLipPSumming (p : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   ∃ C, IsLipPSummingWith p C T
 
 /-- The Lipschitz `p`-summing norm $\pi_p^L(T)$ of a pointed Lipschitz map. -/
+@[expose]
 def lipPSummingNorm (p : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : ℝ :=
   sInf {C : ℝ | IsLipPSummingWith p C T}
 
 theorem lipPSummingNorm_nonneg (p : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    0 ≤ lipPSummingNorm p T := Real.sInf_nonneg fun _ hC ↦ hC.1
+    0 ≤ lipPSummingNorm p T := Real.sInf_nonneg fun _ (hC : IsLipPSummingWith p _ T) ↦ hC.1
 
 theorem isLipPSummingWith_lipPSummingNorm {p : ℝ} {X Y : PointedMetricSpace} {T : LipMap X Y}
     (hT : IsLipPSumming p T) : IsLipPSummingWith p (lipPSummingNorm p T) T := by
@@ -750,6 +770,7 @@ theorem lipPSummingNorm_lipDual {p : ℝ} (hp : 0 < p) {X : PointedMetricSpace} 
 
 /-- Pairing of two Lipschitz operators `S₁ : LipOp X G₁` and `S₂ : LipOp X G₂` into the binary
 $\ell_p$-direct sum `lpSumPTwo p G₁ G₂`. -/
+@[expose]
 def lpSumPTwoPair (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp : p ≠ ∞) {X : PointedMetricSpace}
     {G₁ G₂ : RealBanachSpace} (S₁ : LipOp X G₁) (S₂ : LipOp X G₂) :
     LipOp X (lpSumPTwo p G₁ G₂) :=
@@ -858,6 +879,7 @@ lemma lipUnitBallEvalLp_lipschitz (X : PointedMetricSpace) (p : ℝ≥0∞) [Fac
 
 /-- Canonical pointed Lipschitz evaluation operator `X → L^p(μ)` for a probability measure `μ` on
 `LipUnitBall X`. -/
+@[expose]
 def lipUnitBallEvalLp (X : PointedMetricSpace) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (μ : Measure (LipUnitBall X)) [IsProbabilityMeasure μ] :
     LipOp X (RealBanachSpace.of (Lp ℝ p μ)) :=
@@ -942,6 +964,7 @@ theorem lipPSummingNorm_lipUnitBallEvalLp_le_one {X : PointedMetricSpace} {p : �
 
 /-- Continuous interpolative integrand
 $f \mapsto (|f(x') - f(x'')|^{1-\theta} d_X(x', x'')^\theta)^{p/(1-\theta)}$ on $B_{X^\#}$. -/
+@[expose]
 def evalDeltaRpow {X : PointedMetricSpace} (x' x'' : X) {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1) :
     C(LipUnitBall X, ℝ) where
   toFun f := (|f x' - f x''| ^ (1 - θ) * dist x' x'' ^ θ) ^ (p / (1 - θ))
@@ -1143,6 +1166,7 @@ theorem exists_measure_of_isLipPSumming {p : ℝ} (hp : 1 ≤ p) {X Y : PointedM
 
 /-- Clamped extended-real exponent `max 1 (ENNReal.ofReal p)`, agreeing with `ENNReal.ofReal p`
 for all `1 ≤ p` while unconditionally satisfying `1 ≤ expOfReal p`. -/
+@[expose]
 def expOfReal (p : ℝ) : ℝ≥0∞ := max 1 (ENNReal.ofReal p)
 
 /-- Unconditional `Fact (1 ≤ expOfReal p)` instance for the clamped exponent `expOfReal p`. -/

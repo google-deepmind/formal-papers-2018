@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.MeanInequalitiesPow
 # Single-Direction `L^{1+ν}` Two-Cube Fourier Bound
 
 This module formalizes Lemma 10 (Section 4.1) from Rao and Yehudayoff,
-*"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+*"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 * For every `κ > 0`, there exists `c₀ ∈ (0, 1]` such that for every `ν ∈ (0, 1]`, `η : ℝ`,
   `x : Fin n → ℝ`, and `Y : PMF (Fin n → ℤ)` supported in `{±1}^n`,
@@ -32,7 +32,7 @@ This module formalizes Lemma 10 (Section 4.1) from Rao and Yehudayoff,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Lemma 10 (lines 1184–1341): `lemma_techU` (generalizes `x ∈ ℤ^n` to `Fin n → ℝ`).
 -/
 

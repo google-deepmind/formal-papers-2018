@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Positivity
 # Inductive Hypergraph Concentration and Total-Extractor Impossibility on the Threshold Curve
 
 This module completes Section 3.3 (lines 674–794) of
-`arXiv:1806.05936v1`, proving Lemma 3.12 (`lem:seq`) for all `k ≥ 2` by induction from
+`arXiv:1806.05936v2`, proving Lemma 3.12 (`lem:seq`) for all `k ≥ 2` by induction from
 `lem_seq_base` (`k = 2`), and deducing Theorem 3.11 (`thm:neg-tot`): for `k ≥ 2` and computable
 `α, β ∈ (0, 1)` on the critical curve `β = thresholdRatio k α`, `(α, β) ∉ EXT k`.
 
@@ -38,11 +38,11 @@ This module completes Section 3.3 (lines 674–794) of
 
 ## Source correspondence
 
-- `dimension_extractors_6.tex` (`arXiv:1806.05936v1`, Section 3.3):
+- `dimension_extractors_6.tex` (`arXiv:1806.05936v2`, Section 3.3):
   - Theorem 3.11 (lines 674–692, 791–793):
     `Papers.arxiv_1806_05936.thm_neg_tot`.
   - Lemma 3.12 (lines 690–792): `Papers.arxiv_1806_05936.lem_seq`.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

@@ -24,7 +24,7 @@ import Mathlib.Analysis.Normed.Operator.Compact.FiniteDimension
 
 Formalization of Sections 4.6–4.8 (`main.tex` lines 3858–4286) of
 Anar Dosi's paper *Separable morphisms of operator Hilbert systems, Pietsch factorizations and
-entanglement breaking maps* (`arXiv:1811.01170v1`).
+entanglement breaking maps* (`arXiv:1811.01170v2`).
 
 ## Main declarations
 

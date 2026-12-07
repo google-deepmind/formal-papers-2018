@@ -54,9 +54,9 @@ tensor-product basis independence used by hierarchical overlay meshes.
 
 ## Source correspondence
 
-- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v1`):
+- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v2`):
   Section 2.2 (compatibility and linear independence).
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2 (lines 82–85, `(p + 1)^d` tensor-product
   truncated blocks spanning the local `Q_p` space).
 -/

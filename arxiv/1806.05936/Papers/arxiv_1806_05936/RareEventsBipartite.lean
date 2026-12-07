@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 
 This module establishes the Poisson law of rare events, the finite-`N` binomial lower bound, and
 the combinatorial subset/bipartite-cut lemmas used in the base case `k = 2` of Lemma 3.12
-(`lem:seq`) in Bienvenu–Csima–Harrison-Trainor (`arXiv:1806.05936v1`, Section 3.3).
+(`lem:seq`) in Bienvenu–Csima–Harrison-Trainor (`arXiv:1806.05936v2`, Section 3.3).
 
 ## Main declarations
 
@@ -44,11 +44,11 @@ the combinatorial subset/bipartite-cut lemmas used in the base case `k = 2` of L
 
 ## Source correspondence
 
-- `dimension_extractors_6.tex` (`arXiv:1806.05936v1`, Section 3.3):
+- `dimension_extractors_6.tex` (`arXiv:1806.05936v2`, Section 3.3):
   - Theorem 3.13 (Law of rare events, lines 747–749): `Papers.arxiv_1806_05936.law_of_rare_events`.
   - Bipartite reduction step at line 703:
     `Papers.arxiv_1806_05936.exists_bipartite_simple_subgraph`.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

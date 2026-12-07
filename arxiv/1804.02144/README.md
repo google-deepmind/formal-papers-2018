@@ -1,5 +1,7 @@
 # Optimal Placement of a UAV to Maximize the Lifetime of Wireless Devices (`arXiv:1804.02144v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 formalization of the mathematical definitions, optimization formulations, theorems, and algorithms in Hazim Shakhatreh and Abdallah Khreishah, *Optimal Placement of a UAV to Maximize the Lifetime of Wireless Devices* (`arXiv:1804.02144v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope

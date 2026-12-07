@@ -17,7 +17,7 @@ public import Papers.arxiv_1805_04966.TreeUpperBound
 
 This module computes the level parameters and improved excess $\mathcal{I}_2(T) = 0$ for the
 10-vertex non-path tree `fig2Tree`, formalizes the 43-vertex tree `fig3Tree` from Section 4.1
-(Figure 3, `main.tex:448-550, 633`) of `arXiv:1805.04966v1` verifying all of
+(Figure 3, `main.tex:448-550, 633`) of `arXiv:1805.04966v2` verifying all of
 its invariants ($\mathcal{M}_i(T) = \{i\}$, $l_1 = 1, l_2 = 2, l_3 = 3$, $t_1 = 3, t_2 = 4,
 t_3 = 5$, $\tau(T) = 5$, $\varsigma(T) = 6$, $\mathcal{I}_6(T) = 12$, $\dim_6(T) = 40$, and
 $\mathrm{pd}_6(T) \le 31 < 41 = \dim_6(T) + 1$), and provides concrete counterexamples for the two
@@ -43,7 +43,7 @@ case-analysis sub-claims in the proof of Theorem 26 (`main.tex:612-613`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`, Section 4.1):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`, Section 4.1):
 * `fig2Tree` excess parameters (`main.tex:446, 633`): `levelValues_fig2Tree`,
   `levelPart_fig2Tree_one`, `maxTerminalDegree_fig2Tree`, `treeImprovedExcess_fig2Tree_two`.
 * Figure 3 (`main.tex:448-550, 633`): `fig3AdjList`, `fig3Tree`,

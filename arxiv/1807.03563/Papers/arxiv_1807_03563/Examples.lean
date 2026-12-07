@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_1807_03563.Defs
+public import Papers.arxiv_1807_03563.Discretization
 public import Papers.arxiv_1807_03563.ModifiedMoments
 
 import PaperLib.NumericalAnalysis.Approximation.BSplineRiesz.Marsden
@@ -20,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import TauCeti.Analysis.InnerProductSpace.Harmonic.Isometry
 
 /-!
-# Benchmark Boundary Value Problems and B-Spline Geometries (`arXiv:1807.03563v1`)
+# Benchmark Boundary Value Problems and B-Spline Geometries (`arXiv:1807.03563v2`)
 
 Formalizes the three Laplace boundary value benchmarks, exact B-spline boundary geometries,
 analytical potentials, normal boundary fluxes, singularity structures, and energy identities in
@@ -31,7 +32,7 @@ Section 5 (`Examples.tex:1–425`), proved under standard Lean axioms:
    N = 7$) and control points `slitCtrl`, exact linear parametrization $\mathbf{F}(s) = (2s - 1, 0)$
    on $[0, 1]$ (`clampedBsplineCurve_slit_eq`), constant speed $J \equiv 2$
    (`curveSpeed_slitLinearDeriv`), constant geometric kernel $K_1 \equiv \log 2$
-   (`geomSplitKernel_slitLinearCurve`), reduction of `\eqref{IK12}` to `modifiedMoment`
+   (`geomSplitKernel_slitLinearCurve`), reduction of Eq. (18) to `modifiedMoment`
    (`slit_innerIntegralK2_eq_two_mul_modifiedMoment`,
    `splitDoubleIntegralK2_slit_eq_four_mul_modifiedMoment`), Symm equation $(V\phi)(x_1, 0) =
    -x_1/2$ (`slitCrack_symm_eq`), squared energy norm $\vertiii{\phi}^2 = \pi/4$
@@ -60,10 +61,12 @@ Section 5 (`Examples.tex:1–425`), proved under standard Lean axioms:
 * `Papers.«arxiv-1807.03563».slitArcSet`, `Papers.«arxiv-1807.03563».slitKnotVector`,
   `Papers.«arxiv-1807.03563».slitCtrl`, `Papers.«arxiv-1807.03563».clampedBsplineCurve_slit_eq`,
   `Papers.«arxiv-1807.03563».slit_innerIntegralK2_eq_two_mul_modifiedMoment`,
+  `Papers.«arxiv-1807.03563».isSymmVariationalSolution_slitCrackDensity`,
   `Papers.«arxiv-1807.03563».symmBilinearForm_slitCrackDensity`,
   `Papers.«arxiv-1807.03563».not_integrableOn_slitCrackDensity_sq`,
   `Papers.«arxiv-1807.03563».slitExteriorPotential`,
-  `Papers.«arxiv-1807.03563».isExteriorArcDirichletSolution_slitExteriorPotential`
+  `Papers.«arxiv-1807.03563».isExteriorArcDirichletSolution_slitExteriorPotential`,
+  `Papers.«arxiv-1807.03563».tendsto_slitExteriorPotential_cocompact`
 * `Papers.«arxiv-1807.03563».pacmanKnot`, `Papers.«arxiv-1807.03563».pacmanCtrl`,
   `Papers.«arxiv-1807.03563».bsplineCurve_pacman_endpoints`,
   `Papers.«arxiv-1807.03563».bsplineCurve_pacman_neg_quarter`,
@@ -80,7 +83,7 @@ Section 5 (`Examples.tex:1–425`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-* `Examples.tex` (`arXiv:1807.03563v1`, lines 7–89, 107–208,
+* `Examples.tex` (`arXiv:1807.03563v2`, lines 7–89, 107–208,
   248–410): Subsections 5.1, 5.2, and 5.3.
 -/
 
@@ -160,7 +163,7 @@ def slitArcSet : Set (EuclideanSpace ℝ (Fin 2)) :=
 
 theorem slitArcSet_def : slitArcSet = {x | x 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ x 1 = 0} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_slitArcSet_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ slitArcSet ↔ x 0 ∈ Set.Icc (-1 : ℝ) 1 ∧ x 1 = 0 := Iff.rfl
 
@@ -377,7 +380,7 @@ theorem geomSplitKernel_slitLinearCurve (s t : ℝ) :
       Real.log_pow, Nat.cast_ofNat]
     ring
 
-/-- Reduction of the inner singular integral of `\eqref{IK12}` to $2 \, \mu_r^{(i)}(s)$ under the
+/-- Reduction of the inner singular integral of Eq. (18) to $2 \, \mu_r^{(i)}(s)$ under the
 constant slit speed $J \equiv 2$ (`Examples.tex:85`). -/
 theorem slit_innerIntegralK2_eq_two_mul_modifiedMoment
     (Ξ_prod : BSpline.KnotVector) (c₁ c₂ : ℝ) (r : ℕ) (s : ℝ) :
@@ -389,7 +392,7 @@ theorem slit_innerIntegralK2_eq_two_mul_modifiedMoment
   rw [← intervalIntegral.integral_const_mul]
   exact intervalIntegral.integral_congr fun _ _ ↦ by ring
 
-/-- Reduction of the singular double integral $I_{K_2}^{(i,j)}$ (`\eqref{IK12}`) to a constant
+/-- Reduction of the singular double integral $I_{K_2}^{(i,j)}$ (Eq. (18)) to a constant
 multiple of `modifiedMoment` on the slit (`Examples.tex:85`). -/
 theorem splitDoubleIntegralK2_slit_eq_four_mul_modifiedMoment
     (Ξ_prod : BSpline.KnotVector) (Bi : ℝ → ℝ) (c₁ d₁ c₂ d₂ : ℝ) (r : ℕ) :
@@ -407,6 +410,22 @@ theorem slitCrack_symm_eq {x₁ : ℝ} (hx₁ : x₁ ∈ Set.Icc (-1 : ℝ) 1) :
         (fun _ ↦ !₂[(1 : ℝ), 0]) (-1) 1 BoundaryElement.slitCrackDensity !₂[x₁, 0] =
       -x₁ / 2 :=
   BoundaryElement.singleLayerPotentialParam_slitCrackDensity hx₁
+
+/-- Non-vacuity witness for `IsSymmVariationalSolution`: the slit crack density
+$\phi(x_1) = -x_1 / \sqrt{1 - x_1^2}$ solves Symm's variational formulation Eq. (7) on
+$\Gamma = [-1, 1] \times \{0\}$ with right-hand side $f(x_1, 0) = -x_1 / 2$
+(`Examples.tex:10–11`, `BIE.tex:79–84`). -/
+theorem isSymmVariationalSolution_slitCrackDensity :
+    IsSymmVariationalSolution BoundaryElement.slitSegmentCurve (fun _ ↦ !₂[(1 : ℝ), 0]) (-1) 1
+      (fun s ↦ -s / 2) BoundaryElement.slitCrackDensity := by
+  rw [isSymmVariationalSolution_iff]
+  intro ψ _
+  rw [symmBilinearForm_def, symmLinearForm_def,
+    BoundaryElement.singleLayerFormParam_eq_boundaryL2Inner,
+    BoundaryElement.boundaryL2Inner_def, BoundaryElement.boundaryL2Inner_def]
+  refine intervalIntegral.integral_congr fun s hs ↦ ?_
+  rw [Set.uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)] at hs
+  rw [BoundaryElement.slitSegmentCurve_def, slitCrack_symm_eq hs]
 
 /-- Exact squared energy norm $\vertiii{\phi}^2 = \langle V\phi, \phi \rangle_{L^2(\Gamma)} =
 \pi / 4$ for the slit crack solution (`Examples.tex:13–15`). -/
@@ -550,7 +569,7 @@ private lemma analyticAt_slitComplexPotential {x : EuclideanSpace ℝ (Fin 2)}
   exact analyticAt_const.mul (analyticAt_id.sub (analyticAt_id.mul
     (hbase.cpow analyticAt_const hslit)))
 
-/-- Exact solution of the exterior open-arc Dirichlet problem `\eqref{BVPsegment}` on
+/-- Exact solution of the exterior open-arc Dirichlet problem Eq. (1) on
 $\mathbb{R}^2 \setminus \Gamma$ with $u_D(x) = -x_1 / 2$ on $\Gamma = [-1, 1] \times \{0\}$
 (`Examples.tex:10`, `BIE.tex:16–21`). -/
 theorem isExteriorArcDirichletSolution_slitExteriorPotential :
@@ -600,6 +619,81 @@ theorem isExteriorArcDirichletSolution_slitExteriorPotential :
     exact continuousAt_const.mul
       ((EuclideanSpace.proj (0 : Fin 2)).continuous.continuousAt.sub hg_cont)
   · exact (hharm x hx).1.continuousAt
+
+/-- Decay at infinity of `slitExteriorPotential`: `|slitExteriorPotential x| ≤ (1/2) ‖x‖⁻¹`
+for `2 ≤ ‖x‖`, hence `slitExteriorPotential x → 0` along `Filter.cocompact` (`BIE.tex:16–23`,
+`Examples.tex:10`). -/
+theorem tendsto_slitExteriorPotential_cocompact :
+    Filter.Tendsto slitExteriorPotential (Filter.cocompact (EuclideanSpace ℝ (Fin 2))) (𝓝 0) := by
+  have hnorm_top : Filter.Tendsto (fun x : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖x‖⁻¹)
+      (Filter.cocompact (EuclideanSpace ℝ (Fin 2))) (𝓝 0) := by
+    simpa only [Function.comp_def, mul_zero] using
+      tendsto_const_nhds.mul (tendsto_inv_atTop_zero.comp tendsto_norm_cocompact_atTop)
+  refine tendsto_zero_iff_norm_tendsto_zero.mpr (squeeze_zero' (Eventually.of_forall fun _ ↦
+    norm_nonneg _) ?_ hnorm_top)
+  filter_upwards [(tendsto_norm_cocompact_atTop.eventually_ge_atTop (2 : ℝ))] with x hx
+  set z : ℂ := BoundaryElement.toComplex x
+  set u : ℂ := 1 - (z ^ 2)⁻¹
+  set w : ℂ := u ^ (1 / 2 : ℂ)
+  have hz_norm : 2 ≤ ‖z‖ := by simpa [z, BoundaryElement.norm_toComplex] using hx
+  have hz_pos : 0 < ‖z‖ := by linarith
+  have hu_re : 0 < u.re := by
+    have hinv_le : ‖(z ^ 2)⁻¹‖ ≤ (1 / 4 : ℝ) := by
+      rw [norm_inv, norm_pow]
+      have hsq : (4 : ℝ) ≤ ‖z‖ ^ 2 := by nlinarith
+      exact (inv_anti₀ (by norm_num) hsq).trans_eq (by norm_num)
+    have hre_le : ((z ^ 2)⁻¹).re ≤ 1 / 4 := (Complex.re_le_norm _).trans hinv_le
+    rw [Complex.sub_re, Complex.one_re]; linarith
+  have hu0 : u ≠ 0 := fun h ↦ by simp [h] at hu_re
+  have hw_re_pos : 0 < w.re := by
+    dsimp only [w]
+    rw [Complex.cpow_def_of_ne_zero hu0]
+    have harg : |u.arg| < Real.pi / 2 := Complex.abs_arg_lt_pi_div_two_iff.mpr (Or.inl hu_re)
+    have hexp : Complex.log u * (1 / 2 : ℂ) =
+        ↑(Real.log ‖u‖ / 2) + ↑(u.arg / 2) * Complex.I := by
+      rw [Complex.log, show (1 / 2 : ℂ) = ↑(1 / 2 : ℝ) by norm_num]
+      push_cast; ring
+    rw [hexp, Complex.exp_add_mul_I, ← Complex.ofReal_exp, ← Complex.ofReal_cos,
+      ← Complex.ofReal_sin]
+    simp only [Complex.mul_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im, mul_zero, sub_zero, zero_mul, add_zero]
+    have hcos : 0 < Real.cos (u.arg / 2) := by
+      refine Real.cos_pos_of_mem_Ioo ?_
+      rcases abs_lt.mp harg with ⟨h1, h2⟩
+      exact ⟨by linarith, by linarith⟩
+    positivity
+  have h1w_norm : 1 ≤ ‖1 + w‖ := by
+    have h1 : (1 : ℝ) ≤ (1 + w).re := by
+      rw [Complex.add_re, Complex.one_re]; linarith
+    exact h1.trans (Complex.re_le_norm _)
+  have hprod : (1 - w) * (1 + w) = (z ^ 2)⁻¹ := by
+    have hsq : w ^ 2 = u := cpow_half_sq u
+    calc (1 - w) * (1 + w) = 1 - w ^ 2 := by ring
+      _ = 1 - u := by rw [hsq]
+      _ = (z ^ 2)⁻¹ := by dsimp only [u]; ring
+  have h1subw : ‖1 - w‖ ≤ ‖z‖⁻¹ ^ 2 := by
+    have hnm : ‖1 - w‖ * ‖1 + w‖ = ‖z‖⁻¹ ^ 2 := by
+      rw [← norm_mul, hprod, norm_inv, norm_pow, inv_pow]
+    have hle : ‖1 - w‖ * 1 ≤ ‖1 - w‖ * ‖1 + w‖ :=
+      mul_le_mul_of_nonneg_left h1w_norm (norm_nonneg _)
+    linarith
+  have hpot : slitExteriorPotential x = -(1 / 2 : ℝ) * (z * (1 - w)).re := by
+    rw [slitExteriorPotential_apply]
+    have hre : (z * (1 - w)).re = x 0 - (z * w).re := by
+      rw [mul_sub, mul_one, Complex.sub_re]
+      simp [z]
+    rw [hre]
+  rw [Real.norm_eq_abs, hpot, abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+  calc (1 / 2 : ℝ) * |(z * (1 - w)).re|
+      ≤ (1 / 2 : ℝ) * ‖z * (1 - w)‖ :=
+        mul_le_mul_of_nonneg_left (Complex.abs_re_le_norm _) (by norm_num)
+    _ = (1 / 2 : ℝ) * (‖z‖ * ‖1 - w‖) := by rw [norm_mul]
+    _ ≤ (1 / 2 : ℝ) * (‖z‖ * ‖z‖⁻¹ ^ 2) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1subw (norm_nonneg _)) (by norm_num)
+    _ = (1 / 2 : ℝ) * ‖x‖⁻¹ := by
+        have hmul : ‖z‖ * ‖z‖⁻¹ ^ 2 = ‖z‖⁻¹ := by field_simp [hz_pos.ne']
+        have hzn : ‖z‖ = ‖x‖ := by dsimp only [z]; exact BoundaryElement.norm_toComplex x
+        rw [hmul, hzn]
 
 /-! ### 2. Subsection 5.2 — Pac-Man-Like Domain (`Examples.tex:107–208`) -/
 
@@ -789,7 +883,7 @@ theorem harmonicOnNhd_pacmanExactSol :
   filter_upwards [hopen.mem_nhds hx] with y hy
   exact pacmanExactSol_eq_re_cpow hy
 
-/-- `pacmanExactSol` solves the interior Dirichlet Laplace problem `\eqref{BVP_esse}` on any
+/-- `pacmanExactSol` solves the interior Dirichlet Laplace problem Eq. (2) on any
 Pac-Man-like domain $\Omega$ with boundary $\Gamma$ avoiding $[0, \infty) \times \{0\}$
 (`Examples.tex:191–203`). -/
 theorem isInteriorDirichletSolution_pacmanExactSol
@@ -819,7 +913,7 @@ private lemma hasFDerivAt_euclidean_norm {x : EuclideanSpace ℝ (Fin 2)} (hx : 
   field_simp [hnx.ne']
 
 /-- Exact Fréchet directional derivative of `pacmanExactSol` at $(r \cos\vartheta, r \sin\vartheta)$
-along $n \in \mathbb{R}^2$ for $r > 0$ and $\vartheta \in (0, 2\pi)$, matching `\eqref{seconda_BIE}`
+along $n \in \mathbb{R}^2$ for $r > 0$ and $\vartheta \in (0, 2\pi)$, matching Eq. (5)
 flux formula (`Examples.tex:197–201`). -/
 theorem fderiv_pacmanExactSol_polar {r ϑ : ℝ} (hr : 0 < r)
     (hϑ : ϑ ∈ Set.Ioo 0 (2 * Real.pi)) (n : EuclideanSpace ℝ (Fin 2)) :
@@ -1025,7 +1119,7 @@ theorem harmonicOnNhd_lshapeExactSol :
       ← BoundaryElement.toComplex_add, BoundaryElement.norm_toComplex]
   rwa [heq]
 
-/-- `lshapeExactSol` solves the interior Dirichlet Laplace problem `\eqref{BVP_esse}` on any
+/-- `lshapeExactSol` solves the interior Dirichlet Laplace problem Eq. (2) on any
 domain $\Omega$ with boundary $\Gamma$ avoiding the pole $-\boldsymbol{\delta}$
 (`Examples.tex:368–384`). -/
 theorem isInteriorDirichletSolution_lshapeExactSol

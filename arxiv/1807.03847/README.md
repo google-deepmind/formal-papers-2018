@@ -1,5 +1,7 @@
 # Scalable Katz Ranking Computation in Large Static and Dynamic Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory and static/dynamic ranking algorithms in
 `arXiv:1807.03847` (*Scalable Katz Ranking Computation in Large Static and Dynamic Graphs*,
 ESA 2018). All definitions and theorems live inside `namespace Papers.arxiv_1807_03847` and are
@@ -10,7 +12,7 @@ proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`
 - **Title**: *Scalable Katz Ranking Computation in Large Static and Dynamic Graphs*
 - **Author(s)**: Alexander van der Grinten, Elisabetta Bergamini, Oded Green, David A. Bader, Henning Meyerhenke
 - **Copyright**: \Copyright{Alexander van der Grinten, Elisabetta Bergamini, Oded Green, David A. Bader and Henning Meyerhenke}
-- **Source**: https://arxiv.org/abs/1807.03847 (`arXiv:1807.03847`)
+- **Source**: https://arxiv.org/abs/1807.03847 (`arXiv:1807.03847v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

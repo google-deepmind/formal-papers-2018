@@ -35,7 +35,7 @@ cases $n \in \{3, 4\}$ (`main.tex:131`):
    `¬ ContainsBoundedBergeK4 H 9`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -92,8 +92,8 @@ theorem card_edges_eq_degree_add_induce_sdiff_singleton {V : Type*} [Fintype V] 
       disjoint_singleton_right]
   rw [hpart, hdeg, hind]
 
-/-- Restrict `H` to a vertex finset `S : Finset V` as a `3$-uniform hypergraph on the subtype `↥S`,
-with edge count equal to `#(H.induce S).edges`. -/
+/-- Restrict `H` to a vertex finset `S : Finset V` as a $3$-uniform hypergraph on the subtype
+`↥S`, with edge count equal to `#(H.induce S).edges`. -/
 def restrictToFinset {V : Type*} [DecidableEq V] (H : UniformHypergraph 3 V) (S : Finset V) :
     UniformHypergraph 3 ↥S where
   edges := (H.induce S).edges.image (fun e ↦ S.attach.filter (fun x ↦ x.1 ∈ e))
@@ -214,7 +214,7 @@ theorem uncoveredGraph_subsingleton_neighbors_of_card_six {V : Type*} [Fintype V
 
 end UncoveredGraph
 
-/-! ### 2. Small cases $n = 3$ and $n = 4$ (`main.tex:72–78, 424`) -/
+/-! ### 2. Small cases $n = 3$ and $n = 4$ (`main.tex:131, 424`) -/
 
 section SmallThreeFour
 
@@ -297,6 +297,7 @@ end SmallThreeFour
 section BoolTreeVerifier
 
 /-- Convert `Bool` to `0` or `1` as a natural number. -/
+@[expose]
 def boolToNat (b : Bool) : ℕ := if b then 1 else 0
 
 /-- Given an injective $10$-element indexing `vec : Fin 10 → α` and a subset `S ⊆ H_set` contained
@@ -331,6 +332,7 @@ theorem sum_bool_vec10_ge {α : Type*} [DecidableEq α] {vec : Fin 10 → α}
   omega
 
 /-- Strictly ordered triple `(a, b, c)` on `Fin k` mapped to `{a, b, c} : Finset (Fin k)`. -/
+@[expose]
 def tripleFinset {k : ℕ} (t : Fin k × Fin k × Fin k) : Finset (Fin k) :=
   {t.1, t.2.1, t.2.2}
 
@@ -374,6 +376,7 @@ theorem ordered_triple_eq_of_tripleFinset_eq {k : ℕ} {t₁ t₂ : Fin k × Fin
   rw [ha, hb, hc]
 
 /-- Boolean coverage check for vertices `u, v : Fin k` in triple tuple `t`. -/
+@[expose]
 def covFin {k : ℕ} (u v : Fin k) (t : Fin k × Fin k × Fin k) : Bool :=
   (u == t.1 || u == t.2.1 || u == t.2.2) && (v == t.1 || v == t.2.1 || v == t.2.2)
 
@@ -384,6 +387,7 @@ theorem covFin_eq_true_iff {k : ℕ} {u v : Fin k} {t : Fin k × Fin k × Fin k}
   tauto
 
 /-- Non-recursive 6-tuple distinct representative check over `Fin k × Fin k × Fin k`. -/
+@[expose]
 def hasDistinctTriples6 {k : ℕ}
     (L₁ L₂ L₃ L₄ L₅ L₆ : List (Fin k × Fin k × Fin k)) : Bool :=
   L₁.any fun t₁ ↦
@@ -396,6 +400,7 @@ def hasDistinctTriples6 {k : ℕ}
 
 /-- Check whether `act` (a list of strictly ordered triples in `Fin k`) contains a Berge-$K_4$ on
 one of the candidate cores in `cores`. -/
+@[expose]
 def checkCoresBK4 {k : ℕ} (cores : List (Fin k × Fin k × Fin k × Fin k))
     (act : List (Fin k × Fin k × Fin k)) : Bool :=
   cores.any fun (c₀, c₁, c₂, c₃) ↦
@@ -459,6 +464,7 @@ theorem containsBoundedBergeK4_of_checkCoresBK4 {V : Type*} [DecidableEq V]
          hneq ht₅A ht₆A h56⟩
 
 /-- Helper: filter a $10$-element list by $10$ Booleans without index bounds. -/
+@[expose]
 def selectByBools {α : Type*} : List α → List Bool → List α
   | x :: xs, b :: bs => if b then x :: selectByBools xs bs else selectByBools xs bs
   | _, _ => []
@@ -506,11 +512,13 @@ end BoolTreeVerifier
 section FiveAndSix
 
 /-- Enumeration of the $10$ strictly ordered triples on `Fin 5`. -/
+@[expose]
 def triplesFin5Vec : Fin 10 → (Fin 5 × Fin 5 × Fin 5)
   | 0 => (0, 1, 2) | 1 => (0, 1, 3) | 2 => (0, 1, 4) | 3 => (0, 2, 3) | 4 => (0, 2, 4)
   | 5 => (0, 3, 4) | 6 => (1, 2, 3) | 7 => (1, 2, 4) | 8 => (1, 3, 4) | 9 => (2, 3, 4)
 
 /-- List of the $10$ strictly ordered triples on `Fin 5`. -/
+@[expose]
 def triplesFin5List : List (Fin 5 × Fin 5 × Fin 5) :=
   [triplesFin5Vec 0, triplesFin5Vec 1, triplesFin5Vec 2, triplesFin5Vec 3, triplesFin5Vec 4,
    triplesFin5Vec 5, triplesFin5Vec 6, triplesFin5Vec 7, triplesFin5Vec 8, triplesFin5Vec 9]
@@ -523,6 +531,7 @@ theorem triplesFin5List_def :
        triplesFin5Vec 9] := rfl
 
 /-- List of the $5$ strictly ordered $4$-cores on `Fin 5`. -/
+@[expose]
 def coresFin5 : List (Fin 5 × Fin 5 × Fin 5 × Fin 5) :=
   [(0, 1, 2, 3), (0, 1, 2, 4), (0, 1, 3, 4), (0, 2, 3, 4), (1, 2, 3, 4)]
 
@@ -1120,7 +1129,7 @@ theorem card_edges_le_eight_of_card_eq_six {V : Type*} [Fintype V] [DecidableEq 
     have hpart := card_edges_eq_one_add_traceEdges_of_mem hA
     omega
 
-/-- **Theorem 10 (`main.tex:412`)**:
+/-- **Theorem 10 (`main.tex:412–413`)**:
 $\mathrm{ex}_3(5, \mathcal{B}(K_4)) = 5$ and $\mathrm{ex}_3(6, \mathcal{B}(K_4)) = 8$ (along with
 the stronger $\mathcal{B} \setminus \{B^*\}$-free equalities and the strict gap at $n = 5$). -/
 theorem theorem_ten_bergeExtremalNumber_five_and_six :

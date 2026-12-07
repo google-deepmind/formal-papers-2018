@@ -33,7 +33,7 @@ Completes the $3$-step strong induction `n → n - 3` across all $n \ge 6$ (`mai
   with $8, 12, 18, 36$ hyperedges.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -99,8 +99,8 @@ theorem card_edges_le_balancedPartiteCount_of_isBergeFree
 
 /-! ### 2. Theorem 1 (`main.tex:129–136`) and Corollary 2 (`main.tex:139–141`) -/
 
-/-- **Corollary 2 (`main.tex:139–141`)**: for every $n \ge 6$, the Turán number of the
-reduced family $\mathcal{B}(K_4) \setminus \{B^*\}$ equals `balancedPartiteCount n`. -/
+/-- **Corollary 2 (`main.tex:139–140`)**: for every $n \ge 6$, the Turán number of
+the reduced family $\mathcal{B}(K_4) \setminus \{B^*\}$ equals `balancedPartiteCount n`. -/
 theorem corollary_two_turanNumber_bergeK4WithoutExpansion {n : ℕ} (hn : 6 ≤ n) :
     turanNumber 3 bergeK4WithoutExpansion n = balancedPartiteCount n := by
   apply le_antisymm
@@ -115,8 +115,8 @@ theorem corollary_two_turanNumber_bergeK4WithoutExpansion {n : ℕ} (hn : 6 ≤ 
   · exact (balancedPartiteCount_le_bergeExtremalNumber n).trans
       (bergeExtremalNumber_le_turanNumber_bergeK4WithoutExpansion n)
 
-/-- **Theorem 1 (`main.tex:129–136`)**: for every $n \ge 6$, the Berge-$K_4$ extremal
-number in $3$-uniform hypergraphs equals
+/-- **Theorem 1 (`main.tex:133–135`)**: for every $n \ge 6$, the Berge-$K_4$
+extremal number in $3$-uniform hypergraphs equals
 $f(n) = \lfloor n / 3 \rfloor \lfloor (n + 1) / 3 \rfloor \lfloor (n + 2) / 3 \rfloor$. -/
 theorem theorem_one_bergeExtremalNumber_completeGraphFour {n : ℕ} (hn : 6 ≤ n) :
     bergeExtremalNumber 3 n completeGraphFour = balancedPartiteCount n := by
@@ -125,8 +125,8 @@ theorem theorem_one_bergeExtremalNumber_completeGraphFour {n : ℕ} (hn : 6 ≤ 
       (corollary_two_turanNumber_bergeK4WithoutExpansion hn)
   · exact balancedPartiteCount_le_bergeExtremalNumber n
 
-/-- Family-Turán formulation of **Theorem 1 (`main.tex:133–135`)**: for every $n \ge 6$,
-`turanNumber 3 bergeK4Family n = balancedPartiteCount n`. -/
+/-- Family-Turán formulation of **Theorem 1 (`main.tex:133–135`)**: for every
+$n \ge 6$, `turanNumber 3 bergeK4Family n = balancedPartiteCount n`. -/
 theorem theorem_one_turanNumber_bergeK4Family {n : ℕ} (hn : 6 ≤ n) :
     turanNumber 3 bergeK4Family n = balancedPartiteCount n := by
   rw [turanNumber_bergeK4Family_eq_bergeExtremalNumber]

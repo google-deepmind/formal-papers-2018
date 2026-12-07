@@ -38,7 +38,7 @@ $K_{1,n}$).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`, Section 4.1):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`, Section 4.1):
 * Definition of $I_k(w)$ (`main.tex:383-391`): `treeTermWeight`.
 * Theorem 25 (`main.tex:395-397`): `kMetricDim_tree`.
 * Linear-time $O(n)$ computation of $\dim_k(T)$ (`main.tex:399`):

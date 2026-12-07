@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Covering.Besicovitch
 
 Formalization of Theorem 3.2 (parts (1) and (2) for both multifractal Hausdorff
 and multifractal packing dimensions) and Corollary 3.1 from Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 522–680), proved directly under standard Lean
 axioms without external axioms.
 
@@ -377,8 +377,8 @@ private lemma upperMultifractalHausdorffDim_le_essSup {X : Type*} [MetricSpace X
     ((prob_compl_eq_zero_iff hAm).mp hνAc)).trans
     (multifractalHausdorffDim_le_of_lowerLocal_lt μ ν q t))
 
-/-- Theorem 3.2 (1): the lower $q$-multifractal Hausdorff dimension of $\nu$ equals
-the $\nu$-essential infimum of $\underline{\alpha}_{\mu,\nu}^q$. -/
+/-- **Theorem 3.2 (1)** (`main.tex:533-538`): the lower $q$-multifractal Hausdorff
+dimension of $\nu$ equals the $\nu$-essential infimum of $\underline{\alpha}_{\mu,\nu}^q$. -/
 theorem lowerMultifractalHausdorffDim_eq_essInf {X : Type*} [MetricSpace X] [ProperSpace X]
     [HasBesicovitchCovering X] [MeasurableSpace X] [BorelSpace X] (μ ν : Measure X)
     [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasure ν] (q : ℝ) :
@@ -386,8 +386,8 @@ theorem lowerMultifractalHausdorffDim_eq_essInf {X : Type*} [MetricSpace X] [Pro
   le_antisymm (lowerMultifractalHausdorffDim_le_essInf μ ν q)
     (essInf_le_lowerMultifractalHausdorffDim μ ν q)
 
-/-- Theorem 3.2 (1): for a Borel probability measure $\nu$, the upper
-$q$-multifractal Hausdorff dimension of $\nu$ equals the $\nu$-essential supremum of
+/-- **Theorem 3.2 (1)** (`main.tex:533-538`): for a Borel probability measure $\nu$,
+the upper $q$-multifractal Hausdorff dimension of $\nu$ equals the $\nu$-essential supremum of
 $\underline{\alpha}_{\mu,\nu}^q$. -/
 theorem upperMultifractalHausdorffDim_eq_essSup {X : Type*} [MetricSpace X] [ProperSpace X]
     [HasBesicovitchCovering X] [MeasurableSpace X] [BorelSpace X] (μ ν : Measure X)
@@ -621,8 +621,8 @@ private lemma upperMultifractalPackingDim_le_essSup {X : Type*} [MetricSpace X] 
   exact ht_lt.not_ge ((upperMultifractalPackingDim_le_of_eq_one
     ((prob_compl_eq_zero_iff hUm).mp hνUc)).trans hdimU)
 
-/-- Theorem 3.2 (2): the lower $q$-multifractal packing dimension of $\nu$ equals
-the $\nu$-essential infimum of $\overline{\alpha}_{\mu,\nu}^q$. -/
+/-- **Theorem 3.2 (2)** (`main.tex:541-547`): the lower $q$-multifractal packing
+dimension of $\nu$ equals the $\nu$-essential infimum of $\overline{\alpha}_{\mu,\nu}^q$. -/
 theorem lowerMultifractalPackingDim_eq_essInf {X : Type*} [MetricSpace X] [ProperSpace X]
     [HasBesicovitchCovering X] [MeasurableSpace X] [BorelSpace X] (μ ν : Measure X)
     [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasure ν] (q : ℝ) :
@@ -630,8 +630,8 @@ theorem lowerMultifractalPackingDim_eq_essInf {X : Type*} [MetricSpace X] [Prope
   le_antisymm (lowerMultifractalPackingDim_le_essInf μ ν q)
     (essInf_le_lowerMultifractalPackingDim μ ν q)
 
-/-- Theorem 3.2 (2): for a Borel probability measure $\nu$, the upper
-$q$-multifractal packing dimension of $\nu$ equals the $\nu$-essential supremum of
+/-- **Theorem 3.2 (2)** (`main.tex:541-547`): for a Borel probability measure $\nu$,
+the upper $q$-multifractal packing dimension of $\nu$ equals the $\nu$-essential supremum of
 $\overline{\alpha}_{\mu,\nu}^q$. -/
 theorem upperMultifractalPackingDim_eq_essSup {X : Type*} [MetricSpace X] [ProperSpace X]
     [HasBesicovitchCovering X] [MeasurableSpace X] [BorelSpace X] (μ ν : Measure X)
@@ -649,8 +649,9 @@ section Corollary31
 variable {X : Type*} [MetricSpace X] [ProperSpace X] [HasBesicovitchCovering X]
   [MeasurableSpace X] [BorelSpace X]
 
-/-- Corollary 3.1 (1): $\underline{\dim}_\mu^q(\nu) \ge \alpha$ if and only if
-$\underline{\alpha}_{\mu,\nu}^q(x) \ge \alpha$ for $\nu$-a.e. $x$. -/
+/-- **Corollary 3.1 (1)** (`main.tex:661-663`):
+$\underline{\dim}_\mu^q(\nu) \ge \alpha$ iff $\underline{\alpha}_{\mu,\nu}^q(x) \ge \alpha$
+for $\nu$-a.e. $x$. -/
 theorem le_lowerMultifractalHausdorffDim_iff_ae (μ ν : Measure X)
     [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasure ν] (q α : ℝ) :
     (α : EReal) ≤ lowerMultifractalHausdorffDim μ ν q ↔
@@ -659,8 +660,9 @@ theorem le_lowerMultifractalHausdorffDim_iff_ae (μ ν : Measure X)
   exact ⟨fun h ↦ Filter.Eventually.mono ae_essInf_le fun _ hx ↦ h.trans hx,
     fun h ↦ le_essInf_of_ae_le _ h⟩
 
-/-- Corollary 3.1 (2): $\overline{\dim}_\mu^q(\nu) \le \alpha$ if and only if
-$\underline{\alpha}_{\mu,\nu}^q(x) \le \alpha$ for $\nu$-a.e. $x$. -/
+/-- **Corollary 3.1 (2)** (`main.tex:666-668`):
+$\overline{\dim}_\mu^q(\nu) \le \alpha$ iff $\underline{\alpha}_{\mu,\nu}^q(x) \le \alpha$
+for $\nu$-a.e. $x$. -/
 theorem upperMultifractalHausdorffDim_le_iff_ae (μ ν : Measure X)
     [IsFiniteMeasureOnCompacts μ] [IsProbabilityMeasure ν] (q α : ℝ) :
     upperMultifractalHausdorffDim μ ν q ≤ (α : EReal) ↔
@@ -669,8 +671,9 @@ theorem upperMultifractalHausdorffDim_le_iff_ae (μ ν : Measure X)
   exact ⟨fun h ↦ Filter.Eventually.mono ae_le_essSup fun _ hx ↦ hx.trans h,
     fun h ↦ essSup_le_of_ae_le _ h⟩
 
-/-- Corollary 3.1 (3): $\underline{\mathrm{Dim}}_\mu^q(\nu) \ge \alpha$ if and
-only if $\overline{\alpha}_{\mu,\nu}^q(x) \ge \alpha$ for $\nu$-a.e. $x$. -/
+/-- **Corollary 3.1 (3)** (`main.tex:671-672`):
+$\underline{\mathrm{Dim}}_\mu^q(\nu) \ge \alpha$ iff
+$\overline{\alpha}_{\mu,\nu}^q(x) \ge \alpha$ for $\nu$-a.e. $x$. -/
 theorem le_lowerMultifractalPackingDim_iff_ae (μ ν : Measure X)
     [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasure ν] (q α : ℝ) :
     (α : EReal) ≤ lowerMultifractalPackingDim μ ν q ↔
@@ -679,8 +682,9 @@ theorem le_lowerMultifractalPackingDim_iff_ae (μ ν : Measure X)
   exact ⟨fun h ↦ Filter.Eventually.mono ae_essInf_le fun _ hx ↦ h.trans hx,
     fun h ↦ le_essInf_of_ae_le _ h⟩
 
-/-- Corollary 3.1 (4): $\overline{\mathrm{Dim}}_\mu^q(\nu) \le \alpha$ if and
-only if $\overline{\alpha}_{\mu,\nu}^q(x) \le \alpha$ for $\nu$-a.e. $x$. -/
+/-- **Corollary 3.1 (4)** (`main.tex:675-676`):
+$\overline{\mathrm{Dim}}_\mu^q(\nu) \le \alpha$ iff
+$\overline{\alpha}_{\mu,\nu}^q(x) \le \alpha$ for $\nu$-a.e. $x$. -/
 theorem upperMultifractalPackingDim_le_iff_ae (μ ν : Measure X)
     [IsFiniteMeasureOnCompacts μ] [IsProbabilityMeasure ν] (q α : ℝ) :
     upperMultifractalPackingDim μ ν q ≤ (α : EReal) ↔

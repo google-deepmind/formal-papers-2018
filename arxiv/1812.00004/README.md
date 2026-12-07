@@ -1,5 +1,7 @@
 # The $g$-Good-Neighbour Diagnosability of Hierarchical Cubic Networks (`arXiv:1812.00004v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Shu-Li Zhao and Rong-Xia Hao, *"The $g$-good neighbour diagnosability of
 hierarchical cubic networks"* (`arXiv:1812.00004v1`), formalized under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

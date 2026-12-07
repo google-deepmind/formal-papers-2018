@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 
 Foundational definitions and analytic infrastructure for the finite-rank topological degree of
 maximal monotone multivalued operators $T : Y \to 2^{X^*}$ along $i : Y \toL[\mathbb{R}] X$,
-adapted from Mohammad Niksirat (`arXiv:1805.07335v1`).
+adapted from Mohammad Niksirat (`arXiv:1805.07335v2`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ adapted from Mohammad Niksirat (`arXiv:1805.07335v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 1 and
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 1 and
 opening definitions of Section 2: introductory properties (1), (3), and $J$; Theorem 1.2;
 Definition 1.5 and Equation (1.2); Equation (2.1).
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omid Esrafilian, Rajeev Gangula, David
    Gesbert, "Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches",
-   arXiv:1806.05165 (v1), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
+   arXiv:1806.05165 (v2), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,12 +21,13 @@ import Mathlib.Tactic
 /-!
 # Quantized Control Alphabets and Forward Dynamic Programming for Learning Trajectory Design
 
-Formalizes Section III-C (`subsec:DiscreteApproxAndDP`, eq. (17)–(19), and Fig. 1 `fig:Path_Graph`)
-of Esrafilian, Gangula, and Gesbert (`arXiv:1806.05165v1`): quantized UAV control alphabets, 3D
-path graph grid transitions, conservative flight horizon `T_e` and slot count `N_l`, forward
-Bellman dynamic programming over `WithTop ℝ`, Bellman optimality and optimal trajectory extraction,
-state-action-time step count `𝒱 · Π · N_l`, and the Gram-augmented Markov DP connection to
-`IsValidLearningTrajectory` and `segmentError` (eq. (13a)). Proved under standard Lean axioms.
+Formalizes Section III-C (`eq. (17)–(19)` and `Fig. 1`) of Esrafilian, Gangula, and Gesbert
+(`arXiv:1806.05165v2`): quantized UAV control alphabets, 3D path graph grid transitions,
+conservative flight horizon `T_e` and slot count `N_l`, forward Bellman dynamic programming over
+`WithTop ℝ`, Bellman optimality and optimal trajectory extraction, state-action-time step count
+`𝒱 · Π · N_l`, and the Gram-augmented Markov DP bridge connecting `dpValue` / `terminalOptValue`
+directly to `IsValidLearningTrajectory` and `totalLearningObjective` (`e_LoS[N_l] + κ e_NLoS[N_l]`,
+eq. (13a)). Proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,12 +44,17 @@ state-action-time step count `𝒱 · Π · N_l`, and the Gram-augmented Markov 
 * `Papers.arxiv_1806_05165.LearningMarkovState`, `learningMarkovStep`, `learningMarkovStageCost`,
   `learningMarkovPath_isValidLearningTrajectory`, `learningMarkovCost_telescopes`: Gram-augmented
   Markov DP transition and telescoping connection to `segmentError` (eq. (13a)).
+* `Papers.arxiv_1806_05165.reachableMarkovStates`, `ReachableMarkovState`,
+  `learningDPTerminalOpt`, `learningDP_isGLB_objective`, `learningDP_exists_optimal_trajectory`,
+  `learningDP_nonempty_witness`, `not_bellman_raw_vertex_gram`: finite reachable Markov DP
+  instantiation connecting `dpValue` / `terminalOptValue` directly to `IsValidLearningTrajectory`
+  and `totalLearningObjective`, plus counterexample to Bellman optimality on raw 3D positions.
 
 ## Source correspondence
 
 Section III-C (eq. (17)–(19), Fig. 1) of Omid Esrafilian, Rajeev Gangula, and David Gesbert,
 *"Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches"*
-(`arXiv:1806.05165v1`, `TrajectoryDesign.tex`).
+(`arXiv:1806.05165v2`, `TrajectoryDesign.tex`).
 -/
 
 public section
@@ -178,7 +184,7 @@ theorem DiscreteAction.step_dist_le {ah av : ℝ} (hah : 0 ≤ ah) (hav : 0 ≤ 
   have hrho := stepLengthVal_bounds hah hav a.2.2
   rw [abs_of_nonneg hrho.1]; exact hrho.2
 
-/-! ### 3D Path Graph Grid Vertices and Exact Edge Transitions (`fig:Path_Graph`) -/
+/-! ### 3D Path Graph Grid Vertices and Exact Edge Transitions (Fig. 1) -/
 
 /-- Vertex `(i a_h, j a_h, k a_v)` of the discretized 3D path graph in Fig. 1. -/
 noncomputable def gridVertex (ah av : ℝ) (i j k : ℤ) : EuclideanSpace ℝ (Fin 3) :=
@@ -514,7 +520,9 @@ lemma learningMarkovStep_pos (ah av : ℝ)
     (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
     (s : LearningMarkovState) (a : DiscreteAction) :
     (learningMarkovStep ah av losBlock nlosBlock s a).pos =
-      uavNextPos s.pos (a.toControl ah av) := by dsimp [learningMarkovStep]
+      uavNextPos s.pos (a.toControl ah av) := by
+  cases s
+  dsimp [learningMarkovStep]
 
 /-- Initial cost `Ω(s_0)` in eq. (18): `e_LoS[0] + κ e_NLoS[0]` when `s_0.pos = x_b` and `⊤`
 otherwise. -/
@@ -625,5 +633,518 @@ theorem learningMarkovCost_telescopes {kappa ah av : ℝ}
       · rw [← hActEq, pathState_snoc_castSucc]; exact hPdIH i
     · rw [← hActEq, pathCost_snoc, hCostIH, pathState_snoc_last]
       exact learningMarkovStep_telescopes losBlock nlosBlock sMid aLast hPdMidLos hPdMidNlos
+
+/-! ### Finite Reachable Markov DP Bridge and Raw-Vertex Counterexample -/
+
+private noncomputable def lmsDecEq : DecidableEq LearningMarkovState := Classical.decEq _
+
+/-- Finite set of `LearningMarkovState`s reachable from `s₀` in at most `k` discrete actions. -/
+noncomputable def reachableMarkovStates (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) : ℕ → Finset LearningMarkovState
+  | 0 => {s₀}
+  | k + 1 =>
+    let _ := lmsDecEq
+    let prev := reachableMarkovStates ah av losBlock nlosBlock s₀ k
+    prev ∪ prev.biUnion fun s ↦
+      Finset.univ.image (learningMarkovStep ah av losBlock nlosBlock s)
+
+lemma mem_reachableMarkovStates_self (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) :
+    ∀ k : ℕ, s₀ ∈ reachableMarkovStates ah av losBlock nlosBlock s₀ k
+  | 0 => by simp [reachableMarkovStates]
+  | k + 1 => by
+    let _ := lmsDecEq
+    dsimp [reachableMarkovStates]
+    exact Finset.mem_union_left _ (mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ k)
+
+lemma reachableMarkovStates_mono (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) {m n : ℕ} (hmn : m ≤ n) :
+    reachableMarkovStates ah av losBlock nlosBlock s₀ m ⊆
+      reachableMarkovStates ah av losBlock nlosBlock s₀ n := by
+  induction hmn with
+  | refl => exact Finset.Subset.refl _
+  | @step k _ ih =>
+    let _ := lmsDecEq
+    exact ih.trans (by dsimp [reachableMarkovStates]; exact Finset.subset_union_left)
+
+lemma learningMarkovStep_mem_reachableMarkovStates (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) {k : ℕ} {s : LearningMarkovState}
+    (hs : s ∈ reachableMarkovStates ah av losBlock nlosBlock s₀ k) (a : DiscreteAction) :
+    learningMarkovStep ah av losBlock nlosBlock s a ∈
+      reachableMarkovStates ah av losBlock nlosBlock s₀ (k + 1) := by
+  let _ := lmsDecEq
+  dsimp [reachableMarkovStates]
+  exact Finset.mem_union_right _
+    (Finset.mem_biUnion.mpr ⟨s, hs, Finset.mem_image_of_mem _ (Finset.mem_univ a)⟩)
+
+lemma pathState_learningMarkovStep_mem (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) {n M : ℕ} (hnM : n ≤ M) (act : Fin n → DiscreteAction) :
+    ∀ k : Fin (n + 1),
+      pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k ∈
+        reachableMarkovStates ah av losBlock nlosBlock s₀ M := by
+  have hStep : ∀ k : Fin (n + 1),
+      pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k ∈
+        reachableMarkovStates ah av losBlock nlosBlock s₀ k.1 := by
+    refine Fin.induction ?_ ?_
+    · simpa [pathState_zero] using mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ 0
+    · intro i hi
+      rw [pathState_succ]
+      exact learningMarkovStep_mem_reachableMarkovStates ah av losBlock nlosBlock s₀ hi (act i)
+  intro k
+  exact reachableMarkovStates_mono ah av losBlock nlosBlock s₀ (by omega) (hStep k)
+
+/-- Finite subtype of `LearningMarkovState`s reachable from `s₀` within `M` discrete steps,
+serving as the finite Markov state space `V` in Section III-C. -/
+abbrev ReachableMarkovState (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (M : ℕ) : Type :=
+  ↥(reachableMarkovStates ah av losBlock nlosBlock s₀ M)
+
+/-- Transition function on `ReachableMarkovState` agreeing with `learningMarkovStep` whenever the
+successor state remains inside the `M`-step reachable set. -/
+noncomputable def reachableMarkovStep (ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (M : ℕ)
+    (s : ReachableMarkovState ah av losBlock nlosBlock s₀ M) (a : DiscreteAction) :
+    ReachableMarkovState ah av losBlock nlosBlock s₀ M := by
+  classical
+  let sNext := learningMarkovStep ah av losBlock nlosBlock s.1 a
+  exact if h : sNext ∈ reachableMarkovStates ah av losBlock nlosBlock s₀ M then ⟨sNext, h⟩ else s
+
+/-- Initial DP cost `Ω(s)` on `ReachableMarkovState` enforcing `s = s₀` and altitude bounds
+`hMin ≤ s.pos 2 ≤ hMax`. -/
+noncomputable def reachableMarkovInitCost (kappa hMin hMax ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (M : ℕ)
+    (s : ReachableMarkovState ah av losBlock nlosBlock s₀ M) : WithTop ℝ := by
+  classical
+  exact if s.1 = s₀ ∧ hMin ≤ s.1.pos 2 ∧ s.1.pos 2 ≤ hMax then
+    totalLearningObjective kappa s.1.gramLos s.1.gramNlos
+  else ⊤
+
+/-- Stage DP cost `L(s, a)` on `ReachableMarkovState` enforcing altitude bounds
+`hMin ≤ vNext 2 ≤ hMax` and `M`-step reachability of the successor state. -/
+noncomputable def reachableMarkovStageCost (kappa hMin hMax ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (M : ℕ)
+    (s : ReachableMarkovState ah av losBlock nlosBlock s₀ M) (a : DiscreteAction) : WithTop ℝ := by
+  classical
+  let sNext := learningMarkovStep ah av losBlock nlosBlock s.1 a
+  exact if hMin ≤ sNext.pos 2 ∧ sNext.pos 2 ≤ hMax ∧
+      sNext ∈ reachableMarkovStates ah av losBlock nlosBlock s₀ M then
+    learningMarkovStageCost kappa ah av losBlock nlosBlock s.1 a
+  else ⊤
+
+/-- Forward Bellman terminal optimum `terminalOptValue` instantiated directly on the finite
+reachable Markov state space `ReachableMarkovState ... s₀ (N - 1)` with terminal condition
+`s.pos = xt` and altitude bounds `[hMin, hMax]`. -/
+noncomputable def learningDPTerminalOpt (kappa hMin hMax ah av : ℝ)
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (N : ℕ) (xt : EuclideanSpace ℝ (Fin 3)) : WithTop ℝ :=
+  let _ : DecidableEq (ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1)) :=
+    Classical.decEq _
+  let _ : Nonempty (ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1)) :=
+    ⟨⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ (N - 1)⟩⟩
+  let _ : DecidablePred (fun s : ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1) ↦
+      s.1.pos = xt) := Classical.decPred _
+  terminalOptValue
+    (reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ (N - 1))
+    (reachableMarkovStep ah av losBlock nlosBlock s₀ (N - 1))
+    (reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ (N - 1))
+    (N - 1)
+    (fun s ↦ s.1.pos = xt)
+
+private lemma reachableMarkovPath_val_eq {ah av : ℝ}
+    {losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock}
+    {s₀ : LearningMarkovState} {n M : ℕ} (hnM : n ≤ M) (act : Fin n → DiscreteAction) :
+    let t₀ : ReachableMarkovState ah av losBlock nlosBlock s₀ M :=
+      ⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ M⟩
+    ∀ k : Fin (n + 1),
+      (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act k).1 =
+        pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k := by
+  intro t₀
+  refine Fin.induction ?_ ?_
+  · simp [pathState_zero, t₀]
+  · intro i hi
+    have hMem := pathState_learningMarkovStep_mem ah av losBlock nlosBlock s₀ hnM act i.succ
+    rw [pathState_succ] at hMem
+    rw [pathState_succ, pathState_succ]
+    dsimp [reachableMarkovStep]; classical
+    rw [hi]; simp [hMem]
+
+private lemma reachableMarkovPathCost_eq {kappa hMin hMax ah av : ℝ}
+    {losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock}
+    {s₀ : LearningMarkovState} {n M : ℕ} (hnM : n ≤ M) (act : Fin n → DiscreteAction)
+    (hAlt : ∀ k : Fin (n + 1),
+      let v := (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k).pos
+      hMin ≤ v 2 ∧ v 2 ≤ hMax) :
+    let t₀ : ReachableMarkovState ah av losBlock nlosBlock s₀ M :=
+      ⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ M⟩
+    pathCost (reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ M)
+      (reachableMarkovStep ah av losBlock nlosBlock s₀ M)
+      (reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ M) t₀ act =
+      pathCost (learningMarkovInitCost kappa s₀.pos)
+        (learningMarkovStep ah av losBlock nlosBlock)
+        (learningMarkovStageCost kappa ah av losBlock nlosBlock) s₀ act := by
+  intro t₀
+  have hVal := reachableMarkovPath_val_eq (ah := ah) (av := av)
+    (losBlock := losBlock) (nlosBlock := nlosBlock) (s₀ := s₀) hnM act
+  have h0 := hAlt 0; rw [pathState_zero] at h0
+  rw [pathCost_def, pathCost_def]
+  have hInit : reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ M t₀ =
+      learningMarkovInitCost kappa s₀.pos s₀ := by
+    dsimp [reachableMarkovInitCost, learningMarkovInitCost, t₀]
+    classical
+    simp [h0.1, h0.2, totalLearningObjective_def]
+  rw [hInit]
+  congr 1
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  have hValI := hVal i.castSucc
+  have hMemSucc := pathState_learningMarkovStep_mem ah av losBlock nlosBlock s₀ hnM act i.succ
+  have hAltSucc := hAlt i.succ
+  rw [pathState_succ] at hMemSucc hAltSucc
+  dsimp [reachableMarkovStageCost]; classical
+  rw [hValI]
+  simp [hAltSucc.1, hAltSucc.2, hMemSucc]
+
+private lemma reachableMarkovPathCost_ne_top_elim {kappa hMin hMax ah av : ℝ}
+    {losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock}
+    {s₀ : LearningMarkovState} {n M : ℕ}
+    {t₀ : ReachableMarkovState ah av losBlock nlosBlock s₀ M} {act : Fin n → DiscreteAction}
+    (hNeTop : pathCost (reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ M)
+      (reachableMarkovStep ah av losBlock nlosBlock s₀ M)
+      (reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ M) t₀ act ≠ ⊤) :
+    t₀.1 = s₀ ∧
+      (∀ k : Fin (n + 1),
+        (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act k).1 =
+          pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k) ∧
+      (∀ k : Fin (n + 1),
+        let v := (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k).pos
+        hMin ≤ v 2 ∧ v 2 ≤ hMax) := by
+  rw [pathCost_def] at hNeTop
+  have hInitNeTop : reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ M t₀ ≠ ⊤ :=
+    fun hTop ↦ hNeTop (by rw [hTop, top_add])
+  have hStageNeTop : ∀ i : Fin n,
+      reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ M
+        (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act i.castSucc)
+        (act i) ≠ ⊤ := by
+    intro i hTop
+    apply hNeTop
+    have hSumTop : (∑ k : Fin n,
+        reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ M
+          (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act k.castSucc)
+          (act k)) = ⊤ := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i), hTop, top_add]
+    rw [hSumTop, add_top]
+  have ht0 : t₀.1 = s₀ ∧ hMin ≤ t₀.1.pos 2 ∧ t₀.1.pos 2 ≤ hMax := by
+    by_contra hNot
+    apply hInitNeTop
+    dsimp [reachableMarkovInitCost]; classical
+    simp [hNot]
+  have hPath : ∀ k : Fin (n + 1),
+      (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act k).1 =
+        pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k ∧
+      (let v := (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k).pos
+       hMin ≤ v 2 ∧ v 2 ≤ hMax) := by
+    refine Fin.induction ?_ ?_
+    · rw [pathState_zero, pathState_zero]; exact ⟨ht0.1, by rw [← ht0.1]; exact ht0.2⟩
+    · intro i hi
+      have hStageI := hStageNeTop i
+      have hCond : hMin ≤ (learningMarkovStep ah av losBlock nlosBlock
+          (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act i.castSucc).1
+          (act i)).pos 2 ∧
+          (learningMarkovStep ah av losBlock nlosBlock
+            (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act i.castSucc).1
+            (act i)).pos 2 ≤ hMax ∧
+          learningMarkovStep ah av losBlock nlosBlock
+            (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act i.castSucc).1
+            (act i) ∈ reachableMarkovStates ah av losBlock nlosBlock s₀ M := by
+        by_contra hNot
+        apply hStageI
+        dsimp [reachableMarkovStageCost]; classical
+        simp [hNot]
+      rw [pathState_succ, pathState_succ]
+      refine ⟨?_, ?_⟩
+      · dsimp [reachableMarkovStep]
+        classical
+        have hMemI : learningMarkovStep ah av losBlock nlosBlock
+            (pathState (reachableMarkovStep ah av losBlock nlosBlock s₀ M) t₀ act i.castSucc).1
+            (act i) ∈ reachableMarkovStates ah av losBlock nlosBlock s₀ M := hCond.2.2
+        rw [hi.1] at hMemI
+        simp [hi.1, hMemI]
+      · dsimp only; rw [← hi.1]; exact ⟨hCond.1, hCond.2.1⟩
+  exact ⟨ht0.1, fun k ↦ (hPath k).1, fun k ↦ (hPath k).2⟩
+
+/-- **Instantiated Bellman Optimality Theorem for Learning Trajectory Design (Section III-C,
+eq. (18)–(19))**: on the finite reachable Markov state space `ReachableMarkovState ... s₀ (N - 1)`
+with positive-definite initial Gram matrices (`s₀.gramLos.PosDef`, `s₀.gramNlos.PosDef`),
+`learningDPTerminalOpt` (computed by `terminalOptValue` / `dpValue`) is the exact greatest lower
+bound of `totalLearningObjective` (`e_LoS[N-1] + κ e_NLoS[N-1]`) over all discrete action sequences
+inducing valid learning trajectories (`IsValidLearningTrajectory`). -/
+theorem learningDP_isGLB_objective {N : ℕ} (hN : 0 < N)
+    {kappa hMin hMax ah av : ℝ} (hah : 0 ≤ ah) (hav : 0 ≤ av)
+    (xb xt : EuclideanSpace ℝ (Fin 3))
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (hStart : s₀.pos = xb)
+    (hPdLos₀ : s₀.gramLos.PosDef) (hPdNlos₀ : s₀.gramNlos.PosDef) :
+    IsGLB ({ c : WithTop ℝ | ∃ act : Fin (N - 1) → DiscreteAction,
+      IsValidLearningTrajectory hN hMin hMax (maxGridStep ah av) xb xt
+        (fun k : Fin N ↦
+          (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act ⟨k.1, by omega⟩).pos)
+        (fun n : Fin (N - 1) ↦ (act n).toControl ah av) ∧
+      totalLearningObjective kappa
+        (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act (Fin.last (N - 1))).gramLos
+        (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act (Fin.last (N - 1))).gramNlos
+        = c } : Set (WithTop ℝ))
+      (learningDPTerminalOpt kappa hMin hMax ah av losBlock nlosBlock s₀ N xt) := by
+  let _ : DecidableEq (ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1)) :=
+    Classical.decEq _
+  let _ : Nonempty (ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1)) :=
+    ⟨⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ (N - 1)⟩⟩
+  let _ : DecidablePred (fun s : ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1) ↦
+      s.1.pos = xt) := Classical.decPred _
+  let stepR := reachableMarkovStep ah av losBlock nlosBlock s₀ (N - 1)
+  let initR := reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ (N - 1)
+  let stageR := reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ (N - 1)
+  let t₀ : ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1) :=
+    ⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ (N - 1)⟩
+  refine ⟨fun c hc ↦ ?_, fun b hb ↦ ?_⟩
+  · rcases hc with ⟨act, hValid, rfl⟩
+    have hAlt : ∀ k : Fin ((N - 1) + 1),
+        let v := (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act k).pos
+        hMin ≤ v 2 ∧ v 2 ≤ hMax := by
+      intro k
+      have hk : k.1 < N := by omega
+      exact hValid.2.2.1 ⟨k.1, hk⟩
+    have hEnd : (pathState stepR t₀ act (Fin.last (N - 1))).1.pos = xt := by
+      rw [reachableMarkovPath_val_eq (le_refl (N - 1)) act (Fin.last (N - 1))]
+      simpa only [Fin.last] using hValid.2.1
+    have hCostEq := reachableMarkovPathCost_eq (kappa := kappa) (le_refl (N - 1)) act hAlt
+    have hTel := (learningMarkovCost_telescopes (kappa := kappa) (ah := ah) (av := av)
+      s₀.pos losBlock nlosBlock s₀ rfl hPdLos₀ hPdNlos₀ (N - 1) act).2
+    have hLeDp : terminalOptValue initR stepR stageR (N - 1) (fun s ↦ s.1.pos = xt) ≤
+        dpValue initR stepR stageR (N - 1) (pathState stepR t₀ act (Fin.last (N - 1))) := by
+      rw [terminalOptValue]
+      refine le_trans (Finset.inf'_le _
+        (Finset.mem_univ (pathState stepR t₀ act (Fin.last (N - 1))))) ?_
+      simp [hEnd]
+    have hDpLePath := dpValue_le_pathCost initR stepR stageR (N - 1) t₀ act
+    change terminalOptValue initR stepR stageR (N - 1) (fun s ↦ s.1.pos = xt) ≤ _
+    rw [totalLearningObjective_def, ← hTel, ← hCostEq]
+    exact hLeDp.trans hDpLePath
+  · by_cases hTop : learningDPTerminalOpt kappa hMin hMax ah av losBlock nlosBlock s₀ N xt = ⊤
+    · rw [hTop]; exact le_top
+    · obtain ⟨t₁, act, hTerm, hCost⟩ :=
+        exists_optimal_terminal_path_of_ne_top initR stepR stageR (N - 1) (fun s ↦ s.1.pos = xt)
+          hTop
+      have hNeTopPath : pathCost initR stepR stageR t₁ act ≠ ⊤ := by rw [hCost]; exact hTop
+      obtain ⟨ht1, hVal, hAlt⟩ := reachableMarkovPathCost_ne_top_elim hNeTopPath
+      have hEnd : (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act
+          (Fin.last (N - 1))).pos = xt := by
+        rw [← hVal (Fin.last (N - 1))]; exact hTerm
+      have hValid := learningMarkovPath_isValidLearningTrajectory hN hah hav xb xt
+        losBlock nlosBlock s₀ act hStart hEnd fun k ↦ hAlt ⟨k.1, by omega⟩
+      have hCostEq := reachableMarkovPathCost_eq (kappa := kappa) (le_refl (N - 1)) act hAlt
+      have hTel := (learningMarkovCost_telescopes (kappa := kappa) (ah := ah) (av := av)
+        s₀.pos losBlock nlosBlock s₀ rfl hPdLos₀ hPdNlos₀ (N - 1) act).2
+      have ht1Eq : t₁ = t₀ := Subtype.ext ht1
+      rw [ht1Eq, hCostEq, hTel, ← totalLearningObjective_def] at hCost
+      exact (hb ⟨act, hValid, rfl⟩).trans_eq hCost
+
+/-- **Optimal Learning Trajectory Extraction (Section III-C, eq. (18)–(19))**: whenever at least
+one discrete action sequence yields a valid learning trajectory from `s₀` to `xt` within
+`[hMin, hMax]` (equivalently `learningDPTerminalOpt ≠ ⊤`), forward Bellman dynamic programming
+extracts an optimal action sequence `act*` whose trajectory satisfies `IsValidLearningTrajectory`
+and attains `learningDPTerminalOpt`. -/
+theorem learningDP_exists_optimal_trajectory {N : ℕ} (hN : 0 < N)
+    {kappa hMin hMax ah av : ℝ} (hah : 0 ≤ ah) (hav : 0 ≤ av)
+    (xb xt : EuclideanSpace ℝ (Fin 3))
+    (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+    (s₀ : LearningMarkovState) (hStart : s₀.pos = xb)
+    (hPdLos₀ : s₀.gramLos.PosDef) (hPdNlos₀ : s₀.gramNlos.PosDef)
+    (hFeas : ∃ act₀ : Fin (N - 1) → DiscreteAction,
+      IsValidLearningTrajectory hN hMin hMax (maxGridStep ah av) xb xt
+        (fun k : Fin N ↦
+          (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act₀ ⟨k.1, by omega⟩).pos)
+        (fun n : Fin (N - 1) ↦ (act₀ n).toControl ah av)) :
+    ∃ actStar : Fin (N - 1) → DiscreteAction,
+      IsValidLearningTrajectory hN hMin hMax (maxGridStep ah av) xb xt
+        (fun k : Fin N ↦
+          (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ actStar ⟨k.1, by omega⟩).pos)
+        (fun n : Fin (N - 1) ↦ (actStar n).toControl ah av) ∧
+      totalLearningObjective kappa
+        (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ actStar
+          (Fin.last (N - 1))).gramLos
+        (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ actStar
+          (Fin.last (N - 1))).gramNlos =
+        learningDPTerminalOpt kappa hMin hMax ah av losBlock nlosBlock s₀ N xt := by
+  let _ : DecidableEq (ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1)) :=
+    Classical.decEq _
+  let _ : Nonempty (ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1)) :=
+    ⟨⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ (N - 1)⟩⟩
+  let _ : DecidablePred (fun s : ReachableMarkovState ah av losBlock nlosBlock s₀ (N - 1) ↦
+      s.1.pos = xt) := Classical.decPred _
+  obtain ⟨act₀, hValid₀⟩ := hFeas
+  have hGLB := learningDP_isGLB_objective hN (kappa := kappa) (hMin := hMin) (hMax := hMax)
+    hah hav xb xt losBlock nlosBlock s₀ hStart hPdLos₀ hPdNlos₀
+  have hPdEnd := (learningMarkovCost_telescopes (kappa := kappa) (ah := ah) (av := av)
+    s₀.pos losBlock nlosBlock s₀ rfl hPdLos₀ hPdNlos₀ (N - 1) act₀).1 (Fin.last (N - 1))
+  have hFinVal : totalLearningObjective kappa
+      (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act₀ (Fin.last (N - 1))).gramLos
+      (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ act₀
+        (Fin.last (N - 1))).gramNlos ≠ ⊤ := by
+    rw [totalLearningObjective_def, segmentError_of_posDef hPdEnd.1,
+      segmentError_of_posDef hPdEnd.2]
+    norm_cast
+    exact WithTop.coe_ne_top
+  have hNeTop : learningDPTerminalOpt kappa hMin hMax ah av losBlock nlosBlock s₀ N xt ≠ ⊤ := by
+    intro hTop
+    have hLe := hGLB.1 ⟨act₀, hValid₀, rfl⟩
+    rw [hTop] at hLe
+    exact hFinVal (top_le_iff.mp hLe)
+  let stepR := reachableMarkovStep ah av losBlock nlosBlock s₀ (N - 1)
+  let initR := reachableMarkovInitCost kappa hMin hMax ah av losBlock nlosBlock s₀ (N - 1)
+  let stageR := reachableMarkovStageCost kappa hMin hMax ah av losBlock nlosBlock s₀ (N - 1)
+  obtain ⟨t₁, actStar, hTerm, hCost⟩ :=
+    exists_optimal_terminal_path_of_ne_top initR stepR stageR (N - 1) (fun s ↦ s.1.pos = xt) hNeTop
+  have hNeTopPath : pathCost initR stepR stageR t₁ actStar ≠ ⊤ := by rw [hCost]; exact hNeTop
+  obtain ⟨ht1, hVal, hAlt⟩ := reachableMarkovPathCost_ne_top_elim hNeTopPath
+  have hEnd : (pathState (learningMarkovStep ah av losBlock nlosBlock) s₀ actStar
+      (Fin.last (N - 1))).pos = xt := by
+    rw [← hVal (Fin.last (N - 1))]; exact hTerm
+  have hValidStar := learningMarkovPath_isValidLearningTrajectory hN hah hav xb xt
+    losBlock nlosBlock s₀ actStar hStart hEnd fun k ↦ hAlt ⟨k.1, by omega⟩
+  have hCostEq := reachableMarkovPathCost_eq (kappa := kappa) (le_refl (N - 1)) actStar hAlt
+  have hTel := (learningMarkovCost_telescopes (kappa := kappa) (ah := ah) (av := av)
+    s₀.pos losBlock nlosBlock s₀ rfl hPdLos₀ hPdNlos₀ (N - 1) actStar).2
+  have ht1Eq : t₁ = ⟨s₀, mem_reachableMarkovStates_self ah av losBlock nlosBlock s₀ (N - 1)⟩ :=
+    Subtype.ext ht1
+  refine ⟨actStar, hValidStar, ?_⟩
+  rw [totalLearningObjective_def, ← hTel, ← hCostEq, ← ht1Eq, hCost]
+  rfl
+
+private lemma posDef_diag2 {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (!![a, 0; 0, b] : Matrix (Fin 2) (Fin 2) ℝ).PosDef := by
+  refine ⟨?_, fun v hv ↦ ?_⟩
+  · rw [Matrix.isHermitian_iff_isSymm]; ext i j; fin_cases i <;> fin_cases j <;> simp
+  · rw [Finsupp.sum_fintype _ _ (fun _ ↦ by simp), Fin.sum_univ_two,
+      Finsupp.sum_fintype _ _ (fun _ ↦ by simp), Finsupp.sum_fintype _ _ (fun _ ↦ by simp),
+      Fin.sum_univ_two, Fin.sum_univ_two]
+    simp only [star_trivial, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      zero_mul, mul_zero, add_zero, zero_add]
+    have hne : v 0 ≠ 0 ∨ v 1 ≠ 0 := by
+      by_contra h
+      push Not at h
+      exact hv (Finsupp.ext fun i ↦ by fin_cases i <;> simp [h.1, h.2])
+    rcases hne with h0 | h1
+    · have h0p : 0 < v 0 * a * v 0 := by nlinarith [sq_pos_of_ne_zero h0]
+      have h1nn : 0 ≤ v 1 * b * v 1 := by nlinarith [sq_nonneg (v 1)]
+      linarith
+    · have h0nn : 0 ≤ v 0 * a * v 0 := by nlinarith [sq_nonneg (v 0)]
+      have h1p : 0 < v 1 * b * v 1 := by nlinarith [sq_pos_of_ne_zero h1]
+      linarith
+
+private lemma inv_diag2 {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (!![a, 0; 0, b] : Matrix (Fin 2) (Fin 2) ℝ)⁻¹ = !![a⁻¹, 0; 0, b⁻¹] := by
+  refine Matrix.inv_eq_right_inv ?_
+  ext i j; fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_two, ha, hb]
+
+/-- **Non-vacuity witness for the instantiated learning DP
+(`learningDP_exists_optimal_trajectory`)**: exhibits a non-degenerate `N = 2` instance
+(`x_b = (0, 0, 1) ≠ (1, 0, 1) = x_t`, `h_min = 1 < 3`, `G_LoS,0 = G_NLoS,0 = I`) satisfying every
+hypothesis of `learningDP_exists_optimal_trajectory` with a finite optimal objective. -/
+theorem learningDP_nonempty_witness :
+    ∃ (xb xt : EuclideanSpace ℝ (Fin 3))
+      (losBlock nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock)
+      (s₀ : LearningMarkovState) (actStar : Fin 1 → DiscreteAction),
+      xb ≠ xt ∧
+      s₀.pos = xb ∧
+      s₀.gramLos.PosDef ∧
+      s₀.gramNlos.PosDef ∧
+      IsValidLearningTrajectory (by norm_num : 0 < 2) 1 3 (maxGridStep 1 1) xb xt
+        (fun k : Fin 2 ↦
+          (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ actStar ⟨k.1, by omega⟩).pos)
+        (fun n : Fin 1 ↦ (actStar n).toControl 1 1) ∧
+      totalLearningObjective 2
+        (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ actStar (Fin.last 1)).gramLos
+        (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ actStar (Fin.last 1)).gramNlos =
+        learningDPTerminalOpt 2 1 3 1 1 losBlock nlosBlock s₀ 2 xt := by
+  let xb := pos3D 0 0 1
+  let xt := pos3D 1 0 1
+  let losBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock :=
+    fun _ _ ↦ ⟨1, !![1, 0]⟩
+  let nlosBlock : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → SlotDesignBlock :=
+    fun _ _ ↦ ⟨1, !![0, 1]⟩
+  let G₀ : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 1]
+  have hG₀ : G₀.PosDef := posDef_diag2 zero_lt_one zero_lt_one
+  let s₀ : LearningMarkovState := ⟨xb, G₀, G₀⟩
+  let act₀ : Fin 1 → DiscreteAction := fun _ ↦ (0, 2, 1)
+  have hStep₀ : (learningMarkovStep 1 1 losBlock nlosBlock s₀ (0, 2, 1)).pos = xt := by
+    rw [learningMarkovStep_pos]
+    ext i; fin_cases i <;>
+      simp [uavNextPos_def, s₀, xb, xt, headingVal, elevationVal, stepLengthVal]
+  have hPath₁ : (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ act₀ 1).pos = xt := by
+    rw [show (1 : Fin 2) = (0 : Fin 1).succ from rfl, pathState_succ, Fin.castSucc_zero,
+      pathState_zero]
+    simpa [act₀] using hStep₀
+  have hValid₀ : IsValidLearningTrajectory (by norm_num : 0 < 2) 1 3 (maxGridStep 1 1) xb xt
+      (fun k : Fin 2 ↦
+        (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ act₀ ⟨k.1, by omega⟩).pos)
+      (fun n : Fin 1 ↦ (act₀ n).toControl 1 1) := by
+    refine learningMarkovPath_isValidLearningTrajectory (by norm_num : 0 < 2) zero_le_one
+      zero_le_one xb xt losBlock nlosBlock s₀ act₀ rfl ?_ ?_
+    · simpa [Fin.last] using hPath₁
+    · intro k; fin_cases k
+      · simp [pathState_zero, s₀, xb]
+      · simp only [Fin.isValue]
+        change 1 ≤ (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ act₀ 1).pos 2 ∧
+          (pathState (learningMarkovStep 1 1 losBlock nlosBlock) s₀ act₀ 1).pos 2 ≤ 3
+        rw [hPath₁]
+        simp [xt]
+  obtain ⟨actStar, hValidStar, hOpt⟩ :=
+    learningDP_exists_optimal_trajectory (by norm_num : 0 < 2) (kappa := 2) zero_le_one
+      zero_le_one xb xt losBlock nlosBlock s₀ rfl hG₀ hG₀ ⟨act₀, hValid₀⟩
+  refine ⟨xb, xt, losBlock, nlosBlock, s₀, actStar, ?_, rfl, hG₀, hG₀, hValidStar, hOpt⟩
+  intro heq
+  have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v 0) heq
+  simp [xb, xt] at h0
+
+/-- **Counterexample to raw-vertex Markovianity (Section III-C)**: without augmenting the 3D
+path-graph vertex `v[n]` with cumulative Gram matrices, Bellman's principle of optimality fails:
+`G₁ = diag(1, 100)` has strictly worse initial `segmentError` than `G₂ = diag(2, 2)`
+(`101/100 > 1`), yet after the exact same rank-1 measurement update `A = [10, 0]`, `G₁ + Aᵀ A`
+has strictly better `segmentError` than `G₂ + Aᵀ A` (`201/10100 < 26/51`). -/
+theorem not_bellman_raw_vertex_gram :
+    ∃ (G₁ G₂ : Matrix (Fin 2) (Fin 2) ℝ) (A : Matrix (Fin 1) (Fin 2) ℝ),
+      G₁.PosDef ∧ G₂.PosDef ∧
+      segmentError G₂ < segmentError G₁ ∧
+      segmentError (G₁ + Aᵀ * A) < segmentError (G₂ + Aᵀ * A) := by
+  let G₁ : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 100]
+  let G₂ : Matrix (Fin 2) (Fin 2) ℝ := !![2, 0; 0, 2]
+  let A : Matrix (Fin 1) (Fin 2) ℝ := !![10, 0]
+  have hG₁ : G₁.PosDef := posDef_diag2 (by norm_num) (by norm_num)
+  have hG₂ : G₂.PosDef := posDef_diag2 (by norm_num) (by norm_num)
+  have hU₁ : G₁ + Aᵀ * A = !![101, 0; 0, 100] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [G₁, A, Matrix.mul_apply]; norm_num
+  have hU₂ : G₂ + Aᵀ * A = !![102, 0; 0, 2] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [G₂, A, Matrix.mul_apply]; norm_num
+  have hPosU₁ : (G₁ + Aᵀ * A).PosDef := by rw [hU₁]; exact posDef_diag2 (by norm_num) (by norm_num)
+  have hPosU₂ : (G₂ + Aᵀ * A).PosDef := by rw [hU₂]; exact posDef_diag2 (by norm_num) (by norm_num)
+  refine ⟨G₁, G₂, A, hG₁, hG₂, ?_, ?_⟩
+  · rw [segmentError_of_posDef hG₁, segmentError_of_posDef hG₂]
+    dsimp [G₁, G₂]
+    rw [inv_diag2 (by norm_num) (by norm_num), inv_diag2 (by norm_num) (by norm_num)]
+    norm_cast
+    simp [Matrix.trace_fin_two]; norm_num
+  · rw [segmentError_of_posDef hPosU₁, segmentError_of_posDef hPosU₂, hU₁, hU₂,
+      inv_diag2 (by norm_num) (by norm_num), inv_diag2 (by norm_num) (by norm_num)]
+    norm_cast
+    simp [Matrix.trace_fin_two]; norm_num
 
 end Papers.arxiv_1806_05165

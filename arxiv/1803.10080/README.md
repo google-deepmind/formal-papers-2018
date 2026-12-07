@@ -1,10 +1,12 @@
-# A Sequent Calculus for a Semi-Associative Law (`arXiv:1803.10080v2`)
+# A Sequent Calculus for a Semi-Associative Law (`arXiv:1803.10080v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Intermediate splitting step in the proof of Lemma 2.15
 
-- **Source location**: `tamari-lmcs.tex` (`arXiv:1803.10080v2`, LMCS Vol. 15, Issue 1, 2019), Section 2, proof of Lemma 2.15 (lines 1035–1037).
+- **Source location**: `tamari-lmcs.tex` (`arXiv:1803.10080v3`, LMCS Vol. 15, Issue 1, 2019), Section 2, proof of Lemma 2.15 (lines 1035–1037).
 - **Statement vs. proof**: The statement of Lemma 2.15 — that if $\partial A = \partial B$ and $\partial \Gamma = \partial \Theta$ then $(A, \Gamma) \sqcup (B, \Theta) = (A \vee B, \Gamma \sqcup \Theta)$ — is **true**, and is formalized as `Papers.arxiv_1803_10080.isLUB_cons_of_isLUB` and `Papers.arxiv_1803_10080.cons_sup_cons` in `Papers/arxiv_1803_10080/ContextJoin.lean`.
 - **Discrepancy in the proof**: After reducing to a singleton upper bound $i[C]$ with $A, \Gamma \longrightarrow C$ and $B, \Theta \longrightarrow C$, the proof passes via maximal decomposition to $\psi[A], \Gamma \le \psi[C]$ and $\psi[B], \Theta \le \psi[C]$, and then asserts that $\psi[C]$ must split as $(\Delta, \Delta')$ with $\psi[A] \le \Delta$, $\psi[B] \le \Delta$, $\Gamma \le \Delta'$, and $\Theta \le \Delta'$. That intermediate splitting claim does not hold in general: an upper-bound formula $C$ can absorb the rightmost part of $\psi[A]$ together with $\Gamma$ into a single component of $\psi[C]$, preventing any prefix of $\psi[C]$ from having frontier $\partial A$.
 - **Counterexample**: Take $A = B = p \bullet q$, $\Gamma = \Theta = [r]$, and $C = p \bullet (q \bullet r)$. Then:
@@ -20,16 +22,16 @@
 - **Title**: A sequent calculus for a semi-associative law
 - **Author**: Noam Zeilberger
 - **Copyright**: Copyright © 2018–2019 Noam Zeilberger (retained by the author under CC BY 4.0)
-- **Source**: [https://arxiv.org/abs/1803.10080](https://arxiv.org/abs/1803.10080) (`arXiv:1803.10080v2`, Logical Methods in Computer Science, Volume 15, Issue 1, February 5, 2019, lmcs:4406; DOI: `10.23638/LMCS-15(1:9)2019`; compiled LaTeX source `tamari-lmcs.tex`)
+- **Source**: [https://arxiv.org/abs/1803.10080](https://arxiv.org/abs/1803.10080) (`arXiv:1803.10080v3`, Logical Methods in Computer Science, Volume 15, Issue 1, February 5, 2019, lmcs:4406; DOI: `10.23638/LMCS-15(1:9)2019`; compiled LaTeX source `tamari-lmcs.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The source work is provided under CC BY 4.0 without warranties of any kind (see Section 5 of the CC BY 4.0 Legal Code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (including all `.lean` modules under `Papers/arxiv_1803_10080/` and `README.md`) is an AI-generated adaptation translating the mathematical definitions, statements, and proofs of the source preprint into Lean 4. No endorsement by or affiliation with the original author is implied.
 
 ## Overview & Scope
 
-This directory formalizes Noam Zeilberger's *A sequent calculus for a semi-associative law* (`arXiv:1803.10080v2`, `tamari-lmcs.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorems or conditional hypotheses. All declarations are placed inside `namespace Papers.arxiv_1803_10080`.
+This directory formalizes Noam Zeilberger's *A sequent calculus for a semi-associative law* (`arXiv:1803.10080v3`, `tamari-lmcs.tex`) in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external megatheorems or conditional hypotheses. All declarations are placed inside `namespace Papers.arxiv_1803_10080`.
 
-Every mathematical definition, proposition, lemma, theorem, worked example, and Section 1.6 calculus variation/counterexample in `tamari-lmcs.tex` (`arXiv:1803.10080v2`) is formalized unconditionally under standard Lean axioms, covering the entire mathematical content of the paper (Appendix A, *A missed connection*, consists of historical background remarks):
+Every mathematical definition, proposition, lemma, theorem, worked example, and Section 1.6 calculus variation/counterexample in `tamari-lmcs.tex` (`arXiv:1803.10080v3`) is formalized unconditionally under standard Lean axioms, covering the entire mathematical content of the paper (Appendix A, *A missed connection*, consists of historical background remarks):
 - soundness, completeness, focusing completeness (cut-elimination), frontier invariance, and the Coherence Theorem for the left-restricted Lambek sequent calculus (Section 1);
 - the substitution order on contexts, maximal decompositions, the adjoint triple $\psi \dashv \phi \dashv i$, composition pushouts, explicit context/formula join lemmas, and bounded lattice structures on fixed-frontier formulas $\mathsf{Y}_\Omega$, unlabelled trees $\mathsf{Y}_n$, fixed-frontier contexts $\mathsf{F}(\mathsf{Y})_\Omega$, and forests $\mathsf{F}(\mathsf{Y})_{[n]}$ (Section 2);
 - two-variable focused-derivation generating functions $L(z,x)$ and $R(z,x)$, functional and discrete-difference equations, Chapoton's equation for $\Phi(z,x) = R(z,x) - x$, and a self-contained proof of the Tutte–Chapoton interval count $|\mathcal{I}_n| = \frac{2(4n+1)!}{(n+1)!(3n+2)!}$ via the Brown–Tutte quadratic method and division-free Lagrange–Bürmann inversion (Section 3).

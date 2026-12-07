@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1811.10294v1` — *On starlike functions related with the convex conic domain*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement and proof discrepancies encountered while formalizing R. Kargar and J. Sokół, *On starlike functions related with the convex conic domain*, `arXiv:1811.10294v1` (2018-11-26; `main.tex`). Each item cites the compiled `.tex` location, summarizes the mathematical discrepancy, points to a compiling counterexample on canonical complex-analytic carriers satisfying the standing assumptions of the paper, and points to the repaired Lean 4 statements.

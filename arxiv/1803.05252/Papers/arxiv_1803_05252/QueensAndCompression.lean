@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Gonzalo G. de
-   Polavieja, "Algebraic Machine Learning", arXiv:1803.05252 (v1),
+   Polavieja, "Algebraic Machine Learning", arXiv:1803.05252 (v2),
    https://arxiv.org/abs/1803.05252. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Algebraic Machine Learning: N-Queens Completion, Compression-Error Bounds, and Voting
 
-Formalization of three topics from `arXiv:1803.05252v1` (*Algebraic Machine Learning* by Fernando
+Formalization of three topics from `arXiv:1803.05252v2` (*Algebraic Machine Learning* by Fernando
 Martin-Maroto and Gonzalo G. de Polavieja; pinned to `main.tex`):
 
 1. **Section 5 ($N$-Queens Completion Problem)**: embedding of the $M \times M$ $N$-queens

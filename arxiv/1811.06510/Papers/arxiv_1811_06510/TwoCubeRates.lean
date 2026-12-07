@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_1811_06510.EntropyCounting
 
 This module formalizes the additive-structure parameters and rate/threshold quantities for
 general two-cubes from Sections 1 and 4 of Rao and Yehudayoff, *"Anti-concentration in most
-directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Additive collision counts (`twoCubeCollisionCount`)**: formalizes `r_ℓ(A)` (line 1022),
    together with `r_1(A) ≤ 4 n^2` (general two-cubes), `r_1(A) ≤ 4 n` (distinct differences),
@@ -42,7 +42,7 @@ directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Weak Sidon definition (lines 252–258): `IsWeakSidon`.
   * Collision count `r_ℓ(A)` and rates `R_{C,ℓ}(A)`, `R_C(A)`, `μ_C(A)` (lines 1022–1044):
     `twoCubeCollisionCount`, `twoCubeTerm`, `twoCubeRate`, `twoCubeMu`.

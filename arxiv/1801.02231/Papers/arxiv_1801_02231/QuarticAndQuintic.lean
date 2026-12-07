@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.RingTheory.Polynomial.Resultant.Discriminant
 /-!
 # Simplest Quartic Fields and Lehmer's Quintics
 
-Formalization of Theorems 1.4 and 1.5 of `arXiv:1801.02231v1` (Section 1), determining
+Formalization of Theorems 1.4 and 1.5 of `arXiv:1801.02231v2` (Section 1), determining
 `fieldIndex K` ($I(K)$) and `fieldPolyValGcd K` ($i(K)$) for simplest quartic fields
 (`simplestQuarticPoly`, omitting the redundant odd-squarefree hypothesis on $m^2 + 16$) and
 Lehmer's quintics (`lehmerQuinticPoly`, omitting redundant squarefreeness at $p \neq 5$).
@@ -49,7 +49,7 @@ Lehmer's quintics (`lehmerQuinticPoly`, omitting redundant squarefreeness at $p 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1801.02231v1`, Section 1):
+- `main.tex` (`arXiv:1801.02231v2`, Section 1):
   - Theorem 1.4 (L260–279): `simplest_quartic_fieldIndex_and_fieldPolyValGcd`
   - Theorem 1.5 (L286–298): `lehmer_quintic_fieldIndex_and_fieldPolyValGcd`
 

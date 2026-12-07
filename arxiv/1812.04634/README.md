@@ -1,5 +1,7 @@
 # On the Curved Geometry of Accelerated Optimization (`arXiv:1812.04634`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Aaron Defazio, *On the Curved Geometry of
 Accelerated Optimization* (`arXiv:1812.04634`, NeurIPS 2019 camera-ready, `curved_geom2019.tex`),
 built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside
@@ -10,7 +12,7 @@ built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers inside
 - **Title**: *On the Curved Geometry of Accelerated Optimization*
 - **Author(s)**: Aaron Defazio
 - **Copyright**: Copyright © 2019 Aaron Defazio (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1812.04634 (`arXiv:1812.04634`); Advances in Neural Information Processing Systems 32 (NeurIPS 2019), updated 2019-11-20
+- **Source**: https://arxiv.org/abs/1812.04634 (`arXiv:1812.04634v2`); Advances in Neural Information Processing Systems 32 (NeurIPS 2019), updated 2019-11-20
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

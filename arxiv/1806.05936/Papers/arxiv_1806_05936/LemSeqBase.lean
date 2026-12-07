@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Base Case `k = 2` of Lemma 3.12
 
 This module proves the `k = 2` base case (`lem_seq_base`) of Lemma 3.12 (`lem:seq`) in
-Bienvenu–Csima–Harrison-Trainor (`arXiv:1806.05936v1`, Section 3.3, lines 697–762): every sequence
+Bienvenu–Csima–Harrison-Trainor (`arXiv:1806.05936v2`, Section 3.3, lines 697–762): every sequence
 of `2`-uniform multi-hypergraphs `(G_n)` on `2 ^ n` vertices with
 `#G_n.edges ≥ 2 ^ ((2 - β) * n - C)` contains, for every `D`, some `n ≥ N` and vertex subset `U`
 of size `≤ 2 ^ (β * n)` inducing at least `2 ^ (β * n + D)` hyperedges.
@@ -32,9 +32,9 @@ of size `≤ 2 ^ (β * n)` inducing at least `2 ^ (β * n + D)` hyperedges.
 
 ## Source correspondence
 
-- `dimension_extractors_6.tex` (`arXiv:1806.05936v1`, Section 3.3,
+- `dimension_extractors_6.tex` (`arXiv:1806.05936v2`, Section 3.3,
   lines 697–762, base case `k = 2` of Lemma 3.12).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

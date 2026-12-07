@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -26,12 +26,12 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # 2D Doi–Onsager Function Spaces, Cosine Eigenbasis, and Galerkin Filtration
 
 This module formalizes the 2D Doi–Onsager Hilbert spaces $X$ and $Y$ from Section 4 of
-Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v1`):
+Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v4`):
 
-* `DoiX ≤ L2_2pi`: closed subspace of square-integrable functions on `(0, 2π)` satisfying
+* `DoiX ≤ L2TwoPi`: closed subspace of square-integrable functions on `(0, 2π)` satisfying
   `u(θ + π) = u(θ)` a.e. on `(0, π)`, `u(2π - θ) = u(θ)` a.e. on `(0, 2π)`,
   and `∫_0^{2π} u(θ) dθ = 0`.
-* `DoiY ≤ W12_2pi`: closed subspace of `W^{1,2}(0, 2π)` functions with value in `DoiX`
+* `DoiY ≤ W12TwoPi`: closed subspace of `W^{1,2}(0, 2π)` functions with value in `DoiX`
   and periodic trace `u(0) = u(2π)`, equipped with the canonical embedding
   `doiEmbed : DoiY →L[ℝ] DoiX`, continuous representative `doiRep`, cosine eigenbases
   `doiBasisX` and `doiBasisY`, Galerkin filtration `doiGalerkinFiltration`,
@@ -41,7 +41,7 @@ Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.034
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -51,20 +51,20 @@ open scoped ENNReal NNReal InnerProductSpace Interval Topology
 /-! ### Part 1: The 2D Doi–Onsager Function Spaces `DoiX` and `DoiY` -/
 
 /-- The open interval `(0, 2π)` in `ℝ`. -/
-noncomputable abbrev I_2pi : Opens ℝ := ⟨Ioo 0 (2 * Real.pi), isOpen_Ioo⟩
+noncomputable abbrev I2pi : Opens ℝ := ⟨Ioo 0 (2 * Real.pi), isOpen_Ioo⟩
 
 /-- The ambient `L²(0, 2π)` space. -/
-noncomputable abbrev L2_2pi := Lp ℝ 2 (volume.restrict (Ioo 0 (2 * Real.pi)))
+noncomputable abbrev L2TwoPi := Lp ℝ 2 (volume.restrict (Ioo 0 (2 * Real.pi)))
 
 /-- The ambient `W^{1,2}(0, 2π)` Sobolev space. -/
-noncomputable abbrev W12_2pi := TauCeti.W1p volume I_2pi 2
+noncomputable abbrev W12TwoPi := TauCeti.W1p volume I2pi 2
 
 local instance instIsFiniteMeasureIoo2pi :
     IsFiniteMeasure (volume.restrict (Ioo 0 (2 * Real.pi))) :=
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioo]; exact ENNReal.ofReal_lt_top⟩
 
 local instance instIsFiniteMeasureI2pi :
-    IsFiniteMeasure (volume.restrict (I_2pi : Set ℝ)) :=
+    IsFiniteMeasure (volume.restrict (I2pi : Set ℝ)) :=
   instIsFiniteMeasureIoo2pi
 
 local instance instIsFiniteMeasureIooPi :
@@ -105,36 +105,36 @@ theorem restrict_Ioo_2pi_Ioo_pi_two_pi :
   Measure.restrict_restrict_of_subset fun _ ⟨h1, h2⟩ ↦ ⟨by linarith [Real.pi_pos], h2⟩
 
 /-- Restriction `L²(0, 2π) →L[ℝ] L²(0, π)`. -/
-noncomputable def restrictIooPiCLM : L2_2pi →L[ℝ] Lp ℝ 2 (volume.restrict (Ioo 0 Real.pi)) :=
+noncomputable def restrictIooPiCLM : L2TwoPi →L[ℝ] Lp ℝ 2 (volume.restrict (Ioo 0 Real.pi)) :=
   (TauCeti.castLpₗᵢ (𝕜 := ℝ) restrict_Ioo_2pi_Ioo_pi).toLinearIsometry.toContinuousLinearMap.comp
     (LpToLpRestrictCLM ℝ ℝ ℝ (volume.restrict (Ioo 0 (2 * Real.pi))) 2 (Ioo 0 Real.pi))
 
 /-- Restriction `L²(0, 2π) →L[ℝ] L²(π, 2π)`. -/
 noncomputable def restrictIooPiTwoPiCLM :
-    L2_2pi →L[ℝ] Lp ℝ 2 (volume.restrict (Ioo Real.pi (2 * Real.pi))) :=
+    L2TwoPi →L[ℝ] Lp ℝ 2 (volume.restrict (Ioo Real.pi (2 * Real.pi))) :=
   (TauCeti.castLpₗᵢ (𝕜 := ℝ)
     restrict_Ioo_2pi_Ioo_pi_two_pi).toLinearIsometry.toContinuousLinearMap.comp
       (LpToLpRestrictCLM ℝ ℝ ℝ (volume.restrict (Ioo 0 (2 * Real.pi))) 2
         (Ioo Real.pi (2 * Real.pi)))
 
-/-- Continuous linear operator `u ↦ (θ ↦ u(2π - θ)) - u` on `L2_2pi`. -/
-noncomputable def doiXReflectCLM : L2_2pi →L[ℝ] L2_2pi :=
+/-- Continuous linear operator `u ↦ (θ ↦ u(2π - θ)) - u` on `L2TwoPi`. -/
+noncomputable def doiXReflectCLM : L2TwoPi →L[ℝ] L2TwoPi :=
   (Lp.compMeasurePreservingₗᵢ ℝ (fun θ : ℝ ↦ 2 * Real.pi - θ)
     measurePreserving_sub_two_pi_Ioo).toContinuousLinearMap -
-    ContinuousLinearMap.id ℝ L2_2pi
+    ContinuousLinearMap.id ℝ L2TwoPi
 
-/-- Continuous linear operator `u ↦ (θ ↦ u(θ + π) - u(θ))` from `L2_2pi` to `L²(0, π)`. -/
+/-- Continuous linear operator `u ↦ (θ ↦ u(θ + π) - u(θ))` from `L2TwoPi` to `L²(0, π)`. -/
 noncomputable def doiXShiftDiffCLM :
-    L2_2pi →L[ℝ] Lp ℝ 2 (volume.restrict (Ioo 0 Real.pi)) :=
+    L2TwoPi →L[ℝ] Lp ℝ 2 (volume.restrict (Ioo 0 Real.pi)) :=
   (Lp.compMeasurePreservingₗᵢ ℝ (fun θ : ℝ ↦ θ + Real.pi)
     measurePreserving_add_pi_Ioo).toContinuousLinearMap.comp restrictIooPiTwoPiCLM -
     restrictIooPiCLM
 
-/-- Continuous linear functional `u ↦ ∫₀^{2π} u(θ) dθ` on `L2_2pi`. -/
-noncomputable def doiXMeanCLM : L2_2pi →L[ℝ] ℝ :=
+/-- Continuous linear functional `u ↦ ∫₀^{2π} u(θ) dθ` on `L2TwoPi`. -/
+noncomputable def doiXMeanCLM : L2TwoPi →L[ℝ] ℝ :=
   innerSL ℝ (Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ))
 
-private lemma doiXMeanCLM_apply (u : L2_2pi) :
+private lemma doiXMeanCLM_apply (u : L2TwoPi) :
     doiXMeanCLM u = ∫ θ in (0 : ℝ)..(2 * Real.pi), u θ := by
   rw [doiXMeanCLM, innerSL_apply_apply, L2.inner_def,
     intervalIntegral.integral_of_le Real.two_pi_pos.le, integral_Ioc_eq_integral_Ioo]
@@ -145,12 +145,12 @@ private lemma doiXMeanCLM_apply (u : L2_2pi) :
 
 /-- The 2D Doi–Onsager `L²` space `X` of square-integrable functions on `(0, 2π)` satisfying
 `u(θ + π) = u(θ)` a.e. on `(0, π)`, `u(2π - θ) = u(θ)` a.e. on `(0, 2π)`, and zero mean. -/
-noncomputable def DoiX : Submodule ℝ L2_2pi :=
+noncomputable def DoiX : Submodule ℝ L2TwoPi :=
   LinearMap.ker doiXShiftDiffCLM.toLinearMap ⊓
     (LinearMap.ker doiXReflectCLM.toLinearMap ⊓ LinearMap.ker doiXMeanCLM.toLinearMap)
 
-/-- `DoiX` is closed in `L2_2pi`, hence a complete real Hilbert space. -/
-theorem isClosed_doiX : IsClosed (DoiX : Set L2_2pi) :=
+/-- `DoiX` is closed in `L2TwoPi`, hence a complete real Hilbert space. -/
+theorem isClosed_doiX : IsClosed (DoiX : Set L2TwoPi) :=
   (doiXShiftDiffCLM.isClosed_ker).inter
     ((doiXReflectCLM.isClosed_ker).inter doiXMeanCLM.isClosed_ker)
 
@@ -158,7 +158,7 @@ instance instCompleteSpaceDoiX : CompleteSpace DoiX :=
   isClosed_doiX.completeSpace_coe
 
 /-- Characterization of membership in `DoiX`. -/
-theorem mem_doiX_iff (u : L2_2pi) :
+theorem mem_doiX_iff (u : L2TwoPi) :
     u ∈ DoiX ↔
       (∀ᵐ θ ∂volume.restrict (Ioo 0 Real.pi), u (θ + Real.pi) = u θ) ∧
       (∀ᵐ θ ∂volume.restrict (Ioo 0 (2 * Real.pi)), u (2 * Real.pi - θ) = u θ) ∧
@@ -221,25 +221,25 @@ theorem DoiX.integral_eq_zero (u : DoiX) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), u.1 θ = 0 :=
   ((mem_doiX_iff u.1).mp u.2).2.2
 
-/-- Continuous linear functional `u ↦ u(2π) - u(0)` on `W12_2pi`. -/
-noncomputable def doiYBoundaryCLM : W12_2pi →L[ℝ] ℝ :=
+/-- Continuous linear functional `u ↦ u(2π) - u(0)` on `W12TwoPi`. -/
+noncomputable def doiYBoundaryCLM : W12TwoPi →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ - ContinuousLinearMap.fst ℝ ℝ ℝ).comp
     (TauCeti.W1p.intervalTraceL Real.two_pi_pos)
 
 /-- The 2D Doi–Onsager Sobolev space `Y` of `W^{1,2}(0, 2π)` functions whose value lies in `DoiX`
 and whose endpoint trace satisfies periodic boundary conditions `u(0) = u(2π)`. -/
-noncomputable def DoiY : Submodule ℝ W12_2pi :=
+noncomputable def DoiY : Submodule ℝ W12TwoPi :=
   DoiX.comap TauCeti.W1p.valueL.toLinearMap ⊓ LinearMap.ker doiYBoundaryCLM.toLinearMap
 
-/-- `DoiY` is closed in `W12_2pi`, hence a complete real Hilbert space. -/
-theorem isClosed_doiY : IsClosed (DoiY : Set W12_2pi) :=
+/-- `DoiY` is closed in `W12TwoPi`, hence a complete real Hilbert space. -/
+theorem isClosed_doiY : IsClosed (DoiY : Set W12TwoPi) :=
   (isClosed_doiX.preimage TauCeti.W1p.valueL.continuous).inter doiYBoundaryCLM.isClosed_ker
 
 instance instCompleteSpaceDoiY : CompleteSpace DoiY :=
   isClosed_doiY.completeSpace_coe
 
 /-- Characterization of membership in `DoiY`. -/
-theorem mem_doiY_iff (u : W12_2pi) :
+theorem mem_doiY_iff (u : W12TwoPi) :
     u ∈ DoiY ↔
       TauCeti.W1p.value u ∈ DoiX ∧
       TauCeti.W1p.intervalTraceL Real.two_pi_pos u =
@@ -262,8 +262,8 @@ private lemma inner_eq_norm_add_sq_sub {H : Type*} [NormedAddCommGroup H]
     ⟪a, b⟫_ℝ = (‖a + b‖ ^ 2 - ‖a‖ ^ 2 - ‖b‖ ^ 2) / 2 := by
   rw [norm_add_sq_real]; ring
 
-/-- The inner product on `W12_2pi` splits into the `L²` inner products of values and gradients. -/
-theorem inner_w12_eq (u v : W12_2pi) :
+/-- The inner product on `W12TwoPi` splits into the `L²` inner products of values and gradients. -/
+theorem inner_w12_eq (u v : W12TwoPi) :
     ⟪u, v⟫_ℝ = ⟪TauCeti.W1p.value u, TauCeti.W1p.value v⟫_ℝ +
       ⟪TauCeti.W1p.gradient u, TauCeti.W1p.gradient v⟫_ℝ := by
   rw [inner_eq_norm_add_sq_sub u v,
@@ -289,7 +289,7 @@ noncomputable def doiEmbed : DoiY →L[ℝ] DoiX :=
   ContinuousLinearMap.codRestrict (TauCeti.W1p.valueL.comp DoiY.subtypeL) DoiX fun u ↦ u.2.1
 
 theorem coe_doiEmbed_apply (u : DoiY) :
-    (doiEmbed u : L2_2pi) = TauCeti.W1p.value u.1 :=
+    (doiEmbed u : L2TwoPi) = TauCeti.W1p.value u.1 :=
   TauCeti.W1p.valueL_apply u.1
 
 theorem doiEmbed_injective : Function.Injective doiEmbed := fun u v h ↦
@@ -302,12 +302,12 @@ theorem norm_doiEmbed_le (u : DoiY) : ‖doiEmbed u‖ ≤ ‖u‖ := by
   exact TauCeti.W1p.norm_value_le u.1
 
 /-- Continuous representative on `[0, 2π]` of an element of `DoiY`. -/
+@[expose]
 noncomputable def doiRep (u : DoiY) : C(Icc 0 (2 * Real.pi), ℝ) :=
   TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos u.1
 
 theorem doiRep_def (u : DoiY) :
-    doiRep u = TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos u.1 :=
-  rfl
+    doiRep u = TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos u.1 := rfl
 
 theorem doiRep_periodic (u : DoiY) :
     doiRep u ⟨2 * Real.pi, right_mem_Icc.mpr Real.two_pi_pos.le⟩ =
@@ -399,7 +399,8 @@ noncomputable def doiBasisFn (n : ℕ) (θ : ℝ) : ℝ :=
   (1 / Real.sqrt Real.pi) * Real.cos (2 * ((n : ℝ) + 1) * θ)
 
 theorem doiBasisFn_apply (n : ℕ) (θ : ℝ) :
-    doiBasisFn n θ = (1 / Real.sqrt Real.pi) * Real.cos (2 * ((n : ℝ) + 1) * θ) := rfl
+    doiBasisFn n θ = (1 / Real.sqrt Real.pi) * Real.cos (2 * ((n : ℝ) + 1) * θ) := by
+  dsimp only [doiBasisFn]
 
 /-- Classical derivative of `doiBasisFn n`. -/
 noncomputable def doiBasisDerivFn (n : ℕ) (θ : ℝ) : ℝ :=
@@ -436,7 +437,9 @@ theorem integral_cos_nat_mul_two_pi {k : ℕ} (hk : k ≠ 0) :
 
 theorem memLp_doiBasisFn (n : ℕ) :
     MemLp (doiBasisFn n) 2 (volume.restrict (Ioo 0 (2 * Real.pi))) := by
-  have hc : Continuous (doiBasisFn n) := by unfold doiBasisFn; fun_prop
+  have hc : Continuous (doiBasisFn n) := by
+    change Continuous fun θ ↦ (1 / Real.sqrt Real.pi) * Real.cos (2 * ((n : ℝ) + 1) * θ)
+    fun_prop
   refine (memLp_top_of_bound hc.aestronglyMeasurable (1 / Real.sqrt Real.pi)
     (ae_of_all _ fun θ ↦ ?_)).mono_exponent le_top
   simp only [doiBasisFn, Real.norm_eq_abs, abs_mul,
@@ -475,7 +478,7 @@ noncomputable def doiBasisX (n : ℕ) : DoiX :=
       rw [integral_cos_nat_mul_two_pi (by positivity), mul_zero]⟩
 
 theorem coeFn_doiBasisX (n : ℕ) :
-    ((doiBasisX n : L2_2pi) : ℝ → ℝ) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))] doiBasisFn n :=
+    ((doiBasisX n : L2TwoPi) : ℝ → ℝ) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))] doiBasisFn n :=
   (memLp_doiBasisFn n).coeFn_toLp
 
 private lemma integral_cos_two_sub_mul_two_pi (n m : ℕ) :
@@ -502,7 +505,7 @@ theorem inner_doiBasisX_eq (n m : ℕ) :
     ⟪doiBasisX n, doiBasisX m⟫_ℝ = if n = m then 1 else 0 := by
   have hinner : ⟪doiBasisX n, doiBasisX m⟫_ℝ =
       ∫ θ in (0 : ℝ)..(2 * Real.pi), doiBasisFn n θ * doiBasisFn m θ := by
-    change ⟪(doiBasisX n : L2_2pi), (doiBasisX m : L2_2pi)⟫_ℝ = _
+    change ⟪(doiBasisX n : L2TwoPi), (doiBasisX m : L2TwoPi)⟫_ℝ = _
     rw [L2.inner_def, intervalIntegral.integral_of_le Real.two_pi_pos.le,
       integral_Ioc_eq_integral_Ioo]
     refine integral_congr_ae ?_
@@ -513,7 +516,7 @@ theorem inner_doiBasisX_eq (n m : ℕ) :
       (1 / (2 * Real.pi)) *
         (Real.cos (((2 * (n + m + 2) : ℕ) : ℝ) * θ) +
          Real.cos (2 * ((n : ℝ) - (m : ℝ)) * θ)) := fun θ ↦ by
-    unfold doiBasisFn
+    dsimp only [doiBasisFn]
     have hcos := Real.two_mul_cos_mul_cos (2 * ((n : ℝ) + 1) * θ) (2 * ((m : ℝ) + 1) * θ)
     rw [show 2 * ((n : ℝ) + 1) * θ + 2 * ((m : ℝ) + 1) * θ =
           ((2 * (n + m + 2) : ℕ) : ℝ) * θ by push_cast; ring,
@@ -538,12 +541,14 @@ theorem inner_doiBasisX_eq (n m : ℕ) :
   · ring
 
 theorem exists_doiBasisY_raw (n : ℕ) :
-    ∃ u : W12_2pi,
+    ∃ u : W12TwoPi,
       TauCeti.W1p.value u =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))] doiBasisFn n ∧
       TauCeti.W1p.gradient u =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))] doiBasisDerivFn n := by
-  have hcont : ContDiff ℝ 1 (doiBasisFn n) := by unfold doiBasisFn; fun_prop
+  have hcont : ContDiff ℝ 1 (doiBasisFn n) := by
+    change ContDiff ℝ 1 fun θ ↦ (1 / Real.sqrt Real.pi) * Real.cos (2 * ((n : ℝ) + 1) * θ)
+    fun_prop
   obtain ⟨u, hv, hg⟩ := TauCeti.W1p.exists_value_gradient_ae_eq_of_contDiffOn_of_isCompact
-    (mu := volume) (Omega := I_2pi) (p := 2) isOpen_univ hcont.contDiffOn
+    (mu := volume) (Omega := I2pi) (p := 2) isOpen_univ hcont.contDiffOn
     isCompact_Icc Ioo_subset_Icc_self (subset_univ _)
   refine ⟨u, hv, ?_⟩
   filter_upwards [hg] with θ hθ
@@ -557,7 +562,8 @@ noncomputable def doiBasisY (n : ℕ) : DoiY :=
     have hval_eq : TauCeti.W1p.value (exists_doiBasisY_raw n).choose = (doiBasisX n).1 :=
       Lp.ext (hv.trans (coeFn_doiBasisX n).symm)
     refine ⟨hval_eq ▸ (doiBasisX n).2, ?_⟩
-    let w : C(Icc 0 (2 * Real.pi), ℝ) := ⟨fun t ↦ doiBasisFn n t.1, by unfold doiBasisFn; fun_prop⟩
+    let w : C(Icc 0 (2 * Real.pi), ℝ) :=
+      ⟨fun t ↦ doiBasisFn n t.1, by dsimp only [doiBasisFn]; fun_prop⟩
     have hrep : TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos
         (exists_doiBasisY_raw n).choose = w := by
       apply (TauCeti.W1p.intervalRepresentativeL_eq_iff Real.two_pi_pos _ w).2
@@ -589,7 +595,7 @@ theorem gradient_doiBasisY_ae (n : ℕ) :
 theorem inner_doiBasisY_eq (n m : ℕ) :
     ⟪doiBasisY n, doiBasisY m⟫_ℝ = if n = m then 1 + 4 * (((n : ℝ) + 1) ^ 2) else 0 := by
   rw [inner_doiY_eq, value_doiBasisY, value_doiBasisY]
-  have hval : ⟪(doiBasisX n : L2_2pi), (doiBasisX m : L2_2pi)⟫_ℝ = if n = m then 1 else 0 :=
+  have hval : ⟪(doiBasisX n : L2TwoPi), (doiBasisX m : L2TwoPi)⟫_ℝ = if n = m then 1 else 0 :=
     inner_doiBasisX_eq n m
   have hgrad : ⟪TauCeti.W1p.gradient (doiBasisY n).1, TauCeti.W1p.gradient (doiBasisY m).1⟫_ℝ =
       ∫ θ in (0 : ℝ)..(2 * Real.pi), doiBasisDerivFn n θ * doiBasisDerivFn m θ := by
@@ -603,7 +609,7 @@ theorem inner_doiBasisY_eq (n m : ℕ) :
       (2 * ((n : ℝ) + 1) * ((m : ℝ) + 1) / Real.pi) *
         (Real.cos (2 * ((n : ℝ) - (m : ℝ)) * θ) -
          Real.cos (((2 * (n + m + 2) : ℕ) : ℝ) * θ)) := fun θ ↦ by
-    unfold doiBasisDerivFn
+    dsimp only [doiBasisDerivFn]
     have hsin := Real.two_mul_sin_mul_sin (2 * ((n : ℝ) + 1) * θ) (2 * ((m : ℝ) + 1) * θ)
     rw [show 2 * ((n : ℝ) + 1) * θ + 2 * ((m : ℝ) + 1) * θ =
           ((2 * (n + m + 2) : ℕ) : ℝ) * θ by push_cast; ring,
@@ -630,7 +636,7 @@ theorem inner_doiBasisY_eq (n m : ℕ) :
   · ring
 
 private lemma intervalIntegrable_bdd_mul_L2 (f : ℝ → ℝ) (hf : Continuous f) (C : ℝ)
-    (hC : ∀ θ : ℝ, |f θ| ≤ C) (u : L2_2pi) :
+    (hC : ∀ θ : ℝ, |f θ| ≤ C) (u : L2TwoPi) :
     IntervalIntegrable (fun θ : ℝ ↦ f θ * u θ) volume 0 (2 * Real.pi) := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le Real.two_pi_pos.le,
     integrableOn_Ioc_iff_integrableOn_Ioo]
@@ -716,7 +722,7 @@ private lemma eq_zero_of_forall_inner_doiBasisX_eq_zero (u : DoiX)
           exact_mod_cast Nat.sub_add_cancel (Nat.succ_le_of_lt (Int.natAbs_pos.mpr hm0))
         have hcos_eq : ∀ θ : ℝ, Real.cos (((m + m : ℤ) : ℝ) * θ) =
             Real.sqrt Real.pi * doiBasisFn n θ := fun θ ↦ by
-          unfold doiBasisFn
+          dsimp only [doiBasisFn]
           have hpi : Real.sqrt Real.pi ≠ 0 := Real.sqrt_ne_zero'.mpr Real.pi_pos
           have hcos_abs : Real.cos (((m + m : ℤ) : ℝ) * θ) =
               Real.cos (2 * ((n : ℝ) + 1) * θ) := by
@@ -742,7 +748,7 @@ private lemma eq_zero_of_forall_inner_doiBasisX_eq_zero (u : DoiX)
           rw [intervalIntegral.integral_const_mul]
           have hinner_u : ∫ θ in (0 : ℝ)..(2 * Real.pi), doiBasisFn n θ * u.1 θ =
               ⟪doiBasisX n, u⟫_ℝ := by
-            change _ = ⟪(doiBasisX n : L2_2pi), u.1⟫_ℝ
+            change _ = ⟪(doiBasisX n : L2TwoPi), u.1⟫_ℝ
             rw [L2.inner_def, intervalIntegral.integral_of_le Real.two_pi_pos.le,
               integral_Ioc_eq_integral_Ioo]
             refine integral_congr_ae ?_
@@ -843,13 +849,16 @@ theorem dense_span_doiBasisX : Dense (Submodule.span ℝ (Set.range doiBasisX) :
 private lemma inner_gradient_doiBasisY_eq (w : DoiY) (n : ℕ) :
     ⟪TauCeti.W1p.gradient (doiBasisY n).1, TauCeti.W1p.gradient w.1⟫_ℝ =
       4 * (((n : ℝ) + 1) ^ 2) * ⟪doiBasisX n, doiEmbed w⟫_ℝ := by
-  have hcont : ContDiff ℝ 1 (doiBasisDerivFn n) := by unfold doiBasisDerivFn; fun_prop
+  have hcont : ContDiff ℝ 1 (doiBasisDerivFn n) := by
+    change ContDiff ℝ 1 fun θ ↦
+      -(2 * ((n : ℝ) + 1) / Real.sqrt Real.pi) * Real.sin (2 * ((n : ℝ) + 1) * θ)
+    fun_prop
   obtain ⟨φ, hφ_val, hφ_grad⟩ :=
     TauCeti.W1p.exists_value_gradient_ae_eq_of_contDiffOn_of_isCompact
-      (mu := volume) (Omega := I_2pi) (p := 2) isOpen_univ hcont.contDiffOn
+      (mu := volume) (Omega := I2pi) (p := 2) isOpen_univ hcont.contDiffOn
       isCompact_Icc Ioo_subset_Icc_self (subset_univ _)
   let φRep : C(Icc 0 (2 * Real.pi), ℝ) :=
-    ⟨fun t ↦ doiBasisDerivFn n t.1, by unfold doiBasisDerivFn; fun_prop⟩
+    ⟨fun t ↦ doiBasisDerivFn n t.1, by dsimp only [doiBasisDerivFn]; fun_prop⟩
   have hφ_rep : TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos φ = φRep := by
     apply (TauCeti.W1p.intervalRepresentativeL_eq_iff Real.two_pi_pos _ φRep).2
     filter_upwards [hφ_val, ae_restrict_mem measurableSet_Ioo] with θ hθ hmem
@@ -882,7 +891,7 @@ private lemma inner_gradient_doiBasisY_eq (w : DoiY) (n : ℕ) :
     rw [integral_congr_ae hae, MeasureTheory.integral_const_mul, ← integral_Ioc_eq_integral_Ioo,
       ← intervalIntegral.integral_of_le Real.two_pi_pos.le]
     congr 1
-    change _ = ⟪(doiBasisX n : L2_2pi), (doiEmbed w : L2_2pi)⟫_ℝ
+    change _ = ⟪(doiBasisX n : L2TwoPi), (doiEmbed w : L2TwoPi)⟫_ℝ
     rw [L2.inner_def, coe_doiEmbed_apply, intervalIntegral.integral_of_le Real.two_pi_pos.le,
       integral_Ioc_eq_integral_Ioo]
     refine integral_congr_ae ?_
@@ -904,7 +913,7 @@ private lemma inner_gradient_doiBasisY_eq (w : DoiY) (n : ℕ) :
 theorem inner_doiBasisY_eq_mul_inner_doiBasisX (w : DoiY) (n : ℕ) :
     ⟪doiBasisY n, w⟫_ℝ = (1 + 4 * (((n : ℝ) + 1) ^ 2)) * ⟪doiBasisX n, doiEmbed w⟫_ℝ := by
   rw [inner_doiY_eq, value_doiBasisY, inner_gradient_doiBasisY_eq]
-  have hx : ⟪(doiBasisX n : L2_2pi), TauCeti.W1p.value w.1⟫_ℝ = ⟪doiBasisX n, doiEmbed w⟫_ℝ := by
+  have hx : ⟪(doiBasisX n : L2TwoPi), TauCeti.W1p.value w.1⟫_ℝ = ⟪doiBasisX n, doiEmbed w⟫_ℝ := by
     rw [← coe_doiEmbed_apply]; rfl
   rw [hx]; ring
 
@@ -928,6 +937,7 @@ theorem dense_span_doiBasisY : Dense (Submodule.span ℝ (Set.range doiBasisY) :
   rw [← Submodule.topologicalClosure_coe, htop, Submodule.top_coe]
 
 /-- The Galerkin filtration on `DoiY` generated by the orthogonal cosine eigenbasis `doiBasisY`. -/
+@[expose]
 noncomputable def doiGalerkinFiltration : GalerkinFiltration DoiY where
   basisVec := doiBasisY
   linearIndependent := by
@@ -971,34 +981,34 @@ theorem isCompactOperator_doiEmbed : IsCompactOperator doiEmbed := by
     (ContinuousMap.evalCLM ℝ (⟨0, left_mem_Icc.mpr Real.two_pi_pos.le⟩ : Icc 0 (2 * Real.pi))).comp
       ((TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos).comp DoiY.subtypeL)
   have hrep_const : TauCeti.W1p.intervalRepresentativeL Real.two_pi_pos
-      (TauCeti.W1p.const (mu := volume) (Omega := I_2pi) (p := 2) (1 : ℝ)) =
+      (TauCeti.W1p.const (mu := volume) (Omega := I2pi) (p := 2) (1 : ℝ)) =
       ContinuousMap.const _ 1 := by
     apply (TauCeti.W1p.intervalRepresentativeL_eq_iff Real.two_pi_pos _ _).2
     rw [TauCeti.W1p.value_const]
     filter_upwards [Lp.coeFn_const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ)] with θ hθ
     change ((Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ) : ℝ → ℝ) θ) = 1
     rw [hθ]; rfl
-  let diffCLM : DoiY →L[ℝ] W12_2pi :=
-    DoiY.subtypeL - c.smulRight (TauCeti.W1p.const (mu := volume) (Omega := I_2pi) (p := 2) (1 : ℝ))
-  let lift0 : DoiY →L[ℝ] TauCeti.W1p0 volume I_2pi 2 :=
+  let diffCLM : DoiY →L[ℝ] W12TwoPi :=
+    DoiY.subtypeL - c.smulRight (TauCeti.W1p.const (mu := volume) (Omega := I2pi) (p := 2) (1 : ℝ))
+  let lift0 : DoiY →L[ℝ] TauCeti.W1p0 volume I2pi 2 :=
     ContinuousLinearMap.codRestrict diffCLM
-      (TauCeti.w1p0Submodule volume I_2pi 2).toSubmodule fun u ↦ by
-        change diffCLM u ∈ TauCeti.w1p0Submodule volume I_2pi 2
+      (TauCeti.w1p0Submodule volume I2pi 2).toSubmodule fun u ↦ by
+        change diffCLM u ∈ TauCeti.w1p0Submodule volume I2pi 2
         rw [TauCeti.W1p.mem_w1p0Submodule_iff_intervalTraceL_eq_zero (by norm_num) Real.two_pi_pos]
         simp only [diffCLM, sub_apply, Submodule.coe_subtypeL, Submodule.coe_subtype,
           ContinuousLinearMap.smulRight_apply, map_sub, map_smul, TauCeti.W1p.intervalTraceL_apply,
           hrep_const]
         rw [← TauCeti.W1p.intervalTraceL_apply, ((mem_doiY_iff u.1).mp u.2).2]
         ext <;> simp [c]
-  let T_amb : DoiY →L[ℝ] L2_2pi :=
-    (TauCeti.W1p0.valueL (mu := volume) (Omega := I_2pi) (p := 2)).comp lift0 +
+  let T_amb : DoiY →L[ℝ] L2TwoPi :=
+    (TauCeti.W1p0.valueL (mu := volume) (Omega := I2pi) (p := 2)).comp lift0 +
       c.smulRight (Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ))
   have hT_comp : IsCompactOperator T_amb := by
     have h1 : IsCompactOperator
-        ((TauCeti.W1p0.valueL (mu := volume) (Omega := I_2pi) (p := 2)).comp lift0) :=
+        ((TauCeti.W1p0.valueL (mu := volume) (Omega := I2pi) (p := 2)).comp lift0) :=
       (TauCeti.W1p0.isCompactOperator_valueL (by norm_num)
         (by simpa using Metric.isBounded_Ioo 0 (2 * Real.pi))).comp_clm lift0
-    let rank1 : ℝ →L[ℝ] L2_2pi :=
+    let rank1 : ℝ →L[ℝ] L2TwoPi :=
       (ContinuousLinearMap.id ℝ ℝ).smulRight
         (Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ))
     have hrank1 : IsCompactOperator rank1 := by
@@ -1021,7 +1031,7 @@ theorem isCompactOperator_doiEmbed : IsCompactOperator doiEmbed := by
       ContinuousLinearMap.smulRight_apply]
     rw [← TauCeti.W1p.valueL_apply (u := u.1),
       ← TauCeti.W1p.valueL_apply
-        (u := u.1 - c u • TauCeti.W1p.const (mu := volume) (Omega := I_2pi) (p := 2) (1 : ℝ)),
+        (u := u.1 - c u • TauCeti.W1p.const (mu := volume) (Omega := I2pi) (p := 2) (1 : ℝ)),
       map_sub, map_smul, TauCeti.W1p.valueL_apply, TauCeti.W1p.valueL_apply,
       TauCeti.W1p.value_const]
     change TauCeti.W1p.value u.1 =
@@ -1029,14 +1039,14 @@ theorem isCompactOperator_doiEmbed : IsCompactOperator doiEmbed := by
         c u • Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ)
     abel
   refine (isCompactOperator_iff_isCompact_closure_image_ball doiEmbed.toLinearMap one_pos).mpr ?_
-  have hclosed_embed : Topology.IsClosedEmbedding (DoiX.subtypeL : DoiX →L[ℝ] L2_2pi) :=
+  have hclosed_embed : Topology.IsClosedEmbedding (DoiX.subtypeL : DoiX →L[ℝ] L2TwoPi) :=
     isClosed_doiX.isClosedEmbedding_subtypeVal
-  have himg : (DoiX.subtypeL : DoiX →L[ℝ] L2_2pi) '' (doiEmbed '' Metric.ball (0 : DoiY) 1) =
+  have himg : (DoiX.subtypeL : DoiX →L[ℝ] L2TwoPi) '' (doiEmbed '' Metric.ball (0 : DoiY) 1) =
       T_amb '' Metric.ball (0 : DoiY) 1 := by
     rw [← Set.image_comp]
-    exact Set.image_congr fun u _ ↦ congrArg (fun f : DoiY →L[ℝ] L2_2pi ↦ f u) hfactor
+    exact Set.image_congr fun u _ ↦ congrArg (fun f : DoiY →L[ℝ] L2TwoPi ↦ f u) hfactor
   have hcomp_emb : IsCompact
-      ((DoiX.subtypeL : DoiX →L[ℝ] L2_2pi) '' closure (doiEmbed '' Metric.ball (0 : DoiY) 1)) := by
+      ((DoiX.subtypeL : DoiX →L[ℝ] L2TwoPi) '' closure (doiEmbed '' Metric.ball (0 : DoiY) 1)) := by
     rw [← hclosed_embed.closure_image_eq, himg]
     exact hT_comp.isCompact_closure_image_ball 1
   exact hclosed_embed.toIsInducing.isCompact_iff.mpr hcomp_emb

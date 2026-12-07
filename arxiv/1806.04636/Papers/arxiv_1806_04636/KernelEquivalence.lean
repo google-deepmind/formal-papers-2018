@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Pi
 Formalization of the Section 4 two-sided equivalence between the Grassmannian projection kernel
 `\overline{\phi}_r^m` and the radial kernel `\phi_r^m` (and their convolutions `\mu *
 \overline{\phi}_r^m \asymp \mu * \phi_r^m`) from Bilel Selmi, *Multifractal dimensions for
-projections of measures* (`arXiv:1806.04636v1`, `main.tex`,
+projections of measures* (`arXiv:1806.04636v2`, `main.tex`,
 lines 1070–1088), proved under standard Lean axioms.
 
 ## Source correspondence
@@ -486,7 +486,8 @@ theorem exists_bounds_grassmannKernel (n m : ℕ) (hm1 : 1 ≤ m) (hmn : m < n) 
       ((ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) (by positivity)).mp hup).trans
         (mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg ht.1.le m))⟩
 
-/-- Equivalence between convolutions with the Grassmannian and radial kernels. -/
+/-- Equivalence between convolutions with the Grassmannian and radial kernels
+(Section 4, `main.tex:1076-1078`). -/
 theorem exists_bounds_grassmannConv (n m : ℕ) (hm1 : 1 ≤ m) (hmn : m < n) :
     ∃ c₁ > 0, ∃ c₂ > 0, ∀ (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsFiniteMeasure μ],
       ∀ (r : ℝ), 0 < r → ∀ (x : EuclideanSpace ℝ (Fin n)),

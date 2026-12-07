@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1801.03450"
-  description: "Lean 4 formalization of \"A new generalization of Browder's degree\" (arXiv:1801.03450v1)."
+  description: "Lean 4 formalization of \"A new generalization of Browder's degree\" (arXiv:1801.03450v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1801.03450"
     source_category: "arxiv"
     arxiv: "1801.03450"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2018-01-10"
 
 classification:
@@ -44,14 +44,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (Formalization Notes): documents Remark 2.4, Section 4 (S)_+ admissibility for A : Y -> X*, Proposition 4.2 integrability domain guard, Lemma 4.6 symmetric parameter bound, and the characteristic-value sign typo in the proof of Theorem 4.4."
+  divergences: "See README.md (Formalization Notes): documents Remark 2.4, Section 4 (S)_+ admissibility for A : Y -> X*, Proposition 4.2 integrability domain guard, and the characteristic-value sign typo in the proof of Theorem 4.4."
 
 review:
   status: "agent-reviewed"

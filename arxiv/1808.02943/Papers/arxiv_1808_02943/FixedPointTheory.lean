@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Topology.Closure
 # Fixed-Point, Closure/Kernel, and Corule Lattice Theory
 
 This module formalizes the complete-lattice fixed-point theory from Francesco Dagnino's paper
-*Coaxioms: flexible coinductive definitions by inference systems* (`arXiv:1808.02943v4`),
+*Coaxioms: flexible coinductive definitions by inference systems* (`arXiv:1808.02943v5`),
 covering §3 (*Fixed point semantics for coaxioms*, `fixed-point.tex`) and the lattice-theoretic
 portion of §7 (*From coaxioms to corules*, `corules.tex`).
 
@@ -63,7 +63,7 @@ portion of §7 (*From coaxioms to corules*, `corules.tex`).
 
 ## Source correspondence
 
-- `fixed-point.tex` (`arXiv:1808.02943v4`, §3):
+- `fixed-point.tex` (`arXiv:1808.02943v5`, §3):
   - Preliminaries (`fixed-point.tex:18-28`): `preFixedPoints`, `postFixedPoints`.
   - Definition 3.1: `IsClosureCollection`, `IsKernelCollection`,
     `IsClosureCollection.top_mem`, `IsKernelCollection.bot_mem`.
@@ -99,7 +99,7 @@ portion of §7 (*From coaxioms to corules*, `corules.tex`).
   - Corollary 3.12: `boundedFixedPoint_eq_iInf_iterate`.
   - Proposition 3.13: `extendOp`, `restrictOp`, `closureFixedPoint_eq_lfp_extendOp`,
     `interiorFixedPoint_eq_gfp_restrictOp`.
-- `corules.tex` (`arXiv:1808.02943v4`, §7):
+- `corules.tex` (`arXiv:1808.02943v5`, §7):
   - Corules lattice theory (`corules.tex:32-58`): `boundedFixedPointFun`,
     `isFixedPt_boundedFixedPointFun`, `boundedFixedPointFun_const`,
     `boundedFixedPointFun_eq_boundedFixedPoint`, `boundedFixedPointFun_eq_boundedFixedPoint_self`.

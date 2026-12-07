@@ -55,7 +55,7 @@ Dirichlet series* (`arXiv:1812.04925`, Sections 1–4):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 1 (Eqs. (2)–(4)), Section 2 (Definitions 2.1–2.3),
+- `main.tex` (`arXiv:1812.04925v2`), Section 1 (Eqs. (2)–(4)), Section 2 (Definitions 2.1–2.3),
   Section 3, and Section 4 (Eqs. (25)–(26)).
 
 ## Formalization notes

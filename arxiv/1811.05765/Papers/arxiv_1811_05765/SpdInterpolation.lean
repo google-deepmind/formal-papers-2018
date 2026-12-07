@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Ashwin Renganathan, "Koopman-Based
    Approach to Non-intrusive Projection-Based Reduced-Order Modeling with Black-Box
-   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v1),
-   https://arxiv.org/abs/1811.05765v1, DOI: https://doi.org/10.2514/1.J058744. Original paper
+   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v2),
+   https://arxiv.org/abs/1811.05765v2, DOI: https://doi.org/10.2514/1.J058744. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -69,7 +69,7 @@ interpolation, and concrete counterexamples for both source discrepancies in Sec
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1811.05765v1`), Subsection II.B
+Corresponds to `main.tex` (`arXiv:1811.05765v2`), Subsection II.B
 (, lines 203–248), Figure  (lines 208–218), and
 Section IV (line 479):
 * Lines 205–207 (standardized Euclidean nearest-snapshot anchor selection and tangent-plane
@@ -89,7 +89,7 @@ Section IV (line 479):
 
 ## Formalization Notes
 
-Two mathematical discrepancies in `arXiv:1811.05765v1`, Subsection II.B,
+Two mathematical discrepancies in `arXiv:1811.05765v2`, Subsection II.B,
 are documented with counterexamples on the paper's carriers and repaired statements:
 1. **Lines 221–222 (rank condition for SPD reduced normal matrices)**: The text states that
    multiplying the positive semidefinite matrix $\mathbf{A}^\top \mathbf{A}$ by an orthonormal

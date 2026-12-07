@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:1812.07186`
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Amritam Das, Sachin Shivakumar, Siep Weiland, and Matthew Peet,
 *"Representation and Stability Analysis of PDE-ODE Coupled Systems"* (`arXiv:1812.07186`,
 submitted 2018-12-18).
@@ -19,7 +21,7 @@ documented with standard-Lean-axiom counterexamples in
 - **Title**: *Representation and Stability Analysis of PDE-ODE Coupled Systems*
 - **Author(s)**: Amritam Das, Sachin Shivakumar, Siep Weiland, Matthew Peet
 - **Copyright**: Copyright © 2018 Amritam Das, Sachin Shivakumar, Siep Weiland, Matthew Peet (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1812.07186 (`arXiv:1812.07186`, submitted 2018-12-18); arXiv math.OC (2018)
+- **Source**: https://arxiv.org/abs/1812.07186 (`arXiv:1812.07186v3`, submitted 2018-12-18); arXiv math.OC (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and README documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

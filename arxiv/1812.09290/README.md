@@ -1,5 +1,7 @@
 # Round Elimination in Exact Communication Complexity (`arXiv:1812.09290`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of all 39 compiled mathematical results in *Round elimination in exact communication complexity* by Jop Briët, Harry Buhrman, Debbie Leung, Teresa Piovesan, and Florian Speelman (`arXiv:1812.09290`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, `admit`, `native_decide`, or custom/megatheorem axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of all 39 compiled mathematical results in *Rou
 - **Title**: *Round elimination in exact communication complexity*
 - **Author(s)**: Jop Briët, Harry Buhrman, Debbie Leung, Teresa Piovesan, Florian Speelman
 - **Copyright**: Copyright © 2018 Jop Briët, Harry Buhrman, Debbie Leung, Teresa Piovesan, Florian Speelman (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1812.09290 (`arXiv:1812.09290`); DOI: https://doi.org/10.4230/LIPIcs.TQC.2015.206; LIPIcs-Leibniz International Proceedings in Informatics, Volume 44, Schloss Dagstuhl-Leibniz-Zentrum fuer Informatik, 2015
+- **Source**: https://arxiv.org/abs/1812.09290 (`arXiv:1812.09290v1`); DOI: https://doi.org/10.4230/LIPIcs.TQC.2015.206; LIPIcs-Leibniz International Proceedings in Informatics, Volume 44, Schloss Dagstuhl-Leibniz-Zentrum fuer Informatik, 2015
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

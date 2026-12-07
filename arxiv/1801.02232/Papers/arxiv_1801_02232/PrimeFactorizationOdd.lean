@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Index, Prime Ideal
-   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v1
+   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v2
    (2018-01-07), https://arxiv.org/abs/1801.02232. Original paper copyright (c) 2018 Mohammed
    Seddik, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import TauCeti.NumberTheory.NumberField.Ideal.KummerDedekind
 # Odd-Parameter Field Index and Prime Factorization of $2$ in Simplest Quartic Fields
 
 This module proves Theorem 2.1 (Parts 1 and 2) of Mohammed Seddik, *Index, Prime Ideal
-Factorization in simplest Quartic Fields and counting their discriminants* (`arXiv:1801.02232v1`),
+Factorization in simplest Quartic Fields and counting their discriminants* (`arXiv:1801.02232v2`),
 showing that $2$ is a common index divisor and $I(\mathbb{K}_m) = 2$ whenever $m$ is odd,
 determining $I(\mathbb{K}_m)$ for all admissible $m$, and giving the explicit prime ideal
 factorization

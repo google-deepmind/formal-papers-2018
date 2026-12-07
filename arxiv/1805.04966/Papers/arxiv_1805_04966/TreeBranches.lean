@@ -38,7 +38,7 @@ non-path trees needed to compute their $k$-metric dimension and tree upper bound
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:1805.04966v1`), Section 4.1
+Supports `main.tex` (`arXiv:1805.04966v2`), Section 4.1
 (Theorem 25 and Theorem 26).
 -/
 

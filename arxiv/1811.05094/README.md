@@ -1,5 +1,7 @@
 # A SAT+CAS Approach to Finding Good Matrices: New Examples and Counterexamples (`arXiv:1811.05094v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Curtis Bright, Dragomir Ž. Đoković, Ilias Kotsireas, and Vijay Ganesh,
 *"A SAT+CAS Approach to Finding Good Matrices: New Examples and Counterexamples"*
 (`arXiv:1811.05094v1`, 2018-11-13; AAAI 2019, DOI `10.1609/aaai.v33i01.33011435`), from `good.tex`.

@@ -1,13 +1,15 @@
 # Koopman-Based Non-Intrusive Projection-Based Reduced-Order Modeling (Part II: Application)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, geometric operator interpolation, compressible
 Euler observable lifting, airfoil parameterization, Gaussian process baseline, and hyper-reduction
-methods from `arXiv:1811.05765v1`.
+methods from `arXiv:1811.05765v2`.
 
 ## Formalization Notes
 
 The notes below record three mathematical statement discrepancies identified in
-`arXiv:1811.05765v1` (S. Ashwin Renganathan, *"Koopman-Based Approach to Non-intrusive
+`arXiv:1811.05765v2` (S. Ashwin Renganathan, *"Koopman-Based Approach to Non-intrusive
 Projection-Based Reduced-Order Modeling with Black-Box High-Fidelity Models. Part II:
 Application"*, submitted November 10, 2018; DOI: `10.2514/1.J058744`), together with their
 formalized counterexamples and amended statements in Lean 4.
@@ -16,7 +18,7 @@ formalized counterexamples and amended statements in Lean 4.
 
 ### 1. Subspace Condition for Positive Definiteness of the Reduced Normal Matrix
 
-- **Location**: `arXiv:1811.05765v1`, Section II.B, `main.tex` lines
+- **Location**: `arXiv:1811.05765v2`, Section II.B, `main.tex` lines
   221–222.
 - **Printed statement**: Following Equation `\eqref{e:conmin}`, the text notes that
   $\mathbf{A}^\top \mathbf{A}$ is symmetric positive semidefinite and states that *"multiplication
@@ -58,7 +60,7 @@ formalized counterexamples and amended statements in Lean 4.
 
 ### 2. Parenthesization of the Anchored SPD Exponential Map
 
-- **Location**: `arXiv:1811.05765v1`, Section II.B, Equation (13)
+- **Location**: `arXiv:1811.05765v2`, Section II.B, Equation (13)
   (, `main.tex` line 230) and Equation (14) (, `main.tex` line
   236).
 - **Printed statement**: Equation (13) writes the Riemannian exponential map at an SPD anchor
@@ -96,7 +98,7 @@ formalized counterexamples and amended statements in Lean 4.
 
 ### 3. Process Variance Factor in the Kriging Log Marginal Likelihood
 
-- **Location**: `arXiv:1811.05765v1`, Section V.A, Equation (27)
+- **Location**: `arXiv:1811.05765v2`, Section V.A, Equation (27)
   (, `main.tex` lines 572–576).
 - **Printed statement**: Under the homoscedastic zero-mean Gaussian process model
   $\tilde{\mathbf{y}}^j \sim \mathcal{N}(\mathbf{0}, \sigma^2 \mathbf{R})$ of Equations
@@ -135,7 +137,7 @@ formalized counterexamples and amended statements in Lean 4.
 - **Title**: *Koopman-Based Approach to Non-intrusive Projection-Based Reduced-Order Modeling with Black-Box High-Fidelity Models. Part II: Application*
 - **Author(s)**: S. Ashwin Renganathan
 - **Copyright**: Copyright © 2018 S. Ashwin Renganathan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1811.05765 (`arXiv:1811.05765v1`, submitted November 10, 2018); DOI: https://doi.org/10.2514/1.J058744; *AIAA Journal* (2020)
+- **Source**: https://arxiv.org/abs/1811.05765 (`arXiv:1811.05765v2`, submitted November 10, 2018); DOI: https://doi.org/10.2514/1.J058744; *AIAA Journal* (2020)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -144,7 +146,7 @@ formalized counterexamples and amended statements in Lean 4.
 
 All formalizable mathematical definitions, equations, operator identities, optimization formulations,
 and probabilistic/geometric properties across Sections I–V and Appendices A and C of
-`arXiv:1811.05765v1` are proved under standard Lean axioms (`propext`, `Classical.choice`,
+`arXiv:1811.05765v2` are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 **Empirical and black-box CFD benchmarks outside formal scope**:

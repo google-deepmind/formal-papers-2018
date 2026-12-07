@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Regular
 Formalization of the binary symbolic Cantor space $\{0, 1\}^{\mathbb{N}}$, its canonical
 ultrametric, cylinder algebra, and Carathéodory extension from finitely additive cylinder weights
 for Example 3.2 of Bilel Selmi, *Multifractal dimensions for projections of measures*
-(`arXiv:1806.04636v1`, `main.tex`, lines 967–977), proved under
+(`arXiv:1806.04636v2`, `main.tex`, lines 967–977), proved under
 standard Lean axioms.
 
 ## Source correspondence
@@ -677,7 +677,7 @@ theorem measureOfCylinderWeight_wordCyl (w : CylinderWeight) (u : List Bool) :
 @[simp]
 theorem measureOfCylinderWeight_real_wordCyl (w : CylinderWeight) (u : List Bool) :
     (measureOfCylinderWeight w).real (wordCyl u) = (w.weight u : ℝ) := by
-  simp [Measure.real]
+  simp [Measure.real, measureOfCylinderWeight_wordCyl w u]
 
 instance isProbabilityMeasure_measureOfCylinderWeight (w : CylinderWeight) :
     IsProbabilityMeasure (measureOfCylinderWeight w) :=

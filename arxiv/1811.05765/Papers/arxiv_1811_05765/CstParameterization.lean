@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Ashwin Renganathan, "Koopman-Based
    Approach to Non-intrusive Projection-Based Reduced-Order Modeling with Black-Box
-   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v1),
-   https://arxiv.org/abs/1811.05765v1, DOI: https://doi.org/10.2514/1.J058744. Original paper
+   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v2),
+   https://arxiv.org/abs/1811.05765v2, DOI: https://doi.org/10.2514/1.J058744. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -64,7 +64,7 @@ perturbation boxes, and nodal least-squares shape fitting under standard Lean ax
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:1811.05765v1`):
+From `main.tex` (`arXiv:1811.05765v2`):
 - Section III.B and Appendix A:
   - : `cstClassFun`, `airfoilClassFun`, `airfoilClassFun_eq_sqrt_mul`,
     endpoint vanishing, interior positivity, and continuity on `[0, 1]`.

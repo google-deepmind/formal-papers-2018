@@ -1,5 +1,7 @@
 # A Three-Player Coherent State Embezzlement Game (`arXiv:1802.04926`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A three-player coherent state embezzlement game* by Zhengfeng Ji, Debbie
 Leung, and Thomas Vidick (`arXiv:1802.04926`, DOI `10.22331/q-2020-10-26-349`).
 

@@ -22,7 +22,7 @@ Formalization of the normed vector space structure on $\mathcal{D}_\infty(\lambd
 (Eq. (28), `main.tex:724–727`), Theorem 4.2 (`main.tex:599–605`), Corollary 4.3
 (`main.tex:613–617`), Theorem 4.4 (`main.tex:626–630`), and Theorem 4.6 (Eq. (26),
 `main.tex:640–653`) of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series*
-(`arXiv:1812.04925v1`).
+(`arXiv:1812.04925v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Formalization of the normed vector space structure on $\mathcal{D}_\infty(\lambd
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 4 (Remark 4.1, Theorems 4.2, 4.4, 4.6, Corollary 4.3,
+- `main.tex` (`arXiv:1812.04925v2`), Section 4 (Remark 4.1, Theorems 4.2, 4.4, 4.6, Corollary 4.3,
   Eq. (26), lines 581–653) and Section 5 (Eq. (28), lines 724–730).
 
 ## Formalization notes

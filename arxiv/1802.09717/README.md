@@ -1,5 +1,7 @@
 # A Multi-Step Approximant for Fixed Point Problem and Convex Optimization Problem in Hadamard Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Muhammad Aqeel Ahmad Khan and Hafiza Arham Maqbool**, *"A multi-step approximant for fixed point problem and convex optimization problem in Hadamard spaces"* (`arXiv:1802.09717v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry` declarations and zero extra axioms.
 
 ## Formalization Notes

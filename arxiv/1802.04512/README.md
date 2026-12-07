@@ -1,5 +1,7 @@
 # The principle of pointfree continuity (`arXiv:1802.04512v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tatsuji Kawai and Giovanni Sambin, *The principle of pointfree continuity* (`arXiv:1802.04512v4`, Logical Methods in Computer Science, Volume 15, Issue 1, March 5, 2019, `ContMF_lmcs_arXiv_20190219.tex`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib` and `PaperLib.Order.FormalTopology`.
 
 ## Source & Attribution

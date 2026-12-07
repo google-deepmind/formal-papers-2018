@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Main Anti-Concentration Theorems on the Hypercube
 
 This module formalizes Section 3.3 and Theorem 1 from Rao and Yehudayoff,
-*"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+*"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Hypercube Fourier decay theorem (`thm_tech_repaired`, Theorem 3)**: for every `δ > 0`
    and `β : ℝ`, there exists `c > 0` such that for every `n : ℕ`, every `B ⊆ {±1}^n` with
@@ -41,7 +41,7 @@ This module formalizes Section 3.3 and Theorem 1 from Rao and Yehudayoff,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Theorem 1 (lines 197–204): `thm_main` (generalizes `β > 0` to `β : ℝ`).
   * Theorem 3 (lines 599–611, proof lines 978–1010): `thm_tech_repaired`.
   * Proof of Theorem 1 (lines 617–678): `thm_main`.

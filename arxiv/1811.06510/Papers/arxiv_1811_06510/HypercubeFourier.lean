@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 
 This module formalizes the coordinatewise conditional entropy quantities `γ_j`, `φ_j`, and `J(y)`
 from Sections 3.1–3.2 of Rao and Yehudayoff, *"Anti-concentration in most directions"*
-(`arXiv:1811.06510v2`, `CC BY 4.0`), together with the single-direction Fourier upper bound
+(`arXiv:1811.06510v4`, `CC BY 4.0`), together with the single-direction Fourier upper bound
 (Lemma 4):
 
 1. **Prefix conditioning and `pmOneFinset` splitting (`sum_pmOneFinset_succ`,
@@ -49,7 +49,7 @@ from Sections 3.1–3.2 of Rao and Yehudayoff, *"Anti-concentration in most dire
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Definitions of `γ_j` and `φ_j` (lines 688–707): `condMinProb`, `condPhase`.
   * Lemma 4 (lines 715–775): `norm_sq_expect_exp_le_expect_prod`.
   * Definition of `J(y)` (line 803): `goodJ`.

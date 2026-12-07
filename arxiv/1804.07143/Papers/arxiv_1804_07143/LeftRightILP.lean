@@ -57,15 +57,16 @@ section LRCILPMain
 variable {V : Type*}
 
 /-- (`main.tex:620–628`) **Uniqueness of the DFS Trémaux tree under `(3n)`**: for a fixed root
-`root`, edge selector `s`, and strict total vertex order `lt`, any two feasible assignments
-`(t₁, ℓ₁)` and `(t₂, ℓ₂)` satisfying `LRCTreeCore`, `LRCRootInDeg`, and `LRCDFS` are identical. -/
+`root`, edge selector `s`, and per-vertex strict total adjacency order `ltAdj`, any two feasible
+assignments `(t₁, ℓ₁)` and `(t₂, ℓ₂)` satisfying `LRCTreeCore`, `LRCRootInDeg`, and `LRCDFS`
+are identical. -/
 theorem lrc_dfs_unique [Finite V] {G : SimpleGraph V} {root : V} {s : G.edgeSet → ℤ}
-    {lt : V → V → Prop} [IsStrictTotalOrder V lt]
+    {ltAdj : V → V → V → Prop} [∀ u, IsStrictTotalOrder V (ltAdj u)]
     {t₁ t₂ : G.Dart → ℤ} {ℓ₁ ℓ₂ : V → V → ℤ}
     (h1 : LRCTreeCore G s t₁ ℓ₁) (hr1 : LRCRootInDeg G root t₁)
-    (hd1 : LRCDFS G s t₁ ℓ₁ (fun _ ↦ lt))
+    (hd1 : LRCDFS G s t₁ ℓ₁ ltAdj)
     (h2 : LRCTreeCore G s t₂ ℓ₂) (hr2 : LRCRootInDeg G root t₂)
-    (hd2 : LRCDFS G s t₂ ℓ₂ (fun _ ↦ lt)) :
+    (hd2 : LRCDFS G s t₂ ℓ₂ ltAdj) :
     t₁ = t₂ ∧ ℓ₁ = ℓ₂ := by
   classical
   cases nonempty_fintype V
@@ -235,14 +236,14 @@ theorem lrc_dfs_unique [Finite V] {G : SimpleGraph V} {root : V} {s : G.edgeSet 
             ((subgraphOf_adj_iff G s u c₁).mp (hTr₁.le hc₁.adj)).2
           have hs2 : s ⟨d₂.edge, d₂.edge_mem⟩ = 1 :=
             ((subgraphOf_adj_iff G s u c₂).mp (hTr₂.le hc₂.adj)).2
-          rcases trichotomous (r := lt) c₁ c₂ with hlt | heq | hgt
-          · have h3n := (lrcDFS_iff G s t₂ ℓ₂ (fun _ ↦ lt)).mp hd2 u d₁ d₂ rfl rfl hlt
+          rcases trichotomous (r := ltAdj u) c₁ c₂ with hlt | heq | hgt
+          · have h3n := (lrcDFS_iff G s t₂ ℓ₂ ltAdj).mp hd2 u d₁ d₂ rfl rfl hlt
             have ht2_val : t₂ d₂ = 1 := (ht₂ d₂).mpr hc₂
             have hℓ2_val : ℓ₂ c₂ c₁ = 1 := (hℓ₂ c₂ c₁).mpr hc1_in
             change t₂ d₂ + ℓ₂ c₂ c₁ + s ⟨d₁.edge, d₁.edge_mem⟩ ≤ 2 at h3n
             omega
           · exact heq
-          · have h3n := (lrcDFS_iff G s t₁ ℓ₁ (fun _ ↦ lt)).mp hd1 u d₂ d₁ rfl rfl hgt
+          · have h3n := (lrcDFS_iff G s t₁ ℓ₁ ltAdj).mp hd1 u d₂ d₁ rfl rfl hgt
             have ht1_val : t₁ d₁ = 1 := (ht₁ d₁).mpr hc₁
             have hℓ1_val : ℓ₁ c₁ c₂ = 1 := (hℓ₁ c₁ c₂).mpr hc2_in_c1
             change t₁ d₁ + ℓ₁ c₁ c₂ + s ⟨d₂.edge, d₂.edge_mem⟩ ≤ 2 at h3n
@@ -522,13 +523,13 @@ private lemma lrcILP_sound [Finite V] {G : SimpleGraph V} {root : V} {s : G.edge
 for any finite graph `G`, root `root : V`, and edge selector `s : G.edgeSet → ℤ`, the core LRC
 ILP (with `(3l)–(3m)`) is feasible if and only if `s` is binary and `subgraphOf G s` is connected
 and topologically planar. Moreover, every feasible `s` also admits a solution satisfying the
-optional blue symmetry-breaking `(3j)–(3k)` and canonical DFS `(3n)` constraints for any strict
-total order `lt` on `V`. -/
+optional blue symmetry-breaking `(3j)–(3k)` and canonical DFS `(3n)` constraints for any
+per-vertex strict total adjacency order `ltAdj` on `V`. -/
 theorem lrcILP_full_iff_connected_isTopologicallyPlanar [Finite V] (G : SimpleGraph V) (root : V)
-    (s : G.edgeSet → ℤ) (lt : V → V → Prop) [IsStrictTotalOrder V lt] :
+    (s : G.edgeSet → ℤ) (ltAdj : V → V → V → Prop) [∀ u, IsStrictTotalOrder V (ltAdj u)] :
     (∃ (t : G.Dart → ℤ) (ℓ : V → V → ℤ) (rCol : G.edgeSet → ℤ),
       LRCTreeCore G s t ℓ ∧ LRCRootInDeg G root t ∧ LRCColoringConstraints G s t ℓ rCol ∧
-      LRCBlueSymBreak G s t rCol ∧ LRCDFS G s t ℓ (fun _ ↦ lt)) ↔
+      LRCBlueSymBreak G s t rCol ∧ LRCDFS G s t ℓ ltAdj) ↔
       IsBinary s ∧ (subgraphOf G s).Connected ∧ (subgraphOf G s).IsTopologicallyPlanar := by
   classical
   cases nonempty_fintype V
@@ -537,7 +538,7 @@ theorem lrcILP_full_iff_connected_isTopologicallyPlanar [Finite V] (G : SimpleGr
   · rintro ⟨t, ℓ, rCol, hcore, hr, hcolC, _, _⟩
     exact lrcILP_sound hcore hr hcolC
   · rintro ⟨hs, hconn, hplan⟩
-    obtain ⟨T, hTr, hdfs⟩ := exists_dfs_isTremauxTree hconn root lt
+    obtain ⟨T, hTr, hdfs⟩ := exists_dfs_isTremauxTree hconn root ltAdj
     obtain ⟨col, hcol⟩ := (fraysseix_rosenstiehl_theorem hTr).mp hplan
     have hT := hTr.isTree
     let t : G.Dart → ℤ := fun d ↦ if hT.IsChild root d.fst d.snd then 1 else 0
@@ -566,8 +567,8 @@ theorem lrcILP_full_iff_connected_isTopologicallyPlanar [Finite V] (G : SimpleGr
           omega
         · exact hs.nonneg e
         · exact hs.nonneg e
-    have hdfs_ilp : LRCDFS G s t ℓ (fun _ ↦ lt) := by
-      refine (lrcDFS_iff G s t ℓ (fun _ ↦ lt)).mpr fun u d₁ d₂ h1 h2 hlt ↦ ?_
+    have hdfs_ilp : LRCDFS G s t ℓ ltAdj := by
+      refine (lrcDFS_iff G s t ℓ ltAdj).mpr fun u d₁ d₂ h1 h2 hlt ↦ ?_
       dsimp only [t, ℓ]
       rcases hs.eq_zero_or_one ⟨d₁.edge, d₁.edge_mem⟩ with hs0 | hs1
       · rw [hs0]; split_ifs <;> omega
@@ -772,7 +773,7 @@ theorem lrcILP_iff_connected_isTopologicallyPlanar [Finite V] (G : SimpleGraph V
     exact lrcILP_sound hcore hr hcolC
   · intro h
     obtain ⟨t, ℓ, rCol, hcore, hr, hcolC, _, _⟩ :=
-      (lrcILP_full_iff_connected_isTopologicallyPlanar G root s lt).mpr h
+      (lrcILP_full_iff_connected_isTopologicallyPlanar G root s (fun _ ↦ lt)).mpr h
     exact ⟨t, ℓ, rCol, hcore, hr, hcolC⟩
 
 end LRCILPMain
@@ -874,7 +875,7 @@ private lemma isTopologicallyPlanar_sup_bridge [Finite V] {H : SimpleGraph V}
       · exact (hnot (hau ▸ haC)).elim
 
 /-- On a connected finite graph `G` with strictly positive edge weights (`∀ e, 1 ≤ w e`), every
-maximum-weight planar subgraph `H ≤ G` is automatically connected (`main.tex:169–175`). -/
+maximum-weight planar subgraph `H ≤ G` is automatically connected (`main.tex:341, 455`). -/
 theorem connected_of_maxPlanarSubgraphWeight [Finite V] {G H : SimpleGraph V}
     {w : G.edgeSet → ℕ} (hG : G.Connected) (hw : ∀ e : G.edgeSet, 1 ≤ w e)
     (hHG : H ≤ G) (hpl : H.IsTopologicallyPlanar)
@@ -940,17 +941,84 @@ theorem connected_of_maxPlanarSubgraphWeight [Finite V] {G H : SimpleGraph V}
     omega
   omega
 
+/-- On a connected finite graph `G` with nonnegative edge weights `w : G.edgeSet → ℕ`, there
+exists a connected maximum-weight planar subgraph `H ≤ G` achieving
+`maxPlanarSubgraphWeight G w`. -/
+private lemma exists_connected_planar_subgraph_eq_maxPlanarSubgraphWeight [Finite V]
+    {G : SimpleGraph V} (hG : G.Connected) (w : G.edgeSet → ℕ) :
+    ∃ H : SimpleGraph V, H ≤ G ∧ H.Connected ∧ H.IsTopologicallyPlanar ∧
+      subgraphWeight G w H = maxPlanarSubgraphWeight G w := by
+  classical
+  cases nonempty_fintype V
+  have haux : ∀ k : ℕ, ∀ H : SimpleGraph V, H ≤ G → H.IsTopologicallyPlanar →
+      subgraphWeight G w H = maxPlanarSubgraphWeight G w →
+      G.edgeSet.ncard - H.edgeSet.ncard = k →
+      ∃ H' : SimpleGraph V, H' ≤ G ∧ H'.Connected ∧ H'.IsTopologicallyPlanar ∧
+        subgraphWeight G w H' = maxPlanarSubgraphWeight G w := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      intro H hHG hpl hopt hk
+      by_cases hconn : H.Connected
+      · exact ⟨H, hHG, hconn, hpl, hopt⟩
+      · have hex : ∃ u v : V, G.Adj u v ∧ ¬ H.Reachable u v := by
+          have hex_uv : ∃ a b : V, ¬ H.Reachable a b := by
+            by_contra hall
+            push Not at hall
+            exact hconn (@Connected.mk _ H hall hG.nonempty)
+          obtain ⟨a, b, hab⟩ := hex_uv
+          obtain ⟨p⟩ := hG a b
+          have hwalk : ∀ {x y : V} (q : G.Walk x y), ¬ H.Reachable x y →
+              ∃ u v : V, G.Adj u v ∧ ¬ H.Reachable u v := by
+            intro x y q
+            induction q with
+            | nil => intro h; exact (h (Reachable.refl _)).elim
+            | @cons x y z hxy q' ihq =>
+              intro hnot'
+              by_cases hreach : H.Reachable x y
+              · exact ihq (fun hyz ↦ hnot' (hreach.trans hyz))
+              · exact ⟨x, y, hxy, hreach⟩
+          exact hwalk p hab
+        obtain ⟨u, v, huvG, hnot_uv⟩ := hex
+        let H' : SimpleGraph V := H ⊔ SimpleGraph.fromEdgeSet {s(u, v)}
+        have hH'_le : H' ≤ G := by
+          intro x y hxy
+          rcases hxy with hH | hE
+          · exact hHG hH
+          · rw [SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff, Sym2.eq_iff] at hE
+            rcases hE.1 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+            · exact huvG
+            · exact huvG.symm
+        have hH'_pl : H'.IsTopologicallyPlanar := isTopologicallyPlanar_sup_bridge hpl hnot_uv
+        have hH'_opt : subgraphWeight G w H' = maxPlanarSubgraphWeight G w := by
+          apply le_antisymm (subgraphWeight_le_maxPlanarSubgraphWeight w hH'_le hH'_pl)
+          rw [← hopt]
+          exact subgraphWeight_mono w le_sup_left
+        have hsub : H.edgeSet ⊂ H'.edgeSet := by
+          refine Set.ssubset_iff_subset_ne.mpr ⟨SimpleGraph.edgeSet_mono le_sup_left, fun hEq ↦ ?_⟩
+          have hmem : s(u, v) ∈ H'.edgeSet := Or.inr ⟨Set.mem_singleton _, huvG.ne⟩
+          rw [← hEq] at hmem
+          exact hnot_uv (show H.Adj u v from hmem).reachable
+        have hlt_card : H.edgeSet.ncard < H'.edgeSet.ncard :=
+          Set.ncard_lt_ncard hsub (Set.toFinite _)
+        have hle_card : H'.edgeSet.ncard ≤ G.edgeSet.ncard :=
+          Set.ncard_le_ncard (SimpleGraph.edgeSet_mono hH'_le) (Set.toFinite _)
+        have hk' : G.edgeSet.ncard - H'.edgeSet.ncard < k := by omega
+        exact ih _ hk' H' hH'_le hH'_pl hH'_opt rfl
+  obtain ⟨H, hHG, hpl, hopt⟩ := exists_planar_subgraph_eq_maxPlanarSubgraphWeight G w
+  exact haux _ H hHG hpl hopt rfl
+
 /-- **Unified Maximum Planar Subgraph Equivalence Across All Four Models** (`arXiv:1804.07143`,
-Sections 2–5): for any connected finite graph `G` on `|V| ≥ 3` vertices with strictly positive
-edge weights `w : G.edgeSet → ℕ`, root `root : V`, face budget `fBar ≥ 2|V| - 4`, and strict total
-order `lt` on `V`, all four ILP formulations — Kuratowski, Connected Facial Walks, Schnyder Orders
-(with or without `(2c)`), and Left-Right Coloring (with `(3l)–(3m)`, and with or without optional
-`(3j)–(3k)` and `(3n)`) — have the exact same upper bound `maxPlanarSubgraphWeight G w` and each
-attains `maxPlanarSubgraphWeight G w`. -/
+Sections 2–5): for any connected finite graph `G` on `|V| ≥ 3` vertices with edge weights
+`w : G.edgeSet → ℕ`, root `root : V`, face budget `fBar ≥ 2|V| - 4`, and per-vertex strict total
+adjacency order `ltAdj` on `V`, all four ILP formulations — Kuratowski, Connected Facial Walks,
+Schnyder Orders (with or without `(2c)`), and Left-Right Coloring (with `(3l)–(3m)`, and with or
+without optional `(3j)–(3k)` and `(3n)`) — have the exact same upper bound
+`maxPlanarSubgraphWeight G w` and each attains `maxPlanarSubgraphWeight G w`. -/
 theorem mps_models_equivalent [Finite V] (G : SimpleGraph V) (w : G.edgeSet → ℕ)
-    (hG : G.Connected) (hV : 3 ≤ Nat.card V) (hw : ∀ e : G.edgeSet, 1 ≤ w e)
+    (hG : G.Connected) (hV : 3 ≤ Nat.card V)
     (root : V) (fBar : ℕ) (hfBar : 2 * Nat.card V - 4 ≤ fBar)
-    (lt : V → V → Prop) [IsStrictTotalOrder V lt] :
+    (ltAdj : V → V → V → Prop) [∀ u, IsStrictTotalOrder V (ltAdj u)] :
     (∀ s, KuratowskiILPFeasible G s → edgeWeightSum G w s ≤ maxPlanarSubgraphWeight G w) ∧
     (∀ s x c p, FacialWalksCore G fBar s x c p → (subgraphOf G s).Connected →
       edgeWeightSum G w s ≤ maxPlanarSubgraphWeight G w) ∧
@@ -966,7 +1034,7 @@ theorem mps_models_equivalent [Finite V] (G : SimpleGraph V) (w : G.edgeSet → 
       (∃ t a, SchnyderILPCore G s t a ∧ SchnyderILPIntersect t) ∧
       (∃ t ℓ rCol, LRCTreeCore G s t ℓ ∧ LRCRootInDeg G root t ∧
         LRCColoringConstraints G s t ℓ rCol ∧ LRCBlueSymBreak G s t rCol ∧
-        LRCDFS G s t ℓ (fun _ ↦ lt))) := by
+        LRCDFS G s t ℓ ltAdj)) := by
   refine ⟨(kuratowskiILP_maxWeight_eq G w).1, ?_, ?_, ?_, ?_⟩
   · intro s x c p hfw hconn
     have hs : IsBinary s := hfw.isBinary_s
@@ -982,8 +1050,8 @@ theorem mps_models_equivalent [Finite V] (G : SimpleGraph V) (w : G.edgeSet → 
       ⟨t, ℓ, rCol, hcore, hr, hcolC⟩
     rw [edgeWeightSum_eq_subgraphWeight G w hs]
     exact_mod_cast subgraphWeight_le_maxPlanarSubgraphWeight w (subgraphOf_le G s) hpl
-  · obtain ⟨H, hHG, hpl, hopt⟩ := exists_planar_subgraph_eq_maxPlanarSubgraphWeight G w
-    have hconn : H.Connected := connected_of_maxPlanarSubgraphWeight hG hw hHG hpl hopt
+  · obtain ⟨H, hHG, hconn, hpl, hopt⟩ :=
+      exists_connected_planar_subgraph_eq_maxPlanarSubgraphWeight hG w
     let s := edgeSelectorOf (G := G) H
     have hs : IsBinary s := edgeSelectorOf_isBinary H
     have hsub : subgraphOf G s = H := subgraphOf_edgeSelectorOf hHG
@@ -996,7 +1064,8 @@ theorem mps_models_equivalent [Finite V] (G : SimpleGraph V) (w : G.edgeSet → 
         facialWalks_complete_of_connected hs hconn_s hpl_s hV hfBar
       exact ⟨x, c, p, hfw, hconn_s, hdesc⟩
     · exact (schnyderILP_with_intersect_iff_isTopologicallyPlanar G s).mpr ⟨hs, hpl_s⟩
-    · exact (lrcILP_full_iff_connected_isTopologicallyPlanar G root s lt).mpr ⟨hs, hconn_s, hpl_s⟩
+    · exact (lrcILP_full_iff_connected_isTopologicallyPlanar G root s ltAdj).mpr
+        ⟨hs, hconn_s, hpl_s⟩
 
 end UnifiedMPS
 

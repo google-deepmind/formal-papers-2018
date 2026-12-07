@@ -18,7 +18,7 @@ public import Papers.arxiv_1805_04966.PartitionBounds
 This module formalizes under standard Lean axioms the exact $k$-partition dimensions of path
 graphs $P_n$, the Chartrand--Salehi--Zhang characterization of $\mathrm{pd}_1(G) = 2$, the helper
 twin-separation and major-vertex non-path lemmas, and the exact $1$- and $2$-metric/partition
-dimensions of star graphs $K_{1, n}$ ($n \ge 3$) from Section 4 of `arXiv:1805.04966v1`.
+dimensions of star graphs $K_{1, n}$ ($n \ge 3$) from Section 4 of `arXiv:1805.04966v2`.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ dimensions of star graphs $K_{1, n}$ ($n \ge 3$) from Section 4 of `arXiv:1805.0
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`), Section 4:
+Corresponds to `main.tex` (`arXiv:1805.04966v2`), Section 4:
 * Chartrand--Salehi--Zhang characterization (`main.tex:289`):
   `kPartitionDim_one_eq_two_iff_iso_pathGraph`.
 * Sharpness at `k = 1` for $P_n$, $C_n$, $K_n$, and $K_{1,n}$ (`main.tex:320`):

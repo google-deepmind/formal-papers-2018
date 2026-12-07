@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,14 +17,14 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
-# Local Clamped Spaces, Error Functionals & Kernel Smoothness (`arXiv:1807.03563v1`)
+# Local Clamped Spaces, Error Functionals & Kernel Smoothness (`arXiv:1807.03563v2`)
 
 Foundational definitions and structural lemmas supporting Section 4.5 (`Quadrature.tex:257–352`)
 of Falini, Giannelli, Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM with hierarchical
-B-splines based on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`), proved under
+B-splines based on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`), proved under
 standard Lean axioms:
 
-1. **Quadrature Error Functionals (`\eqref{errquad}`, `Quadrature.tex:271–274`)**:
+1. **Quadrature Error Functionals (Eq. (28), `Quadrature.tex:271–274`)**:
    * Regular and singular B-spline quadrature errors `regularQuadError` ($e(h_{\ell_i})$) and
      `singularQuadError` ($E(h_{\ell_i}, s)$), and $L^\infty$ derivative norm `linfDerivNormOn`.
 2. **Smoothness Away from Singularities (`Quadrature.tex:257–259`)**:
@@ -32,7 +32,7 @@ standard Lean axioms:
      closed curves), $t \mapsto K_2(s, t)$ is $C^\infty$ on $[c_1, c_2]$
      (`contDiffOn_singularSplitKernel_open`, `contDiffOn_singularSplitKernel_closed`), so
      `singularBsplineIntegral` reduces to `regularBsplineIntegral` on $K_2(s, \cdot) g$
-     (`singularBsplineIntegral_eq_regular`), enabling regular quadrature `\eqref{Q2}` on regular
+     (`singularBsplineIntegral_eq_regular`), enabling regular quadrature Eq. (21) on regular
      inner integrals to avoid ill-conditioned modified moments.
 3. **Uniform Hierarchical Clamping & Integral Representation (`Quadrature.tex:152–166, 290–308`)**:
    * Clamped local representation `localHierarchicalSpline` of any level-$\ell$ uniform
@@ -62,9 +62,9 @@ standard Lean axioms:
 
 ## Source correspondence
 
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 152–166,
-  257–308): Remark (`Quadrature.tex:257–259`), `\eqref{errquad}`, and support/integral setup of
-  Proposition 1 (`\label{prn1}`).
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 152–166,
+  257–308): Remark (`Quadrature.tex:257–259`), Eq. (28), and support/integral setup of
+  Proposition 1.
 -/
 
 public section
@@ -74,10 +74,10 @@ open scoped BigOperators ContDiff Interval Real Topology
 
 namespace Papers.arxiv_1807_03563
 
-/-! ### 1. Quadrature Error Functionals `\eqref{errquad}` and Regularity Away from Singularities -/
+/-! ### 1. Quadrature Error Functionals Eq. (28) and Regularity Away from Singularities -/
 
 /-- Regular B-spline-weighted quadrature error $e := I_B[g] - \mathcal{I}^Q_B[g]$
-(`\eqref{errquad}`, `Quadrature.tex:272`). -/
+(Eq. (28), `Quadrature.tex:272`). -/
 noncomputable def regularQuadError (n p : ℕ) (c₁ c₂ : ℝ) (Ξ_prod : BSpline.KnotVector)
     (B g : ℝ → ℝ) : ℝ :=
   regularBsplineIntegral B g c₁ c₂ - regularBsplineQuad n p c₁ c₂ Ξ_prod B g
@@ -94,7 +94,7 @@ theorem regularQuadError_apply (n p : ℕ) (c₁ c₂ : ℝ) (Ξ_prod : BSpline.
       regularBsplineIntegral B g c₁ c₂ - regularBsplineQuad n p c₁ c₂ Ξ_prod B g := by rfl
 
 /-- Singular B-spline-weighted quadrature error $E(\cdot, s) := I_{w^s}[g] -
-\mathcal{I}^Q_{w^s}[g]$ (`\eqref{errquad}`, `Quadrature.tex:273`). -/
+\mathcal{I}^Q_{w^s}[g]$ (Eq. (28), `Quadrature.tex:273`). -/
 noncomputable def singularQuadError (isClosed : Bool) (a b : ℝ) (n p : ℕ) (c₁ c₂ : ℝ)
     (Ξ_prod : BSpline.KnotVector) (B g : ℝ → ℝ) (s : ℝ) : ℝ :=
   singularBsplineIntegral isClosed a b B g c₁ c₂ s -
@@ -184,7 +184,7 @@ theorem contDiffOn_singularSplitKernel_closed {a b c₁ c₂ s : ℝ} (hab : a <
   rw [hsq, Real.log_pow, Nat.cast_ofNat]
   ring
 
-/-- Regularity reduction for `\eqref{Q2}` on regular inner integrals (`Quadrature.tex:257–259`):
+/-- Regularity reduction for Eq. (21) on regular inner integrals (`Quadrature.tex:257–259`):
 whenever $K_2(s, \cdot)$ avoids singularities on $[c_1, c_2]$ and $g \in C^{p+1}[c_1, c_2]$, the
 product $t \mapsto K_2(s, t) \, g(t)$ lies in $C^{p+1}[c_1, c_2]$. -/
 theorem contDiffOn_singularSplitKernel_mul (isClosed : Bool) {a b c₁ c₂ s : ℝ}
@@ -760,7 +760,7 @@ theorem regularQuadError_sub_poly {n p : ℕ} {c₁ c₂ : ℝ} (hc : c₁ ≤ c
   rw [regularQuadError_apply, regularQuadError_apply, hint_sub, hquad_sub, hT_exact]
   ring
 
-/-- Polynomial subtraction lemma for `singularQuadError`: if `\eqref{Q3}` integrates $K_2(s, \cdot)
+/-- Polynomial subtraction lemma for `singularQuadError`: if Eq. (27) integrates $K_2(s, \cdot)
 B \cdot T$ exactly, then `singularQuadError` on $g$ equals `singularQuadError` on $g - T$. -/
 theorem singularQuadError_sub_poly (isClosed : Bool) {a b : ℝ}
     (hab : isClosed = true → a < b) {n p : ℕ} {c₁ c₂ : ℝ} (hc : c₁ ≤ c₂)

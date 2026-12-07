@@ -1,5 +1,7 @@
 # Benchmarking Treewidth as a Practical Component of Tensor-Network--Based Quantum Simulation (`arXiv:1807.04599`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical foundations of Eugene F. Dumitrescu, Allison L. Fisher, Timothy D. Goodrich, Travis S. Humble, Blair D. Sullivan, and Andrew L. Wright, *Benchmarking treewidth as a practical component of tensor-network--based quantum simulation* (`arXiv:1807.04599`, DOI `10.1371/journal.pone.0207827`). All results are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of the mathematical foundations of Eugene F. Du
 - **Title**: *Benchmarking treewidth as a practical component of tensor-network--based quantum simulation*
 - **Author(s)**: Eugene F. Dumitrescu, Allison L. Fisher, Timothy D. Goodrich, Travis S. Humble, Blair D. Sullivan, Andrew L. Wright
 - **Copyright**: Copyright © 2018 Eugene F. Dumitrescu, Allison L. Fisher, Timothy D. Goodrich, Travis S. Humble, Blair D. Sullivan, Andrew L. Wright (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1807.04599 (`arXiv:1807.04599`); DOI: https://doi.org/10.1371/journal.pone.0207827
+- **Source**: https://arxiv.org/abs/1807.04599 (`arXiv:1807.04599v1`); DOI: https://doi.org/10.1371/journal.pone.0207827
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

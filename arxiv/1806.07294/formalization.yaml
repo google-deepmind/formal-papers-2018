@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1806.07294"
     source_category: "arxiv"
     arxiv: "1806.07294"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics 2019"
 
 related_formalizations:

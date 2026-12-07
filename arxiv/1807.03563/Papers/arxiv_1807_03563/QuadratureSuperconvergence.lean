@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -16,11 +16,11 @@ public import Papers.arxiv_1807_03563.QuadratureAccuracy
 import Mathlib.Analysis.Calculus.Taylor
 
 /-!
-# Even-`p` Superconvergence Analysis and Counterexample Witnesses (`arXiv:1807.03563v1`)
+# Even-`p` Superconvergence Analysis and Counterexample Witnesses (`arXiv:1807.03563v2`)
 
 Formalization of the even-$p$ order-upgrade remark (`Quadrature.tex:350–352`) of Falini,
 Giannelli, Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM with hierarchical B-splines based
-on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`), proved under standard Lean
+on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`), proved under standard Lean
 axioms:
 
 1. **B-Spline & Nodal Quasi-Interpolant Reflection Symmetries**:
@@ -31,14 +31,14 @@ axioms:
      nodal quasi-interpolant (`nodalSplineQuasiInterp_symm_of_odd`).
 2. **Even-$p$ Order Upgrade (`Quadrature.tex:350–352`)**:
    * Whenever $p$ is even and $B \in \mathrm{splineSpace}\,\Xi_B$ is symmetric about
-     $(c_1 + c_2)/2$ a.e. on $(c_1, c_2)$, `\eqref{Q2}` integrates $B \cdot P$ exactly for every
+     $(c_1 + c_2)/2$ a.e. on $(c_1, c_2)$, Eq. (21) integrates $B \cdot P$ exactly for every
      polynomial $P$ of degree $\le p + 1$ (`regularBsplineQuad_eval_poly_of_even_of_symm`).
    * Consequently, for every interior uniform hierarchical B-spline $j = d + i$ and
      $g \in C^{p+2}[c_1, c_2]$, `regularQuadError` achieves upgraded $O(h_{\ell_i}^{p+3})$
      accuracy (`abs_regularQuadError_le_of_even_of_symm`).
-   * For `\eqref{Q3}`, when $B$ is symmetric about $(c_1 + c_2)/2$ a.e. **and** the source
+   * For Eq. (27), when $B$ is symmetric about $(c_1 + c_2)/2$ a.e. **and** the source
      point sits at the midpoint $s = (c_1 + c_2)/2$ (`singularSplitKernel_midpoint_symm`),
-     `\eqref{Q3}` integrates $K_2(s, \cdot) B \cdot P$ exactly up to degree $p + 1$
+     Eq. (27) integrates $K_2(s, \cdot) B \cdot P$ exactly up to degree $p + 1$
      (`singularBsplineQuad_eval_poly_of_even_of_symm`) and achieves $O(h_{\ell_i}^{p+3}
      |\log h_{\ell_i}|)$ accuracy (`abs_singularQuadError_le_midpoint_of_even_of_symm`).
 3. **Asymmetric Boundary & Endpoint-Singularity Witnesses (`Quadrature.tex:350–352`)**:
@@ -71,7 +71,7 @@ axioms:
 
 ## Source correspondence
 
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 350–352):
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 350–352):
   Remark on single-order accuracy gain for even $p$.
 -/
 
@@ -248,7 +248,7 @@ theorem nodalSplineQuasiInterp_symm_of_odd {n p : ℕ} (hn : 1 ≤ n) (hpn : p �
 
 /-! ### 2. Even-`p` Polynomial Exactness and $O(h^{p+3})$ Superconvergence -/
 
-/-- **Even-$p$ polynomial exactness of `\eqref{Q2}` (`Quadrature.tex:350–352`)**: whenever `Even p`,
+/-- **Even-$p$ polynomial exactness of Eq. (21) (`Quadrature.tex:350–352`)**: whenever `Even p`,
 `1 ≤ n`, `p ≤ n`, `c₁ < c₂`, and `B ∈ BSpline.splineSpace Ξ_B` is symmetric about `(c₁ + c₂)/2`
 a.e. on `(c₁, c₂)` (e.g. every interior uniform B-spline), `regularBsplineQuad` integrates
 `B * P.eval` **exactly** for every polynomial `P` of degree `≤ p + 1`. -/
@@ -568,9 +568,9 @@ private lemma nodalSplineQuasiInterp_two_two_cube_centered (x : ℝ) (hx : x ∈
     Quadrature.nodalSplineQuasiInterp_eval_poly (by decide) le_rfl zero_lt_one hL_deg hx]
   simp [L]
 
-/-- **Boundary non-upgrade witness for `\eqref{Q2}` (`Quadrature.tex:350–352`)**: on `[0, 1]` with
+/-- **Boundary non-upgrade witness for Eq. (21) (`Quadrature.tex:350–352`)**: on `[0, 1]` with
 `d = p = 2, n = 2`, the nonsymmetric clamped left-boundary quadratic B-spline $B(t) = (1 - t)^2$
-does not integrate $t \mapsto (t - 1/2)^3$ (`deg = p + 1 = 3`) exactly under `\eqref{Q2}`
+does not integrate $t \mapsto (t - 1/2)^3$ (`deg = p + 1 = 3`) exactly under Eq. (21)
 (`regularQuadError = 1 / 120 ≠ 0`). -/
 theorem boundary_regularQuadError_two_two_cube_ne_zero :
     let Ξ_B := Quadrature.uniformOpenKnotVector 1 2 0 1
@@ -639,7 +639,7 @@ theorem boundary_regularQuadError_two_two_cube_ne_zero :
     rw [herr_eq, hae, hint_val]
   exact ⟨heq, by rw [heq]; norm_num⟩
 
-/-- **Endpoint-singularity non-exactness witness for `\eqref{Q3}` (`Quadrature.tex:350–352`)**:
+/-- **Endpoint-singularity non-exactness witness for Eq. (27) (`Quadrature.tex:350–352`)**:
 even for symmetric $B \equiv 1$ (`d = 0`) and even $p = 2, n = 2$, placing $s = 0$ at an endpoint
 breaks symmetry of the logarithmic weight $\log|s - t|$, so `singularQuadError = -1 / 48 ≠ 0` on
 $t \mapsto (t - 1/2)^3$ (`deg = p + 1 = 3`). -/
@@ -712,7 +712,7 @@ theorem singularSplitKernel_midpoint_symm (isClosed : Bool) (a b c₁ c₂ t : �
     simp only [singularSplitKernel_apply, distSplit_false, distSplit_true,
       openDistSplit_apply, closedDistSplit_apply, hdiff, abs_neg, neg_sq]
 
-/-- **Even-$p$ polynomial exactness of `\eqref{Q3}` at the cell midpoint
+/-- **Even-$p$ polynomial exactness of Eq. (27) at the cell midpoint
 (`Quadrature.tex:350–352`)**:
 whenever `Even p`, `1 ≤ n`, `p ≤ n`, `c₁ < c₂`, and `B ∈ BSpline.splineSpace Ξ_B` is symmetric
 about `(c₁ + c₂)/2` a.e. on `(c₁, c₂)`, `singularBsplineQuad` evaluated at `s = (c₁ + c₂)/2`

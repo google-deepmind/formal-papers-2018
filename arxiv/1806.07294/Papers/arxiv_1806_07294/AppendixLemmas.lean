@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Matrix.GramFactorization
 
 This module formalizes the foundational analytical lemmas of Appendix A
 of Fabian Pedregosa, Kilian Fatras, and Mattia Casotto, *Proximal Splitting Meets Variance
-Reduction* (`arXiv:1806.07294v1`), together with the strong-convexity Bregman gradient bound used
+Reduction* (`arXiv:1806.07294v2`), together with the strong-convexity Bregman gradient bound used
 in the linear convergence recurrence (Lemma 11), on canonical Euclidean and
 Hilbert space carriers using `TauCeti.variableMetricProx`, `Matrix.weightedNorm`,
 `TauCeti.subdifferential`, `TauCeti.fenchelConjugate`, `TauCeti.HasLipschitzGrad`,
@@ -77,7 +77,7 @@ inverse-Lipschitz bounds; and (7) block firm nonexpansiveness over `A : Finset Î
 
 ## Source correspondence
 
-Read against `index.tex` (`arXiv:1806.07294v1`, Appendix A
+Read against `index.tex` (`arXiv:1806.07294v2`, Appendix A
 and Appendix C Lemma 11):
 
 * Lemma 1 (`index.tex:950â€“965`):

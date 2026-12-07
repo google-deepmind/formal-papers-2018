@@ -1,5 +1,7 @@
 # Symbolic Algorithm for Solving SLAEs with Heptadiagonal Coefficient Matrices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Milena Veneva and Alexander Ayriyan, *"Symbolic Algorithm for Solving SLAEs with Heptadiagonal Coefficient Matrices"*, [`arXiv:1812.06720v1`](https://arxiv.org/abs/1812.06720) (staged from `main.tex`, corresponding to *Mathematical Modelling and Geometry* **6**(3), 22–29, 2018, DOI [`10.26456/mmg/2018-633`](https://doi.org/10.26456/mmg/2018-633)).
 
 ## Source & Attribution

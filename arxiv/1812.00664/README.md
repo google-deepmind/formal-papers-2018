@@ -1,5 +1,7 @@
 # Stochastic Project Management: Multiple Projects with Multi-Skilled Human Resources
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Thomas Felberbauer, Walter J. Gutjahr, and Karl F. Doerner, *Stochastic project management: Multiple projects with multi-skilled human resources* (`arXiv:1812.00664v1`, submitted `2018-12-03`, published in *Journal of Scheduling*, DOI `10.1007/s10951-018-0592-y`; LaTeX source `Article_R2.tex`).
 
 ## Source & Attribution

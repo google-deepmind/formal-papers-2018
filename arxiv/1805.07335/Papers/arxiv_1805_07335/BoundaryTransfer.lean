@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Boundary Zero-Free Transfer and Sequential $(S)_+$ Compactness for Finite-Rank Degree
 
-Analytic transfer results for Section 2 of Mohammad Niksirat (`arXiv:1805.07335v1`):
+Analytic transfer results for Section 2 of Mohammad Niksirat (`arXiv:1805.07335v2`):
 
 1. **Boundedness and embedding predicates**: `IsBoundedMap` (boundedness on bounded sets),
    `IsBoundedBelowCLM` (closed-range linear topological embeddings), `IsHilbertEpsSelection`
@@ -44,7 +44,7 @@ Analytic transfer results for Section 2 of Mohammad Niksirat (`arXiv:1805.07335v
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 2
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 2
 (lines 193–309 and 383–457): Equation (2.1), Lemma 2.1 (boundary zero-free transfer, lines
 204–289), Proposition 2.2 (regularization gap, lines 291–309), Equation (2.8) (homotopy
 non-vanishing, lines 383–423), and Theorem 2.5 (solvability, lines 428–457).

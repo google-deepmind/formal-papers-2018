@@ -54,7 +54,7 @@ cut-cell stiffness matrix `cutCellStiffness2x2 η`:
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.1, Remark 1 (lines 41–43).
 -/
 

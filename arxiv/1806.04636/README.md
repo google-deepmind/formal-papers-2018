@@ -1,6 +1,8 @@
-# Multifractal Dimensions for Projections of Measures (`arXiv:1806.04636v1`)
+# Multifractal Dimensions for Projections of Measures (`arXiv:1806.04636v2`)
 
-Lean 4 formalization of Bilel Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`; Boletim da Sociedade Paranaense de Matemática 2019, DOI `10.5269/bspm.44913`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Bilel Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`; Boletim da Sociedade Paranaense de Matemática 2019, DOI `10.5269/bspm.44913`).
 
 All definitions, lemmas, propositions, theorems, corollaries, examples, and remarks from `main.tex` are formalized inside `namespace Papers.arxiv_1806_04636` and verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with one regularity/scope clarification (Example 3.1) and two statement discrepancies in the preprint refuted by explicit compiling counterexamples and repaired with sharp statements (see [Formalization Notes](#formalization-notes)).
 
@@ -11,7 +13,7 @@ All definitions, lemmas, propositions, theorems, corollaries, examples, and rema
 - **Title**: *Multifractal dimensions for projections of measures*
 - **Author(s)**: Bilel Selmi
 - **Copyright**: Copyright © 2018 Bilel Selmi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1806.04636 (`arXiv:1806.04636v1`); DOI: https://doi.org/10.5269/bspm.44913; Boletim da Sociedade Paranaense de Matemática 2019
+- **Source**: https://arxiv.org/abs/1806.04636 (`arXiv:1806.04636v2`); DOI: https://doi.org/10.5269/bspm.44913; Boletim da Sociedade Paranaense de Matemática 2019
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ All definitions, lemmas, propositions, theorems, corollaries, examples, and rema
 
 ## Scope
 
-- **Regularity Clarification & Statement Repairs**: Three items in `arXiv:1806.04636v1` are noted in [Formalization Notes](#formalization-notes):
+- **Regularity Clarification & Statement Repairs**: Three items in `arXiv:1806.04636v2` are noted in [Formalization Notes](#formalization-notes):
   1. **Example 3.1 (`main.tex:682-757`)**: `DerangedCantorConfig` records explicit uniform contraction and relative-gap lower bounds (`cMin > 0`, `gMin > 0`, matching Baek's regularity hypotheses in `[B11, B1, BB]`), and separates the general deranged Cantor dimension formulas (in terms of $\log \nu(I_n(x)) / \log |I_n(x)|$) from the middle-third ($c = 1/3$) specialization where the $-\log_3$ increment average $S_n(x)/n$ agrees with $\log \nu(I_n(x)) / \log |I_n(x)|$.
   2. **Example 3.2, Eq. (3.2) (`main.tex:995-1005`)**: under only $\nu \ll \mu$ and $\mu$ quasi-Bernoulli, $\tau_\nu'(1)$ need not exist (`not_differentiableAt_tau_telescopingSpikeMeasure`, `counterexample_example3_2_literal_e2`). Both the Borel–Cantelli $\tau_\mu'(1)$ formula under $\nu \ll \mu$ alone (`example3_2_e2_of_ac`, `example3_2_dimensions_of_ac`) and the sharp repair requiring $\nu$ quasi-Bernoulli (`example3_2_e2_sharp_repair`, `example3_2_dimensions_sharp_repair`) are proved.
   3. **Lemma 4.3 (2) (`main.tex:1148-1152`)**: the universal quantifier `∀ x ∈ ℝⁿ` inside `γ_{n,m}-a.e. V` fails for point-mass measures (`dirac_counterexample_lemma4_3_part2`, and even on $\operatorname{supp}(\mu)$ in `support_counterexample_lemma4_3_part2`). Both the fixed-$x$ Falconer–O'Neil statement (`ae_measure_projectedClosedBall_le_rpow_radialConv`) and the Fubini $(\gamma_{n,m} \otimes \nu)$-a.e. statement (`ae_grassmann_ae_projectedClosedBall_le_rpow_radialConv`) are proved, establishing Proposition 4.2, Theorem 4.1, and Remark 4.1 in full.
@@ -42,10 +44,10 @@ All modules live under module root `Papers.arxiv_1806_04636.*`.
 
 | Module | Source Coverage (`main.tex`) | Key Declarations |
 | :--- | :--- | :--- |
-| `Defs.lean` | Definitions 3.1–3.3 (`391-435`, `759-765`), Theorem 3.1 (`442-498`), local ratio (`513-529`) | `lowerMultifractalHausdorffDim`, `upperMultifractalHausdorffDim`, `lowerMultifractalPackingDim`, `upperMultifractalPackingDim`, `IsMultifractalUnidimensional`, `IsExactMultifractalPackingDim`, `lowerMultifractalHausdorffDim_eq_iSup_ac`, `upperMultifractalHausdorffDim_eq_iInf_mutuallySingular`, `lowerMultifractalPackingDim_eq_iSup_ac`, `upperMultifractalPackingDim_eq_iInf_mutuallySingular`, `localMultifractalRatio`, `lowerLocalMultifractalDim`, `upperLocalMultifractalDim`, `measurable_lowerLocalMultifractalDim`, `measurable_upperLocalMultifractalDim` |
+| `Defs.lean` | Definition 3.1, Definition 3.2, Definition 3.3 (`391-435`, `759-765`), Theorem 3.1 (`442-498`), local ratio (`513-529`) | `lowerMultifractalHausdorffDim`, `upperMultifractalHausdorffDim`, `lowerMultifractalPackingDim`, `upperMultifractalPackingDim`, `IsMultifractalUnidimensional`, `IsExactMultifractalPackingDim`, `lowerMultifractalHausdorffDim_eq_iSup_ac`, `upperMultifractalHausdorffDim_eq_iInf_mutuallySingular`, `lowerMultifractalPackingDim_eq_iSup_ac`, `upperMultifractalPackingDim_eq_iInf_mutuallySingular`, `localMultifractalRatio`, `lowerLocalMultifractalDim`, `upperLocalMultifractalDim`, `measurable_lowerLocalMultifractalDim`, `measurable_upperLocalMultifractalDim` |
 | `LocalDimension.lean` | Theorem 3.2 (`522-654`), Corollary 3.1 (`656-680`) | `lowerMultifractalHausdorffDim_eq_essInf`, `upperMultifractalHausdorffDim_eq_essSup`, `lowerMultifractalPackingDim_eq_essInf`, `upperMultifractalPackingDim_eq_essSup`, `le_lowerMultifractalHausdorffDim_iff_ae`, `upperMultifractalHausdorffDim_le_iff_ae`, `le_lowerMultifractalPackingDim_iff_ae`, `upperMultifractalPackingDim_le_iff_ae` |
 | `Unidimensionality.lean` | Lemma 3.1 & Theorem 3.3 (`773-820`), Theorem 3.4 (`823-895`), Proposition 3.1 (`896-955`), Remark 3.3 (`956-964`) | `multifractalHausdorff_support_iff_ac_singular`, `isMultifractalUnidimensional_tfae`, `isExactMultifractalPackingDim_tfae`, `isMultifractalUnidimensional_and_exactPackingDim_of_ergodic_lipschitzOn`, `isMultifractalUnidimensional_and_exactPackingDim_of_ergodic_support`, `dim_eq_of_ae_localMultifractalDim_eq`, `lowerHausdorffDim_eq_essInf_lowerPointwiseDim`, `upperPackingDim_eq_essSup_upperPointwiseDim` |
-| `DerangedCantor.lean` | Example 3.1 (`682-757`, Baek `[BB, Lemma 1]`, $c = 1/3$ case) | `DerangedCantorConfig`, `derangedCantorSet`, `cantorWord`, `cantorCylinder`, `lower_ball_dim_eq_cylinder_derangedCantor`, `upper_ball_dim_eq_cylinder_derangedCantor`, `lowerMultifractalHausdorffDim_derangedCantor`, `upperMultifractalPackingDim_derangedCantor`, `middleThirdConfig`, `cantorAverage_middleThird_eq_log_div_log`, `lowerMultifractalHausdorffDim_middleThird`, `upperMultifractalPackingDim_middleThird` |
+| `DerangedCantor.lean` | Example 3.1 (`682-757`, Baek `[BB, Lemma 1]`, $c = 1/3$ case) | `DerangedCantorConfig`, `derangedCantorSet`, `cantorWord`, `cantorCylinder`, `lower_ball_dim_eq_cylinder_derangedCantor`, `upper_ball_dim_eq_cylinder_derangedCantor`, `lowerMultifractalHausdorffDim_derangedCantor`, `upperMultifractalPackingDim_derangedCantor`, `middleThirdConfig`, `cantorAverage_middleThird_eq_log_div_log`, `lowerMultifractalHausdorffDim_middleThird`, `upperMultifractalPackingDim_middleThird`, `quarterConfig`, `twoPointCantorMeasure`, `example3_1_cantorAverage_ne_of_quarterConfig`, `example3_1_joint_nonvacuity_witness` |
 | `CantorSpace.lean` | Example 3.2 setup (`967-977`) | `CantorSeq`, `cantorShift`, `wordCyl`, `cantorCyl`, `wordsOfLength`, `CylinderWeight`, `measureOfCylinderWeight` |
 | `CantorDimension.lean` | Example 3.2 ultrametric balls & dims (`988-1005`) | `cantorLevel`, `closedBall_pow_half_eq_cantorCyl`, `localMultifractalDim_eq_of_tendsto_cantorCyl`, `dim_eq_of_ae_localMultifractalDim_eq_cantor` |
 | `QuasiBernoulliPressure.lean` | Example 3.2 $\tau_\mu$, convexity & degenerate case (`967-987`) | `IsQuasiBernoulliMeasure`, `tauSum`, `tauPre`, `tau`, `tendsto_tauPre`, `abs_tau_sub_tauPre_le`, `tau_one`, `convexOn_tau`, `hasDerivAt_tau_one_of_degenerate` |
@@ -67,25 +69,25 @@ All modules live under module root `Papers.arxiv_1806_04636.*`.
 
 ## Formalization Notes
 
-This section records one regularity/scope adjustment and two statement discrepancies identified while formalizing Bilel Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`, `main.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). For the two statement discrepancies, the literal statement from the preprint is accompanied by an explicit counterexample in `Papers.arxiv_1806_04636`, paired with sharp repaired theorems and joint non-vacuity witnesses.
+This section records one regularity/scope adjustment and two statement discrepancies identified while formalizing Bilel Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`, `main.tex`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). For the two statement discrepancies, the literal statement from the preprint is accompanied by an explicit counterexample in `Papers.arxiv_1806_04636`, paired with sharp repaired theorems and joint non-vacuity witnesses.
 
 ---
 
 ### 1. Example 3.1 (`main.tex:682-757`): Uniform Regularity Bounds and General vs. Middle-Third ($c = 1/3$) Ratio Formula
 
-- **Source location**: Section 3, Example 3.1, `main.tex:682-757` (`arXiv:1806.04636v1`).
+- **Source location**: Section 3, Example 3.1, `main.tex:682-757` (`arXiv:1806.04636v2`).
 - **Source statement**: For a deranged Cantor set $\mathcal{C} = \bigcap_{n \ge 0} \mathcal{C}_n$ with contraction ratios $c_{\varepsilon, 1}, c_{\varepsilon, 2}$, lines `721-726` define $X_n(x) = -\log_3(\nu(I_n(x)) / \nu(I_{n-1}(x)))$ and state $S_n(x)/n = (X_1(x) + \dots + X_n(x))/n = \log \nu(I_n(x)) / \log |I_n(x)|$, then invoke Baek's cylinder-to-ball comparison (`[BB, Lemma 1]`, lines `728-737`) to express the four multifractal dimensions in terms of $S_n(x)/n$.
 - **Formalization adjustment (`DerangedCantor.lean`)**:
   - **Uniform contraction and gap lower bounds**: Applying Baek's lemma (`[BB, Lemma 1]`) requires uniform positive lower bounds on the contraction ratios ($c_{\varepsilon, i} \ge c_{\min} > 0$) and on the relative lengths of the deleted middle gaps ($g_{\min} > 0$), matching the standing regularity hypotheses in Baek's papers `[B11, B1, BB]`. These hypotheses are recorded explicitly as `cMin > 0` and `gMin > 0` in `DerangedCantorConfig`.
-  - **General deranged Cantor sets vs. middle-third ($c = 1/3$) specialization**: The identity $S_n(x)/n = \log \nu(I_n(x)) / \log |I_n(x)|$ holds when $|I_n(x)| = 3^{-n}$ (the middle-third case $c_{\varepsilon, 1} = c_{\varepsilon, 2} = 1/3$), whereas for unequal contraction ratios $\log |I_n(x)|$ need not equal $-n \log 3$. Accordingly, `DerangedCantor.lean` proves both:
+  - **General deranged Cantor sets vs. middle-third ($c = 1/3$) specialization**: The identity $S_n(x)/n = \log \nu(I_n(x)) / \log |I_n(x)|$ holds when $|I_n(x)| = 3^{-n}$ (the middle-third case $c_{\varepsilon, 1} = c_{\varepsilon, 2} = 1/3$), whereas for unequal contraction ratios $\log |I_n(x)|$ need not equal $-n \log 3$ (verified explicitly for `quarterConfig` with $c = 1/4$ and `twoPointCantorMeasure` in `example3_1_cantorAverage_ne_of_quarterConfig`). Accordingly, `DerangedCantor.lean` proves both:
     - For every `cfg : DerangedCantorConfig`, Baek's cylinder-to-ball comparison (`lower_ball_dim_eq_cylinder_derangedCantor`, `upper_ball_dim_eq_cylinder_derangedCantor`) and all four multifractal dimension formulas using $\log \nu(I_n(x)) / \log |I_n(x)|$ (`lowerMultifractalHausdorffDim_derangedCantor`, `upperMultifractalHausdorffDim_derangedCantor`, `lowerMultifractalPackingDim_derangedCantor`, `upperMultifractalPackingDim_derangedCantor`).
-    - For the middle-third specialization `middleThirdConfig` ($c = 1/3$), the exact identity `cantorAverage_middleThird_eq_log_div_log` ($S_n(x)/n = \log \nu(I_n(x)) / \log |I_n(x)|$) and the corresponding $S_n(x)/n$ multifractal dimension formulas (`lowerMultifractalHausdorffDim_middleThird`, `upperMultifractalHausdorffDim_middleThird`, `lowerMultifractalPackingDim_middleThird`, `upperMultifractalPackingDim_middleThird`).
+    - For the middle-third specialization `middleThirdConfig` ($c = 1/3$), the exact identity `cantorAverage_middleThird_eq_log_div_log` ($S_n(x)/n = \log \nu(I_n(x)) / \log |I_n(x)|$) and the corresponding $S_n(x)/n$ multifractal dimension formulas (`lowerMultifractalHausdorffDim_middleThird`, `upperMultifractalHausdorffDim_middleThird`, `lowerMultifractalPackingDim_middleThird`, `upperMultifractalPackingDim_middleThird`), together with the joint non-vacuity witness `example3_1_joint_nonvacuity_witness`.
 
 ---
 
 ### 2. Example 3.2, Eq. (3.2) (`main.tex:995-1005`): Differentiability of $\tau_\nu$ at $p = 1$
 
-- **Source location**: Section 3, Example 3.2, `main.tex:985-1005` (Eq. (3.2) and following dimension equality, `arXiv:1806.04636v1`).
+- **Source location**: Section 3, Example 3.2, `main.tex:985-1005` (Eq. (3.2) and following dimension equality, `arXiv:1806.04636v2`).
 - **Source statement**: For Borel probability measures $\mu$ and $\nu$ on the binary Cantor space $\mathcal{C} = \{0, 1\}^{\mathbb{N}}$ with $\nu \ll \mu$ and $\mu$ quasi-Bernoulli, the preprint states in Eq. (3.2) (`main.tex:995-999`):
   $$\lim_{n \to \infty} \frac{\log_2 \nu(I_n(x))}{-n} = -\tau_\nu'(1) = -\tau_\mu'(1) \quad \text{for } \nu\text{-a.e. } x \in \mathcal{C},$$
   and deduces at `main.tex:1004` that
@@ -104,7 +106,7 @@ This section records one regularity/scope adjustment and two statement discrepan
 
 ### 3. Lemma 4.3 (2) (`main.tex:1148-1152`): Quantifier Order in Projection Ball Upper Bound
 
-- **Source location**: Section 4, Lemma 4.3 (2), `main.tex:1139-1154` (citing `[FN]`, Falconer and O'Neil, *Convolutions and the geometry of multifractal measures*, Math. Nachr. 204 (1999), Lemma 2.1, `arXiv:1806.04636v1`).
+- **Source location**: Section 4, Lemma 4.3 (2), `main.tex:1139-1154` (citing `[FN]`, Falconer and O'Neil, *Convolutions and the geometry of multifractal measures*, Math. Nachr. 204 (1999), Lemma 2.1, `arXiv:1806.04636v2`).
 - **Source statement**: For $1 \le m \le n$, a compactly supported Borel probability measure $\mu$ on $\mathbb{R}^n$, and $\varepsilon > 0$:
   > For $\gamma_{n,m}$-almost all $V \in G_{n,m}$, for all $x \in \mathbb{R}^n$ and for sufficiently small $r$, $r^{-\varepsilon} \mu * \phi_r^m(x) \ge \mu_V(B(x_V, r))$.
 - **Discrepancy**: Placing $\forall x \in \mathbb{R}^n$ inside the $\gamma_{n,m}$-almost-everywhere quantifier over $V \in G_{n,m}$ does not hold when $m < n$ and $\mu$ has an atom (even when $x$ is further restricted to $\operatorname{supp}(\mu)$). For any fixed $V \in G_{n,m}$ with $m < n$, choosing a unit vector $x \in V^\perp \setminus \{0\}$ places $\pi_V(0) = \pi_V(x)$ inside $B(\pi_V(x), r)$ for all $r > 0$, whereas $\delta_0 * \phi_r^m(x) = r^m$ vanishes faster than $r^\varepsilon$ when $0 < \varepsilon < m$. (In Falconer–O'Neil `[FN, Lemma 2.1]`, the statement is proved for a fixed point $x$, with the null set of exceptional subspaces $V$ depending on $x$.)

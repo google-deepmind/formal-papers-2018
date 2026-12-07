@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -28,7 +28,7 @@ domain additivity (`sPlusDegree_union_of_disjoint`), and admissible homotopy inv
 (`sPlusDegree_eq_sum_sign_det_galerkin`), all under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -44,19 +44,20 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- The coordinate domain $\Omega_n \subset \mathbb{R}^n$ representing $\Omega \cap Y_n$ via the
 Galerkin coordinate map `F.coordCLM n : EuclideanSpace ℝ (Fin n) →L[ℝ] Y`. -/
+@[expose]
 noncomputable def galerkinDomain (F : GalerkinFiltration Y) (Ω : Set Y) (n : ℕ) :
     Set (EuclideanSpace ℝ (Fin n)) :=
   (F.coordCLM n) ⁻¹' Ω
 
 theorem galerkinDomain_def (F : GalerkinFiltration Y) (Ω : Set Y) (n : ℕ) :
-    galerkinDomain F Ω n = (F.coordCLM n) ⁻¹' Ω :=
-  rfl
+    galerkinDomain F Ω n = (F.coordCLM n) ⁻¹' Ω := rfl
 
 @[simp, grind =]
 theorem mem_galerkinDomain_iff (F : GalerkinFiltration Y) (Ω : Set Y) (n : ℕ)
     (c : EuclideanSpace ℝ (Fin n)) :
-    c ∈ galerkinDomain F Ω n ↔ F.coordCLM n c ∈ Ω :=
-  Iff.rfl
+    c ∈ galerkinDomain F Ω n ↔ F.coordCLM n c ∈ Ω := by
+  change F.coordCLM n c ∈ Ω ↔ F.coordCLM n c ∈ Ω
+  exact Iff.rfl
 
 theorem isOpen_galerkinDomain (F : GalerkinFiltration Y) {Ω : Set Y} (hΩ : IsOpen Ω) (n : ℕ) :
     IsOpen (galerkinDomain F Ω n) :=
@@ -100,20 +101,19 @@ theorem frontier_galerkinDomain_subset (F : GalerkinFiltration Y) (Ω : Set Y) (
 
 /-- The Galerkin finite-rank operator $A_n$ expressed in coordinates on $\mathbb{R}^n$:
 `galerkinMap i F A n c = finiteRankApprox i F A n (F.coordCLM n c)`. -/
+@[expose]
 noncomputable def galerkinMap (i : Y →L[ℝ] X) (F : GalerkinFiltration Y) (A : Y → StrongDual ℝ X)
     (n : ℕ) (c : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   finiteRankApprox i F A n (F.coordCLM n c)
 
 theorem galerkinMap_def (i : Y →L[ℝ] X) (F : GalerkinFiltration Y) (A : Y → StrongDual ℝ X)
     (n : ℕ) :
-    galerkinMap i F A n = fun c ↦ finiteRankApprox i F A n (F.coordCLM n c) :=
-  rfl
+    galerkinMap i F A n = fun c ↦ finiteRankApprox i F A n (F.coordCLM n c) := rfl
 
 @[simp, grind =]
 theorem galerkinMap_apply (i : Y →L[ℝ] X) (F : GalerkinFiltration Y) (A : Y → StrongDual ℝ X)
     (n : ℕ) (c : EuclideanSpace ℝ (Fin n)) :
-    galerkinMap i F A n c = finiteRankApprox i F A n (F.coordCLM n c) :=
-  rfl
+    galerkinMap i F A n c = finiteRankApprox i F A n (F.coordCLM n c) := rfl
 
 theorem continuousOn_galerkinMap {i : Y →L[ℝ] X} (F : GalerkinFiltration Y)
     {A : Y → StrongDual ℝ X} {S : Set Y}
@@ -191,6 +191,7 @@ theorem eventually_notMem_galerkinMap_frontier
 
 /-- Auxiliary suspension map $B_{n+1}(u) = (A_n(u), Pr_{n+1}(u))$ in coordinates on
 $\mathbb{R}^{n+1}$. -/
+@[expose]
 noncomputable def auxSuspension (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) (c : EuclideanSpace ℝ (Fin (n + 1))) :
     EuclideanSpace ℝ (Fin (n + 1)) :=
@@ -200,15 +201,13 @@ noncomputable def auxSuspension (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
 theorem auxSuspension_def (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) :
     auxSuspension i F A n = fun c ↦ WithLp.toLp 2 fun k : Fin (n + 1) ↦
-      if k.1 < n then A (F.coordCLM (n + 1) c) (i (F.basisVec k.1)) else c k :=
-  rfl
+      if k.1 < n then A (F.coordCLM (n + 1) c) (i (F.basisVec k.1)) else c k := rfl
 
 @[simp, grind =]
 theorem auxSuspension_apply (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) (c : EuclideanSpace ℝ (Fin (n + 1))) (k : Fin (n + 1)) :
     auxSuspension i F A n c k =
-      if k.1 < n then A (F.coordCLM (n + 1) c) (i (F.basisVec k.1)) else c k :=
-  rfl
+      if k.1 < n then A (F.coordCLM (n + 1) c) (i (F.basisVec k.1)) else c k := rfl
 
 private lemma coordCLM_succ_euclideanProdVec (F : GalerkinFiltration Y) (n : ℕ)
     (v : EuclideanSpace ℝ (Fin n)) (t : EuclideanSpace ℝ (Fin 1)) :
@@ -492,9 +491,9 @@ theorem brouwerDegree_auxSuspension_eq
     exact hprod_deg
   rw [hexc1, ← hhom, hprod_deg', hexc2]
 
-/-- **Proposition 2.5** (Eq. (2.9), `main.tex:209–217`): For an admissible map `A` on `Ω`, the
-Brouwer degrees of the finite-rank approximations `galerkinMap i F A n` on `galerkinDomain F Ω n`
-stabilize for sufficiently large `n`. -/
+/-- **Proposition 2.5** (Eq. (2.9), `main.tex:209–217`): For an admissible map
+`A` on `Ω`, the Brouwer degrees of the finite-rank approximations `galerkinMap i F A n` on
+`galerkinDomain F Ω n` stabilize for sufficiently large `n`. -/
 theorem brouwerDegree_galerkinMap_succ_eq
     [TopologicalSpace.SeparableSpace Y]
     (hrefl : Function.Surjective (NormedSpace.inclusionInDoubleDual ℝ Y))
@@ -718,7 +717,8 @@ def HasStableGalerkinDegree (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     Dynamics.brouwerDegree (galerkinMap i F A n) (galerkinDomain F Ω n) 0 =
       Dynamics.brouwerDegree (galerkinMap i F A N₀) (galerkinDomain F Ω N₀) 0
 
-/-- **Definition 2.3** (Eq. (2.8), `main.tex:194–201`): The generalized Browder degree
+/-- **Definition 2.3** (Eq. (2.8), `main.tex:194–201`):
+The generalized Browder degree
 $\mathrm{ind}(A, \Omega) = \lim_{n \to \infty} \deg_B(A_n, \Omega_n, 0)$ for an operator
 $A : Y \to X^*$ of class $(S)_+$ with respect to a Galerkin filtration $F$. -/
 noncomputable def sPlusDegree (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
@@ -886,8 +886,9 @@ private lemma isAdmissibleMap_of_union_left
   · exact hx_fr.2 (hΩ₁.interior_eq.symm ▸ hx₁)
   · exact Set.disjoint_left.mp (hdisj.closure_left hΩ₂) hx_fr.1 hx₂
 
-/-- **Theorem 3.2(2)** (`main.tex:315–334`): Disjoint domain additivity: if `Ω₁, Ω₂` are disjoint
-open sets and `A` is admissible on `Ω₁ ∪ Ω₂`, then `A` is admissible on `Ω₁` and `Ω₂` and
+/-- **Theorem 3.2(2)** (`main.tex:315–334`): Disjoint domain
+additivity: if `Ω₁, Ω₂` are disjoint open sets and `A` is admissible on `Ω₁ ∪ Ω₂`, then `A` is
+admissible on `Ω₁` and `Ω₂` and
 `sPlusDegree i F A (Ω₁ ∪ Ω₂) = sPlusDegree i F A Ω₁ + sPlusDegree i F A Ω₂`. -/
 theorem sPlusDegree_union_of_disjoint
     [TopologicalSpace.SeparableSpace Y]
@@ -1068,9 +1069,9 @@ private lemma IsAdmissibleHomotopy.continuousOn_galerkinMap
   exact ⟨uIcc_subset_Icc hs ht hq.1,
     (F.coordCLM n).continuous.closure_preimage_subset Ω hq.2⟩
 
-/-- **Theorem 3.2(3)** (`main.tex:315–334`): Homotopy invariance: along an admissible homotopy
-`h : ℝ → Y → StrongDual ℝ X` on `Ω`, `sPlusDegree i F (h t) Ω = sPlusDegree i F (h s) Ω` for all
-`s, t ∈ [0, 1]`. -/
+/-- **Theorem 3.2(3)** (`main.tex:315–334`): Homotopy invariance: along an
+admissible homotopy `h : ℝ → Y → StrongDual ℝ X` on `Ω`,
+`sPlusDegree i F (h t) Ω = sPlusDegree i F (h s) Ω` for all `s, t ∈ [0, 1]`. -/
 theorem IsAdmissibleHomotopy.sPlusDegree_eq
     [TopologicalSpace.SeparableSpace Y]
     (hrefl : Function.Surjective (NormedSpace.inclusionInDoubleDual ℝ Y))

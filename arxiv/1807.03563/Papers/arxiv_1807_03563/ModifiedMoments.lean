@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,14 +17,14 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Analytical Modified Moments and Cox–de Boor Recurrence (`arXiv:1807.03563v1`)
+# Analytical Modified Moments and Cox–de Boor Recurrence (`arXiv:1807.03563v2`)
 
 Formalizes Section 4.4 (`Quadrature.tex:203–256`) on B-spline modified moments for weakly singular
 and nearly singular logarithmic boundary integrals across open and closed boundary curves:
 
 1. **Modified moments and Cox–de Boor moment recurrence (`Quadrature.tex:203–212`)**:
    * B-spline modified moments $\mu_r^{(i)}(s) = \int_{c_1}^{c_2} K_2(s, t) \,
-     B_{r, p+d}^{(\boldsymbol{\tau}_\Pi)}(t) \, dt$ (`modifiedMoment`, `\eqref{modmom}`), matrix
+     B_{r, p+d}^{(\boldsymbol{\tau}_\Pi)}(t) \, dt$ (`modifiedMoment`, Eq. (23)), matrix
      $M^{(i,j)}$ (`modifiedMomentMatrix`), monomial logarithmic moments
      $I_{K_2}(t^k \chi_{[c_1, c_2]}, s)$ (`monomialLogIntegral`), and monomial-weighted B-spline
      moments (`bsplineMonomialMoment`).
@@ -39,9 +39,9 @@ and nearly singular logarithmic boundary integrals across open and closed bounda
      $\int_u^v \log|z| \, z^j \, dz = F_j(v) - F_j(u)$ for all $u, v \in \mathbb{R}$
      (`integral_log_abs_mul_pow`).
    * Repaired open-curve closed-form formula `monomialLogIntegral_open_eq_sum` (with inner
-     summation exponent $j + 1$ in `\eqref{eqn:momentsValues}`), closed-curve plus/minus shifted
+     summation exponent $j + 1$ in Eq. (24)), closed-curve plus/minus shifted
      identities `integral_log_closed_plus_mul_pow` and `integral_log_closed_minus_mul_pow`
-     (`\eqref{eqn:momentsValues2}`), and three-part decomposition
+     (Eq. (26)), and three-part decomposition
      `monomialLogIntegral_closed_eq_add_three`.
 3. **Translation invariance (`Quadrature.tex:255`)**:
    * Shifted knot vector `shiftKnotVector` and shift invariance of individual moments
@@ -68,9 +68,9 @@ and nearly singular logarithmic boundary integrals across open and closed bounda
 
 ## Source correspondence
 
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 203–256):
-  `\eqref{modmom}`, Cox–de Boor modified-moment recurrence, `\eqref{eqn:momentsValues}`,
-  `\eqref{eqn:newDistSplit}`, `\eqref{eqn:momentsValues2}`, modified-moment matrix $M^{(i,j)}$,
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 203–256):
+  Eq. (23), Cox–de Boor modified-moment recurrence, Eq. (24),
+  Eq. (25), Eq. (26), modified-moment matrix $M^{(i,j)}$,
   and translation invariance.
 -/
 
@@ -85,7 +85,7 @@ namespace Papers.arxiv_1807_03563
 
 /-- B-spline modified moment $\mu_r^{(i)}(s) := \int_{c_1}^{c_2} K_2(s, t) \,
 B_{r, p+d}^{(\boldsymbol{\tau}_\Pi)}(t) \, dt$ on a local product knot vector $\Xi_{\mathrm{prod}}$
-(`\eqref{modmom}`). -/
+(Eq. (23)). -/
 noncomputable def modifiedMoment (isClosed : Bool) (a b : ℝ)
     (Ξ_prod : BSpline.KnotVector) (c₁ c₂ : ℝ) (r : ℕ) (s : ℝ) : ℝ :=
   ∫ t in c₁..c₂, singularSplitKernel isClosed a b s t * BSpline.clampedBasisFun Ξ_prod r t
@@ -317,7 +317,7 @@ theorem integral_log_abs_sub_mul_pow (c₁ c₂ s : ℝ) (k : ℕ) :
 
 /-- Repaired analytical closed-form expression for the open-curve monomial logarithmic integral
 $I_{K_2}(t^k \chi_{[c_1, c_2]}, s)$, using inner exponent $j + 1$ in `logPowPrimitive j`
-(`\eqref{eqn:momentsValues}`). -/
+(Eq. (24)). -/
 theorem monomialLogIntegral_open_eq_sum (a b c₁ c₂ : ℝ) (k : ℕ) (s : ℝ) :
     monomialLogIntegral false a b c₁ c₂ k s =
       ∑ j ∈ Finset.range (k + 1),
@@ -329,7 +329,7 @@ theorem monomialLogIntegral_open_eq_sum (a b c₁ c₂ : ℝ) (k : ℕ) (s : ℝ
   exact Finset.sum_congr rfl fun j _ ↦ by rw [integral_log_abs_mul_pow]
 
 /-- Closed-curve plus-sign monomial logarithmic moment identity for $\gamma = b - a > 0$
-(`\eqref{eqn:momentsValues2}`):
+(Eq. (26)):
 $\int_{c_1}^{c_2} \log\frac{|(s - t) + \gamma|}{\gamma} \, t^k \, dt = \sum_{j=0}^k \binom{k}{j}
 (-\gamma)^{j+1} (s + \gamma)^{k-j} \int_{(s - c_1 + \gamma)/\gamma}^{(s - c_2 + \gamma)/\gamma}
 \log|z| \, z^j \, dz$. -/
@@ -350,7 +350,7 @@ theorem integral_log_closed_plus_mul_pow {a b : ℝ} (hab : a < b) (c₁ c₂ s 
   rw [hφ t, abs_div, abs_of_pos hγ, show (s - t) + γ = s - t + γ by ring]
 
 /-- Closed-curve minus-sign monomial logarithmic moment identity for $\gamma = b - a > 0$
-(`\eqref{eqn:momentsValues2}`):
+(Eq. (26)):
 $\int_{c_1}^{c_2} \log\frac{|(s - t) - \gamma|}{\gamma} \, t^k \, dt = \sum_{j=0}^k \binom{k}{j}
 \gamma^{j+1} (s - \gamma)^{k-j} \int_{-(s - c_1 - \gamma)/\gamma}^{-(s - c_2 - \gamma)/\gamma}
 \log|z| \, z^j \, dz$. -/
@@ -468,7 +468,7 @@ theorem bsplineMonomialMoment_apply (isClosed : Bool) (a b : ℝ)
     bsplineMonomialMoment isClosed a b t c₁ c₂ q r k s =
       ∫ τ in c₁..c₂, singularSplitKernel isClosed a b s τ * τ ^ k * BSpline.basis t q r τ := by rfl
 
-/-- Exact bridge from `modifiedMoment` (`\eqref{modmom}`) to `bsplineMonomialMoment` at monomial
+/-- Exact bridge from `modifiedMoment` (Eq. (23)) to `bsplineMonomialMoment` at monomial
 exponent $k = 0$, since `BSpline.clampedBasisFun` agrees almost everywhere with `BSpline.basis`. -/
 theorem modifiedMoment_eq_bsplineMonomialMoment_zero (isClosed : Bool) (a b : ℝ)
     (Ξ_prod : BSpline.KnotVector) (c₁ c₂ : ℝ) (r : ℕ) (s : ℝ) :
@@ -700,7 +700,8 @@ theorem bsplineMonomialMoment_succ (isClosed : Bool) {a b : ℝ}
 
 /-- Uniformly shifted knot vector $\Xi + \xi$ translating all breakpoints by $+\xi$ while
 preserving multiplicities, degree, and basis count definitionally. -/
-@[expose] def shiftKnotVector (Ξ : BSpline.KnotVector) (ξ : ℝ) : BSpline.KnotVector :=
+@[expose]
+def shiftKnotVector (Ξ : BSpline.KnotVector) (ξ : ℝ) : BSpline.KnotVector :=
   ⟨Ξ.numIntervals, fun i ↦ Ξ.knot i + ξ, Ξ.mult, Ξ.degree⟩
 
 theorem shiftKnotVector_def (Ξ : BSpline.KnotVector) (ξ : ℝ) :

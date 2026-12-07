@@ -4,17 +4,20 @@ public import Mathlib.Analysis.Normed.Module.DoubleDual
 public import Mathlib.Topology.MetricSpace.Lipschitz
 
 /-!
-# Pointed Metric Spaces, Real Banach Spaces, and Pointed Lipschitz Operators
+# Pointed Metric Spaces, Banach Spaces, and Pointed Lipschitz Operators
 
-Foundational carriers and Banach-space structure for basepoint-preserving Lipschitz maps and
-operators acting between pointed metric spaces and real Banach spaces.
+Foundational carriers and Banach-space structure for Banach spaces over a scalar field
+$\mathbb{K}$ (`BanachSpace 𝕜`), real Banach spaces (`RealBanachSpace`), and basepoint-preserving
+Lipschitz maps and operators acting between pointed metric spaces and real Banach spaces.
 
 ## Main declarations
 
-- `PointedMetricSpace`: bundled pointed metric spaces `(X, d, o)`.
-- `RealBanachSpace`: bundled real Banach spaces `(E, ‖·‖)` with canonical pointed coercion
-  `RealBanachSpace.toPointed`, scalar space `realBanach`, `RealBanachSpace.dual`, and
-  `RealBanachSpace.bidual`.
+- `PointedMetricSpace`: bundled pointed metric spaces `(X, d, o)` (`main.tex:56`).
+- `BanachSpace`: bundled Banach spaces `(E, ‖·‖)` over a scalar field `𝕜` with
+  `scalarBanach`, `BanachSpace.dual`, `BanachSpace.bidual`, and `BanachSpace.toPointed`
+  (`main.tex:56`).
+- `RealBanachSpace`: `BanachSpace ℝ`, with canonical pointed coercion `RealBanachSpace.toPointed`,
+  scalar space `realBanach`, `RealBanachSpace.dual`, and `RealBanachSpace.bidual`.
 - `LipMap`: basepoint-preserving Lipschitz maps between pointed metric spaces with optimal
   Lipschitz constant `LipMap.lipConst`, identity, composition, and `toLipMap`.
 - `LipOp`: Banach space of pointed Lipschitz operators `X → F` (with `‖T‖ = T.lipConst`),
@@ -24,11 +27,11 @@ operators acting between pointed metric spaces and real Banach spaces.
 ## Source correspondence
 
 - `main.tex` (`arXiv:1806.06060v1`), Section 1 (lines 53–99) and
-  Section 3 (lines 228–310): notations for $(X, d, o)$, $\mathrm{Lip}_0(X, Y)$,
+  Section 3 (lines 228–310): notations for $(X, d, o)$, $\mathbb{K}$, $\mathrm{Lip}_0(X, Y)$,
   $\mathrm{Lip}_0(X, F)$, $X^\#$, $E^*$, and $E^{**}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -37,9 +40,9 @@ open scoped BigOperators ENNReal NNReal
 
 namespace Papers.arxiv_1806_06060
 
-/-! ### 1. Pointed metric spaces and real Banach spaces -/
+/-! ### 1. Pointed metric spaces and Banach spaces -/
 
-/-- A metric space equipped with a distinguished basepoint. -/
+/-- A metric space equipped with a distinguished basepoint (`main.tex:56`). -/
 structure PointedMetricSpace where
   /-- The underlying type of the metric space. -/
   carrier : Type
@@ -56,42 +59,78 @@ instance (X : PointedMetricSpace) : MetricSpace X := X.metricSpace
 abbrev PointedMetricSpace.of (X : Type) [MetricSpace X] (o : X) : PointedMetricSpace :=
   ⟨X, o⟩
 
-/-- A real Banach space bundled for quantification across operator ideals. -/
-structure RealBanachSpace where
+/-- A Banach space over a scalar field `𝕜` bundled for quantification across operator ideals
+(`main.tex:56`). -/
+structure BanachSpace (𝕜 : Type) [NontriviallyNormedField 𝕜] where
   /-- The underlying vector space. -/
   carrier : Type
   /-- The normed additive group structure. -/
   [normedAddCommGroup : NormedAddCommGroup carrier]
-  /-- The real normed vector space structure. -/
-  [normedSpace : NormedSpace ℝ carrier]
+  /-- The normed vector space structure over `𝕜`. -/
+  [normedSpace : NormedSpace 𝕜 carrier]
   /-- Completeness of the norm metric. -/
   [completeSpace : CompleteSpace carrier]
 
-instance : CoeSort RealBanachSpace Type := ⟨RealBanachSpace.carrier⟩
+instance (𝕜 : Type) [NontriviallyNormedField 𝕜] : CoeSort (BanachSpace 𝕜) Type :=
+  ⟨BanachSpace.carrier⟩
 
-instance (E : RealBanachSpace) : NormedAddCommGroup E := E.normedAddCommGroup
-instance (E : RealBanachSpace) : NormedSpace ℝ E := E.normedSpace
-instance (E : RealBanachSpace) : CompleteSpace E := E.completeSpace
+instance {𝕜 : Type} [NontriviallyNormedField 𝕜] (E : BanachSpace 𝕜) :
+    NormedAddCommGroup E :=
+  E.normedAddCommGroup
+
+instance {𝕜 : Type} [NontriviallyNormedField 𝕜] (E : BanachSpace 𝕜) : NormedSpace 𝕜 E :=
+  E.normedSpace
+
+instance {𝕜 : Type} [NontriviallyNormedField 𝕜] (E : BanachSpace 𝕜) : CompleteSpace E :=
+  E.completeSpace
+
+/-- Construct a `BanachSpace 𝕜` from a complete normed `𝕜`-vector space. -/
+abbrev BanachSpace.of (𝕜 : Type) [NontriviallyNormedField 𝕜] (E : Type)
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E] : BanachSpace 𝕜 :=
+  ⟨E⟩
+
+/-- View a Banach space as a pointed metric space with basepoint `0`. -/
+abbrev BanachSpace.toPointed {𝕜 : Type} [NontriviallyNormedField 𝕜] (E : BanachSpace 𝕜) :
+    PointedMetricSpace :=
+  ⟨E, 0⟩
+
+/-- The scalar field `𝕜` as a `BanachSpace 𝕜` (when complete, e.g. `[RCLike 𝕜]`). -/
+abbrev scalarBanach (𝕜 : Type) [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] : BanachSpace 𝕜 :=
+  ⟨𝕜⟩
+
+/-- The strong dual `StrongDual 𝕜 E` of a Banach space over `𝕜` (`main.tex:56`). -/
+abbrev BanachSpace.dual {𝕜 : Type} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+    (E : BanachSpace 𝕜) : BanachSpace 𝕜 :=
+  ⟨StrongDual 𝕜 E⟩
+
+/-- The double dual `StrongDual 𝕜 (StrongDual 𝕜 E)` of a Banach space over `𝕜`
+(`main.tex:56`). -/
+abbrev BanachSpace.bidual {𝕜 : Type} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+    (E : BanachSpace 𝕜) : BanachSpace 𝕜 :=
+  ⟨StrongDual 𝕜 (StrongDual 𝕜 E)⟩
+
+/-- A real Banach space bundled for quantification across nonlinear operator ideals. -/
+abbrev RealBanachSpace := BanachSpace ℝ
 
 /-- Construct a `RealBanachSpace` from a complete real normed space. -/
 abbrev RealBanachSpace.of (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] :
     RealBanachSpace :=
-  ⟨E⟩
+  BanachSpace.of ℝ E
 
 /-- View a real Banach space as a pointed metric space with basepoint `0`. -/
 abbrev RealBanachSpace.toPointed (E : RealBanachSpace) : PointedMetricSpace :=
-  ⟨E, 0⟩
+  BanachSpace.toPointed E
 
 /-- The real scalar field `ℝ` as a `RealBanachSpace`. -/
-abbrev realBanach : RealBanachSpace := ⟨ℝ⟩
+abbrev realBanach : RealBanachSpace := scalarBanach ℝ
 
 /-- The strong dual `StrongDual ℝ E` of a real Banach space as a `RealBanachSpace`. -/
 abbrev RealBanachSpace.dual (E : RealBanachSpace) : RealBanachSpace :=
-  ⟨StrongDual ℝ E⟩
+  BanachSpace.dual E
 
 /-- The double dual `StrongDual ℝ (StrongDual ℝ E)` of a real Banach space. -/
 abbrev RealBanachSpace.bidual (E : RealBanachSpace) : RealBanachSpace :=
-  ⟨StrongDual ℝ (StrongDual ℝ E)⟩
+  BanachSpace.bidual E
 
 /-! ### 2. Basepoint-preserving Lipschitz maps `LipMap X Y` -/
 
@@ -125,7 +164,7 @@ theorem apply_basepoint (T : LipMap X Y) : T X.basepoint = Y.basepoint :=
   T.map_basepoint
 
 /-- The optimal Lipschitz constant $\mathrm{Lip}(T)$ of a pointed Lipschitz map. -/
-def lipConst (T : LipMap X Y) : ℝ :=
+@[expose] def lipConst (T : LipMap X Y) : ℝ :=
   sInf {C : ℝ | 0 ≤ C ∧ ∀ x y : X, dist (T x) (T y) ≤ C * dist x y}
 
 /-- Definitional unfolding of `LipMap.lipConst`. -/
@@ -175,7 +214,7 @@ theorem lipConst_eq_zero_iff (T : LipMap X Y) :
     simp [h x, h y]
 
 /-- The identity map on a pointed metric space. -/
-def id (X : PointedMetricSpace) : LipMap X X where
+@[expose] def id (X : PointedMetricSpace) : LipMap X X where
   toFun x := x
   lipschitz := ⟨1, LipschitzWith.id⟩
   map_basepoint := rfl
@@ -197,7 +236,7 @@ theorem lipConst_id (X : PointedMetricSpace) [Nontrivial X] : (LipMap.id X).lipC
   nlinarith
 
 /-- Composition of pointed Lipschitz maps. -/
-def comp (B : LipMap Y Z) (A : LipMap X Y) : LipMap X Z where
+@[expose] def comp (B : LipMap Y Z) (A : LipMap X Y) : LipMap X Z where
   toFun x := B (A x)
   lipschitz :=
     let ⟨KB, hB⟩ := B.lipschitz
@@ -209,13 +248,13 @@ def comp (B : LipMap Y Z) (A : LipMap X Y) : LipMap X Z where
 theorem comp_apply (B : LipMap Y Z) (A : LipMap X Y) (x : X) : (B.comp A) x = B (A x) := rfl
 
 @[simp]
-theorem comp_id (T : LipMap X Y) : T.comp (LipMap.id X) = T := by ext x; rfl
+theorem comp_id (T : LipMap X Y) : T.comp (LipMap.id X) = T := rfl
 
 @[simp]
-theorem id_comp (T : LipMap X Y) : (LipMap.id Y).comp T = T := by ext x; rfl
+theorem id_comp (T : LipMap X Y) : (LipMap.id Y).comp T = T := rfl
 
 theorem comp_assoc (C : LipMap Z W) (B : LipMap Y Z) (A : LipMap X Y) :
-    (C.comp B).comp A = C.comp (B.comp A) := by ext x; rfl
+    (C.comp B).comp A = C.comp (B.comp A) := rfl
 
 /-- Submultiplicativity of the Lipschitz constant under composition. -/
 theorem lipConst_comp_le (B : LipMap Y Z) (A : LipMap X Y) :
@@ -229,7 +268,7 @@ theorem lipConst_comp_le (B : LipMap Y Z) (A : LipMap X Y) :
       _ = B.lipConst * A.lipConst * dist x y := (mul_assoc _ _ _).symm
 
 /-- The constant basepoint map `X → Y`. -/
-def constBase (X Y : PointedMetricSpace) : LipMap X Y where
+@[expose] def constBase (X Y : PointedMetricSpace) : LipMap X Y where
   toFun _ := Y.basepoint
   lipschitz := ⟨0, LipschitzWith.const Y.basepoint⟩
   map_basepoint := rfl
@@ -247,6 +286,7 @@ end General
 end LipMap
 
 /-- View a bounded linear operator `B : E →L[ℝ] F` as a pointed Lipschitz map. -/
+@[expose]
 def toLipMap {E F : RealBanachSpace} (B : E →L[ℝ] F) : LipMap E.toPointed F.toPointed where
   toFun x := B x
   lipschitz := ⟨‖B‖₊, B.lipschitzWith⟩
@@ -313,7 +353,7 @@ theorem toLipMap_apply_eq (T : LipOp X F) (x : X) : (T.toLipMap x : F) = T x := 
 theorem apply_basepoint (T : LipOp X F) : T X.basepoint = 0 := T.toLipMap.map_basepoint
 
 /-- Construct a `LipOp X F` directly from a function, Lipschitz witness, and basepoint vanishing. -/
-def mkOfFun (f : X → F) (hlip : ∃ K : ℝ≥0, LipschitzWith K f) (h0 : f X.basepoint = 0) :
+@[expose] def mkOfFun (f : X → F) (hlip : ∃ K : ℝ≥0, LipschitzWith K f) (h0 : f X.basepoint = 0) :
     LipOp X F :=
   ⟨⟨f, hlip, h0⟩⟩
 
@@ -323,7 +363,7 @@ theorem mkOfFun_apply (f : X → F) (hlip : ∃ K : ℝ≥0, LipschitzWith K f)
     mkOfFun f hlip h0 x = f x := rfl
 
 /-- Optimal Lipschitz constant $\mathrm{Lip}(T)$ of $T \in \mathrm{Lip}_0(X, F)$. -/
-def lipConst (T : LipOp X F) : ℝ := T.toLipMap.lipConst
+@[expose] def lipConst (T : LipOp X F) : ℝ := T.toLipMap.lipConst
 
 @[simp]
 theorem toLipMap_lipConst (T : LipOp X F) : T.toLipMap.lipConst = T.lipConst := rfl
@@ -534,16 +574,16 @@ instance instCompleteSpace : CompleteSpace (LipOp X F) := by
   linarith
 
 /-- Postcompose `T : LipOp X F` with a bounded linear map `B : F →L[ℝ] F₀`. -/
-def compLeft (B : F →L[ℝ] F₀) (T : LipOp X F) : LipOp X F₀ :=
+@[expose] def compLeft (B : F →L[ℝ] F₀) (T : LipOp X F) : LipOp X F₀ :=
   ⟨(Papers.arxiv_1806_06060.toLipMap B).comp T.toLipMap⟩
 
 /-- Precompose `T : LipOp X F` with a pointed Lipschitz map `A : LipMap X₀ X`. -/
-def compRight (T : LipOp X F) (A : LipMap X₀ X) : LipOp X₀ F :=
+@[expose] def compRight (T : LipOp X F) (A : LipMap X₀ X) : LipOp X₀ F :=
   ⟨T.toLipMap.comp A⟩
 
 /-- Two-sided composition $B \circ T \circ A$ for `B : F →L[ℝ] F₀`, `T : LipOp X F`, and
 `A : LipMap X₀ X`. -/
-def comp (B : F →L[ℝ] F₀) (T : LipOp X F) (A : LipMap X₀ X) : LipOp X₀ F₀ :=
+@[expose] def comp (B : F →L[ℝ] F₀) (T : LipOp X F) (A : LipMap X₀ X) : LipOp X₀ F₀ :=
   ⟨(Papers.arxiv_1806_06060.toLipMap B).comp (T.toLipMap.comp A)⟩
 
 @[simp, grind =]
@@ -617,7 +657,7 @@ end Basic
 end LipOp
 
 /-- View a bounded linear operator `B : E →L[ℝ] F` as an element of `LipOp E.toPointed F`. -/
-def ofLinear {E F : RealBanachSpace} (B : E →L[ℝ] F) : LipOp E.toPointed F :=
+@[expose] def ofLinear {E F : RealBanachSpace} (B : E →L[ℝ] F) : LipOp E.toPointed F :=
   ⟨toLipMap B⟩
 
 @[simp, grind =]

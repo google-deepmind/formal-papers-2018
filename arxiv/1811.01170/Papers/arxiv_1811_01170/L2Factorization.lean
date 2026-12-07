@@ -19,7 +19,7 @@ Formalization of the `L²`-support factorization setup at the end of Section 5.4
 and all of Section 5.5 (`K_μ`, `‖·‖_μ`, `\label{lemL111}`, `\label{lemL12}`, `\label{lemL13}`,
 `\label{propMXO1}`, and concluding atomic-measure remark at lines 5351–5556) of Anar Dosi,
 *Separable morphisms of operator Hilbert systems, Pietsch factorizations and entanglement breaking
-maps* (`arXiv:1811.01170v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+maps* (`arXiv:1811.01170v2`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -43,11 +43,11 @@ maps* (`arXiv:1811.01170v1`), under standard Lean axioms (`propext`, `Classical.
 
 ## Formalization Notes
 
-* In `arXiv:1811.01170v1`, Section 5.4 (lines 5332–5334), the type-`2` bound for the `L²`-support
+* In `arXiv:1811.01170v2`, Section 5.4 (lines 5332–5334), the type-`2` bound for the `L²`-support
   `σ` writes `∑_χ ‖σ_χ‖² ≤ ‖ι*‖₂ ≤ √2` (omitting the square on `‖ι*‖₂`); the true identity is
   `∑_χ ‖σ_χ‖² = ‖ι‖₂² ≤ 2` (`l2SupportOfBasis_props`), and `∑_χ ‖σ_χ‖² = 2 > √2` is attained by
   `μ_s` with `‖s₀‖ = 1` (`l2Support_sum_sq_eq_two_of_twoPoint`).
-* In `arXiv:1811.01170v1`, Section 5.5 (lines 5555–5556), it is stated that Proposition
+* In `arXiv:1811.01170v2`, Section 5.5 (lines 5555–5556), it is stated that Proposition
   `\label{propMXO1}` applies to every finite-support unital atomic measure `μ` on `X`. In fact,
   exactness is still required: taking `μ = μ_s` with `‖s₀‖ = 1/2` (which is finite-support unital
   atomic yet non-exact) gives `k ⊆ K_μ` with no positive `L²(X, μ)`-factorization
@@ -983,7 +983,7 @@ private lemma dirac_compl_zero_pair {α : Type*} [MeasurableSpace α] [Measurabl
   rw [Measure.dirac_apply' c (Finset.measurableSet _).compl, Set.indicator_of_notMem]
   intro h; apply h; rcases hc with rfl | rfl <;> simp
 
-/-- Counterexample showing that lines 5555–5556 of `arXiv:1811.01170v1` (which assert that
+/-- Counterexample showing that lines 5555–5556 of `arXiv:1811.01170v2` (which assert that
 Proposition `\label{propMXO1}` applies to every finite-support unital atomic measure `μ` on `X`)
 fail when `μ` is finite-support unital atomic yet non-exact: taking `μ = μ_s` with `‖s₀‖ = 1/2`
 and `k_0 = u`, `k_1 = 2 s₀ ∈ K_μ` yields a unital positive map `T : (K, u) → (L²(Bool), e)` with

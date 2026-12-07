@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    "Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete
-   Riemannian manifold", arXiv:1808.04789v1, https://arxiv.org/abs/1808.04789. Original paper
+   Riemannian manifold", arXiv:1808.04789v2, https://arxiv.org/abs/1808.04789. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Section.Extension
 
 Formalizes Section 4 of Absos Ali Shaikh and Chandan Kumar Mondal, *Some results on
 $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold*
-(`arXiv:1808.04789v1`):
+(`arXiv:1808.04789v2`):
 
 1. **Conformal factor integral vanishing** (`integral_conformalFactor_eq_zero_of_compactSpace`,
    Theorem 5): on a compact boundaryless Riemannian manifold of positive dimension, the
@@ -81,7 +81,7 @@ Concrete non-vacuity witnesses on $S^2$, $S^3$, and $\mathbb{R}^3$ live in
 
 ## Source correspondence
 
-* `arXiv:1808.04789v1`, Section 4:
+* `arXiv:1808.04789v2`, Section 4:
   * Theorem 3: `exists_riemannianIsometry_sphereRoundMetricOfRadius_of_lieDerivRicci_eq`.
   * Theorem 4: `exists_isometry_sphereRoundMetricOfRadius_of_isGradientRhoEinsteinSoliton`.
   * Theorem 5: `integral_conformalFactor_eq_zero_of_compactSpace`.

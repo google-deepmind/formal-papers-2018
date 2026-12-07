@@ -13,7 +13,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Hilbert Space Operators, Maassen–Uffink Bounds, and Non-Commutativity
 
 Formalizes Sections 3.E and 4.D of Luca Curcuraci, *"On non-commutativity in quantum theory (II):
-toy models for non-commutative kinematics"* (`arXiv:1803.04916v1`,
+toy models for non-commutative kinematics"* (`arXiv:1803.04916v2`,
 `b2.tex`), adapted from CC0 1.0
 (`https://creativecommons.org/publicdomain/zero/1.0/`). Verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).

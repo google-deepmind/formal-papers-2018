@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ invariance of $\Phi(t, s)$ under almost-everywhere equal matrix functions.
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   variation-of-constants formula (2.13) and local identity approximation of $\Phi(t, t_0)$.
 
 ## Formalization Notes
@@ -44,7 +44,7 @@ invariance of $\Phi(t, s)$ under almost-everywhere equal matrix functions.
 * None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology

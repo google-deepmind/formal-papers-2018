@@ -18,11 +18,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Bad Surplus Blocks in $Z$, $K_4^3$ Reduction, and $(K_4^3 - e)$-Free Bound (`arXiv:1807.11211v1`)
+# Bad Surplus Blocks in $Z$ and $K_4^3$ Reduction (`arXiv:1807.11211v1`)
 
 Formalizes the finite-model lifting machinery, superadditive component bound
-`componentBound c = max (2 * c) (traceBound c)`, and Subclaims 1, 2, and 4 from Section 2 of
-András Gyárfás, *The Turán number of Berge-$K_4$ in triple systems* (`arXiv:1807.11211v1`):
+`componentBound c = max (2 * c) (traceBound c)`, and Subclaims 1 and 2 of Lemma 8 from Section 2
+of András Gyárfás, *The Turán number of Berge-$K_4$ in triple systems* (`arXiv:1807.11211v1`):
 
 1. **Finite-model lifting (`HasFinBergeK4`, `HasFinK4MinusEdge`)**: decidable finite pattern
    predicates on `Fin k` (`k ≤ 9`) that lift along any injection `Fin k → V` to
@@ -30,7 +30,7 @@ András Gyárfás, *The Turán number of Berge-$K_4$ in triple systems* (`arXiv:
 2. **Component bound calculus**: `componentBound`, `componentBound_add_le`,
    `componentBound_eq_traceBound`, `IsTraceComponent`, and componentwise induction on `G*`-closed
    subsets.
-3. **Subclaim 1 (`main.tex:256–265`)**: every bad surplus block inside $Z$ is either an isolated
+3. **Subclaim 1 (`main.tex:259–265`)**: every bad surplus block inside $Z$ is either an isolated
    double loop (`#Q = 1, #trace = 2`) or an isolated $2$-vertex dumbbell (`#Q = 2, #trace = 4`),
    so every connected component of $G^*$ contained in $Z$ has at most `componentBound #C` edges.
 4. **Subclaim 2 (`main.tex:267–283`)**: when $K_4^3$ embeds in `H`, some face `A ∈ H.edges` isolates
@@ -38,7 +38,7 @@ András Gyárfás, *The Turán number of Berge-$K_4$ in triple systems* (`arXiv:
    `#(traceEdges H A) ≤ 3 + componentBound (Fintype.card V - 4)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -217,6 +217,7 @@ section ComponentBound
 /-- Upper bound `max (2 * c) (traceBound c)` on `#(traceSubEdges H A C)` for a single connected
 component `C` of size `c` (accommodating $1$-vertex double loops of size $2$ and $2$-vertex
 dumbbells of size $4$, while agreeing with `traceBound c` for all `c ≥ 3`). -/
+@[expose]
 def componentBound (c : ℕ) : ℕ :=
   max (2 * c) (traceBound c)
 
@@ -296,6 +297,7 @@ theorem three_add_componentBound_sub_one_le_traceBound {m : ℕ} (hm : 4 ≤ m) 
 
 /-- `IsTraceComponent H A C` holds when `C` is the vertex finset of a connected component of
 `traceSimpleGraph H A`. -/
+@[expose]
 def IsTraceComponent {V : Type*} [DecidableEq V] (H : UniformHypergraph 3 V) (A : Finset V)
     (C : Finset {v : V // v ∉ A}) : Prop :=
   C.Nonempty ∧
@@ -693,9 +695,9 @@ theorem mem_edges_of_multiedge_and_label_pair {H : UniformHypergraph 3 V} (B : B
   · rw [mem_singleton.mp hi2, hj1]; exact ⟨he_j', he_i'⟩
   · exact absurd ((mem_singleton.mp hi2).trans (mem_singleton.mp hj2).symm) hij
 
-/-- **Subclaim 1 (`main.tex:256–265`)**: every bad surplus block `Q` contained in $Z$ has `#Q ≤ 2`,
-is an isolated connected component of `traceSimpleGraph H B.base`, satisfies
-`#(traceSubEdges H B.base Q) = 2 * #Q`, and forces `k4MinusEdge.Embeds H`. -/
+/-- **Subclaim 1 of Lemma 8 (`main.tex:259–265`)**: every bad surplus block `Q`
+contained in $Z$ has `#Q ≤ 2`, is an isolated connected component of `traceSimpleGraph H B.base`,
+satisfies `#(traceSubEdges H B.base Q) = 2 * #Q`, and forces `k4MinusEdge.Embeds H`. -/
 theorem bad_surplusBlock_in_Z_structure {H : UniformHypergraph 3 V} (B : BergeTriangle H)
     (hfree : ¬ ContainsBoundedBergeK4 H 9)
     {Q : Finset {v : V // v ∉ B.base}}
@@ -1076,9 +1078,10 @@ private lemma fin_k4_two_incident_edges_bergeK4 (p : Fin 6) (hp : p = 0 ∨ p = 
       {p, 2, 5} } : Finset (Finset (Fin 6))) := by
   rcases hp with rfl | rfl | rfl <;> decide
 
-/-- **Subclaim 2 (`main.tex:267–283`)**: if `completeTripleFour.Embeds H` ($K_4^3$) on a finite
-vertex type `V` with `¬ ContainsBoundedBergeK4 H 9`, then some face `A ∈ H.edges` of $K_4^3$
-satisfies `#(traceEdges H A) ≤ 3 + componentBound (Fintype.card V - 4)`. In particular, whenever
+/-- **Subclaim 2 of Lemma 8 (Eq. (1), `main.tex:267–283`)**: if
+`completeTripleFour.Embeds H` ($K_4^3$) on a finite vertex type `V` with
+`¬ ContainsBoundedBergeK4 H 9`, then some face `A ∈ H.edges` of $K_4^3$ satisfies
+`#(traceEdges H A) ≤ 3 + componentBound (Fintype.card V - 4)`. In particular, whenever
 `7 ≤ Fintype.card V`, `#(traceEdges H A) ≤ traceBound (Fintype.card V - 3)`. -/
 theorem exists_base_traceEdges_le_of_completeTripleFour {V : Type*} [Fintype V] [DecidableEq V]
     {H : UniformHypergraph 3 V} (hfree : ¬ ContainsBoundedBergeK4 H 9)

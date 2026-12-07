@@ -47,10 +47,11 @@ $(\mathfrak{A}^L, \mathfrak{B}^L)_\theta$.
   - Remark 5 (lines 834–836): `inj_le_interp_zero`, `interp_zero_pnorm_le_inj`,
     `not_interp_zero_le_inj_approximable`, `HasLipLeftIdeal`,
     `interp_zero_mem_iff_of_hasLipLeftIdeal`, `interp_zero_pnorm_eq_of_hasLipLeftIdeal`.
-  - Proposition 21 (lines 839–889): `interp_mono`, `interp_pnorm_anti`, `inj_le_interp`,
-    `interp_pnorm_le_inj`, `interp_interp_le`, `interp_interp_pnorm_le`.
-  - Remark 7 (lines 1140–1152, Eq. (27)): `IsTwoIdealInterpFactor` through
-    `twoIdealInterpNorm_allLip_eq`.
+  - Proposition 21 (lines 839–889, Eqs. (16)–(17)):
+    `interp_mono`, `interp_pnorm_anti`, `inj_le_interp`, `interp_pnorm_le_inj`,
+    `interp_interp_le`, `interp_interp_pnorm_le`.
+  - Remark 7 (lines 1140–1152, Eq. (27)): `IsTwoIdealInterpFactor`
+    through `twoIdealInterpNorm_allLip_eq`.
 
 ## Formalization notes
 
@@ -63,7 +64,7 @@ $(\mathfrak{A}^L, \mathfrak{B}^L)_\theta$.
   sufficient condition.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -126,8 +127,8 @@ private lemma isInterpolativeFactor_mono {A : NormedNonlinearIdeal}
         _ = A.pnorm S ^ (1 - θ₁) := by
           rw [← Real.rpow_add hApos, show (θ₂ - θ₁) + (1 - θ₂) = 1 - θ₁ by ring]
 
-/-- Monotonicity of the interpolative ideal in the parameter $\theta$:
-$\mathfrak{A}^L_{\theta_1} \le \mathfrak{A}^L_{\theta_2}$ for
+/-- Proposition 21 `(a)` (`main.tex:839-846`): monotonicity of the interpolative ideal in the
+parameter $\theta$: $\mathfrak{A}^L_{\theta_1} \le \mathfrak{A}^L_{\theta_2}$ for
 $0 \le \theta_1 \le \theta_2 < 1$. -/
 theorem NormedNonlinearIdeal.interp_mono (A : NormedNonlinearIdeal)
     {θ₁ θ₂ : ℝ} (hθ₁0 : 0 ≤ θ₁) (hθ₁1 : θ₁ < 1) (hθ₂0 : 0 ≤ θ₂) (hθ₂1 : θ₂ < 1)
@@ -138,8 +139,8 @@ theorem NormedNonlinearIdeal.interp_mono (A : NormedNonlinearIdeal)
   obtain ⟨S', hw', -⟩ := isInterpolativeFactor_mono hθ₁1 hθ₂1 hθ hw
   exact ⟨G, S', hw'⟩
 
-/-- Antitonicity of the interpolative norm in the parameter $\theta$:
-$\mathbf{A}^L_{\theta_2}(T) \le \mathbf{A}^L_{\theta_1}(T)$ for
+/-- Proposition 21 `(a)` (`main.tex:839-855`): antitonicity of the interpolative norm in the
+parameter $\theta$: $\mathbf{A}^L_{\theta_2}(T) \le \mathbf{A}^L_{\theta_1}(T)$ for
 $T \in \mathfrak{A}^L_{\theta_1}(X, F)$ and $0 \le \theta_1 \le \theta_2 < 1$. -/
 theorem NormedNonlinearIdeal.interp_pnorm_anti (A : NormedNonlinearIdeal)
     {θ₁ θ₂ : ℝ} (hθ₁0 : 0 ≤ θ₁) (hθ₁1 : θ₁ < 1) (hθ₂0 : 0 ≤ θ₂) (hθ₂1 : θ₂ < 1)
@@ -197,16 +198,18 @@ private lemma isInterpolativeFactor_of_inj (A : NormedNonlinearIdeal) {θ : ℝ}
           ≤ A.inj.pnorm T ^ θ * A.inj.pnorm T ^ (1 - θ) := by gcongr; exact A.inj.norm_le_pnorm hT
         _ = A.inj.pnorm T := by rw [← Real.rpow_add hAinj_pos, add_sub_cancel, Real.rpow_one]
 
-/-- Every operator in the injective hull $\mathfrak{A}^L_{\mathrm{inj}}$ belongs to the
-interpolative ideal $\mathfrak{A}^L_\theta$ for $0 \le \theta < 1$. -/
+/-- Proposition 21 `(b)` (`main.tex:839-846`): every operator in the injective hull
+$\mathfrak{A}^L_{\mathrm{inj}}$ belongs to the interpolative ideal $\mathfrak{A}^L_\theta$ for
+$0 \le \theta < 1$. -/
 theorem NormedNonlinearIdeal.inj_le_interp (A : NormedNonlinearIdeal)
     {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     A.inj.toNonlinearIdeal ≤ (A.interp θ hθ0 hθ1).toNonlinearIdeal := by
   intro X F T hT; rw [NormedNonlinearIdeal.interp_mem_iff]
   obtain ⟨G, S, hw, -⟩ := isInterpolativeFactor_of_inj A hθ0 hθ1 hT; exact ⟨G, S, hw⟩
 
-/-- On $\mathfrak{A}^L_{\mathrm{inj}}(X, F)$, the interpolative norm satisfies
-$\mathbf{A}^L_\theta(T) \le \mathbf{A}^L_{\mathrm{inj}}(T)$ for $0 \le \theta < 1$. -/
+/-- Proposition 21 `(b)` (`main.tex:839-868`): on $\mathfrak{A}^L_{\mathrm{inj}}(X, F)$, the
+interpolative norm satisfies $\mathbf{A}^L_\theta(T) \le \mathbf{A}^L_{\mathrm{inj}}(T)$ for
+$0 \le \theta < 1$. -/
 theorem NormedNonlinearIdeal.interp_pnorm_le_inj (A : NormedNonlinearIdeal)
     {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
     {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F} (hT : A.inj.mem T) :
@@ -246,7 +249,8 @@ private lemma isInterpolativeFactor_iter {A : NormedNonlinearIdeal}
           ← Real.rpow_add hdpos, show (1 - θ₁) * (1 - θ₂) = 1 - (θ₁ + θ₂ - θ₁ * θ₂) by ring,
           show θ₁ * (1 - θ₂) + θ₂ = θ₁ + θ₂ - θ₁ * θ₂ by ring]
 
-/-- Iteration inclusion for the interpolative ideal:
+/-- Proposition 21 `(c)` (`main.tex:839-846,869-889`, Eqs. (16)–(17)): iteration inclusion
+for the interpolative ideal:
 $(\mathfrak{A}^L_{\theta_1})_{\theta_2} \le \mathfrak{A}^L_{\theta_1+\theta_2-\theta_1\theta_2}$
 for $0 \le \theta_1, \theta_2 < 1$. -/
 theorem NormedNonlinearIdeal.interp_interp_le (A : NormedNonlinearIdeal)
@@ -258,7 +262,7 @@ theorem NormedNonlinearIdeal.interp_interp_le (A : NormedNonlinearIdeal)
   obtain ⟨G', R, hS_wit⟩ := (A.interp_mem_iff hθ₁0 hθ₁1 S).1 hT_wit.1
   exact ⟨G', R, isInterpolativeFactor_iter hθ₁0 hθ₁1 hθ₂0 hθ₂1 hT_wit hS_wit⟩
 
-/-- Iteration norm inequality:
+/-- Proposition 21 `(c)` (`main.tex:839-889`, Eqs. (16)–(17)): iteration norm inequality
 $\mathbf{A}^L_{\theta_1+\theta_2-\theta_1\theta_2}(T) \le
 (\mathbf{A}^L_{\theta_1})_{\theta_2}(T)$ on
 $(\mathfrak{A}^L_{\theta_1})_{\theta_2}(X, F)$. -/
@@ -285,13 +289,14 @@ theorem NormedNonlinearIdeal.interp_interp_pnorm_le (A : NormedNonlinearIdeal)
 
 /-! ### 2. Comparison at $\theta = 0$: inclusion, Banach counterexample, and sharp repair -/
 
-/-- Unconditional inclusion $\mathfrak{A}^L_{\mathrm{inj}} \le \mathfrak{A}^L_0$. -/
+/-- Remark 5 (`main.tex:834-836`): unconditional inclusion
+$\mathfrak{A}^L_{\mathrm{inj}} \le \mathfrak{A}^L_0$. -/
 theorem NormedNonlinearIdeal.inj_le_interp_zero (A : NormedNonlinearIdeal) :
     A.inj.toNonlinearIdeal ≤ (A.interp 0 le_rfl zero_lt_one).toNonlinearIdeal :=
   A.inj_le_interp le_rfl zero_lt_one
 
-/-- Unconditional norm inequality $\mathbf{A}^L_0(T) \le \mathbf{A}^L_{\mathrm{inj}}(T)$ on
-$\mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
+/-- Remark 5 (`main.tex:834-836`): unconditional norm inequality
+$\mathbf{A}^L_0(T) \le \mathbf{A}^L_{\mathrm{inj}}(T)$ on $\mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
 theorem NormedNonlinearIdeal.interp_zero_pnorm_le_inj (A : NormedNonlinearIdeal)
     {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F} (hT : A.inj.mem T) :
     (A.interp 0 le_rfl zero_lt_one).pnorm T ≤ A.inj.pnorm T :=
@@ -348,9 +353,10 @@ private lemma approximable_nat_diff_totallyBounded {E : RealBanachSpace}
       _ < ε / 2 := hUk
   exact (dist_triangle _ _ _).trans_lt (by linarith)
 
-/-- Counterexample on the Banach nonlinear ideal $[\mathfrak{G}^L, \mathrm{Lip}]$: the reverse
-inclusion $\mathfrak{G}^L_0 \le \mathfrak{G}^L_{\mathrm{inj}}$ fails even though $\mathfrak{G}^L$
-satisfies every axiom of a Banach nonlinear ideal. -/
+/-- Counterexample to Remark 5 (`main.tex:834-836`) on the Banach nonlinear ideal
+$[\mathfrak{G}^L, \mathrm{Lip}]$: the reverse inclusion
+$\mathfrak{G}^L_0 \le \mathfrak{G}^L_{\mathrm{inj}}$ fails even though $\mathfrak{G}^L$ satisfies
+every axiom of a Banach nonlinear ideal. -/
 theorem not_interp_zero_le_inj_approximable :
     let G := approximableNonlinearIdeal.toBanachOfIsClosed isClosed_approximableNonlinearIdeal
     ¬ (NormedNonlinearIdeal.interp G.toPNormedNonlinearIdeal 0 le_rfl
@@ -441,6 +447,7 @@ theorem not_interp_zero_le_inj_approximable :
 
 /-- Pointed composition $B \circ S \in \mathrm{Lip}_0(X, F)$ of Lipschitz operators
 $S \in \mathrm{Lip}_0(X, G)$ and $B \in \mathrm{Lip}_0(G, F)$. -/
+@[expose]
 def LipOp.compLipOp {X : PointedMetricSpace} {G F : RealBanachSpace}
     (B : LipOp G.toPointed F) (S : LipOp X G) : LipOp X F :=
   ⟨B.toLipMap.comp S.toLipMap⟩
@@ -462,9 +469,11 @@ theorem LipOp.norm_compLipOp_le {X : PointedMetricSpace} {G F : RealBanachSpace}
         (norm_nonneg B)
     _ = (‖B‖ * ‖S‖) * dist x y := (mul_assoc _ _ _).symm
 
-/-- A normed nonlinear ideal has the Lipschitz left-ideal property if postcomposing any
-$S \in \mathfrak{A}^L(X, G)$ with a Lipschitz operator $B \in \mathrm{Lip}_0(G, F)$ remains in
-$\mathfrak{A}^L(X, F)$ with $\mathbf{A}^L(B \circ S) \le \mathrm{Lip}(B) \mathbf{A}^L(S)$. -/
+/-- Sharp hypothesis for Remark 5 (`main.tex:834-836`): a normed nonlinear ideal has the
+Lipschitz left-ideal property if postcomposing any $S \in \mathfrak{A}^L(X, G)$ with a Lipschitz
+operator $B \in \mathrm{Lip}_0(G, F)$ remains in $\mathfrak{A}^L(X, F)$ with
+$\mathbf{A}^L(B \circ S) \le \mathrm{Lip}(B) \mathbf{A}^L(S)$. -/
+@[expose]
 def NormedNonlinearIdeal.HasLipLeftIdeal (A : NormedNonlinearIdeal) : Prop :=
   ∀ {X : PointedMetricSpace} {G F : RealBanachSpace}
     (B : LipOp G.toPointed F) {S : LipOp X G},
@@ -524,8 +533,9 @@ private lemma exists_mcShane_banachInj {X : PointedMetricSpace} {G F : RealBanac
   refine ⟨B, (B.norm_le_iff zero_le_one).2 fun y₁ y₂ ↦ ?_, by ext x b; exact hφ_val b x⟩
   rw [one_mul, dist_eq_norm]; exact hB_diff y₁ y₂
 
-/-- Under `HasLipLeftIdeal`, the $\theta = 0$ interpolative ideal coincides with the injective
-hull: $\mathfrak{A}^L_0(X, F) = \mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
+/-- Remark 5 (`main.tex:834-836`) under `HasLipLeftIdeal`: the $\theta = 0$ interpolative ideal
+coincides with the injective hull:
+$\mathfrak{A}^L_0(X, F) = \mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
 theorem NormedNonlinearIdeal.interp_zero_mem_iff_of_hasLipLeftIdeal (A : NormedNonlinearIdeal)
     (hA : A.HasLipLeftIdeal) {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) :
     (A.interp 0 le_rfl zero_lt_one).mem T ↔ A.inj.mem T := by
@@ -537,8 +547,8 @@ theorem NormedNonlinearIdeal.interp_zero_mem_iff_of_hasLipLeftIdeal (A : NormedN
     rw [hBeq] at hBS_mem; exact (A.toNonlinearIdeal.mem_inj_iff T).2 hBS_mem
   · exact fun hT ↦ A.inj_le_interp_zero hT
 
-/-- Under `HasLipLeftIdeal`, the $\theta = 0$ interpolative norm coincides with the injective
-hull norm on $\mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
+/-- Remark 5 (`main.tex:834-836`) under `HasLipLeftIdeal`: the $\theta = 0$ interpolative norm
+coincides with the injective hull norm on $\mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
 theorem NormedNonlinearIdeal.interp_zero_pnorm_eq_of_hasLipLeftIdeal (A : NormedNonlinearIdeal)
     (hA : A.HasLipLeftIdeal) {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F}
     (hT : A.inj.mem T) :
@@ -794,8 +804,8 @@ private lemma not_mem_finiteRank_interp_zero_diagHalfOp :
     exact Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self (C ^ m)) (pow_pos (Nat.succ_pos _) m)
   exact absurd hcard hlt.not_ge
 
-/-- Counterexample to dropping completeness from the starting ideal:
-$[(\mathfrak{F}^L)_0, \mathrm{Lip}_0]$ is not complete. -/
+/-- Counterexample to dropping completeness from the starting ideal (`main.tex:769-771, 822-832`,
+Proposition 20): $[(\mathfrak{F}^L)_0, \mathrm{Lip}_0]$ is not complete. -/
 theorem not_isComplete_finiteRankNonlinearIdeal_interp_zero :
     ¬ (NormedNonlinearIdeal.interp finiteRankNonlinearIdeal.withLipNorm
         0 le_rfl zero_lt_one).IsComplete := by
@@ -856,24 +866,29 @@ theorem not_isComplete_finiteRankNonlinearIdeal_interp_zero :
 
 /-! ### 4. Two-ideal interpolative procedure and Kuratowski specialization -/
 
-/-- Two-ideal interpolative domination witness: $S_1 \in \mathfrak{A}^L(X, G_1)$ and
-$S_2 \in \mathfrak{B}^L(X, G_2)$ dominate $T : X \to F$ with exponent $\theta$ via
-$\|T x' - T x''\|_F \le \|S_1 x' - S_1 x''\|_{G_1}^{1-\theta}
-\|S_2 x' - S_2 x''\|_{G_2}^\theta$ for all $x', x'' \in X$. -/
+/-- Two-ideal interpolative domination witness (`main.tex:1140-1152`, Remark 7,
+Eq. (27)): $S_1 \in \mathfrak{A}^L(X, G_1)$ and $S_2 \in \mathfrak{B}^L(X, G_2)$ dominate
+$T : X \to F$ with exponent $\theta$ via
+$\|T x' - T x''\|_F \le \|S_1 x' - S_1 x''\|_{G_1}^{1-\theta} \|S_2 x' - S_2 x''\|_{G_2}^\theta$
+for all $x', x'' \in X$. -/
+@[expose]
 def IsTwoIdealInterpFactor (A B : NormedNonlinearIdeal) (θ : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F)
     (G₁ G₂ : RealBanachSpace) (S₁ : LipOp X G₁) (S₂ : LipOp X G₂) : Prop :=
   A.mem S₁ ∧ B.mem S₂ ∧ ∀ x' x'' : X,
     ‖T x' - T x''‖ ≤ ‖S₁ x' - S₁ x''‖ ^ (1 - θ) * ‖S₂ x' - S₂ x''‖ ^ θ
 
-/-- Membership predicate for $(\mathfrak{A}^L, \mathfrak{B}^L)_\theta(X, F)$. -/
+/-- Membership predicate for $(\mathfrak{A}^L, \mathfrak{B}^L)_\theta(X, F)$
+(`main.tex:1140-1152`, Remark 7, Eq. (27)). -/
+@[expose]
 def twoIdealInterpMem (A B : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   ∃ (G₁ G₂ : RealBanachSpace) (S₁ : LipOp X G₁) (S₂ : LipOp X G₂),
     IsTwoIdealInterpFactor A B θ T G₁ G₂ S₁ S₂
 
 /-- Admissible witness values $\mathbf{A}^L(S_1)^{1-\theta} \mathbf{B}^L(S_2)^\theta$ for
-$T$. -/
+$T$ (`main.tex:1140-1152`, Remark 7). -/
+@[expose]
 def twoIdealInterpValueSet (A B : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : Set ℝ :=
   {v : ℝ | ∃ (G₁ G₂ : RealBanachSpace) (S₁ : LipOp X G₁) (S₂ : LipOp X G₂),
@@ -882,7 +897,8 @@ def twoIdealInterpValueSet (A B : NormedNonlinearIdeal) (θ : ℝ) {X : PointedM
 
 /-- Two-ideal interpolative norm
 $(\mathbf{A}^L, \mathbf{B}^L)_\theta(T) := \inf \mathbf{A}^L(S_1)^{1-\theta}
-\mathbf{B}^L(S_2)^\theta$. -/
+\mathbf{B}^L(S_2)^\theta$ (`main.tex:1140-1152`, Remark 7, Eq. (27)). -/
+@[expose]
 def twoIdealInterpNorm (A B : NormedNonlinearIdeal) (θ : ℝ) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) : ℝ :=
   sInf (twoIdealInterpValueSet A B θ T)
@@ -900,7 +916,8 @@ private lemma twoIdealInterpValueSet_nonempty {A B : NormedNonlinearIdeal} {θ :
   obtain ⟨G₁, G₂, S₁, S₂, hw⟩ := hT
   exact ⟨A.pnorm S₁ ^ (1 - θ) * B.pnorm S₂ ^ θ, G₁, G₂, S₁, S₂, hw, rfl⟩
 
-/-- Upper bound on $(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$ from any two-ideal witness. -/
+/-- Upper bound on $(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$ from any two-ideal witness
+(`main.tex:1140-1152`, Remark 7). -/
 theorem twoIdealInterpNorm_le_of_factor {A B : NormedNonlinearIdeal} {θ : ℝ}
     {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F}
     {G₁ G₂ : RealBanachSpace} {S₁ : LipOp X G₁} {S₂ : LipOp X G₂}
@@ -909,7 +926,8 @@ theorem twoIdealInterpNorm_le_of_factor {A B : NormedNonlinearIdeal} {θ : ℝ}
   csInf_le (twoIdealInterpValueSet_bddBelow A B θ T) ⟨G₁, G₂, S₁, S₂, h, rfl⟩
 
 /-- Lower bound characterization for $(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$ when
-$T \in (\mathfrak{A}^L, \mathfrak{B}^L)_\theta(X, F)$. -/
+$T \in (\mathfrak{A}^L, \mathfrak{B}^L)_\theta(X, F)$ (`main.tex:1140-1152`,
+Remark 7). -/
 theorem le_twoIdealInterpNorm_iff {A B : NormedNonlinearIdeal} {θ : ℝ}
     {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F}
     (hT : twoIdealInterpMem A B θ T) {c : ℝ} :
@@ -937,7 +955,8 @@ theorem twoIdealInterpNorm_nonneg (A B : NormedNonlinearIdeal) (θ : ℝ)
     simp [twoIdealInterpNorm, hemp]
 
 /-- Every operator $T \in (\mathfrak{A}^L, \mathfrak{B}^L)_\theta(X, F)$ satisfies
-$\mathrm{Lip}(T) \le (\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$ for $0 \le \theta < 1$. -/
+$\mathrm{Lip}(T) \le (\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$ for $0 \le \theta < 1$
+(`main.tex:1140-1152`, Remark 7). -/
 theorem norm_le_twoIdealInterpNorm {A B : NormedNonlinearIdeal} {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X : PointedMetricSpace} {F : RealBanachSpace}
     {T : LipOp X F} (hT : twoIdealInterpMem A B θ T) :
@@ -966,8 +985,9 @@ theorem norm_le_twoIdealInterpNorm {A B : NormedNonlinearIdeal} {θ : ℝ}
 
 /-- The largest normed nonlinear ideal $[\mathrm{Lip}_0, \mathrm{Lip}]$ consisting of all
 pointed Lipschitz operators equipped with the ordinary Lipschitz norm. -/
+@[expose]
 def allLipIdeal : NormedNonlinearIdeal :=
-  ({ mem := fun {_ _} _ ↦ True, rankOne_mem := fun _ _ ↦ trivial,
+  ({ memSet := Set.univ, rankOne_mem := fun _ _ ↦ trivial,
      add_mem := fun _ _ ↦ trivial, comp_mem := fun _ _ _ _ ↦ trivial } :
     NonlinearIdeal).withLipNorm
 
@@ -985,6 +1005,7 @@ theorem hasLipLeftIdeal_allLipIdeal : allLipIdeal.HasLipLeftIdeal := fun B S _ �
 
 /-- The pointed Kuratowski isometric embedding
 $\kappa_X : X \to \ell_\infty(X)$, $\kappa_X(x)(y) = d_X(x, y) - d_X(o, y)$. -/
+@[expose]
 def kuratowskiEmb (X : PointedMetricSpace) : LipOp X (RealBanachSpace.of (lp (fun _ : X ↦ ℝ) ⊤)) :=
   let f : X → lp (fun _ : X ↦ ℝ) ⊤ := fun x ↦ ⟨fun y ↦ dist x y - dist X.basepoint y,
     memℓp_infty ⟨dist x X.basepoint, by rintro _ ⟨y, rfl⟩; exact abs_dist_sub_le x X.basepoint y⟩⟩
@@ -1053,7 +1074,8 @@ private lemma factor_of_twoIdeal_allLip {A : NormedNonlinearIdeal} {θ : ℝ}
       allLipIdeal_pnorm]; ring_nf; rfl
 
 /-- Equivalence between the two-ideal procedure $(\mathfrak{A}^L, \mathrm{Lip}_0)_\theta$ and
-Matter's interpolative procedure $\mathfrak{A}^L_\theta$ for $0 \le \theta < 1$. -/
+Matter's interpolative procedure $\mathfrak{A}^L_\theta$ for $0 \le \theta < 1$
+(`main.tex:1140-1152`, Remark 7). -/
 theorem twoIdealInterp_allLip_mem_iff (A : NormedNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X : PointedMetricSpace} {F : RealBanachSpace}
     (T : LipOp X F) :
@@ -1074,7 +1096,7 @@ private lemma interpNorm_eq_zero_of_not_mem {A : NormedNonlinearIdeal} {θ : ℝ
   change sInf (interpValueSet A θ T) = 0; rw [hemp, Real.sInf_empty]
 
 /-- Norm identity $(\mathbf{A}^L, \mathrm{Lip})_\theta(T) = \mathbf{A}^L_\theta(T)$ for
-$0 \le \theta < 1$. -/
+$0 \le \theta < 1$ (`main.tex:1140-1152`, Remark 7). -/
 theorem twoIdealInterpNorm_allLip_eq (A : NormedNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X : PointedMetricSpace} {F : RealBanachSpace}
     (T : LipOp X F) :

@@ -53,7 +53,7 @@ standard Lean axioms:
   `referenceTrajectory` (`not_summable_referenceTrajectory`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1810_13276
 
@@ -644,7 +644,7 @@ noncomputable def phiSigma (σ t : ℝ) : ℝ :=
   if 0 < t ∧ t < 1 then Real.exp (-(((1 - t) * t) ^ σ)⁻¹) else 0
 
 theorem phiSigma_def (σ t : ℝ) :
-    phiSigma σ t = if 0 < t ∧ t < 1 then Real.exp (-(((1 - t) * t) ^ σ)⁻¹) else 0 := rfl
+    phiSigma σ t = if 0 < t ∧ t < 1 then Real.exp (-(((1 - t) * t) ^ σ)⁻¹) else 0 := by rfl
 
 /-- `phiSigma σ` is strictly positive on $(0, 1)$. -/
 theorem phiSigma_pos {σ t : ℝ} (ht : t ∈ Set.Ioo 0 1) : 0 < phiSigma σ t := by
@@ -829,7 +829,7 @@ noncomputable def PhiSigma (σ t : ℝ) : ℝ :=
   (∫ τ, phiSigma σ τ)⁻¹ * ∫ τ in Set.Iic t, phiSigma σ τ
 
 theorem PhiSigma_def (σ t : ℝ) :
-    PhiSigma σ t = (∫ τ, phiSigma σ τ)⁻¹ * ∫ τ in Set.Iic t, phiSigma σ τ := rfl
+    PhiSigma σ t = (∫ τ, phiSigma σ τ)⁻¹ * ∫ τ in Set.Iic t, phiSigma σ τ := by rfl
 
 /-- The total integral of `phiSigma σ` equals its interval integral over $[0, 1]$. -/
 theorem integral_phiSigma_eq_intervalIntegral {σ : ℝ} (hσ : 0 < σ) :
@@ -940,7 +940,7 @@ noncomputable def referenceTrajectory (σ T t : ℝ) : ℝ :=
   PhiSigma σ (t / T)
 
 theorem referenceTrajectory_def (σ T t : ℝ) :
-    referenceTrajectory σ T t = PhiSigma σ (t / T) := rfl
+    referenceTrajectory σ T t = PhiSigma σ (t / T) := by rfl
 
 /-- `referenceTrajectory σ T t = 0` for $t \le 0$ when $T > 0$. -/
 theorem referenceTrajectory_eq_zero_of_nonpos {σ T t : ℝ} (hT : 0 < T) (ht : t ≤ 0) :

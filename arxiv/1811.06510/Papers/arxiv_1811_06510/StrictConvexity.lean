@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Strict Convexity Inequality for Imbalanced Two-Point Distributions
 
 This module formalizes Claim 9 and Appendix A from Rao and Yehudayoff,
-*"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+*"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 * For every `κ > 0`, there exists `c₁ ∈ (0, 1 / 2]` such that for any two-point distribution `W`
   on `{±1}` with `min (Pr[W = 1]) (Pr[W = -1]) ≥ κ`, any `α₁ ≥ 2 * α_{-1} ≥ 0`, and any
@@ -40,7 +40,7 @@ endpoints `p = κ` and `p = 1 - κ` via `Real.strictConvexOn_mul_log`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Claim 9 (lines 1157–1166) and Appendix A (lines 2193–2262):
     `clm_minPhi`, `clm_minPhi_prob`.
 

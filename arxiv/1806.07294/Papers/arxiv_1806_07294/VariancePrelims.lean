@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -25,7 +25,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Variance Preliminaries and Strong-Convexity Bounds for VR-TOS
 
 Formalizes Appendix C.1 (Lemmas 8–10) and Lemma 13 of Pedregosa–Fatras–Casotto
-(`arXiv:1806.07294v1`).
+(`arXiv:1806.07294v2`).
 Main declarations: `blockProj_vrtosSparseIter_mem_eq`, `norm_vrtosSparseIter_mem_sub_sq_le`,
 `avg_auxSmoothCompGrad_eq_smoothGrad`, `avg_bregmanDivergence_smoothComp_eq`,
 `auxSmoothComp_bregman_bound`, `strongly_convex_bound`, `inner_smoothGrad_sub_ge_auxSmoothCompGrad`,

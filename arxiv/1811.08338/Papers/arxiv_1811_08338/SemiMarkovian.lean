@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, and Fabio
-   Zanasi, "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   Zanasi, "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_1811_08338.SingleIntervention
 
 /-!
-# Semi-Markovian Models and Tian–Pearl Comparison (`arXiv:1811.08338v1`, §8)
+# Semi-Markovian Models and Tian–Pearl Comparison (`arXiv:1811.08338v2`, §8)
 
 Formalization of the second half of Section 8 (`causal-strings.tex:1277-1307`) of *Causal Inference
-by String Diagram Surgery* (`arXiv:1811.08338v1`), comparing syntactic Eq. (15) reductions on
+by String Diagram Surgery* (`arXiv:1811.08338v2`), comparing syntactic Eq. (15) reductions on
 semi-Markovian causal DAGs with Tian–Pearl's confounding-path criterion under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ semi-Markovian causal DAGs with Tian–Pearl's confounding-path criterion under 
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 8 (`lines 1277-1307`): semi-Markovian comparison with Tian–Pearl.
 
 ## Formalization notes

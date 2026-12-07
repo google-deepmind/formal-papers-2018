@@ -1,5 +1,7 @@
 # Alternating Hamiltonian Cycles in $2$-Edge-Colored Multigraphs (`arXiv:1810.04372v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Alejandro Contreras-Balbuena, Hortensia Galeana-Sánchez, and Ilan A.
 Goldfeder, *Alternating Hamiltonian cycles in $2$-edge-colored multigraphs* (`arXiv:1810.04372v4`,
 DMTCS final revision `alternating-hamiltonian-cyclesR3-0-0-0.tex`, accepted 2019-05-28; *Discrete
@@ -8,16 +10,17 @@ Mathematics & Theoretical Computer Science*, vol. 21 no. 1, ICGT 2018 (June 13, 
 
 ## Scope
 
-- **Formalized results**: Covers Theorem 9
-  (`hasAlternatingHamiltonianCycle_iff_isColorConnected_and_hasAlternatingCycleFactor`),
-  Proposition 5 (`exists_merge_of_isGoodPair`), Lemma 6
-  (`parallel_edges_or_merge_of_isAppropriatelyLabelled`), Corollary 7
-  (`merge_or_complete_cross_edges`), all pairwise and triple cycle-merging cases, the auxiliary
-  domination digraph $D_{G_C}^*$ and Bang-Jensen–Gutin digraph domination theorems, the infinite
-  family of $2$-$\mathcal{NM}$-closed counterexamples (Figures 19 and 20), the introductory
-  prior-work Theorem 1 (`exists_alternatingHamiltonianCycle_of_closedAlternating`, from *Discrete
-  Applied Mathematics* 229 (2017), 55–63, DOI: https://doi.org/10.1016/j.dam.2017.04.033), and all
-  non-vacuity and sharpness witnesses.
+- **Formalized results**: Covers:
+  - Theorem 9 (`hasAlternatingHamiltonianCycle_iff_isColorConnected_and_hasAlternatingCycleFactor`),
+  - Proposition 5 (`exists_merge_of_isGoodPair`),
+  - Lemma 6 (`parallel_edges_or_merge`, `parallel_edges_or_merge_of_isAppropriatelyLabelled`),
+  - Corollary 7 (`merge_or_complete_cross_edges`),
+  - all pairwise and triple cycle-merging cases, the auxiliary domination digraph $D_{G_C}^*$ and
+    Bang-Jensen–Gutin digraph domination theorems, the infinite family of $2$-$\mathcal{NM}$-closed
+    counterexamples (Figures 19 and 20),
+  - the introductory prior-work Theorem 1 (`exists_alternatingHamiltonianCycle_of_closedAlternating`,
+    from *Discrete Applied Mathematics* 229 (2017), 55–63, DOI:
+    https://doi.org/10.1016/j.dam.2017.04.033), and all non-vacuity and sharpness witnesses.
 - **Axiom footprint**: Every theorem in this package — including Theorem 1
   (`Graph.exists_alternatingHamiltonianCycle_of_isClosedAlternating` in `PaperLib`) and Theorem 9 —
   is proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
@@ -195,18 +198,18 @@ unchanged:
 | Source item (`alternating-hamiltonian-cyclesR3-0-0-0.tex`) | Lean declaration(s) | Notes |
 |:--- |:--- |:--- |
 | Closed-alternating $3$-path & multigraph (lines 76–77) | `Graph.Walk.IsClosedAlternatingThreePath`, `Graph.IsClosedAlternating` | Shared carrier in `AlternatingFactor.lean` |
-| Theorem 1 (lines 78–81) | `Papers.arxiv_1810_04372.exists_alternatingHamiltonianCycle_of_closedAlternating` | Delegates to `Graph.exists_alternatingHamiltonianCycle_of_isClosedAlternating` (proved under standard Lean axioms) |
+| Theorem 1 (label: `ConGalGol2017`, lines 78–81) | `Papers.arxiv_1810_04372.exists_alternatingHamiltonianCycle_of_closedAlternating` | Delegates to `Graph.exists_alternatingHamiltonianCycle_of_isClosedAlternating` (proved under standard Lean axioms) |
 | Alternating trail / path / cycle, Hamiltonian, cycle factor (lines 70, 84–87) | `Graph.Walk.IsAlternatingTrail`, `Graph.Walk.IsAlternatingPath`, `Graph.Walk.IsAlternatingCycle`, `Graph.Walk.IsAlternatingHamiltonianCycle`, `Graph.HasAlternatingHamiltonianCycle`, `Graph.IsCycleFactor`, `Graph.IsAlternatingCycleFactor`, `Graph.HasAlternatingCycleFactor` | Shared carriers in `AlternatingWalk.lean` and `AlternatingFactor.lean` |
 | Color-connected multigraph (line 88) | `Papers.arxiv_1810_04372.IsColorConnected` | Includes `V(G).Nonempty` so empty graphs are excluded |
 | Definition 2: $2$-$\mathcal{M}$-closed & $2$-$\mathcal{NM}$-closed (lines 90–92) | `Papers.arxiv_1810_04372.IsTwoMClosed`, `Papers.arxiv_1810_04372.IsTwoNMClosed` | Stated on `Graph.Walk` paths of length $2$ |
-| Theorem 3 (lines 96–99) — multigraph counterexample | `Papers.arxiv_1810_04372.digonMClosedGraph`, `Papers.arxiv_1810_04372.exists_loopless_twoMClosed_counterexample` | Refutes multigraph statement via $6$-vertex, $14$-edge $3$-digon multigraph (see `## Formalization Notes` §1.1) |
+| Theorem 3 (label: `teo:M-closed-characterization`, lines 96–99) — multigraph counterexample | `Papers.arxiv_1810_04372.exists_loopless_twoMClosed_counterexample`, `Papers.arxiv_1810_04372.digonMClosedGraph` | Refutes multigraph statement via $6$-vertex, $14$-edge $3$-digon multigraph (see `## Formalization Notes` §1.1) |
 | Definition 4: Appropriately labelled cycles (lines 102–104) | `Papers.arxiv_1810_04372.IsAppropriatelyLabelled`, `Papers.arxiv_1810_04372.exists_isAppropriatelyLabelled_of_isLink` | Explicit `Disjoint` (see `## Formalization Notes` §1.2) |
-| Proposition 5 (lines 112–119) | `Papers.arxiv_1810_04372.IsGoodPair`, `Papers.arxiv_1810_04372.exists_merge_of_isGoodPair` | Holds on general multigraphs for disjoint cycles |
-| Lemma 6 (lines 125–241) | `Papers.arxiv_1810_04372.parallel_edges_or_merge_of_isAppropriatelyLabelled`, `Papers.arxiv_1810_04372.parallel_edges_or_merge` | Holds on general multigraphs for disjoint cycles |
-| Corollary 7 (lines 243–267) | `Papers.arxiv_1810_04372.merge_or_complete_cross_edges` | Holds on general multigraphs for disjoint cycles |
-| Definition 8: $I_C$, $P_C$, blue-/red-/color-domination (lines 269–286) | `Graph.Walk.oddSubscriptSet`, `Graph.Walk.evenSubscriptSet`, `Papers.arxiv_1810_04372.DominatesWithColor`, `Papers.arxiv_1810_04372.BlueDominates`, `Papers.arxiv_1810_04372.RedDominates`, `Papers.arxiv_1810_04372.ColorDominates` | Matches all six bullet conditions of Definition 8 |
+| Proposition 5 (label: `prop:goodpair`, lines 112–119) | `Papers.arxiv_1810_04372.exists_merge_of_isGoodPair`, `Papers.arxiv_1810_04372.IsGoodPair` | Holds on general multigraphs for disjoint cycles |
+| Lemma 6 (label: `2`, lines 125–241) | `Papers.arxiv_1810_04372.parallel_edges_or_merge`, `Papers.arxiv_1810_04372.parallel_edges_or_merge_of_isAppropriatelyLabelled` | Holds on general multigraphs for disjoint cycles |
+| Corollary 7 (label: `3`, lines 243–267) | `Papers.arxiv_1810_04372.merge_or_complete_cross_edges` | Holds on general multigraphs for disjoint cycles |
+| Definition 8: $I_C$, $P_C$, blue-/red-/color-domination (figure label: `fig23`, lines 269–286) | `Papers.arxiv_1810_04372.ColorDominates`, `Papers.arxiv_1810_04372.DominatesWithColor`, `Papers.arxiv_1810_04372.BlueDominates`, `Papers.arxiv_1810_04372.RedDominates`, `Graph.Walk.oddSubscriptSet`, `Graph.Walk.evenSubscriptSet` | Matches all six bullet conditions of Definition 8 |
 | Digraph preliminaries & tournament characterization (line 288) | `Papers.arxiv_1810_04372.IsSymmetricArc`, `Papers.arxiv_1810_04372.IsAsymmetricArc`, `Papers.arxiv_1810_04372.IsQuasiTransitive`, `Papers.arxiv_1810_04372.IsLocalTournament`, `Papers.arxiv_1810_04372.isTournament_iff_isQuasiTransitive_and_isLocalTournament` | Explicit `Preconnected` (see `## Formalization Notes` §1.3) |
-| Theorem 9 (lines 291–390) | `Papers.arxiv_1810_04372.hasAlternatingHamiltonianCycle_iff_isColorConnected_and_hasAlternatingCycleFactor` | Proved under standard Lean axioms for `[G.Simple]` (see `## Formalization Notes` §1.1) |
+| Theorem 9 (lines 291–390) | `Papers.arxiv_1810_04372.hasAlternatingHamiltonianCycle_iff_isColorConnected_and_hasAlternatingCycleFactor` | Proved under standard Lean axioms for `[G.Simple]` (simple-graph counterpart of Theorem 3; see `## Formalization Notes` §1.1) |
 | Pairwise cycle-merging & domination dichotomy (lines 297–345) | `Papers.arxiv_1810_04372.merge_or_colorDominates_of_adj_cycles` | Covers Cases 1, 2, 3, 3.1, and 3.2 of Theorem 9 on `[G.Loopless]` |
 | Auxiliary digraph $D_{G_C}^*$, Cases 3.2.1–3.2.2 & contradiction (lines 347–389) | `Papers.arxiv_1810_04372.cycleDominationDigraph`, `Papers.arxiv_1810_04372.exists_merge_three_of_colorDominates_cycle`, `Papers.arxiv_1810_04372.false_of_min_factor_ge_two` | Proves `IsOriented`, `IsQuasiTransitive`, `IsLocalTournament`, `Preconnected`, `IsAcyclic`, and universal-dominator contradiction |
 | $2$-$\mathcal{NM}$-closed counterexample & infinite family, Figures 19–20 (lines 67, 100, 392–399) | `Papers.arxiv_1810_04372.nmClosedGraph`, `Papers.arxiv_1810_04372.nmClosedColoring`, `Papers.arxiv_1810_04372.nmClosedGraph_two_two_counterexample`, `Papers.arxiv_1810_04372.exists_infinite_nmClosed_counterexamples` | Simple graphs of size $2k + 2m$ for all $k, m \ge 2$ |

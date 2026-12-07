@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Computability.Primrec.FiniteSet
 # Controlling `f(n)` and Impossibility above the Threshold Curve
 
 This module formalizes Proposition 3.9 (`prop:controlling-f`) and Corollary 3.10 of
-`arXiv:1806.05936v1` (Section 3.3, lines 641–670):
+`arXiv:1806.05936v2` (Section 3.3, lines 641–670):
 
 - Any hypergraph witness `HasHypergraphWitnessC k α β f d` (`k ≥ 2`, `α < 1`, `0 < β`)
   satisfies the two-sided linear bound
@@ -42,11 +42,11 @@ This module formalizes Proposition 3.9 (`prop:controlling-f`) and Corollary 3.10
 
 ## Source correspondence
 
-- `dimension_extractors_6.tex` (`arXiv:1806.05936v1`, Section 3.3):
+- `dimension_extractors_6.tex` (`arXiv:1806.05936v2`, Section 3.3):
   - Proposition 3.9 (lines 641–659):
     `Papers.arxiv_1806_05936.prop_controlling_f`.
   - Corollary 3.10 (lines 663–670): `Papers.arxiv_1806_05936.cor_not_ext_of_gt`.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

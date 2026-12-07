@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/1803.10080"
     source_category: "arxiv"
     arxiv: "1803.10080"
-    arxiv_version: "v2"
+    arxiv_version: "v3"
     doi: "10.23638/LMCS-15(1:9)2019"
     venue: "Logical Methods in Computer Science, Volume 15, Issue 1 (February 5, 2019) lmcs:4406"
 

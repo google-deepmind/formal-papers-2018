@@ -51,7 +51,7 @@ Formalizes the remaining metric-to-metric constructions of Section 4 of `arXiv:1
     `NormedMetricNonlinearIdeal.twoIdealInterp_allMetricLip_eq_interp`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,6 +63,7 @@ namespace Papers.arxiv_1806_06060
 /-! ### 1. Achour–Rueda–Yahi characterization of Lipschitz `(p, θ)`-summing maps -/
 
 /-- Canonical evaluation map $\delta_X : X \to C(B_{X^\#}, \mathbb{R})$ sending `x` to `f ↦ f x`. -/
+@[expose]
 def deltaEvalCont (X : PointedMetricSpace) :
     LipOp X (RealBanachSpace.of C(LipUnitBall X, ℝ)) :=
   LipOp.mkOfFun (fun x ↦ LipUnitBall.evalCont x)
@@ -119,13 +120,15 @@ def lipDomStepGauge (X : PointedMetricSpace) (p θ : ℝ)
     ((1 - θ) / p)
 
 theorem lipDomStepGauge_nonneg (X : PointedMetricSpace) (p θ : ℝ)
-    (μ : Measure (LipUnitBall X)) (x' x'' : X) : 0 ≤ lipDomStepGauge X p θ μ x' x'' :=
-  Real.rpow_nonneg (integral_nonneg fun _ ↦ by positivity) _
+    (μ : Measure (LipUnitBall X)) (x' x'' : X) : 0 ≤ lipDomStepGauge X p θ μ x' x'' := by
+  dsimp [lipDomStepGauge]
+  exact Real.rpow_nonneg (integral_nonneg fun (_ : LipUnitBall X) ↦ by positivity) _
 
 theorem lipDomStepGauge_comm (X : PointedMetricSpace) (p θ : ℝ)
     (μ : Measure (LipUnitBall X)) (x' x'' : X) :
     lipDomStepGauge X p θ μ x' x'' = lipDomStepGauge X p θ μ x'' x' := by
-  simp only [lipDomStepGauge, abs_sub_comm, dist_comm]
+  dsimp [lipDomStepGauge]
+  simp only [abs_sub_comm, dist_comm (α := X)]
 
 theorem lipDomStepGauge_le_dist (X : PointedMetricSpace) {p θ : ℝ} (hp : 0 < p)
     (hθ1 : θ < 1) (μ : Measure (LipUnitBall X)) [IsProbabilityMeasure μ] (x' x'' : X) :
@@ -170,7 +173,8 @@ def lipDomChainSum (X : PointedMetricSpace) (p θ : ℝ) (μ : Measure (LipUnitB
   | x :: y :: xs => lipDomStepGauge X p θ μ x y + lipDomChainSum X p θ μ (y :: xs)
 
 lemma lipDomChainSum_nonneg (X : PointedMetricSpace) (p θ : ℝ)
-    (μ : Measure (LipUnitBall X)) : ∀ l : List X, 0 ≤ lipDomChainSum X p θ μ l
+    (μ : Measure (LipUnitBall X)) (l : List X) : 0 ≤ lipDomChainSum X p θ μ l :=
+  match l with
   | [] | [_] => le_rfl
   | x :: y :: xs =>
     add_nonneg (lipDomStepGauge_nonneg X p θ μ x y) (lipDomChainSum_nonneg X p θ μ (y :: xs))
@@ -520,10 +524,12 @@ theorem isLipPThetaSummingWith_iff_condIII {p θ C : ℝ} (hp : 0 < p) (hθ1 : �
       rw [lipLpNorm_eq, one_div_div p (1 - θ)]; rfl
     rwa [hL, lipDeltaNorm_eq_sSup_mul hp hθ1 lam a x' x'' (fun _ ↦ rfl)]
 
-/-- **Achour–Rueda–Yahi Theorem** (`1 ≤ p`, `0 ≤ θ < 1`): four-way equivalence for
-`T : LipMap X Y` between (i) Lipschitz `(p, θ)`-summing membership, (ii) Pietsch integral
-domination on `LipUnitBall X`, (iii) nonnegative-weight finite-sum domination, and (iv) Lipschitz
-factorization through the canonical quotient space $X_{p,\theta}^\mu$. -/
+/-- **Theorem 4** (`main.tex:1310-1350`, Achour–Rueda–Yahi Theorem,
+$1 \le p < \infty$, $0 \le \theta < 1$): four-way equivalence for `T : LipMap X Y` between
+`(i)` Lipschitz $(p, \theta)$-summing membership, `(ii)` Pietsch integral domination on
+`LipUnitBall X` by a regular Borel probability measure $\mu$, `(iii)` nonnegative-weight finite-sum
+domination, and `(iv)` Lipschitz factorization through the canonical quotient space
+$X_{p,\theta}^\mu$. -/
 theorem lipPThetaSumming_tfae {p θ : ℝ} (hp : 1 ≤ p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
     {X Y : PointedMetricSpace} (T : LipMap X Y) :
     List.TFAE
@@ -569,7 +575,7 @@ theorem lipPThetaSumming_tfae {p θ : ℝ} (hp : 1 ≤ p) (hθ0 : 0 ≤ θ) (hθ
     exact exists_congr fun C ↦ isLipPThetaSummingWith_iff_condIII hp0 hθ1 T
   tfae_finish
 
-/-- Optimal constant equality for condition `(ii)` in the Achour–Rueda–Yahi theorem. -/
+/-- Optimal constant equality for condition `(ii)` in Theorem 4 (`main.tex:1347-1348`). -/
 theorem lipPThetaSummingNorm_eq_sInf_condII {p θ : ℝ} (hp : 1 ≤ p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
     {X Y : PointedMetricSpace} (T : LipMap X Y) :
     lipPSThetaSummingNorm p p θ T =
@@ -582,7 +588,7 @@ theorem lipPThetaSummingNorm_eq_sInf_condII {p θ : ℝ} (hp : 1 ≤ p) (hθ0 : 
   · rintro ⟨hC, μ, hμ, hreg, hdom⟩
     exact ⟨hC, (lipPThetaSumming_le_iff_exists_measure hp hθ0 hθ1 hC T).2 ⟨μ, hμ, hreg, hdom⟩⟩
 
-/-- Optimal constant equality for condition `(iii)` in the Achour–Rueda–Yahi theorem. -/
+/-- Optimal constant equality for condition `(iii)` in Theorem 4 (`main.tex:1347-1348`). -/
 theorem lipPThetaSummingNorm_eq_sInf_condIII {p θ : ℝ} (hp : 1 ≤ p) (hθ1 : θ < 1)
     {X Y : PointedMetricSpace} (T : LipMap X Y) :
     lipPSThetaSummingNorm p p θ T = sInf {C : ℝ | IsLipDomCondIII p θ C T} := by
@@ -592,6 +598,7 @@ theorem lipPThetaSummingNorm_eq_sInf_condIII {p θ : ℝ} (hp : 1 ≤ p) (hθ1 :
 /-! ### 2. Basic example (2): Lipschitz `(s; q, θ)`-mixing maps -/
 
 /-- Set of factorization values for `lipMixingSeqNorm` when `q ≠ s`. -/
+@[expose]
 def lipMixingValueSet (s q θ : ℝ) {Y : PointedMetricSpace} {m : ℕ}
     (σ : Fin m → ℝ) (y' y'' : Fin m → Y) : Set ℝ :=
   let r := (1 / q - 1 / s)⁻¹
@@ -600,7 +607,9 @@ def lipMixingValueSet (s q θ : ℝ) {Y : PointedMetricSpace} {m : ℕ}
 
 /-- Sequence norm $\mathfrak{m}_{(s; q)}^{L, \theta}(\sigma, y', y'')$ of Achour–Dahia–Saleh for
 $0 < q \le s < \infty$ and $0 \le \theta < 1$, defined via factorizations
-$\sigma_j = \tau_j \rho_j$ with $\tau \in \ell_{r/(1-\theta)}$ ($1/r = 1/q - 1/s$). -/
+$\sigma_j = \tau_j \rho_j$ with $\tau \in \ell_{r/(1-\theta)}$ ($1/r = 1/q - 1/s$,
+Section 4.2 Example (2), `main.tex:1358-1372`). -/
+@[expose]
 def lipMixingSeqNorm (s q θ : ℝ) {Y : PointedMetricSpace} {m : ℕ}
     (σ : Fin m → ℝ) (y' y'' : Fin m → Y) : ℝ :=
   if q = s then lipDeltaNorm s θ σ y' y'' else sInf (lipMixingValueSet s q θ σ y' y'')
@@ -672,23 +681,29 @@ theorem lipMixingSeqNorm_comp_le {s q θ : ℝ} (hq : 0 < q) (hqs : q ≤ s) (h�
 
 /-- Predicate expressing that `T : LipMap X Y` is Lipschitz `(s; q, θ)`-mixing with constant `C`:
 $\mathfrak{m}_{(s; q)}^{L, \theta}(\sigma, T x', T x'') \le
-C \cdot \delta_{q,\theta}^L(\sigma, x', x'')$. -/
+C \cdot \delta_{q,\theta}^L(\sigma, x', x'')$ (Example (2), Eq. (34),
+`main.tex:1358-1372`). -/
+@[expose]
 def IsLipMixingWith (s q θ C : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   0 ≤ C ∧ ∀ (m : ℕ) (σ : Fin m → ℝ) (x' x'' : Fin m → X),
     lipMixingSeqNorm s q θ σ (T ∘ x') (T ∘ x'') ≤ C * lipDeltaNorm q θ σ x' x''
 
 /-- Membership predicate for the Lipschitz `(s; q, θ)`-mixing class
-$\mathbf{M}_{(s; q)}^{L, \theta}(X, Y)$. -/
+$\mathbf{M}_{(s; q)}^{L, \theta}(X, Y)$ (Example (2), Eq. (34),
+`main.tex:1358-1372`). -/
+@[expose]
 def IsLipMixing (s q θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   ∃ C, IsLipMixingWith s q θ C T
 
-/-- The Lipschitz `(s; q, θ)`-mixing norm $\mathbf{m}_{(s; q)}^{L, \theta}(T)$. -/
+/-- The Lipschitz `(s; q, θ)`-mixing norm $\mathbf{m}_{(s; q)}^{L, \theta}(T)$
+(Example (2), `main.tex:1368-1371`). -/
+@[expose]
 def lipMixingNorm (s q θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : ℝ :=
   sInf {C : ℝ | IsLipMixingWith s q θ C T}
 
 theorem lipMixingNorm_nonneg (s q θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     0 ≤ lipMixingNorm s q θ T :=
-  Real.sInf_nonneg fun _ hC ↦ hC.1
+  Real.sInf_nonneg fun _ (hC : IsLipMixingWith s q θ _ T) ↦ hC.1
 
 theorem isLipMixingWith_norm {s q θ : ℝ} {X Y : PointedMetricSpace} {T : LipMap X Y}
     (hT : IsLipMixing s q θ T) :
@@ -987,12 +1002,13 @@ lemma isLipMixingWith_comp {s q θ C : ℝ} (hq : 0 < q) (hqs : q ≤ s) (hθ0 :
           B.lipConst_nonneg
     _ = B.lipConst * C * A.lipConst * lipDeltaNorm q θ σ x' x'' := by ring
 
-/-- The normed metric nonlinear ideal $[\mathbf{M}_{(s; q)}^{L, \theta},
-\mathbf{m}_{(s; q)}^{L, \theta}]$ of Lipschitz $(s; q, \theta)$-mixing operators for
-$0 < q \le s$ and $0 \le \theta < 1$. -/
+/-- Proposition 26 (`main.tex:1373-1376`): the normed metric
+nonlinear ideal $[\mathbf{M}_{(s; q)}^{L, \theta}, \mathbf{m}_{(s; q)}^{L, \theta}]$ of
+Lipschitz $(s; q, \theta)$-mixing operators for $0 < q \le s$ and $0 \le \theta < 1$. -/
+@[expose]
 def lipMixingIdeal (s q θ : ℝ) (hq : 0 < q) (hqs : q ≤ s) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     NormedMetricNonlinearIdeal where
-  mem T := IsLipMixing s q θ T
+  memSet := {T | IsLipMixing s q θ T}
   rankOne_mem g e := ⟨‖g‖ * ‖e‖, isLipMixingWith_rankOne hq hqs hθ0 hθ1 g e⟩
   comp_mem {X₀ X Y Y₀} B {T} A hT := by
     obtain ⟨C, hC⟩ := hT; exact ⟨_, isLipMixingWith_comp hq hqs hθ0 hθ1 B A hC⟩
@@ -1005,7 +1021,7 @@ def lipMixingIdeal (s q θ : ℝ) (hq : 0 < q) (hqs : q ≤ s) (hθ0 : 0 ≤ θ)
 
 @[simp] theorem lipMixingIdeal_mem (s q θ : ℝ) (hq : 0 < q) (hqs : q ≤ s) (hθ0 : 0 ≤ θ)
     (hθ1 : θ < 1) {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    (lipMixingIdeal s q θ hq hqs hθ0 hθ1).mem T ↔ IsLipMixing s q θ T := Iff.rfl
+    (lipMixingIdeal s q θ hq hqs hθ0 hθ1).mem T ↔ IsLipMixing s q θ T := by rfl
 
 @[simp] theorem lipMixingIdeal_mnorm (s q θ : ℝ) (hq : 0 < q) (hqs : q ≤ s) (hθ0 : 0 ≤ θ)
     (hθ1 : θ < 1) {X Y : PointedMetricSpace} (T : LipMap X Y) :
@@ -1013,10 +1029,12 @@ def lipMixingIdeal (s q θ : ℝ) (hq : 0 < q) (hqs : q ≤ s) (hθ0 : 0 ≤ θ)
 
 /-! ### 3. Two-ideal metric interpolative procedure -/
 
-/-- Two-ideal metric interpolative factor: $T : X \to Y$ is dominated with exponent $\theta$ by
-a constant $C \ge 0$ and maps $S_1 \in \mathscr{A}^L(X, Z_1)$, $S_2 \in \mathscr{B}^L(X, Z_2)$
-via $d_Y(T x', T x'') \le C \cdot d_{Z_1}(S_1 x', S_1 x'')^{1-\theta}
+/-- Remark 9 (`main.tex:1405-1416`): two-ideal metric interpolative
+factor: $T : X \to Y$ is dominated with exponent $\theta$ by a constant $C \ge 0$ and maps
+$S_1 \in \mathscr{A}^L(X, Z_1)$, $S_2 \in \mathscr{B}^L(X, Z_2)$ via
+$d_Y(T x', T x'') \le C \cdot d_{Z_1}(S_1 x', S_1 x'')^{1-\theta}
 d_{Z_2}(S_2 x', S_2 x'')^\theta$ for all $x', x'' \in X$. -/
+@[expose]
 def IsMetricTwoIdealInterpFactor (A B : MetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) (C : ℝ)
     (Z₁ Z₂ : PointedMetricSpace) (S₁ : LipMap X Z₁) (S₂ : LipMap X Z₂) : Prop :=
@@ -1024,7 +1042,8 @@ def IsMetricTwoIdealInterpFactor (A B : MetricNonlinearIdeal) (θ : ℝ)
     dist (T x') (T x'') ≤ C * dist (S₁ x') (S₁ x'') ^ (1 - θ) * dist (S₂ x') (S₂ x'') ^ θ
 
 /-- Membership predicate for the two-ideal metric interpolative class
-$(\mathscr{A}^L, \mathscr{B}^L)_\theta(X, Y)$. -/
+$(\mathscr{A}^L, \mathscr{B}^L)_\theta(X, Y)$ (Remark 9, `main.tex:1405-1416`). -/
+@[expose]
 def metricTwoIdealInterpMem (A B : MetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   ∃ (C : ℝ) (Z₁ Z₂ : PointedMetricSpace) (S₁ : LipMap X Z₁) (S₂ : LipMap X Z₂),
@@ -1032,7 +1051,8 @@ def metricTwoIdealInterpMem (A B : MetricNonlinearIdeal) (θ : ℝ)
 
 /-- Set of admissible factor values
 $C \cdot \mathbf{A}^L(S_1)^{1-\theta} \cdot \mathbf{B}^L(S_2)^\theta$ for
-$(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$. -/
+$(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$ (Remark 9, Eq. (35), `main.tex:1410-1413`). -/
+@[expose]
 def metricTwoIdealInterpValueSet (A B : NormedMetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) : Set ℝ :=
   {v : ℝ | ∃ (C : ℝ) (Z₁ Z₂ : PointedMetricSpace) (S₁ : LipMap X Z₁) (S₂ : LipMap X Z₂),
@@ -1040,7 +1060,9 @@ def metricTwoIdealInterpValueSet (A B : NormedMetricNonlinearIdeal) (θ : ℝ)
       T C Z₁ Z₂ S₁ S₂ ∧
     v = C * A.mnorm S₁ ^ (1 - θ) * B.mnorm S₂ ^ θ}
 
-/-- Two-ideal metric interpolative gauge $(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$. -/
+/-- Two-ideal metric interpolative gauge $(\mathbf{A}^L, \mathbf{B}^L)_\theta(T)$
+(Remark 9, Eq. (35), `main.tex:1410-1413`). -/
+@[expose]
 def metricTwoIdealInterpNorm (A B : NormedMetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) : ℝ :=
   sInf (metricTwoIdealInterpValueSet A B θ T)
@@ -1129,12 +1151,13 @@ lemma isMetricTwoIdealInterpFactor_comp {A B : MetricNonlinearIdeal} {θ : ℝ}
           dist (S₂ (A₀ x')) (S₂ (A₀ x'')) ^ θ
         ring
 
-/-- The two-ideal metric interpolative normed nonlinear ideal
+/-- Remark 9 (`main.tex:1405-1416`): the two-ideal metric interpolative normed nonlinear ideal
 $[(\mathscr{A}^L, \mathscr{B}^L)_\theta, (\mathbf{A}^L, \mathbf{B}^L)_\theta]$ for
 $0 \le \theta < 1$. -/
+@[expose]
 def NormedMetricNonlinearIdeal.twoIdealInterp (A B : NormedMetricNonlinearIdeal) (θ : ℝ)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) : NormedMetricNonlinearIdeal where
-  mem T := metricTwoIdealInterpMem A.toMetricNonlinearIdeal B.toMetricNonlinearIdeal θ T
+  memSet := {T | metricTwoIdealInterpMem A.toMetricNonlinearIdeal B.toMetricNonlinearIdeal θ T}
   rankOne_mem g e := ⟨1, _, _, _, _,
     isMetricTwoIdealInterpFactor_rankOne A.toMetricNonlinearIdeal B.toMetricNonlinearIdeal θ g e⟩
   comp_mem {X₀ X Y Y₀} B₀ {T} A₀ hT := by
@@ -1198,7 +1221,7 @@ def NormedMetricNonlinearIdeal.twoIdealInterp (A B : NormedMetricNonlinearIdeal)
         _ = B₀.lipConst * (C * A.mnorm S₁ ^ (1 - θ) * B.mnorm S₂ ^ θ) * A₀.lipConst := by rw [hA1]
 
 /-- Equivalence between $(\mathscr{A}^L, \mathscr{L})_\theta$ and $\mathscr{A}^L_\theta$ for
-$0 \le \theta < 1$. -/
+$0 \le \theta < 1$ (Remark 9, `main.tex:1414-1416`). -/
 theorem metricTwoIdealInterp_allMetricLip_mem_iff (A : MetricNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     metricTwoIdealInterpMem A allMetricLipIdeal.toMetricNonlinearIdeal θ T ↔
@@ -1219,7 +1242,7 @@ theorem metricTwoIdealInterp_allMetricLip_mem_iff (A : MetricNonlinearIdeal) {θ
     exact ⟨C, Z, X, S, LipMap.id X, hC, hS, trivial, fun x' x'' ↦ by simpa using hdom x' x''⟩
 
 /-- Norm identity $(\mathbf{A}^L, \mathrm{Lip})_\theta(T) = \mathbf{A}^L_\theta(T)$ for
-$0 \le \theta < 1$. -/
+$0 \le \theta < 1$ (Remark 9, `main.tex:1414-1416`). -/
 theorem metricTwoIdealInterpNorm_allMetricLip_eq (A : NormedMetricNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     metricTwoIdealInterpNorm A allMetricLipIdeal θ T = metricInterpNorm A θ T := by
@@ -1255,7 +1278,7 @@ theorem metricTwoIdealInterpNorm_allMetricLip_eq (A : NormedMetricNonlinearIdeal
 
 /-- Bundled normed-ideal identity
 $[(\mathscr{A}^L, \mathscr{L})_\theta, (\mathbf{A}^L, \mathrm{Lip})_\theta] =
-[\mathscr{A}^L_\theta, \mathbf{A}^L_\theta]$ (Remark 9, `main.tex:1414`). -/
+[\mathscr{A}^L_\theta, \mathbf{A}^L_\theta]$ (Remark 9, `main.tex:1414-1416`). -/
 theorem NormedMetricNonlinearIdeal.twoIdealInterp_allMetricLip_eq_interp
     (A : NormedMetricNonlinearIdeal) {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     A.twoIdealInterp allMetricLipIdeal θ hθ0 hθ1 = A.interp θ hθ0 hθ1 := by

@@ -27,7 +27,7 @@ sources:
     url: "https://arxiv.org/abs/1807.03563"
     source_category: "arxiv"
     arxiv: "1807.03563"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2018-07-12"
     doi: "10.1002/nme.5990"
     venue: "Int. J. Numer. Meth. Eng. 117 (2019) 1038-1058"
@@ -54,9 +54,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Source Discrepancy Counterexamples
 
 This module constructs compiling Lean 4 counterexamples on genuine intended-domain carriers for the
-three statement/proof discrepancies identified in `main.tex` (`arXiv:1811.06510v2`, `CC BY 4.0`):
+three statement/proof discrepancies identified in `main.tex` (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Theorem 3 inequality direction (`thm_tech_literal_counterexample`, line 608)**:
    the compiled statement writes strict `>` instead of `≤`. For `β = 1 / 2`, `δ = 1 / 4`, `n = 4`,
@@ -50,7 +50,7 @@ three statement/proof discrepancies identified in `main.tex` (`arXiv:1811.06510v
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Theorem 3 (line 608): `thm_tech_literal_counterexample`.
   * Lemma 5 proof (lines 820, 825–830): `lemma_encoding1_proof_S_counterexample`.
   * Appendix A Proof of Claim 9 (lines 2215–2224): `clm_minPhi_proof_deriv_counterexample`,

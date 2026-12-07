@@ -1,5 +1,7 @@
 # On Weakly Distinguishing Graph Polynomials
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper *On Weakly Distinguishing Graph Polynomials* by Johann A. Makowsky and Vsevolod Rakita.
 
 ## Formalization Notes
@@ -38,7 +40,7 @@ Records verified statement discrepancies in the compiled source text `DP3polFina
 - **Authors**: Johann A. Makowsky, Vsevolod Rakita
 - **Journal**: *Discrete Mathematics & Theoretical Computer Science*, vol. 21 no. 1 (ICGT 2018), April 2, 2019, `dmtcs:4949`
 - **DOI**: `10.23638/DMTCS-21-1-4`
-- **Source**: <https://arxiv.org/abs/1810.13300> (`arXiv:1810.13300`, submitted 2018-10-31, updated 2019-03-31; compiled from `DP3polFinal.tex`, lines 77–595)
+- **Source**: <https://arxiv.org/abs/1810.13300> (`arXiv:1810.13300v3`, submitted 2018-10-31, updated 2019-03-31; compiled from `DP3polFinal.tex`, lines 77–595)
 - **Source Paper Dedication / License**: CC0 1.0 Universal (Public Domain Dedication), <https://creativecommons.org/publicdomain/zero/1.0/> (legal text: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>)
 - **Status / Copyright Provenance**: Dedicated to the public domain under CC0 1.0 by the authors/uploaders. Per Section 4(b) of CC0 1.0, the source work is provided as-is without warranties of any kind.
 - **Modifications / Adaptation Notice**: These Lean 4 modules and `README.md` are an AI-generated formalization adapted from the source article (`DP3polFinal.tex`). Statements have been translated into Lean 4, two statement discrepancies were corrected (documented in `## Formalization Notes`), and all proofs have been machine-checked. No endorsement by or affiliation with the original authors is implied.

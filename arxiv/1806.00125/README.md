@@ -1,5 +1,7 @@
 # Accelerating Incremental Gradient Optimization with Curvature Information (`arXiv:1806.00125v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the finite-sum optimization framework, algorithms (`CIAG` and `A-CIAG`),
 delayed superlinear recurrence theory, perturbation and gradient-tracking error bounds, and global
 and asymptotic linear convergence theorems of `arXiv:1806.00125v2`.

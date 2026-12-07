@@ -20,7 +20,7 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 This module completes the proof of the improved tree upper bound
 $\mathrm{pd}_k(T) \le k\kappa + \mathcal{I}_k(T) + 1$ for $1 \le k \le \varsigma(T)$ and derives
 the corollaries at $k = 2$ and $k = 3$ from Section 4.1 of `arXiv:1805.04966`
-(`arXiv:1805.04966v1`), re-exporting `TreeImprovedExcess` and `TreePartitionParts`.
+(`arXiv:1805.04966v2`), re-exporting `TreeImprovedExcess` and `TreePartitionParts`.
 
 ## Main declarations
 
@@ -30,7 +30,7 @@ the corollaries at $k = 2$ and $k = 3$ from Section 4.1 of `arXiv:1805.04966`
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`, Section 4.1):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`, Section 4.1):
 * Theorem 26 (`main.tex:554-617`): `kPartitionDim_tree_le_improved`.
 * Corollaries 27 and 28 (`main.tex:619-631`):
   `kPartitionDim_tree_two_le`, `kPartitionDim_tree_three_le`.

@@ -40,7 +40,7 @@ Banach nonlinear ideal structure are proved in
   (lines 895–993):
   - Definition 4 (lines 899–910, Eq. (18)):
     `IsLipDominatedFactor`, `IsLipDominated`, `lipDominatedValueSet`, `lipDominatedNorm`.
-  - Proposition 22 (lines 914–987):
+  - Proposition 22 (lines 914–987, Eqs. (19)–(21)):
     `isLipDominated_add`, `lipDominatedNorm_add_le`, `lipDominatedNormedIdeal`,
     `LipDominatedSpace`.
   - Remark 6 (lines 990–992):
@@ -48,7 +48,7 @@ Banach nonlinear ideal structure are proved in
     `isLipDominated_zero_iff`, `lipDominatedNorm_zero_eq`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -130,11 +130,13 @@ theorem norm_le_of_forall_dual_apply_le {X : PointedMetricSpace} {F : RealBanach
 
 /-! ### 2. Definition of Lipschitz `(p, θ, q, ν)`-dominated operators and basic properties -/
 
-/-- Factorization predicate for a Lipschitz $(p, \theta, q, \nu)$-dominated operator $T : X \to F$:
+/-- Factorization predicate for a Lipschitz $(p, \theta, q, \nu)$-dominated operator $T : X \to F$
+(Definition 4, Eq. (18) `main.tex:899-907`):
 real Banach spaces $G, H$, a Lipschitz $p$-summing map $S \in \Pi_p^L(X, G)$, a linear $q$-summing
 operator $R \in \Pi_q(F^*, H)$, and a positive constant $C > 0$ satisfying
 $|\langle T x' - T x'', b^*\rangle| \le C d_X(x', x'')^\theta \|S x' - S x''\|^{1-\theta}
 \|b^*\|^\nu \|R b^*\|^{1-\nu}$ for all $x', x'' \in X$ and $b^* \in F^*$. -/
+@[expose]
 def IsLipDominatedFactor (p θ q ν : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F)
     (G H : RealBanachSpace) (S : LipOp X G) (R : StrongDual ℝ F →L[ℝ] H) (C : ℝ) : Prop :=
@@ -143,16 +145,20 @@ def IsLipDominatedFactor (p θ q ν : ℝ)
       |b (T x' - T x'')| ≤
         C * dist x' x'' ^ θ * ‖S x' - S x''‖ ^ (1 - θ) * ‖b‖ ^ ν * ‖R b‖ ^ (1 - ν)
 
-/-- Membership predicate for $\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$: existence of real Banach
-spaces $G, H$, operators $S \in \Pi_p^L(X, G)$ and $R \in \Pi_q(F^*, H)$, and $C > 0$ factoring
-Lipschitz $(p, \theta, q, \nu)$-domination of $T$. -/
+/-- Membership predicate for $\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ (Definition 4,
+`main.tex:899-910`): existence of real Banach spaces $G, H$, operators
+$S \in \Pi_p^L(X, G)$ and $R \in \Pi_q(F^*, H)$, and $C > 0$ factoring Lipschitz
+$(p, \theta, q, \nu)$-domination of $T$. -/
+@[expose]
 def IsLipDominated (p θ q ν : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   ∃ (G H : RealBanachSpace) (S : LipOp X G) (R : StrongDual ℝ F →L[ℝ] H) (C : ℝ),
     IsLipDominatedFactor p θ q ν T G H S R C
 
 /-- Admissible factor values $C \cdot \pi_p^L(S)^{1-\theta} \cdot \pi_q(R)^{1-\nu}$ over all
-admissible tuples $(G, H, S, R, C)$ for $T \in \mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$. -/
+admissible tuples $(G, H, S, R, C)$ for $T \in \mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$
+(Definition 4, `main.tex:908-909`). -/
+@[expose]
 def lipDominatedValueSet (p θ q ν : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : Set ℝ :=
   {v : ℝ | ∃ (G H : RealBanachSpace) (S : LipOp X G) (R : StrongDual ℝ F →L[ℝ] H) (C : ℝ),
@@ -160,8 +166,10 @@ def lipDominatedValueSet (p θ q ν : ℝ)
       v = C * lipPSummingNorm p S.toLipMap ^ (1 - θ) *
         (R.summingENorm (expOfReal q)).toReal ^ (1 - ν)}
 
-/-- The Lipschitz $(p, \theta, q, \nu)$-dominated norm
+/-- Definition 4 (`main.tex:908-909`): the Lipschitz
+$(p, \theta, q, \nu)$-dominated norm
 $D^L_{(p, \theta, q, \nu)}(T) := \inf \{C \cdot \pi_p^L(S)^{1-\theta} \cdot \pi_q(R)^{1-\nu}\}$. -/
+@[expose]
 def lipDominatedNorm (p θ q ν : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : ℝ :=
   sInf (lipDominatedValueSet p θ q ν T)
@@ -871,7 +879,8 @@ private lemma isLipDominated_add_of_nonzero {p θ q ν r : ℝ}
 
 /-- Closure under addition for $\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ when $1 \le p, q$,
 $0 \le \theta, \nu < 1$, and $\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$ with
-$r > 0$. -/
+$r > 0$ (Proposition 22, Eqs. (19)–(21),
+`main.tex:914-987`). -/
 theorem isLipDominated_add {p θ q ν r : ℝ} (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (hθ1 : θ < 1) (hν1 : ν < 1) (hr0 : 0 < r) (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1)
     {X : PointedMetricSpace} {F : RealBanachSpace} {T₁ T₂ : LipOp X F}
@@ -886,7 +895,8 @@ theorem isLipDominated_add {p θ q ν r : ℝ} (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
   exact (isLipDominated_add_of_nonzero hp1 hq1 hθ1 hν1 hr0 hrel h1 h2 hw₁ hw₂).1
 
 /-- Triangle inequality $D^L_{(p, \theta, q, \nu)}(T_1 + T_2) \le
-D^L_{(p, \theta, q, \nu)}(T_1) + D^L_{(p, \theta, q, \nu)}(T_2)$. -/
+D^L_{(p, \theta, q, \nu)}(T_1) + D^L_{(p, \theta, q, \nu)}(T_2)$ (Proposition 22,
+`main.tex:914-987`). -/
 theorem lipDominatedNorm_add_le {p θ q ν r : ℝ} (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (hθ1 : θ < 1) (hν1 : ν < 1) (hr0 : 0 < r) (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1)
     {X : PointedMetricSpace} {F : RealBanachSpace} {T₁ T₂ : LipOp X F}
@@ -906,13 +916,15 @@ theorem lipDominatedNorm_add_le {p θ q ν r : ℝ} (hp1 : 1 ≤ p) (hq1 : 1 ≤
 
 /-- The normed nonlinear ideal $[\mathcal{D}^L_{(p, \theta, q, \nu)}, D^L_{(p, \theta, q, \nu)}]$
 for $1 \le p, q$, $0 \le \theta, \nu < 1$, and $r > 0$ with
-$\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$. -/
+$\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$ (Proposition 22,
+`main.tex:914-987`). -/
+@[expose]
 def lipDominatedNormedIdeal (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
     (hr0 : 0 < r) (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) : NormedNonlinearIdeal :=
   have hp0 : 0 < p := zero_lt_one.trans_le hp1
   NormedNonlinearIdeal.mkOfNorm
-    { mem := fun T ↦ IsLipDominated p θ q ν T
+    { memSet := {T | IsLipDominated p θ q ν T}
       rankOne_mem := fun g e ↦ isLipDominated_rankOne hp0 hθ0 hθ1 hν0 hν1 g e
       add_mem := fun hS hT ↦ isLipDominated_add hp1 hq1 hθ1 hν1 hr0 hrel hS hT
       comp_mem := fun {_ _ _ _} B {_} A hT ↦ isLipDominated_comp hp0 hθ0 hθ1 hν0 hν1 B A hT }
@@ -922,7 +934,8 @@ def lipDominatedNormedIdeal (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (fun hS hT ↦ lipDominatedNorm_add_le hp1 hq1 hθ1 hν1 hr0 hrel hS hT)
     (fun {_ _ _ _} B {_} A hT ↦ lipDominatedNorm_comp_le hp0 hθ0 hθ1 hν0 hν1 B A hT)
 
-/-- The normed space $\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ equipped with the norm
+/-- Proposition 22 (`main.tex:914-987`): the normed space
+$\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ equipped with the norm
 $D^L_{(p, \theta, q, \nu)}$. -/
 abbrev LipDominatedSpace (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
@@ -932,8 +945,10 @@ abbrev LipDominatedSpace (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
 
 /-! ### 4. Specialization at `θ = ν = 0`: Lipschitz `(p, q)`-dominated operators -/
 
-/-- Factorization predicate for a Lipschitz $(p, q)$-dominated operator ($\theta = \nu = 0$):
+/-- Factorization predicate for a Lipschitz $(p, q)$-dominated operator ($\theta = \nu = 0$,
+Remark 6 `main.tex:990-992`):
 $|\langle T x' - T x'', b^*\rangle| \le C \|S x' - S x''\| \|R b^*\|$. -/
+@[expose]
 def IsLipPQDominatedFactor (p q : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F)
     (G H : RealBanachSpace) (S : LipOp X G) (R : StrongDual ℝ F →L[ℝ] H) (C : ℝ) : Prop :=
@@ -941,28 +956,31 @@ def IsLipPQDominatedFactor (p q : ℝ)
     ∀ (x' x'' : X) (b : StrongDual ℝ F), |b (T x' - T x'')| ≤ C * ‖S x' - S x''‖ * ‖R b‖
 
 /-- Membership predicate for the class $\mathcal{D}^L_{(p, q)}(X, F)$ of Lipschitz
-$(p, q)$-dominated operators. -/
+$(p, q)$-dominated operators (Remark 6, `main.tex:990-992`). -/
+@[expose]
 def IsLipPQDominated (p q : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   ∃ (G H : RealBanachSpace) (S : LipOp X G) (R : StrongDual ℝ F →L[ℝ] H) (C : ℝ),
     IsLipPQDominatedFactor p q T G H S R C
 
-/-- The Lipschitz $(p, q)$-dominated norm $D^L_{(p, q)}(T)$. -/
+/-- The Lipschitz $(p, q)$-dominated norm $D^L_{(p, q)}(T)$ (Remark 6, `main.tex:990-992`). -/
+@[expose]
 def lipPQDominatedNorm (p q : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : ℝ :=
   sInf {v : ℝ | ∃ (G H : RealBanachSpace) (S : LipOp X G) (R : StrongDual ℝ F →L[ℝ] H) (C : ℝ),
     IsLipPQDominatedFactor p q T G H S R C ∧
       v = C * lipPSummingNorm p S.toLipMap * (R.summingENorm (expOfReal q)).toReal}
 
-/-- At $\theta = 0$ and $\nu = 0$, $\mathcal{D}^L_{(p, 0, q, 0)}(X, F)$ coincides with
-$\mathcal{D}^L_{(p, q)}(X, F)$. -/
+/-- Remark 6 (`main.tex:990-992`): at $\theta = 0$ and $\nu = 0$,
+$\mathcal{D}^L_{(p, 0, q, 0)}(X, F)$ coincides with $\mathcal{D}^L_{(p, q)}(X, F)$. -/
 theorem isLipDominated_zero_iff (p q : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) :
     IsLipDominated p 0 q 0 T ↔ IsLipPQDominated p q T := by
   simp only [IsLipDominated, IsLipPQDominated, IsLipDominatedFactor, IsLipPQDominatedFactor,
     sub_zero, Real.rpow_zero, Real.rpow_one, mul_one]
 
-/-- At $\theta = 0$ and $\nu = 0$, $D^L_{(p, 0, q, 0)}(T) = D^L_{(p, q)}(T)$. -/
+/-- Remark 6 (`main.tex:990-992`): at $\theta = 0$ and $\nu = 0$,
+$D^L_{(p, 0, q, 0)}(T) = D^L_{(p, q)}(T)$. -/
 theorem lipDominatedNorm_zero_eq (p q : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) :
     lipDominatedNorm p 0 q 0 T = lipPQDominatedNorm p q T := by

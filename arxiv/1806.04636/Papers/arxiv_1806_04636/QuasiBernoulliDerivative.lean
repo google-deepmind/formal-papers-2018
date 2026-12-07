@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Regular
 Formalization of the shift cross-entropy $h_\mu(\nu)$, the KL-divergence inequality
 $\tau_\mu(p) \le (p - 1) h_\mu(\mu_p)$, weak convergence $\mu_p \to \mu_1$ on cylinders via
 ergodicity of $\mu_1$, and existence of $\tau_\mu'(1)$ (Heurteaux `[H2]`), from Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 985–987), proved under standard Lean axioms.
 
 ## Source correspondence

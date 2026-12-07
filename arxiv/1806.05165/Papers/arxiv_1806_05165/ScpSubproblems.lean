@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omid Esrafilian, Rajeev Gangula, David
    Gesbert, "Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches",
-   arXiv:1806.05165 (v1), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
+   arXiv:1806.05165 (v2), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,7 +33,7 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 /-!
 # Scheduling LP and Successive Convex Approximation Subproblems (Section V-A–V-E)
 
-Formalizes Sections V-A through V-E of Esrafilian, Gangula, and Gesbert (`arXiv:1806.05165v1`,
+Formalizes Sections V-A through V-E of Esrafilian, Gangula, and Gesbert (`arXiv:1806.05165v2`,
 `TrajectoryDesign.tex`):
 1. **First-order Taylor bounds & affine approximations**: univariate, squared-norm, and joint
    `auxThroughput` tangent lower bounds.

@@ -14,6 +14,9 @@ module
 public import Papers.arxiv_1807_01819.DensityApproximation
 public import Papers.arxiv_1807_01819.LordenBounds
 public import Papers.arxiv_1807_01819.StrongRescaling
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Topology.Order.Monotone
 import TauCeti.Probability.Renewal.LocalBound
@@ -770,5 +773,319 @@ theorem tendsto_strongSolution_rescaled_of_tendsto
   ext s hs
   rw [densityMeasure_apply _ hs, densityMeasure_apply _ hs]
   exact setLIntegral_congr_fun hs fun x _ ↦ by rw [hu_eq x x.coe_nonneg]
+
+/-! ## Section 7: Complex Half-Plane Laplace Formulation (`Re(q) > 0`) -/
+
+/-- Analyticity / complex differentiability of the complex Laplace transform `Ḡ(q)` on the open
+right half-plane `{q : ℂ | 0 < q.re}` (`solutions.tex:83, 127`, Eq. `(3.1)`). -/
+theorem differentiableOn_complexLaplaceTransform (μ : Measure ℝ≥0) [IsFiniteMeasure μ] :
+    DifferentiableOn ℂ (complexLaplaceTransform μ) {q : ℂ | 0 < q.re} := by
+  intro q₀ hq₀
+  have hq₀_re : 0 < q₀.re := hq₀
+  let r : ℝ := q₀.re / 2
+  have hr_pos : 0 < r := half_pos hq₀_re
+  let F : ℂ → ℝ≥0 → ℂ := fun q x ↦ Complex.exp (-q * (x : ℂ))
+  let F' : ℂ → ℝ≥0 → ℂ := fun q x ↦ Complex.exp (-q * (x : ℂ)) * -(x : ℂ)
+  let bound : ℝ≥0 → ℝ := fun _ ↦ 2 / r
+  have hs : Metric.ball q₀ r ∈ 𝓝 q₀ := Metric.ball_mem_nhds q₀ hr_pos
+  have hF_cont : ∀ q : ℂ, Continuous (F q) := fun q ↦
+    Complex.continuous_exp.comp
+      (continuous_const.mul (Complex.continuous_ofReal.comp NNReal.continuous_coe))
+  have hF_meas : ∀ᶠ q in 𝓝 q₀, AEStronglyMeasurable (F q) μ :=
+    Eventually.of_forall fun q ↦ (hF_cont q).aestronglyMeasurable
+  have hF_int : Integrable (F q₀) μ := by
+    refine (integrable_const (1 : ℝ)).mono' (hF_cont q₀).aestronglyMeasurable ?_
+    refine Eventually.of_forall fun x ↦ ?_
+    rw [Complex.norm_exp]
+    have hre : (-q₀ * (x : ℂ)).re = -q₀.re * (x : ℝ) := by simp
+    rw [hre]
+    exact Real.exp_le_one_iff.mpr (by nlinarith [x.coe_nonneg])
+  have hF'_meas : AEStronglyMeasurable (F' q₀) μ := by
+    have hc : Continuous (F' q₀) := (hF_cont q₀).mul
+      (Complex.continuous_ofReal.comp NNReal.continuous_coe).neg
+    exact hc.aestronglyMeasurable
+  have h_bound : ∀ᵐ x ∂μ, ∀ q ∈ Metric.ball q₀ r, ‖F' q x‖ ≤ bound x := by
+    refine Eventually.of_forall fun x q hq ↦ ?_
+    have hdist : |q.re - q₀.re| < r := by
+      have h1 : |q.re - q₀.re| ≤ ‖q - q₀‖ := by
+        simpa [Complex.sub_re, Real.norm_eq_abs] using Complex.abs_re_le_norm (q - q₀)
+      exact h1.trans_lt (by simpa [Complex.dist_eq] using Metric.mem_ball.mp hq)
+    have hr_eq : r = q₀.re / 2 := rfl
+    have hq_re : r < q.re := by linarith [(abs_lt.mp hdist).1]
+    have hre : (-q * (x : ℂ)).re = -q.re * (x : ℝ) := by simp
+    have hnorm : ‖F' q x‖ = Real.exp (-q.re * (x : ℝ)) * (x : ℝ) := by
+      dsimp [F']
+      rw [norm_mul, Complex.norm_exp, hre, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+        abs_of_nonneg x.coe_nonneg]
+    rw [hnorm]
+    have hlin : (r / 2) * (x : ℝ) ≤ Real.exp ((r / 2) * (x : ℝ)) := by
+      linarith [Real.add_one_le_exp ((r / 2) * (x : ℝ))]
+    have hexp_le : Real.exp (-q.re * (x : ℝ)) ≤ Real.exp (-r * (x : ℝ)) :=
+      Real.exp_le_exp.mpr (by nlinarith [x.coe_nonneg])
+    have hmul : (r / 2) * (Real.exp (-q.re * (x : ℝ)) * (x : ℝ)) ≤ 1 := by
+      calc (r / 2) * (Real.exp (-q.re * (x : ℝ)) * (x : ℝ))
+          = Real.exp (-q.re * (x : ℝ)) * ((r / 2) * (x : ℝ)) := by ring
+        _ ≤ Real.exp (-r * (x : ℝ)) * Real.exp ((r / 2) * (x : ℝ)) :=
+          mul_le_mul hexp_le hlin (by positivity) (Real.exp_pos _).le
+        _ = Real.exp (-(r / 2) * (x : ℝ)) := by rw [← Real.exp_add]; congr 1; ring
+        _ ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [x.coe_nonneg])
+    dsimp [bound]
+    rw [le_div_iff₀ hr_pos]
+    linarith
+  have bound_integrable : Integrable bound μ := integrable_const (2 / r)
+  have h_diff : ∀ᵐ x ∂μ, ∀ q ∈ Metric.ball q₀ r, HasDerivAt (F · x) (F' q x) q := by
+    refine Eventually.of_forall fun x q _ ↦ ?_
+    have hlin : HasDerivAt (fun z : ℂ ↦ -z * (x : ℂ)) (-(x : ℂ)) q := by
+      simpa using (hasDerivAt_id q).neg.mul_const (x : ℂ)
+    exact hlin.cexp
+  have hd := (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs hF_meas hF_int hF'_meas
+    h_bound bound_integrable h_diff).2
+  have hd_eq : (fun q ↦ ∫ x : ℝ≥0, F q x ∂μ) = complexLaplaceTransform μ := by
+    ext q; exact (complexLaplaceTransform_def μ q).symm
+  rw [hd_eq] at hd
+  exact hd.differentiableAt.differentiableWithinAt
+
+/-- Integrability of `s ↦ e^{q (τ(t) - τ(s))}` on `[t, ∞)` for `Re(q) > 0`
+(`solutions.tex:155, 184-186`). -/
+theorem integrableOn_complexExp_sub_renewalTimeScale {P F₀ : Measure ℝ≥0}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure F₀] (hP0 : P {0} < 1)
+    {t : ℝ} (ht : 0 ≤ t) {q : ℂ} (hq : 0 < q.re) :
+    IntegrableOn
+      (fun s : ℝ ↦
+        Complex.exp (q * ((renewalTimeScale P F₀ t - renewalTimeScale P F₀ s : ℝ) : ℂ)))
+      (Ici t) volume := by
+  let τ := renewalTimeScale P F₀
+  have hτ_mono : Monotone τ := fun _ _ hxy ↦ by
+    dsimp [τ]; rw [renewalTimeScale_def, renewalTimeScale_def]
+    exact monotone_generalizedInverse (tendsto_delayedRenewalCDF_atTop hP0) hxy
+  have hmeas : AEStronglyMeasurable
+      (fun s : ℝ ↦ Complex.exp (q * ((τ t - τ s : ℝ) : ℂ))) (volume.restrict (Ici t)) :=
+    (Complex.continuous_exp.measurable.comp (measurable_const.mul
+      (Complex.continuous_ofReal.measurable.comp
+        (measurable_const.sub hτ_mono.measurable)))).aestronglyMeasurable
+  have hint_real : IntegrableOn (fun s : ℝ ↦ Real.exp (q.re * τ t) * Real.exp (-q.re * τ s))
+      (Ici t) volume :=
+    ((integrableOn_exp_neg_mul_renewalTimeScale (F₀ := F₀) hP0 hq).1.mono_set
+      (Ici_subset_Ici.mpr ht)).const_mul _
+  refine hint_real.integrable.mono hmeas ?_
+  refine Eventually.of_forall fun s ↦ ?_
+  rw [Complex.norm_exp]
+  have hre : (q * ((τ t - τ s : ℝ) : ℂ)).re = q.re * (τ t - τ s) := by simp
+  rw [hre, Real.norm_of_nonneg (by positivity)]
+  rw [← Real.exp_add]
+  exact le_of_eq (by congr 1; ring)
+
+/-- Complex differentiability of `q ↦ complexRenewalScaledLaplace P F₀ t q` on `{q : ℂ | 0 < q.re}`
+(`solutions.tex:127, 155`). -/
+theorem differentiableOn_complexRenewalScaledLaplace {P F₀ : Measure ℝ≥0}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure F₀] (hP0 : P {0} < 1)
+    {t : ℝ} (ht : 0 ≤ t) :
+    DifferentiableOn ℂ (complexRenewalScaledLaplace P F₀ t) {q : ℂ | 0 < q.re} := by
+  let τ := renewalTimeScale P F₀
+  have hτ_mono : Monotone τ := fun _ _ hxy ↦ by
+    dsimp [τ]; rw [renewalTimeScale_def, renewalTimeScale_def]
+    exact monotone_generalizedInverse (tendsto_delayedRenewalCDF_atTop hP0) hxy
+  let G : ℂ → ℂ := fun q ↦ ∫ s in Ici t, Complex.exp (q * ((τ t - τ s : ℝ) : ℂ))
+  have hG_diff : DifferentiableOn ℂ G {q : ℂ | 0 < q.re} := by
+    intro q₀ hq₀
+    have hq₀_re : 0 < q₀.re := hq₀
+    let r : ℝ := q₀.re / 2
+    have hr_pos : 0 < r := half_pos hq₀_re
+    let F : ℂ → ℝ → ℂ := fun q s ↦ Complex.exp (q * ((τ t - τ s : ℝ) : ℂ))
+    let F' : ℂ → ℝ → ℂ := fun q s ↦
+      Complex.exp (q * ((τ t - τ s : ℝ) : ℂ)) * ((τ t - τ s : ℝ) : ℂ)
+    let bound : ℝ → ℝ := fun s ↦
+      (2 / r * Real.exp ((r / 2) * τ t)) * Real.exp (-(r / 2) * τ s)
+    have hs : Metric.ball q₀ r ∈ 𝓝 q₀ := Metric.ball_mem_nhds q₀ hr_pos
+    have hF_meas_all : ∀ q : ℂ, AEStronglyMeasurable (F q) (volume.restrict (Ici t)) := fun q ↦
+      (Complex.continuous_exp.measurable.comp (measurable_const.mul
+        (Complex.continuous_ofReal.measurable.comp
+          (measurable_const.sub hτ_mono.measurable)))).aestronglyMeasurable
+    have hF_meas : ∀ᶠ q in 𝓝 q₀, AEStronglyMeasurable (F q) (volume.restrict (Ici t)) :=
+      Eventually.of_forall hF_meas_all
+    have hF_int : Integrable (F q₀) (volume.restrict (Ici t)) :=
+      integrableOn_complexExp_sub_renewalTimeScale (F₀ := F₀) hP0 ht hq₀_re
+    have hF'_meas : AEStronglyMeasurable (F' q₀) (volume.restrict (Ici t)) :=
+      ((Complex.continuous_exp.measurable.comp (measurable_const.mul
+        (Complex.continuous_ofReal.measurable.comp
+          (measurable_const.sub hτ_mono.measurable)))).mul
+        (Complex.continuous_ofReal.measurable.comp
+          (measurable_const.sub hτ_mono.measurable))).aestronglyMeasurable
+    have h_bound : ∀ᵐ s ∂(volume.restrict (Ici t)), ∀ q ∈ Metric.ball q₀ r,
+        ‖F' q s‖ ≤ bound s := by
+      filter_upwards [ae_restrict_mem measurableSet_Ici] with s hs_mem q hq
+      have hts : t ≤ s := hs_mem
+      have hu_nonneg : 0 ≤ τ s - τ t := sub_nonneg.mpr (hτ_mono hts)
+      have hdist : |q.re - q₀.re| < r := by
+        have h1 : |q.re - q₀.re| ≤ ‖q - q₀‖ := by
+          simpa [Complex.sub_re, Real.norm_eq_abs] using Complex.abs_re_le_norm (q - q₀)
+        exact h1.trans_lt (by simpa [Complex.dist_eq] using Metric.mem_ball.mp hq)
+      have hr_eq : r = q₀.re / 2 := rfl
+      have hq_re : r < q.re := by linarith [(abs_lt.mp hdist).1]
+      have hre : (q * ((τ t - τ s : ℝ) : ℂ)).re = q.re * (τ t - τ s) := by simp
+      have hnorm : ‖F' q s‖ = Real.exp (-q.re * (τ s - τ t)) * (τ s - τ t) := by
+        dsimp [F']
+        rw [norm_mul, Complex.norm_exp, hre, Complex.norm_real, Real.norm_eq_abs,
+          abs_sub_comm, abs_of_nonneg hu_nonneg]
+        congr 1; ring_nf
+      rw [hnorm]
+      have hlin : (r / 2) * (τ s - τ t) ≤ Real.exp ((r / 2) * (τ s - τ t)) := by
+        linarith [Real.add_one_le_exp ((r / 2) * (τ s - τ t))]
+      have hexp_le : Real.exp (-q.re * (τ s - τ t)) ≤ Real.exp (-r * (τ s - τ t)) :=
+        Real.exp_le_exp.mpr (by nlinarith)
+      have hmul : (r / 2) * (Real.exp (-q.re * (τ s - τ t)) * (τ s - τ t)) ≤
+          Real.exp (-(r / 2) * (τ s - τ t)) := by
+        calc (r / 2) * (Real.exp (-q.re * (τ s - τ t)) * (τ s - τ t))
+            = Real.exp (-q.re * (τ s - τ t)) * ((r / 2) * (τ s - τ t)) := by ring
+          _ ≤ Real.exp (-r * (τ s - τ t)) * Real.exp ((r / 2) * (τ s - τ t)) :=
+            mul_le_mul hexp_le hlin (by positivity) (Real.exp_pos _).le
+          _ = Real.exp (-(r / 2) * (τ s - τ t)) := by rw [← Real.exp_add]; congr 1; ring
+      have hrew : (2 / r) * Real.exp (-(r / 2) * (τ s - τ t)) = bound s := by
+        dsimp [bound]
+        rw [show -(r / 2) * (τ s - τ t) = (r / 2) * τ t + -(r / 2) * τ s by ring,
+          Real.exp_add]
+        ring
+      rw [← hrew]
+      calc Real.exp (-q.re * (τ s - τ t)) * (τ s - τ t)
+          = (2 / r) * ((r / 2) * (Real.exp (-q.re * (τ s - τ t)) * (τ s - τ t))) := by
+            field_simp [hr_pos.ne']
+        _ ≤ (2 / r) * Real.exp (-(r / 2) * (τ s - τ t)) :=
+            mul_le_mul_of_nonneg_left hmul (by positivity)
+    have bound_integrable : Integrable bound (volume.restrict (Ici t)) :=
+      ((integrableOn_exp_neg_mul_renewalTimeScale (F₀ := F₀) hP0
+        (half_pos hr_pos)).1.mono_set (Ici_subset_Ici.mpr ht)).const_mul _
+    have h_diff : ∀ᵐ s ∂(volume.restrict (Ici t)), ∀ q ∈ Metric.ball q₀ r,
+        HasDerivAt (F · s) (F' q s) q := by
+      refine Eventually.of_forall fun s q _ ↦ ?_
+      have hlin : HasDerivAt (fun z : ℂ ↦ z * ((τ t - τ s : ℝ) : ℂ))
+          ((τ t - τ s : ℝ) : ℂ) q := by
+        simpa using (hasDerivAt_id q).mul_const ((τ t - τ s : ℝ) : ℂ)
+      exact hlin.cexp
+    have hd := (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs hF_meas hF_int hF'_meas
+      h_bound bound_integrable h_diff).2
+    exact hd.differentiableAt.differentiableWithinAt
+  have hprod : DifferentiableOn ℂ (fun q ↦ (1 - complexLaplaceTransform P q) * G q)
+      {q : ℂ | 0 < q.re} :=
+    ((differentiableOn_const (1 : ℂ)).sub (differentiableOn_complexLaplaceTransform P)).mul
+      hG_diff
+  refine hprod.congr fun q hq ↦ ?_
+  dsimp [G, τ]
+  have hq_pos : 0 < q.re := hq
+  rw [complexRenewalScaledLaplace_def]
+  simp [hq_pos]
+
+/-- **Complex Laplace transform identity `(3.6)` for `renewalScaledMeasure`**
+(`solutions.tex:127, 155, 184-196`): for any nondefective `P ∈ 𝒫(ℝ⁺)` (`P {0} < 1`),
+`F₀ ∈ 𝒫(ℝ⁺)`, `t ≥ 0`, and `q ∈ ℂ` with `Re(q) > 0`,
+`complexLaplaceTransform (renewalScaledMeasure P F₀ t) q = complexRenewalScaledLaplace P F₀ t q`. -/
+theorem complexLaplaceTransform_renewalScaledMeasure {P F₀ : Measure ℝ≥0}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure F₀] (hP0 : P {0} < 1)
+    {t : ℝ} (ht : 0 ≤ t) {q : ℂ} (hq : 0 < q.re) :
+    complexLaplaceTransform (renewalScaledMeasure P F₀ t) q =
+      complexRenewalScaledLaplace P F₀ t q := by
+  let U : Set ℂ := {z : ℂ | 0 < z.re}
+  have hU_open : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
+  have hU_conv : Convex ℝ U := by
+    intro x hx y hy a b ha hb hab
+    have hx' : 0 < x.re := hx
+    have hy' : 0 < y.re := hy
+    change 0 < (a • x + b • y).re
+    have hre : (a • x + b • y).re = a * x.re + b * y.re := by simp
+    rw [hre]
+    rcases eq_or_lt_of_le ha with rfl | ha_pos
+    · have hb_pos : 0 < b := by linarith
+      rw [zero_mul, zero_add]
+      exact mul_pos hb_pos hy'
+    · exact add_pos_of_pos_of_nonneg (mul_pos ha_pos hx') (mul_nonneg hb hy'.le)
+  have hU_conn : IsPreconnected U := hU_conv.isPreconnected
+  have hf₁ : AnalyticOnNhd ℂ (complexLaplaceTransform (renewalScaledMeasure P F₀ t)) U :=
+    (differentiableOn_complexLaplaceTransform _).analyticOnNhd hU_open
+  have hf₂ : AnalyticOnNhd ℂ (complexRenewalScaledLaplace P F₀ t) U :=
+    (differentiableOn_complexRenewalScaledLaplace (F₀ := F₀) hP0 ht).analyticOnNhd hU_open
+  let seq : ℕ → ℂ := fun n ↦ ((1 + 1 / ((n : ℝ) + 1) : ℝ) : ℂ)
+  have hseq_ne : ∀ n : ℕ, seq n ≠ 1 := fun n ↦ by
+    dsimp [seq]
+    intro h
+    have hr := Complex.ofReal_inj.mp h
+    have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+    linarith
+  have hseq_lim : Tendsto seq atTop (𝓝[≠] (1 : ℂ)) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, Eventually.of_forall fun n ↦ by simpa using hseq_ne n⟩
+    have hreal : Tendsto (fun n : ℕ ↦ 1 + 1 / ((n : ℝ) + 1)) atTop (𝓝 (1 : ℝ)) := by
+      simpa using (tendsto_const_nhds (x := (1 : ℝ))).add
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
+    change Tendsto (Complex.ofReal ∘ fun n : ℕ ↦ 1 + 1 / ((n : ℝ) + 1)) atTop
+      (𝓝 (Complex.ofReal 1))
+    exact Complex.continuous_ofReal.continuousAt.tendsto.comp hreal
+  have hseq_eq : ∀ n : ℕ, complexLaplaceTransform (renewalScaledMeasure P F₀ t) (seq n) =
+      complexRenewalScaledLaplace P F₀ t (seq n) := fun n ↦ by
+    have hr : (0 : ℝ) < 1 + 1 / ((n : ℝ) + 1) := by positivity
+    dsimp [seq]
+    rw [complexLaplaceTransform_ofReal,
+      laplaceTransform_renewalScaledMeasure (F₀ := F₀) hP0 ht hr.le,
+      complexRenewalScaledLaplace_ofReal P F₀ t hr]
+  have hfreq : ∃ᶠ z in 𝓝[≠] (1 : ℂ),
+      complexLaplaceTransform (renewalScaledMeasure P F₀ t) z =
+        complexRenewalScaledLaplace P F₀ t z :=
+    hseq_lim.frequently (Eventually.of_forall hseq_eq).frequently
+  exact hf₁.eqOn_of_preconnected_of_frequently_eq hf₂ hU_conn
+    (by norm_num : (0 : ℝ) < (1 : ℂ).re) hfreq hq
+
+/-- **Complex-parameter characterization of Definition 3** (`solutions.tex:127, 155, 184-186`):
+`IsRenewalScaledSolution P F₀ F` holds if and only if `P`, `F₀`, and `F t` (`t ≥ 0`) are
+probability measures satisfying `(3.6)` for all `t ≥ 0` and all complex `q ∈ ℂ` with `Re(q) > 0`. -/
+theorem isRenewalScaledSolution_iff_complex {P F₀ : Measure ℝ≥0} {F : ℝ → Measure ℝ≥0} :
+    IsRenewalScaledSolution P F₀ F ↔
+      IsProbabilityMeasure P ∧
+      IsProbabilityMeasure F₀ ∧
+      (∀ t ≥ 0, IsProbabilityMeasure (F t)) ∧
+      (∀ t ≥ 0, ∀ q : ℂ, 0 < q.re →
+        complexLaplaceTransform (F t) q = complexRenewalScaledLaplace P F₀ t q) := by
+  constructor
+  · intro hF
+    have ⟨hP_prob, hF₀_prob, hF_prob, hFlap⟩ := isRenewalScaledSolution_iff.mp hF
+    have hP0 : P {0} < 1 := by
+      by_contra hge
+      have hP0_eq : P {0} = 1 := le_antisymm prob_le_one (le_of_not_gt hge)
+      have hae0 : ∀ᵐ x : ℝ≥0 ∂P, x = 0 := by
+        rw [ae_iff, show {a : ℝ≥0 | ¬ a = 0} = ({0} : Set ℝ≥0)ᶜ from rfl,
+          prob_compl_eq_one_sub (measurableSet_singleton 0), hP0_eq, tsub_self]
+      have hP_lap : laplaceTransform P 1 = 1 := by
+        rw [laplaceTransform_apply]
+        calc ∫ x : ℝ≥0, Real.exp (-(1 * (x : ℝ))) ∂P
+            = ∫ _ : ℝ≥0, (1 : ℝ) ∂P := integral_congr_ae (by
+              filter_upwards [hae0] with x hx; simp [hx])
+          _ = 1 := by simp
+      have hF0_lap : laplaceTransform (F 0) 1 = 0 := by
+        have h := hFlap 0 le_rfl 1 zero_lt_one
+        rw [hP_lap, sub_self, zero_mul] at h
+        exact h
+      have hF0_int : Integrable (fun x : ℝ≥0 ↦ Real.exp (-(1 * (x : ℝ)))) (F 0) := by
+        have : IsProbabilityMeasure (F 0) := hF_prob 0 le_rfl
+        refine (integrable_const (1 : ℝ)).mono'
+          (Continuous.aestronglyMeasurable (by fun_prop)) ?_
+        refine Eventually.of_forall fun x ↦ ?_
+        rw [Real.norm_of_nonneg (Real.exp_pos _).le, Real.exp_le_one_iff]
+        nlinarith [x.coe_nonneg]
+      have hae_zero : ∀ᵐ x : ℝ≥0 ∂(F 0), Real.exp (-(1 * (x : ℝ))) = 0 := by
+        have : IsProbabilityMeasure (F 0) := hF_prob 0 le_rfl
+        rw [laplaceTransform_apply] at hF0_lap
+        exact (integral_eq_zero_iff_of_nonneg_ae (Eventually.of_forall fun _ ↦ (Real.exp_pos _).le)
+          hF0_int).mp hF0_lap
+      have : IsProbabilityMeasure (F 0) := hF_prob 0 le_rfl
+      obtain ⟨x, hx⟩ := hae_zero.exists
+      exact (Real.exp_pos _).ne' hx
+    refine ⟨hP_prob, hF₀_prob, hF_prob, fun t ht q hq ↦ ?_⟩
+    rw [isRenewalScaledSolution_unique hF ht]
+    exact complexLaplaceTransform_renewalScaledMeasure (F₀ := F₀) hP0 ht hq
+  · rintro ⟨hP_prob, hF₀_prob, hF_prob, hFlap⟩
+    rw [isRenewalScaledSolution_iff]
+    refine ⟨hP_prob, hF₀_prob, hF_prob, fun t ht q hq ↦ ?_⟩
+    have hq_re : (0 : ℝ) < (q : ℂ).re := by simpa using hq
+    have h := hFlap t ht (q : ℂ) hq_re
+    rw [complexLaplaceTransform_ofReal, complexRenewalScaledLaplace_ofReal P F₀ t hq,
+      renewalScaledLaplace_of_pos P F₀ t hq] at h
+    exact Complex.ofReal_inj.mp h
 
 end Papers.arxiv_1807_01819

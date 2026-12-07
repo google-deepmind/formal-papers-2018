@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,10 +15,10 @@ public import PaperLib.Probability.Kernel.FiniteStoch.Basic
 public import PaperLib.Probability.GraphicalModel.BayesianNetwork
 
 /-!
-# Core Definitions for Functorial Bayesian Networks (`arXiv:1811.08338v1`, Sections 2–3)
+# Core Definitions for Functorial Bayesian Networks (`arXiv:1811.08338v2`, Sections 2–3)
 
 Foundational definitions and Section 2–3 recap bridges for Bart Jacobs, Aleks Kissinger, and
-Fabio Zanasi, *"Causal Inference by String Diagram Surgery"* (`arXiv:1811.08338v1`), formalized on
+Fabio Zanasi, *"Causal Inference by String Diagram Surgery"* (`arXiv:1811.08338v2`), formalized on
 `PaperLib`'s canonical `CDUCategory`, `FreeCDU`, `FinStoch`, and `IsCondProbTableFamily`
 infrastructure under standard Lean axioms.
 
@@ -46,7 +46,7 @@ infrastructure under standard Lean axioms.
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 2 (Eqs. (1)–(3), Definition 2.1, Lemma 2.2): `FinStoch.stoch_cdu_entries`,
   `FinStoch.stoch_is_cdu`, `FinStoch.eq_counit_of_to_unit`, `FinStoch.tensor_state_val`,
   `FinStoch.comp_state_val`, `FinStoch.state_copy_tensor_val`.

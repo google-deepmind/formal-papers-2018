@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, "Sensitivity Analysis of a Stationary Point
-Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v1),
+Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v2),
 https://arxiv.org/abs/1811.05144 (DOI: 10.1007/s10957-018-1294-5). Original paper copyright (c)
 2018 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Problem Objects, Partial Calculus, MFCQ, and Multipliers (`arXiv:1811.05144v1`)
+# Problem Objects, Partial Calculus, MFCQ, and Multipliers (`arXiv:1811.05144v2`)
 
 Foundational problem objects, partial gradient and Hessian symmetry identities, Mangasarian–
 Fromovitz constraint qualification (`MFCQ`), Robinson stability, and Lagrange multiplier
@@ -46,7 +46,7 @@ perturbations.
 
 ## Source correspondence
 
-Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`): Section 2 Robinson stability
+Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`): Section 2 Robinson stability
 (`HasRobinsonStabilityAt`, `HasRobinsonStabilityAt.of_hasAubinPropertyAt_shifted`), problem
 `(P_w)` and eqs. (1)–(2) (`constraintSet`, `jointDomain`, `indicatorNonpos`, `compositeIndicator`,
 `partialGradX`, `partialGradW`, `partialSubdiffX`, `stationarySet`, `extendedStationarySet`),

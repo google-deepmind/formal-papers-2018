@@ -18,7 +18,7 @@ public import Papers.arxiv_1811_01170.HilbertUnitalCone
 
 Formalization of Section 4.1 (`\label{subsecPM11}`, `\label{remUHS}`, `\label{remHSop}`,
 `\label{propKom1}`) of Anar Dosi's paper *Separable morphisms of operator Hilbert systems, Pietsch
-factorizations and entanglement breaking maps* (`arXiv:1811.01170`, `arXiv:1811.01170v1`).
+factorizations and entanglement breaking maps* (`arXiv:1811.01170`, `arXiv:1811.01170v2`).
 
 Given unital Hilbert `*`-spaces `(K, u)` and `(H, e)` and a Hermitian Hilbert basis `b` of `H`
 with `b i₀ = e`, this module defines `H`-supports, unital `H`-supports, and type-`p` `H`-supports

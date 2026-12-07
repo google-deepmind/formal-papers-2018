@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 Formalization of the Laplace representation, Cauchy vertical-line contour shift, and
 Perron–Riesz formula for $k > 0$ (Lemma 3.6, Eq. (11), `main.tex:370–375` and `403–421`) of Ingo
-Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`):
+Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`):
 
 * **Laplace representation (`main.tex:405`)**: `extFun_eq_laplace_rieszSum_zero` and
   `extFun_eq_laplace_rieszSum`, expressing $D.\mathrm{extFun}(s)$ as
@@ -42,7 +42,7 @@ Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3 (Lemma 3.6, Eq. (11), lines 370–375 and 403–421).
+- `main.tex` (`arXiv:1812.04925v2`), Section 3 (Lemma 3.6, Eq. (11), lines 370–375 and 403–421).
 
 ## Formalization notes
 

@@ -1,8 +1,10 @@
 # Some New Inequalities for Univalent Functions (`arXiv:1809.03022`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record verified statement discrepancies and proof-step notes observed when formalizing `main.tex` (*Some new inequalities for univalent functions*, M. M. Motamedinezhad and R. Kargar, `arXiv:1809.03022`, submitted `2018-09-09`, updated `2018-12-19`).
+The notes below record verified statement discrepancies and proof-step notes observed when formalizing `main.tex` (*Some new inequalities for univalent functions*, M. M. Motamedinezhad and R. Kargar, `arXiv:1809.03022v2`, submitted `2018-09-09`, updated `2018-12-19`).
 
 ### 1. Non-univalence of $\mathcal{M}(3/2)$ (Section 1, line 57)
 

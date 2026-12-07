@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,12 +14,12 @@ public import Papers.arxiv_1811_08338.Surgery
 public import Papers.arxiv_1811_08338.CombDisintegration
 
 /-!
-# Mediated Smoking Model and Front-Door Identifiability (`arXiv:1811.08338v1`, Sections 4, 7)
+# Mediated Smoking Model and Front-Door Identifiability (`arXiv:1811.08338v2`, Sections 4, 7)
 
 Formalization of the mediated smoking-tar-cancer model (`H → S → T → C`, `H → C`) from Section 4
 (Eq. (8)) and its symbolic comb factorisation, surgical identifiability, and Pearl front-door
 formula from Section 7 (Eq. (14)) of *Causal Inference by String Diagram Surgery*
-(`arXiv:1811.08338v1`), under standard Lean axioms.
+(`arXiv:1811.08338v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ formula from Section 7 (Eq. (14)) of *Causal Inference by String Diagram Surgery
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 4 (`lines 828-868`, Eq. (8), `figures/smoking-hidden-2.tikz`): `SmokingMediatedNode`,
   `smokingMediatedDAG`, `smokingMediatedBN`, `smokingObsDiag`, `smokingObsState`,
   `smokingObsState_eq_diagram`, `smokingObsState_eq_map_smokingObsDiag`.

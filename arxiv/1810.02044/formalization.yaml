@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1810.02044"
     source_category: "arxiv"
     arxiv: "1810.02044"
+    arxiv_version: "v1"
     submitted_date: "2018-10-03"
 
 classification:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Positivity
 /-!
 # Unbounded-Advice Extractors, Threshold Asymptotics, and Boundary Counterexamples
 
-This module formalizes Theorem 5.3 ("Going beyond constant-size advice") of `arXiv:1806.05936v1`,
+This module formalizes Theorem 5.3 ("Going beyond constant-size advice") of `arXiv:1806.05936v2`,
 together with the asymptotic threshold estimates for `h`-bit advice (`k = 2 ^ h`) and real-carrier
 counterexamples certifying boundary-case repairs documented in `README.md` (`## Formalization
 Notes`), while Theorem 5.2 and its asymptotic `n - o(n)` corollaries live in
@@ -49,13 +49,13 @@ Notes`), while Theorem 5.2 and its asymptotic `n - o(n)` corollaries live in
   `Papers.arxiv_1806_05936.erratum_prop_sqrt_deviation_alpha_eq_zero`,
   `Papers.arxiv_1806_05936.erratum_lem_negative_partial_two_empty`,
   `Papers.arxiv_1806_05936.erratum_thm_unbounded_advice_non_injective`: real-carrier
-  counterexamples for omitted boundary hypotheses in `arXiv:1806.05936v1`.
+  counterexamples for omitted boundary hypotheses in `arXiv:1806.05936v2`.
 
 ## Source correspondence
 
 - `dimension_extractors_6.tex`, Theorem 1.4 (lines 116–118) and Section 5 (lines 1085–1138):
   Theorem 5.1 (lines 1089–1095) and Theorem 5.3 (lines 1108–1137).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

@@ -46,9 +46,9 @@ the $C^0$ hierarchical linear hat and integrated-Legendre bubble basis functions
 
 ## Source correspondence
 
-- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v1`):
+- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v2`):
   Section 2.2.
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2 (lines 65–87).
 -/
 

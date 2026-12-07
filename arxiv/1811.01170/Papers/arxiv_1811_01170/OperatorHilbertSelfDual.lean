@@ -21,7 +21,7 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 
 Formalization of the second half of Section 3.6 (lines 2258–2488) of Anar Dosi, *Separable
 morphisms of operator Hilbert systems, Pietsch factorizations and entanglement breaking maps*
-(`arXiv:1811.01170v1`): Paulsen 2×2 cone unit balls `paulsenMatrix` and `coneUnitBall`, Theorem
+(`arXiv:1811.01170v2`): Paulsen 2×2 cone unit balls `paulsenMatrix` and `coneUnitBall`, Theorem
 `\label{tMm1}` (`H_o` as a self-dual operator system with
 `\mathfrak{C}_o^⊞ = \overline{\mathfrak{C}}_o`), Remarks `\label{remBPL1}` and
 `\label{remBPL2}`, and `\mathrm{SOH}(n)` uniqueness.

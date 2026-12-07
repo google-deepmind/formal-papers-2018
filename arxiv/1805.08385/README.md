@@ -1,5 +1,7 @@
 # Faster quantum simulation by randomization (`arXiv:1805.08385`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrew M. Childs, Aaron Ostrander, and Yuan Su,
 *"Faster quantum simulation by randomization"* (`arXiv:1805.08385`).
 
@@ -14,7 +16,7 @@ one-dimensional Heisenberg chain and is not formalized.
 - **Title**: *Faster quantum simulation by randomization*
 - **Author(s)**: Andrew M. Childs, Aaron Ostrander, Yuan Su
 - **Copyright**: Copyright © 2018 Andrew M. Childs, Aaron Ostrander, Yuan Su (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1805.08385 (`arXiv:1805.08385`); DOI: https://doi.org/10.22331/q-2019-09-02-182
+- **Source**: https://arxiv.org/abs/1805.08385 (`arXiv:1805.08385v2`); DOI: https://doi.org/10.22331/q-2019-09-02-182
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -174,8 +174,9 @@ theorem exists_alternatingPaths_of_mem_cycle {G : Graph α β} {c : G.TwoEdgeCol
   rw [hp_fc, hq_fc, hq_lc]
   exact ⟨hD.firstColor_ne_lastColor, hjoin⟩
 
-/-- `G` is `2`-`M`-closed under `c` if for every monochromatic `2`-path `(x₁, x₂, x₃)`, there
-exists an edge between `x₁` and `x₃`. -/
+/-- **Definition 2** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:90-92`): `G` is `2`-`M`-closed
+under `c` if for every monochromatic `2`-path `(x₁, x₂, x₃)`, there exists an edge between `x₁`
+and `x₃`. -/
 def IsTwoMClosed : Prop :=
   ∀ {x₁ x₃ : α} (p : G.Walk x₁ x₃), p.IsPath → p.IsMonochromatic c → p.length = 2 → G.Adj x₁ x₃
 
@@ -190,8 +191,9 @@ theorem isTwoMClosed_iff :
       ∀ {x₁ x₃ : α} (p : G.Walk x₁ x₃), p.IsPath → p.IsMonochromatic c → p.length = 2 →
         G.Adj x₁ x₃ := by rfl
 
-/-- `G` is `2`-`NM`-closed under `c` if for every non-monochromatic (i.e. alternating) `2`-path
-`(x₁, x₂, x₃)`, there exists an edge between `x₁` and `x₃`. -/
+/-- **Definition 2** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:90-92`): `G` is `2`-`NM`-closed
+under `c` if for every non-monochromatic (i.e. alternating) `2`-path `(x₁, x₂, x₃)`, there exists
+an edge between `x₁` and `x₃`. -/
 def IsTwoNMClosed : Prop :=
   ∀ {x₁ x₃ : α} (p : G.Walk x₁ x₃), p.IsAlternatingPath c → p.length = 2 → G.Adj x₁ x₃
 
@@ -236,9 +238,10 @@ section GoodPair
 
 variable {α : Type u} {β : Type v} (G : Graph α β) (c : G.TwoEdgeColoring)
 
-/-- Two vertex-disjoint alternating cycles `C` and `C'` are **appropriately labelled** starting
-at their respective base vertices (with respect to the connecting edge `[x₀, y₀]`) if
-`c[x₀, x₁] = c[y₀, y₁] = c[x₀, y₀]`. -/
+/-- **Definition 4** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:102-104`): two vertex-disjoint
+alternating cycles `C` and `C'` are **appropriately labelled** starting at their respective base
+vertices (with respect to the connecting edge `[x₀, y₀]`) if `c[x₀, x₁] = c[y₀, y₁] = c[x₀, y₀]`.
+-/
 def IsAppropriatelyLabelled {x x' : α} (C : G.Walk x x) (C' : G.Walk x' x') : Prop :=
   ∃ (hC : C.IsAlternatingCycle c) (hC' : C'.IsAlternatingCycle c),
     Disjoint C.vertexSet C'.vertexSet ∧
@@ -355,10 +358,11 @@ theorem exists_isAppropriatelyLabelled_of_isLink {G : Graph α β} {c : G.TwoEdg
   · simpa [Walk.cycVert_zero] using he
   · exact hDc.symm
 
-/-- Two vertex-disjoint alternating cycles `C` and `C'` form a **good pair** if there exist
-indices `i, j` and a color `γ` such that the `i`-th edge of `C`, the `j`-th edge of `C'`, and
-cross edges closing either `(Cᵢ, C'ⱼ, C'ⱼ₊₁, Cᵢ₊₁, Cᵢ)` or `(Cᵢ, C'ⱼ₊₁, C'ⱼ, Cᵢ₊₁, Cᵢ)` all have
-color `γ`. -/
+/-- Good pair of edges from **Proposition 5**
+(`alternating-hamiltonian-cyclesR3-0-0-0.tex:112-115`): two vertex-disjoint alternating cycles
+`C` and `C'` form a **good pair** if there exist indices `i, j` and a color `γ` such that the
+`i`-th edge of `C`, the `j`-th edge of `C'`, and cross edges closing either
+`(Cᵢ, C'ⱼ, C'ⱼ₊₁, Cᵢ₊₁, Cᵢ)` or `(Cᵢ, C'ⱼ₊₁, C'ⱼ, Cᵢ₊₁, Cᵢ)` all have color `γ`. -/
 def IsGoodPair {x x' : α} (C : G.Walk x x) (C' : G.Walk x' x') : Prop :=
   ∃ (hC : C.IsAlternatingCycle c) (hC' : C'.IsAlternatingCycle c),
     Disjoint C.vertexSet C'.vertexSet ∧
@@ -746,9 +750,10 @@ private lemma exists_merge_of_monochromatic_four_cycle {G : Graph α β} {c : G.
         rw [← C'.cycVert_emod, hmod, C'.cycVert_emod]
   exact ⟨_, M, hM, hM_vset.trans hvset_eq, hM_len⟩
 
-/-- If `(C, C')` is a good pair of vertex-disjoint alternating cycles in `(G, c)`, then there
-exists an alternating cycle with vertex set `C.vertexSet ∪ C'.vertexSet` and length
-`C.length + C'.length`. -/
+/-- **Proposition 5** (label: `prop:goodpair`,
+`alternating-hamiltonian-cyclesR3-0-0-0.tex:112-115`): if `(C, C')` is a good pair of
+vertex-disjoint alternating cycles in `(G, c)`, then there exists an alternating cycle with vertex
+set `C.vertexSet ∪ C'.vertexSet` and length `C.length + C'.length`. -/
 theorem exists_merge_of_isGoodPair {G : Graph α β} {c : G.TwoEdgeColoring}
     {x x' : α} {C : G.Walk x x} {C' : G.Walk x' x'}
     (h : IsGoodPair G c C C') :
@@ -794,8 +799,9 @@ section ColorDomination
 
 variable {α : Type u} {β : Type v} (G : Graph α β) (c : G.TwoEdgeColoring)
 
-/-- `C₁` **dominates** `C₂` with color `γ` if `C₁` and `C₂` are vertex-disjoint alternating cycles
-in `(G, c)` satisfying the six domination conditions:
+/-- **Definition 8** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:270-286`): `C₁` **dominates**
+`C₂` with color `γ` if `C₁` and `C₂` are vertex-disjoint alternating cycles in `(G, c)` satisfying
+the six domination conditions:
 1. every vertex of `C₁` is adjacent to every vertex of `C₂`;
 2. `C₁.oddSubscriptSet` induces a complete subgraph;
 3. `C₁.evenSubscriptSet` induces a complete subgraph;
@@ -852,7 +858,8 @@ theorem dominatesWithColor_iff (γ : EdgeColor) {x₁ x₂ : α}
           u ∈ C₁.evenSubscriptSet → v ∈ C₂.vertexSet → ∀ h : e ∈ E(G), c ⟨e, h⟩ = γ.flip) := by
   rfl
 
-/-- `C₁` blue-dominates `C₂` in `(G, c)`. -/
+/-- **Definition 8** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:270-286`):
+`C₁` blue-dominates `C₂` in `(G, c)`. -/
 def BlueDominates {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.Walk x₂ x₂) : Prop :=
   DominatesWithColor G c EdgeColor.blue C₁ C₂
 
@@ -863,7 +870,8 @@ theorem blueDominates_def {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.W
 theorem blueDominates_iff {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.Walk x₂ x₂) :
     BlueDominates G c C₁ C₂ ↔ DominatesWithColor G c EdgeColor.blue C₁ C₂ := by rfl
 
-/-- `C₁` red-dominates `C₂` in `(G, c)`. -/
+/-- **Definition 8** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:270-286`):
+`C₁` red-dominates `C₂` in `(G, c)`. -/
 def RedDominates {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.Walk x₂ x₂) : Prop :=
   DominatesWithColor G c EdgeColor.red C₁ C₂
 
@@ -874,7 +882,8 @@ theorem redDominates_def {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.Wa
 theorem redDominates_iff {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.Walk x₂ x₂) :
     RedDominates G c C₁ C₂ ↔ DominatesWithColor G c EdgeColor.red C₁ C₂ := by rfl
 
-/-- `C₁` color-dominates `C₂` in `(G, c)` if `C₁` blue-dominates or red-dominates `C₂`. -/
+/-- **Definition 8** (figure label: `fig23`, `alternating-hamiltonian-cyclesR3-0-0-0.tex:270-286`):
+`C₁` color-dominates `C₂` in `(G, c)` if `C₁` blue-dominates or red-dominates `C₂`. -/
 def ColorDominates {x₁ x₂ : α} (C₁ : G.Walk x₁ x₁) (C₂ : G.Walk x₂ x₂) : Prop :=
   BlueDominates G c C₁ C₂ ∨ RedDominates G c C₁ C₂
 

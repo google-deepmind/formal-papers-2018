@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.CycleGraph
 /-!
 # Dimensionality Bounds and Characterizations for Paths, Cycles, Products, and Cliques
 
-This module establishes the structural dimensionality results of Section 3 of `arXiv:1805.04966v1`:
+This module establishes the structural dimensionality results of Section 3 of `arXiv:1805.04966v2`:
 exact values of $\mathfrak{d}(G)$ and $\mathfrak{d}^*(G)$ on path graphs $P_n$ and cycle graphs
 $C_n$ ($n \ge 3$), the characterization of connected graphs with $\mathfrak{d}(G) = n - 1$ as
 paths or odd cycles, the lower bound $\mathfrak{d}(G \square H) \ge 3$ for connected Cartesian
@@ -41,7 +41,7 @@ non-complete graphs.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:1805.04966v2`), Section 3:
 * Theorem 8 (`main.tex:158-160`, characterizing $\mathfrak{d}(G) = n - 1$ as paths and odd cycles):
   `minDistinguishingCard_eq_card_sub_one_iff` (together with `minDistinguishingCard_pathGraph` and
   `minDistinguishingCard_cycleGraph_of_odd`).

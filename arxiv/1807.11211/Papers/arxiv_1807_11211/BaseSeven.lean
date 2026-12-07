@@ -19,14 +19,13 @@ import Mathlib.Tactic.Linarith
 /-!
 # Base Case $n = 7$ and Trace-Complement Construction (`arXiv:1807.11211v1`)
 
-Proves the trace-complement missing-pair Berge-$K_4$ construction and the sharp upper bounds
-`#H.edges ≤ 12 = balancedPartiteCount 7` (`Fintype.card V = 7`) and
-`#H.edges ≤ 18 = balancedPartiteCount 8` (`Fintype.card V = 8`) for all triple systems `H`
-satisfying `¬ ContainsBoundedBergeK4 H 9`, completing the three residue-class base cases
-$n \in \{6, 7, 8\}$ needed to launch the $3$-step induction `n → n - 3` across all $n \ge 6$.
+Proves the trace-complement missing-pair Berge-$K_4$ construction and the sharp upper bound
+`#H.edges ≤ 12 = balancedPartiteCount 7` (`Fintype.card V = 7`) for all triple systems `H`
+satisfying `¬ ContainsBoundedBergeK4 H 9`, completing the $n = 7$ base case (alongside $n = 6$ in
+`SmallCases` and $n = 8$ in `BaseEight`) needed to launch the $3$-step induction `n → n - 3`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 

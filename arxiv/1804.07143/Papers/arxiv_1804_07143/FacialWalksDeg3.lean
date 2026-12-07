@@ -70,6 +70,32 @@ def FacialWalksDeg3At (G : SimpleGraph V) (fBar : ℕ) (s : G.edgeSet → ℤ)
     cout0 - pv + (sv1 - 1) ≤ cin1 ∧
     cout0 - pv + (sv2 - 1) - sv1 ≤ cin2
 
+theorem facialWalksDeg3At_iff (G : SimpleGraph V) (fBar : ℕ) (s : G.edgeSet → ℤ)
+    (c : Fin fBar → G.Dart → ℤ) (v : V) (u : Fin 3 → G.neighborSet v) (pv : ℤ) :
+    FacialWalksDeg3At G fBar s c v u pv ↔
+      (pv = 0 ∨ pv = 1) ∧
+      ∀ (i : Fin fBar) (j : Fin 3),
+        let j1 : Fin 3 := j + 1
+        let j2 : Fin 3 := j + 2
+        let sv0 := s ⟨s(v, (u j).1), (u j).2⟩
+        let sv1 := s ⟨s(v, (u j1).1), (u j1).2⟩
+        let sv2 := s ⟨s(v, (u j2).1), (u j2).2⟩
+        let cin0 := c i ⟨((u j).1, v), (u j).2.symm⟩
+        let cin1 := c i ⟨((u j1).1, v), (u j1).2.symm⟩
+        let cin2 := c i ⟨((u j2).1, v), (u j2).2.symm⟩
+        let cout0 := c i ⟨(v, (u j).1), (u j).2⟩
+        let cout1 := c i ⟨(v, (u j1).1), (u j1).2⟩
+        let cout2 := c i ⟨(v, (u j2).1), (u j2).2⟩
+        cin0 + (pv - 1) + (sv1 - 1) ≤ cout1 ∧
+        cin0 + (pv - 1) + (sv2 - 1) - sv1 ≤ cout2 ∧
+        cout1 + (pv - 1) + (sv0 - 1) ≤ cin0 ∧
+        cout2 + (pv - 1) + (sv0 - 1) - sv1 ≤ cin0 ∧
+        cin1 - pv + (sv0 - 1) ≤ cout0 ∧
+        cin2 - pv + (sv0 - 1) - sv1 ≤ cout0 ∧
+        cout0 - pv + (sv1 - 1) ≤ cin1 ∧
+        cout0 - pv + (sv2 - 1) - sv1 ≤ cin2 :=
+  Iff.rfl
+
 private def deg3Mat (sv : Fin 3 → ℤ) (pv : ℤ) (a b : Fin 3) : ℤ :=
   if sv a = 1 ∧ sv b = 1 then
     if sv 0 + sv 1 + sv 2 = 3 then

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Stream.Init
 # Advanced Coaxiom Examples: Mutual Recursion and Real-Number Addition
 
 This module formalizes Sections 6.1 and 6.2 from Francesco Dagnino's paper *Coaxioms: flexible
-coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
+coinductive definitions by inference systems* (`arXiv:1808.02943v5`, DOI
 `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
 
 ## Main declarations
@@ -53,7 +53,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
 
 ## Source correspondence
 
-- `examples.tex` (`arXiv:1808.02943v4`, §6.1–§6.2):
+- `examples.tex` (`arXiv:1808.02943v5`, §6.1–§6.2):
   - `ZeroOneTree`, `HasZeroPath`, and `exampleTree₁`/`exampleTree₂` (`examples.tex:26-43`).
   - Naive `isinZero`/`pathZero` system and unsoundness (`examples.tex:53-67`).
   - Stratified-free `isin`/`pathZero` system, completeness, and soundness (`examples.tex:69-128`).

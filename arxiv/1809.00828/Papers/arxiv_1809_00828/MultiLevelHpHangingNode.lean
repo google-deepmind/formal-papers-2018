@@ -33,7 +33,7 @@ Formalization Notes §2).
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (Section 3.2, line 82; Table 3) of `arXiv:1809.00828v1`.
+- `preconditioning/preconditioning.tex` (Section 3.2, line 82; Table 3) of `arXiv:1809.00828v2`.
 -/
 
 public section

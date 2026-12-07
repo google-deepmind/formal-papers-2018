@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,7 +51,7 @@ factorization $p \mathcal{O}_K = \prod_{\mathfrak{P} \mid p} \mathfrak{P}^{e_{\m
 
 ## Source correspondence
 
-- Background criteria cited in `main.tex` (`arXiv:1801.02231v1`, Section 1): MacCluer (1971) and
+- Background criteria cited in `main.tex` (`arXiv:1801.02231v2`, Section 1): MacCluer (1971) and
   local valuation analysis for `i(K)`.
 
 ## Formalization notes

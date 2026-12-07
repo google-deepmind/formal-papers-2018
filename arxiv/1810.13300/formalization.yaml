@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1810.13300"
     source_category: "arxiv"
     arxiv: "1810.13300"
+    arxiv_version: "v3"
     submitted_date: "2018-10-31"
     updated_date: "2019-03-31"
     doi: "10.23638/DMTCS-21-1-4"

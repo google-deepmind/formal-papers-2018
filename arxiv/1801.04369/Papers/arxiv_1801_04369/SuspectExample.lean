@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver J. Maclaren, "Is profile likelihood a
-   true likelihood? An argument in favor", arXiv:1801.04369 (v1),
+   true likelihood? An argument in favor", arXiv:1801.04369 (v4),
    https://arxiv.org/abs/1801.04369. Original paper copyright (c) 2018 Oliver J. Maclaren,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,11 +23,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Marginal Probability vs. Marginal Possibility: Suspects and Ignorance (`arXiv:1801.04369v1`)
+# Marginal Probability vs. Marginal Possibility: Suspects and Ignorance (`arXiv:1801.04369v4`)
 
 This module formalizes under standard Lean axioms the discrete decision-theoretic examples and
 invariance properties from Oliver J. Maclaren, *"Is profile likelihood a true likelihood? An
-argument in favor"* (`arXiv:1801.04369v1`), contrasting additive probability marginalization
+argument in favor"* (`arXiv:1801.04369v4`), contrasting additive probability marginalization
 (`PMF.map`) with maxitive possibility profiling (`ProbabilityTheory.possPushforwardReal`) under
 many-to-one changes of variable:
 
@@ -84,7 +84,7 @@ many-to-one changes of variable:
 ## Source correspondence
 
 Reference: Oliver J. Maclaren, *"Is profile likelihood a true likelihood? An argument in favor"*,
-`arXiv:1801.04369v1`.
+`arXiv:1801.04369v4`.
 
 * Section 5 (*A simple example comparing marginal probability and marginal possibility*,
   three-suspect crime example): `suspectHatColor`, `surjective_suspectHatColor`,

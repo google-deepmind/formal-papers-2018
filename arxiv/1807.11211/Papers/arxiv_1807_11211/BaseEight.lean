@@ -24,7 +24,7 @@ satisfying `¬ ContainsBoundedBergeK4 H 9`, completing the three residue-class b
 $n \in \{6, 7, 8\}$ needed to launch the $3$-step induction `n → n - 3` across all $n \ge 6$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 

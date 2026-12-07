@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_1811_08338.WordOps
 
 /-!
-# Observational Joint String Diagrams and Factorization (`arXiv:1811.08338v1`, Section 3)
+# Observational Joint String Diagrams and Factorization (`arXiv:1811.08338v2`, Section 3)
 
 Inductive construction of the global observational string diagram `jointDiagram` along any
 topological ordering `σ` of an ordered DAG `G`, coupon-avoidance proofs, and verification that its
@@ -36,7 +36,7 @@ topological ordering `σ` of an ordered DAG `G`, coupon-avoidance proofs, and ve
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 3 (`lines 602-665`): global joint diagram construction and
   `P(V_G) = ∏_{A ∈ V_G} P(A | Pa(A))`.
 -/

@@ -36,7 +36,7 @@ and Proposition 7 from Section 1 and Section 2 of András Gyárfás,
    `exists_bad_surplusBlock_of_isBadTraceSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -155,6 +155,7 @@ variable {V : Type*} [DecidableEq V]
 
 /-- The finset of hyperedges of `H` contributing loops or non-loop edges to the trace multigraph
 $G_H(A)$ (`main.tex:144`): triples meeting `A` in $1$ or $2$ vertices. -/
+@[expose]
 def traceEdges (H : UniformHypergraph 3 V) (A : Finset V) : Finset (Finset V) :=
   H.edges.filter (fun e ↦ 1 ≤ #(e ∩ A) ∧ #(e ∩ A) ≤ 2)
 
@@ -222,10 +223,12 @@ theorem card_edges_eq_one_add_traceEdges_of_mem [Fintype V]
   rw [card_edges_eq_induce_add_traceEdges H A, hind_eq, card_singleton]
 
 /-- The loops of $G_H(A)$ at `v`: triples `e ∈ H.edges` with `e \ A = {v}` (`main.tex:144`). -/
+@[expose]
 def traceLoops (H : UniformHypergraph 3 V) (A : Finset V) (v : V) : Finset (Finset V) :=
   (traceEdges H A).filter (fun e ↦ e \ A = {v})
 
 /-- Loop multiplicity $\mu(v, v)$ at `v` in $G_H(A)$ (`main.tex:144`). -/
+@[expose]
 def loopMult (H : UniformHypergraph 3 V) (A : Finset V) (v : V) : ℕ :=
   #(traceLoops H A v)
 
@@ -235,10 +238,12 @@ theorem loopMult_def (H : UniformHypergraph 3 V) (A : Finset V) (v : V) :
 
 /-- The parallel non-loop edges of $G_H(A)$ between `u` and `w`: triples `e ∈ H.edges` with
 `e \ A = {u, w}` (`main.tex:144`). -/
+@[expose]
 def tracePairEdges (H : UniformHypergraph 3 V) (A : Finset V) (u w : V) : Finset (Finset V) :=
   (traceEdges H A).filter (fun e ↦ e \ A = {u, w})
 
 /-- Edge multiplicity $\mu(uw)$ between `u` and `w` in $G_H(A)$ (`main.tex:144`). -/
+@[expose]
 def edgeMult (H : UniformHypergraph 3 V) (A : Finset V) (u w : V) : ℕ :=
   #(tracePairEdges H A u w)
 
@@ -253,6 +258,7 @@ theorem edgeMult_comm (H : UniformHypergraph 3 V) (A : Finset V) (u w : V) :
   rw [edgeMult, edgeMult, tracePairEdges_comm]
 
 /-- Label $\ell(e) = e \cap A$ of a trace edge `e` (`main.tex:144, 191`). -/
+@[expose]
 def traceEdgeLabel (A e : Finset V) : Finset V := e ∩ A
 
 /-- Definitional equation for `traceEdgeLabel`. -/
@@ -260,6 +266,7 @@ theorem traceEdgeLabel_def (A e : Finset V) : traceEdgeLabel A e = e ∩ A := rf
 
 /-- Union of labels of trace edges containing `v`, defining the partition $Z_I$ for $I \subseteq A$
 (`main.tex:185`). -/
+@[expose]
 def vertexLabelUnion (H : UniformHypergraph 3 V) (A : Finset V) (v : V) : Finset V :=
   ((traceEdges H A).filter (v ∈ ·)).biUnion (traceEdgeLabel A)
 
@@ -452,6 +459,7 @@ theorem sum_degree_eq_three_mul_induce_add_loops_add_traceEdges [Fintype V]
 
 /-- The underlying simple graph $G^*$ of the trace multigraph $G_H(A)$ on `V \ A`
 (`main.tex:216`). -/
+@[expose]
 def traceSimpleGraph (H : UniformHypergraph 3 V) (A : Finset V) :
     SimpleGraph {v : V // v ∉ A} where
   Adj u w := u ≠ w ∧ 1 ≤ edgeMult H A u.1 w.1
@@ -481,6 +489,7 @@ theorem traceSimpleGraph_adj_iff_exists {H : UniformHypergraph 3 V} {A : Finset 
 
 /-- The surplus multiedge graph on `V \ A`, whose connected components are the blocks of the
 surplus subgraph $S$ (`main.tex:220–225`). -/
+@[expose]
 def surplusGraph (H : UniformHypergraph 3 V) (A : Finset V) :
     SimpleGraph {v : V // v ∉ A} where
   Adj u w := u ≠ w ∧ 2 ≤ edgeMult H A u.1 w.1
@@ -504,6 +513,7 @@ theorem surplusGraph_le_traceSimpleGraph (H : UniformHypergraph 3 V) (A : Finset
   fun _ _ ⟨h1, h2⟩ ↦ ⟨h1, by omega⟩
 
 /-- Unordered-pair multiplicity lift on `{v : V // v ∉ A}` (`0` on diagonals). -/
+@[expose]
 def edgeMultSym2 (H : UniformHypergraph 3 V) (A : Finset V) :
     Sym2 {v : V // v ∉ A} → ℕ :=
   Sym2.lift ⟨fun u w ↦ if u = w then 0 else edgeMult H A u.1 w.1,
@@ -519,6 +529,7 @@ theorem edgeMultSym2_mk (H : UniformHypergraph 3 V) (A : Finset V)
     edgeMultSym2 H A s(u, w) = if u = w then 0 else edgeMult H A u.1 w.1 := rfl
 
 /-- The trace edges of $G_H(A)$ induced on a vertex subset `Q ⊆ V \ A`. -/
+@[expose]
 def traceSubEdges (H : UniformHypergraph 3 V) (A : Finset V)
     (Q : Finset {v : V // v ∉ A}) : Finset (Finset V) :=
   (traceEdges H A).filter (fun e ↦ e \ A ⊆ Q.image Subtype.val)
@@ -533,6 +544,7 @@ theorem traceSubEdges_univ [Fintype V] (H : UniformHypergraph 3 V) (A : Finset V
   exact mem_image.mpr ⟨⟨v, hvA⟩, mem_univ _, rfl⟩
 
 /-- The simple edges of $G^*[Q]$ represented as non-diagonal elements of `Q.sym2`. -/
+@[expose]
 def traceSimpleSubEdges (H : UniformHypergraph 3 V) (A : Finset V)
     (Q : Finset {v : V // v ∉ A}) : Finset (Sym2 {v : V // v ∉ A}) :=
   (Q.sym2.filter (fun p ↦ ¬ p.IsDiag)).filter (fun p ↦ 1 ≤ edgeMultSym2 H A p)
@@ -545,6 +557,7 @@ theorem traceSimpleSubEdges_def (H : UniformHypergraph 3 V) (A : Finset V)
 
 /-- The surplus $s(G[Q]) = \sum_{v \in Q} \mu(v, v) + \sum_{e \in E(G^*[Q])} (\mu(e) - 1)$
 (`main.tex:217`). -/
+@[expose]
 def traceSurplus (H : UniformHypergraph 3 V) (A : Finset V)
     (Q : Finset {v : V // v ∉ A}) : ℕ :=
   ∑ u ∈ Q, loopMult H A u.1 +
@@ -559,6 +572,7 @@ theorem traceSurplus_def (H : UniformHypergraph 3 V) (A : Finset V)
 
 /-- `Q` is a **bad** vertex subset (block or component) if `traceSurplus H A Q > #Q`, and **good**
 if `traceSurplus H A Q ≤ #Q` (`main.tex:222–230`). -/
+@[expose]
 def IsBadTraceSet (H : UniformHypergraph 3 V) (A : Finset V)
     (Q : Finset {v : V // v ∉ A}) : Prop :=
   #Q < traceSurplus H A Q
@@ -1017,6 +1031,7 @@ theorem card_traceSubEdges_le_traceBound_of_good
 
 /-- `IsSurplusBlock H A B` holds when `B` is the vertex finset of a connected component (**block**)
 of `surplusGraph H A` (`main.tex:220–225`). -/
+@[expose]
 def IsSurplusBlock (H : UniformHypergraph 3 V) (A : Finset V)
     (B : Finset {v : V // v ∉ A}) : Prop :=
   B.Nonempty ∧ ∀ u ∈ B, ∀ w : {v : V // v ∉ A}, (surplusGraph H A).Reachable u w ↔ w ∈ B

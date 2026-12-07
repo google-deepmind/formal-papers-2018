@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Order.Star.Real
 # Linear Convergence of Sparse and Dense VR-TOS
 
 Formalizes Theorem 3 (`index.tex:629–639, 1669–1727`) of
-Pedregosa–Fatras–Casotto (`arXiv:1806.07294v1`), building on `stepExpect_lyapunov_inequality` in
+Pedregosa–Fatras–Casotto (`arXiv:1806.07294v2`), building on `stepExpect_lyapunov_inequality` in
 `MasterLyapunov.lean`.
 
 ## Main declarations
@@ -36,7 +36,7 @@ Pedregosa–Fatras–Casotto (`arXiv:1806.07294v1`), building on `stepExpect_lya
 
 ## Source correspondence
 
-Read against `index.tex` (`arXiv:1806.07294v1`):
+Read against `index.tex` (`arXiv:1806.07294v2`):
 Theorem 3 (`index.tex:629–639` and `1669–1727`). See
 `LinearConvergenceExamples.lean` for `exists_counterexample_linear_convergence_printed_D0` and
 `exists_nontrivial_linear_convergence_witness`.

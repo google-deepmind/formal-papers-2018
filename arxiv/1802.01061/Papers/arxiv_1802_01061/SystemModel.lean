@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simin Wan, Feng Shu, Jinhui Lu, Guan Gui,
    Jun Wang, Guiyang Xia, Yijin Zhang, Jun Li, Jiangzhou Wang, "Power Allocation Strategy of
-   Maximizing Secrecy Rate for Secure Directional Modulation Networks", arXiv:1802.01061 (v1),
+   Maximizing Secrecy Rate for Secure Directional Modulation Networks", arXiv:1802.01061 (v2),
    https://arxiv.org/abs/1802.01061. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ single-antenna eavesdropper (Eve).
 
 ## Source correspondence
 
-* `arXiv:1802.01061v1` (`Power_Allocation.tex`), Section II, Eqs. (1)–(6).
+* `arXiv:1802.01061v2` (`Power_Allocation.tex`), Section II, Eqs. (1)–(6).
 -/
 
 public section

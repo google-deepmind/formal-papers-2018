@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.Computability.RE
 # Hypergraph Correspondence and Total Extractor Sufficiency
 
 This module completes the proof of Theorem 3.5 (`thm:graph-correspondence`) and proves Corollary 3.8
-(`cor_ext_of_lt`) of `arXiv:1806.05936v1`, re-exporting `HypergraphCorrespondenceAux` (and
+(`cor_ext_of_lt`) of `arXiv:1806.05936v2`, re-exporting `HypergraphCorrespondenceAux` (and
 transitively `SubsetPseudoDensity`) so that downstream importers of
 `Papers.arxiv_1806_05936.HypergraphCorrespondence` have full access to Lemma 3.4,
 `HasHypergraphWitnessB`, `HasHypergraphWitnessC`, `thm_graph_correspondence_witness_f`,
@@ -49,7 +49,7 @@ Theorem 3.5, and Corollary 3.8.
     `Papers.arxiv_1806_05936.thm_graph_correspondence`,
     `Papers.arxiv_1806_05936.ext_of_hasHypergraphWitnessB`.
   - Corollary 3.8 (lines 521–534): `Papers.arxiv_1806_05936.cor_ext_of_lt`.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

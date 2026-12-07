@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.LocallyUniformLimit
 # Uniform Approximation by Typical Riesz Means
 
 Formalization of Proposition 3.4 (Eq. (10), `main.tex:339–348, 512–530`) of Ingo Schoolmann,
-*On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`):
+*On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`):
 
 * **Exact majorant integral**: `integral_one_div_max_rpow_eq`, evaluating
   $\int_{-\infty}^\infty (\max(\varepsilon, |y|))^{-(1 + k)}\,dy = 2\frac{k +
@@ -40,7 +40,7 @@ Formalization of Proposition 3.4 (Eq. (10), `main.tex:339–348, 512–530`) of 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3, Proposition 3.4 (Eq. (10), lines 339–348 and
+- `main.tex` (`arXiv:1812.04925v2`), Section 3, Proposition 3.4 (Eq. (10), lines 339–348 and
   512–530).
 
 ## Formalization notes

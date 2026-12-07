@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.RingTheory.Polynomial.Monic.Irreducible
 # Existence Theorem, Tower Inequality, and Answers to Questions 1 and 2
 
 This module formalizes the existence theorem and the answers to Questions 1 and 2 of Ayad–Kihel
-from Section 1 of `arXiv:1801.02231v1`:
+from Section 1 of `arXiv:1801.02231v2`:
 
 1. **Theorem 1.1** (`exists_numberField_prime_dvd_fieldPolyValGcd`): for every prime $p$ and degree
    $n$ with $p \le n$, there exists a number field $K$ of degree $n$ over $\mathbb{Q}$ with
@@ -72,7 +72,7 @@ from Section 1 of `arXiv:1801.02231v1`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1801.02231v1`, Section 1):
+- `main.tex` (`arXiv:1801.02231v2`, Section 1):
   - Theorem 1.1 (L149–154): `exists_numberField_prime_dvd_fieldPolyValGcd`
   - Ayad–Kihel tower inequality (L137): `mul_factorization_fieldPolyValGcd_le`
   - Question 2 non-equivalence (L137–141): `question_two_not_equivalent`,
@@ -83,7 +83,7 @@ from Section 1 of `arXiv:1801.02231v1`:
 
 ## Formalization notes
 
-- `main.tex` L133 (`arXiv:1801.02231v1`) claims examples of degree-$6$ number fields
+- `main.tex` L133 (`arXiv:1801.02231v2`) claims examples of degree-$6$ number fields
   $\mathbb{K}_1, \mathbb{K}_2$ in which $3$ has splitting type $P_1 P_2$ yet
   $v_3(I(\mathbb{K}_1)) \neq v_3(I(\mathbb{K}_2))$. As proved in
   `degree_six_two_primes_over_three_valuations_zero` and `question_one_degree_six_refutation`,

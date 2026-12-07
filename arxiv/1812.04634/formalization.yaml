@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/1812.04634"
     source_category: "arxiv"
     arxiv: "1812.04634"
+    arxiv_version: "v2"
     submitted_date: "2018-12-11"
     updated_date: "2019-11-20"
     venue: "Advances in Neural Information Processing Systems 32 (NeurIPS 2019)"

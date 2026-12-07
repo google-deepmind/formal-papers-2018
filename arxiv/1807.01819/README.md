@@ -1,5 +1,7 @@
 # Renewal-Scaled Solutions of the Kolmogorov Forward Equation for Residual Times (`arXiv:1807.01819v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of **Joe Klobusicky** (published as
 Joseph Klobusicky in `v3`), *"Renewal-scaled solutions of the Kolmogorov forward equation for
 residual times"*, `arXiv:1807.01819v3` (2018; updated 2022), verified under standard Lean axioms
@@ -140,8 +142,9 @@ identity, theorem, remark, and worked example in `arXiv:1807.01819v3`:
      residual time `R(τ)` (`TauCeti.Probability.renewalExcess`), renewal density `α(τ)`
      (`renewalDensity`), explicit solution formula `u(x, τ)` (`strongSolution`, Eq. `(1.4)`), and
      expected renewals `A(τ) = E[N(τ)] = ∫₀^τ α(s) ds` (`expectedRenewals`,
-     `tsum_probReal_arrival_eq_expectedRenewals`, `integral_renewalCountNat_eq_expectedRenewals`,
-     Eq. `(1.6)`).
+     `expectedRenewals_eq_delayedRenewalCDF`, `tsum_probReal_arrival_eq_expectedRenewals`,
+     `integral_renewalCountNat_eq_expectedRenewals`, Eq. `(1.6)`) proved in full `L¹(ℝ₊)`
+     density generality (`L1DensitySpace`, `intro.tex:23, 53`).
    - Unit-speed drift and origin reassignment identities for `R(τ)` (`renewalExcess_at_arrival_eq`,
      `renewalExcess_drift_on_interval`, Figure 2.1, `onespecpic.eps`).
    - Second-order asymptotic expansions `(2.1)` (`asymptotic_prob_interval`), `(2.2)`
@@ -153,7 +156,7 @@ identity, theorem, remark, and worked example in `arXiv:1807.01819v3`:
 2. **Section 2.2 & Section 3 (`solutions.tex:66-157`) — Classical Strong Solutions (Definition 1,
    Theorem 2) and Rescaling by Expected Renewals**:
    - Classical density space `𝒞` (`ClassicalDensitySpace`, Eq. `(2.4)`) and strong solutions
-     (`IsStrongSolution`, Definition 1).
+     (`IsStrongSolution`, Definition 1, `solutions.tex:72-75`).
    - Integration along characteristics `(2.5)`, renewal trace identity `u(0, τ) = α(τ)`, Laplace
      transform ODE `(2.7)` and solution `(2.8)`, Laplace renewal identity `(2.9)` and series
      `(2.10)`–`(2.11)`.
@@ -167,49 +170,63 @@ identity, theorem, remark, and worked example in `arXiv:1807.01819v3`:
    (Definition 3, Theorem 4, and Remarks 5–7)**:
    - Delayed renewal measure `A = F₀ ∗ ∑_{i≥0} P^{*(i)}` (`delayedRenewalMeasure`, Eq. `(3.7)`),
      cumulative function `A(τ)` (`delayedRenewalCDF`), generalized inverse `f†`
-     (`generalizedInverse`, Eq. `(3.9)`), intrinsic renewal time scale `τ(t) = A†(t)`
+     (`generalizedInverse`, Eq. `(3.9)`), intrinsic time scale `τ(t) = A†(t)`
      (`renewalTimeScale`, Eq. `(3.10)`), and renewal-scaled measure solutions
-     (`renewalScaledLaplace`, `renewalScaledMeasure`, `IsRenewalScaledSolution`, Definition 3).
+     (`renewalScaledLaplace`, `complexLaplaceTransform`, `complexRenewalScaledLaplace`,
+     `renewalScaledMeasure`, `IsRenewalScaledSolution`, Definition 3, `solutions.tex:184-186`),
+     together with analytic continuation and full equivalence on the complex half-plane `Re(q) > 0`
+     (`complexLaplaceTransform_renewalScaledMeasure`, `isRenewalScaledSolution_iff_complex`).
    - **Theorem 4(1) (`solutions.tex:194`)**: weak convergence `F_t^n → F_t` in
      `ProbabilityMeasure ℝ≥0` at all continuity points of `A†(t)` whenever `u₀^n → F₀` and
-     `p^n → P` weakly, including Feller's Laplace continuity theorem on `ProbabilityMeasure ℝ≥0`,
-     truncation and uniform linear renewal bounds `A^n(τ) ≤ aτ + b` and `τ^n(t) ≥ (t - b)/a`
-     (`(3.14)`–`(3.17)`), convergence of generalized inverses at continuity points of `A†`, and
-     dominated convergence of `∫_t^∞ e^{-qτ^n(s)} ds` (`(3.13)`), with explicit witness
-     `exists_tendsto_strongSolution_rescaled_witness`.
+     `p^n → P` weakly (`tendsto_strongSolution_rescaled_of_tendsto`), including Feller's Laplace
+     continuity theorem on `ProbabilityMeasure ℝ≥0`, truncation and uniform linear renewal bounds
+     `A^n(τ) ≤ aτ + b` and `τ^n(t) ≥ (t - b)/a` (`(3.14)`–`(3.17)`), convergence of generalized
+     inverses at continuity points of `A†`, and dominated convergence of `∫_t^∞ e^{-qτ^n(s)} ds`
+     (`(3.13)`), with explicit witness `exists_tendsto_strongSolution_rescaled_witness`.
    - **Theorem 4(2) (`solutions.tex:196`)**: for any nondefective `P ∈ 𝒫(ℝ⁺)` (`P({0}) < 1`) and
-     `F₀ ∈ 𝒫(ℝ⁺)`, `F_t` is a probability measure on `ℝ⁺` for all `t ≥ 0`.
+     `F₀ ∈ 𝒫(ℝ⁺)`, `F_t` is a probability measure on `ℝ⁺` for all `t ≥ 0`
+     (`isProbabilityMeasure_renewalScaledMeasure`, `isRenewalScaledSolution_renewalScaledMeasure`,
+     `isRenewalScaledSolution_unique`).
    - **Theorem 4(3) (`solutions.tex:198, 257`) & `## Formalization Notes`**: formal counterexample to
      the literal wording `"If A†(t) is strictly increasing"` (`F₀ = Unif([0, 1])`, `P = δ₂`, where
      `A†(t) = t + ⌊t⌋` is strictly increasing on `[0, ∞)` with a jump at `t = 1 > 0` causing
      `t ↦ F_t` to jump at `t = 1`), together with the adjusted formulation matching the paper's
-     proof at `solutions.tex:257` (weak continuity of `t ↦ F_t` at all continuity points of `A†`,
-     on `(0, ∞)` whenever `A(τ)` is strictly increasing on `{τ ≥ 0 | A(τ) > 0}`, and iff
-     characterization; see `## Formalization Notes`).
-   - **Remarks 5, 6, and 7 (`solutions.tex:200-209`)**: weak density of `𝒞` in `𝒫(ℝ⁺)` (Remark 5),
-     càdlàg generalized inverse `A†` vs. càglàd quantile (Remark 6), and sufficient condition
-     `P(x)` strictly increasing on an interval about the origin (Remark 7, with explicit witness
+     proof at `solutions.tex:257` (`continuousAt_renewalScaledProbMeasure_iff`,
+     `continuousOn_renewalScaledProbMeasure_of_strictMonoOn_delayedRenewalCDF`, weak continuity of
+     `t ↦ F_t` at all continuity points of `A†` and on `(0, ∞)` whenever `A(τ)` is strictly
+     increasing on `{τ ≥ 0 | A(τ) > 0}`; see `## Formalization Notes`).
+   - **Remarks 5, 6, and 7 (`solutions.tex:200-209`)**: weak density of `𝒞` in `𝒫(ℝ⁺)` (Remark 5,
+     `exists_seq_classicalDensitySpace_tendsto`), càdlàg generalized inverse `A†` vs. càglàd
+     quantile (Remark 6, `leftQuantile`, `continuousWithinAt_leftQuantile_Iic`,
+     `leftQuantile_eq_generalizedInverse_of_continuousAt`), and sufficient condition `P(x)` strictly
+     increasing on an interval about the origin (Remark 7,
+     `continuousOn_renewalScaledProbMeasure_of_strictMono_near_zero`, with explicit witness
      `exists_strictMono_near_zero_witness`).
 
 4. **Section 3.3 (`solutions.tex:259-297`) — Point-Mass Initial Condition
    Example**:
    - Monodisperse initial data `F₀ = δ₁` (`F₀(x) = 1_{[1, ∞)}(x)`) with exponential holding time
-     density `p(x) = e^{-x}`, Laplace transforms `(3.18)`, explicit `A(τ)` (`(3.19)`) and
-     `τ(t) = A†(t)` (`(3.20)`), renewal-scaled Laplace transform `F̄_t(q) = t/(q + 1) + (1 - t)` on
-     `(0, 1]` (`solutions.tex:283-288`), measure representation `F_t = (1 - t)δ₀ + t Exp(1)` for
-     `t ∈ (0, 1]` and `F_t = Exp(1)` for `t > 1`, and stationarity of `u(x, τ) = e^{-x}`.
+     density `p(x) = e^{-x}` (`expDensity`, `expOneMeasure`), Laplace transforms `(3.18)`
+     (`laplaceTransform_delayedRenewalMeasure_ptmass`), explicit `A(τ)` (`(3.19)`,
+     `delayedRenewalCDF_ptmass`) and `τ(t) = A†(t)` (`(3.20)`, `renewalTimeScale_ptmass`),
+     renewal-scaled Laplace transform `F̄_t(q) = t/(q + 1) + (1 - t)` on `(0, 1]`
+     (`solutions.tex:283-288`, `renewalScaledLaplace_ptmass_le_one`,
+     `renewalScaledLaplace_ptmass_gt_one`), measure representation `F_t = (1 - t)δ₀ + t Exp(1)` for
+     `t ∈ (0, 1]` (`renewalScaledMeasure_ptmass_le_one`) and `F_t = Exp(1)` for `t > 1`
+     (`renewalScaledMeasure_ptmass_gt_one`), and stationarity of `u(x, τ) = e^{-x}`
+     (`stationary_exp_isStrongSolution`).
 
 ## Module Map
 
 | Module | Contents |
 |:--- |:--- |
-| `Papers/arxiv_1807_01819/Defs.lean` | Core definitions (`ClassicalDensitySpace`, `ContinuousDensitySpace`, `densityMeasure`, `IsStrongSolution`, `renewalDensity`, `strongSolution`, `expectedRenewals`, `delayedRenewalMeasure`, `delayedRenewalCDF`, `generalizedInverse`, `renewalTimeScale`, `renewalScaledLaplace`, `renewalScaledMeasure`, `IsRenewalScaledSolution`), dynamical system representation (Section 2.1, Figure 2.1), and asymptotic expansion derivation `(2.1)`–`(2.3)` of `(1.3)`. |
-| `Papers/arxiv_1807_01819/RenewalDensity.lean` | Properties of `densityMeasure`, continuity, renewal integral equation, positivity, series expansion, and `C¹` regularity of `α(τ)`, and delayed renewal expectation `A(τ) = E[N(τ)]` (`(1.6)`). |
+| `Papers/arxiv_1807_01819/Defs.lean` | Core definitions (`ClassicalDensitySpace`, `ContinuousDensitySpace`, `L1DensitySpace`, `densityMeasure`, `IsStrongSolution`, `renewalDensity`, `strongSolution`, `expectedRenewals`, `delayedRenewalMeasure`, `delayedRenewalCDF`, `generalizedInverse`, `renewalTimeScale`, `renewalScaledLaplace`, `complexLaplaceTransform`, `complexRenewalScaledLaplace`, `renewalScaledMeasure`, `IsRenewalScaledSolution`), dynamical system representation (Section 2.1, Figure 2.1), and asymptotic expansion derivation `(2.1)`–`(2.3)` of `(1.3)`. |
+| `Papers/arxiv_1807_01819/RenewalDensity.lean` | Properties of `densityMeasure`, continuity, renewal integral equation, positivity, series expansion, and `C¹` regularity of `α(τ)`, and delayed renewal expectation `A(τ) = E[N(τ)]` (`(1.6)`) for general `L1DensitySpace` densities. |
 | `Papers/arxiv_1807_01819/StrongSolutions.lean` | Integration along characteristics `(2.5)`, renewal trace identity `u(0, τ) = α(τ)`, and existence and uniqueness of strong solutions in `𝒞` (Theorem 2). |
 | `Papers/arxiv_1807_01819/StrongRescaling.lean` | Laplace transform ODE `(2.7)`–`(2.8)`, Laplace renewal identities `(2.9)`–`(2.11)`, strict monotonicity and `C¹` invertibility of `A(τ)`, and expected-renewal rescaling `(3.1)`–`(3.6)` for classical strong solutions. |
 | `Papers/arxiv_1807_01819/MeasureBounds.lean` | Local finiteness, right-continuity, Laplace transform, and divergence of `A` and `A(τ)`, generalized inverse `f†` properties and convergence at continuity points, and integrability of `e^{-q A†(s)}`. |
 | `Papers/arxiv_1807_01819/FellerContinuity.lean` | Feller's Laplace continuity theorem on `ProbabilityMeasure ℝ≥0` (tightness, compactness, weak convergence from Laplace transforms) and weak convergence of delayed renewal CDFs. |
 | `Papers/arxiv_1807_01819/DensityApproximation.lean` | Weak density of the classical density space `𝒞` in `ProbabilityMeasure ℝ≥0` (Remark 5). |
 | `Papers/arxiv_1807_01819/LordenBounds.lean` | Truncation comparison `(3.14)` and Lorden's linear upper bound `(3.15)` for delayed renewal functions. |
-| `Papers/arxiv_1807_01819/MeasureSolutions.lean` | Uniform linear renewal bounds `(3.16)`–`(3.17)`, dominated convergence `(3.13)`, weak convergence of renewal-scaled strong solutions at continuity points of `A†` (Theorem 4(1)), and probability-measure existence and uniqueness of `F_t` for all `t ≥ 0` (Theorem 4(2)). |
+| `Papers/arxiv_1807_01819/MeasureSolutions.lean` | Uniform linear renewal bounds `(3.16)`–`(3.17)`, dominated convergence `(3.13)`, weak convergence of renewal-scaled strong solutions at continuity points of `A†` (Theorem 4(1)), probability-measure existence and uniqueness of `F_t` for all `t ≥ 0` (Theorem 4(2)), and complex half-plane `Re(q) > 0` Laplace analyticity and Definition 3 equivalence. |
 | `Papers/arxiv_1807_01819/ContinuityAndExample.lean` | Sharp continuity iff characterization and amended Theorem 4(3), counterexample to the literal `A†`-strict-monotonicity hypothesis (`## Formalization Notes`), Remarks 6 and 7 (Section 3.2), the point-mass initial condition example `(3.18)`–`(3.20)` (Section 3.3), and unconditional non-vacuity witnesses. |

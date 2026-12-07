@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Mathlib.Data.Seq.Basic
 
 This module formalizes the introductory sequence/list examples and directed-graph reachability
 examples from Sections 1, 2.1–2.2, and 5 of Francesco Dagnino's paper *Coaxioms: flexible
-coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
+coinductive definitions by inference systems* (`arXiv:1808.02943v5`, DOI
 `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms. Context-free grammar `first` sets are
 formalized in `Papers.arxiv_1808_02943.ExamplesCFG`.
 
@@ -40,12 +40,12 @@ formalized in `Papers.arxiv_1808_02943.ExamplesCFG`.
 
 ## Source correspondence
 
-- `intro.tex` (`arXiv:1808.02943v4`, §1): `memberPred` (`33-43`), `allPosPred` (`45-57`),
+- `intro.tex` (`arXiv:1808.02943v5`, §1): `memberPred` (`33-43`), `allPosPred` (`45-57`),
   `member` (`59-71`), `allPos` (`73-83`), `maxElem` (`84-95`).
-- `coaxioms.tex` (`arXiv:1808.02943v4`, §2.1): general `visit` (`25-37`), concrete 3-node graph
+- `coaxioms.tex` (`arXiv:1808.02943v5`, §2.1): general `visit` (`25-37`), concrete 3-node graph
   of Figure 1 (`38-62`), `maxElem`/`elems`/`member`/`allPos` (`234-314`).
-- `sem-coaxioms.tex` (`arXiv:1808.02943v4`, §2.2): concrete 3-node iterative computation (`38-68`).
-- `reasoning.tex` (`arXiv:1808.02943v4`, §5): `allPos` completeness and soundness (`25-72`).
+- `sem-coaxioms.tex` (`arXiv:1808.02943v5`, §2.2): concrete 3-node iterative computation (`38-68`).
+- `reasoning.tex` (`arXiv:1808.02943v5`, §5): `allPos` completeness and soundness (`25-72`).
 
 ## Formalization notes
 

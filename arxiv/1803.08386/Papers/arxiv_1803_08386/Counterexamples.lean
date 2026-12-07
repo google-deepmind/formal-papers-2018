@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v1,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,21 +23,23 @@ import PaperLib.Analysis.ODE.Caratheodory
 import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-!
-# Counterexamples for Statement Discrepancies in arXiv:1803.08386v1
+# Counterexamples for Statement Discrepancies in arXiv:1803.08386v3
 
 Formal counterexample witnesses for four statement discrepancies in the source preprint:
 
 1. **Pointwise-in-`(y, u)` Carathéodory boundedness (`erratum1System`,
    `pointwiseBoundedCaratheodory_not_integrable`)**: `A(t, ·, ·)` is continuous for all `t ≥ 0` and
    `t ↦ A(t, y, u)` is measurable and bounded on `[0, ∞)` for every fixed `(y, u)`, yet along the
-   bounded measurable output `y(t) = (t)` on `[0, 1]`, `t ↦ A(t, y(t), 0)` equals `2 exp(-1) / t`
-   on `(0, 1]` and fails to be Bochner integrable on `[0, 1]`.
+   bounded measurable `L_∞([0, 1]; ℝ)` curve `y(t) = (t)` in output space, `t ↦ A(t, y(t), 0)`
+   equals `2 exp(-1) / t` on `(0, 1]` and fails to be Bochner integrable on `[0, 1]`.
 2. **Pointwise-at-`t₀` observability rank condition on `L_∞` inputs (`erratum2Triangular`,
-   `erratum2System`, `nonRightLebesguePoint_gramian_singular`,
-   `erratum2System_not_isObservableOver`)**: for `ẋ₁ = x₂ u`, `ẋ₂ = 0`, `y = x₁` (which satisfies
-   **H1**), perturbing `u = 0` at the single point `t₀` to `u(t₀) = (1)` gives
+   `erratum2System`, `erratum2SpikeInput`, `erratum2PointwiseH2Inputs`,
+   `nonRightLebesguePoint_gramian_singular`, `erratum2System_not_isObservableOver`,
+   `erratum2System_not_isObservableOver_pointwiseH2Inputs`)**: for `ẋ₁ = x₂ u`, `ẋ₂ = 0`, `y = x₁`
+   (which satisfies **H1**), perturbing `u = 0` at the single point `t₀` to `u(t₀) = (1)` gives
    `a₂(t₀, y(t₀), u(t₀)) ≠ 0` while `u = 0` a.e., so distinct initial states `(0, 0)` and
-   `(0, 1)` yield `y = 0`, refuting observability over any nonempty `I ⊆ [0, ∞)` with `U = L_∞`.
+   `(0, 1)` yield `y = 0`, refuting observability over any nonempty `I ⊆ [0, ∞)` both for
+   `U = L_∞` and for the valid family `erratum2PointwiseH2Inputs` satisfying literal pointwise H2.
 3. **Unbounded state matrix `A(t, y, u(t))` under global Lipschitz `f` (`erratum3System`,
    `erratum3System_isCaratheodoryRegular`, `erratum3System_isGloballyLipschitzInState`,
    `unboundedA_superexponential_growth`)**: for `ẋ = t x`, `erratum3System` satisfies
@@ -54,9 +56,10 @@ Formal counterexample witnesses for four statement discrepancies in the source p
 ## Main declarations
 
 * `erratum1Entry`, `erratum1System`, `pointwiseBoundedCaratheodory_not_integrable`.
-* `erratum2Triangular`, `erratum2System`, `erratum2SpikeInput`,
-  `erratum2Triangular_hasTriangularRegularityH1`, `nonRightLebesguePoint_gramian_singular`,
-  `erratum2System_not_isObservableOver`.
+* `erratum2Triangular`, `erratum2System`, `erratum2SpikeInput`, `erratum2PointwiseH2Inputs`,
+  `isValidInputFamily_erratum2PointwiseH2Inputs`, `erratum2Triangular_hasTriangularRegularityH1`,
+  `erratum2Triangular_pointwiseH2`, `nonRightLebesguePoint_gramian_singular`,
+  `erratum2System_not_isObservableOver`, `erratum2System_not_isObservableOver_pointwiseH2Inputs`.
 * `erratum3System`, `erratum3ExpTrajectory`, `erratum3System_isCaratheodoryRegular`,
   `erratum3System_isGloballyLipschitzInState`, `unboundedA_superexponential_growth`.
 * `remark21iiSystem`, `remark21iiSystem_isCaratheodoryRegular`, `remark21iiSystem_complete`,
@@ -65,7 +68,7 @@ Formal counterexample witnesses for four statement discrepancies in the source p
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section II regularity assumptions (line 68) and Remark 2.1(ii) (line 117), Section III hypothesis
   H2 and Proposition 3.1 (lines 338–343), and Section IV Proposition 4.1 (lines 450, 477).
 
@@ -84,7 +87,7 @@ namespace Papers.arxiv_1803_08386
 attribute [local instance] Matrix.instL2OpNormedAddCommGroup Matrix.instL2OpNormedRing
   Matrix.instL2OpNormedSpace Matrix.instL2OpNormedAlgebra
 
-/-! ### Erratum 1: Pointwise-in-`(y, u)` boundedness vs. local integrability along `L_∞` outputs -/
+/-! ### Erratum 1: Pointwise-in-`(y, u)` boundedness vs. local integrability along `L_∞` curves -/
 
 section Erratum1
 
@@ -93,7 +96,8 @@ section Erratum1
   if t ≤ 0 then 0 else (2 * |y₀| / t ^ 2) * Real.exp (-|y₀| / t)
 
 /-- One-state system illustrating that pointwise-in-`(y, u)` boundedness of `A(·, y, u)` on
-`[0, ∞)` does not imply Bochner integrability of `t ↦ A(t, y(t), u(t))` along `L_∞` outputs. -/
+`[0, ∞)` does not imply Bochner integrability of `t ↦ A(t, y(t), u(t))` along `L_∞` curves
+in output space. -/
 @[expose] noncomputable def erratum1System : NonlinearControlSystem 1 1 1 where
   A t y _ := Matrix.of fun _ _ ↦ erratum1Entry t (y 0)
   f _ _ _ _ := 0
@@ -151,11 +155,11 @@ private lemma norm_matrix_fin1_le (M : Matrix (Fin 1) (Fin 1) ℝ) : ‖M‖ ≤
   rw [hMv, hv, Matrix.toEuclideanCLM_apply_apply]
   simp [abs_mul]
 
-/-- **Counterexample for Erratum 1 (`arXiv:1803.08386v1`, line 68):**
+/-- **Counterexample for Erratum 1 (`arXiv:1803.08386v3`, line 68):**
 For `erratum1System`, `(y, u) ↦ A(t, y, u)` is continuous for every `t ≥ 0`, and for every fixed
 `(y, u)`, `t ↦ A(t, y, u)` is measurable and bounded on `[0, ∞)` (by `8 / |y 0|`). However, for
-the bounded measurable output `y(t) = (t)` on `[0, 1]`, `t ↦ A(t, y(t), 0)` equals
-`(2 * Real.exp (-1)) / t` on `(0, 1]` and is not Bochner integrable on `Icc 0 1`. -/
+the bounded measurable `L_∞([0, 1]; ℝ)` curve `y(t) = (t)` in output space, `t ↦ A(t, y(t), 0)`
+equals `(2 * Real.exp (-1)) / t` on `(0, 1]` and is not Bochner integrable on `Icc 0 1`. -/
 theorem pointwiseBoundedCaratheodory_not_integrable :
     (∀ t ≥ (0 : ℝ),
       Continuous fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) ↦
@@ -364,7 +368,7 @@ private lemma erratum2_const_pair_at {t₀ τ : ℝ} (ht₀τ : t₀ ≤ τ)
     simp [Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.toLin_apply, Matrix.mulVec,
       dotProduct, EuclideanSpace.basisFun_apply, erratum2System, hc0]
 
-/-- **Counterexample for Erratum 2 (`arXiv:1803.08386v1`, lines 338–343):**
+/-- **Counterexample for Erratum 2 (`arXiv:1803.08386v3`, lines 338–343):**
 For `erratum2System` (`ẋ₁ = x₂ u`, `ẋ₂ = 0`, `y = x₁`), at `t₀ = 0`, `τ = 1`, the `L_∞([0, 1])`
 spike input `u(t) = if t = 0 then e₁ else 0` satisfies `u 0 0 ≠ 0` (so the pointwise condition
 `a₂(0, y(0), u(0)) ≠ 0` of H2 holds), yet `u =ᵐ[volume.restrict (Icc 0 1)] 0`, and the two
@@ -445,6 +449,71 @@ theorem erratum2System_not_isObservableOver (I : Set ℝ) (hIne : I.Nonempty) :
   have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h0eq
   simp at h1
 
+/-- Valid input family `{u ∈ L_∞([t₀, τ]; ℝ) | u(t₀) ≠ 0}` on which `erratum2Triangular`
+satisfies literal pointwise-at-`t₀` **H2** (`a₂(t₀, y(t₀), u(t₀)) ≠ 0`) everywhere. -/
+@[expose] def erratum2PointwiseH2Inputs : InputFamily 1 :=
+  fun t₀ τ ↦ {u | IsBoundedMeasurableOn u t₀ τ ∧ u t₀ 0 ≠ 0}
+
+/-- `erratum2PointwiseH2Inputs` is a valid input family. -/
+theorem isValidInputFamily_erratum2PointwiseH2Inputs :
+    IsValidInputFamily erratum2PointwiseH2Inputs := by
+  refine ⟨fun t₀ τ _ _ ↦ ?_, fun _ _ _ _ _ hu ↦ hu.1, fun _ _ _ _ _ _ hτT hu ↦ ?_⟩
+  · let u : ℝ → EuclideanSpace ℝ (Fin 1) := fun r ↦ if r = t₀ then EuclideanSpace.single 0 1 else 0
+    have hzero_bm : IsBoundedMeasurableOn (0 : ℝ → EuclideanSpace ℝ (Fin 1)) t₀ τ :=
+      ⟨aestronglyMeasurable_zero, 0, Eventually.of_forall fun _ ↦ by simp⟩
+    have hu_bm : IsBoundedMeasurableOn u t₀ τ :=
+      hzero_bm.congr_ae ((erratum2SpikeAt_ae_zero t₀ t₀ τ).mono fun _ h ↦ h.symm)
+    exact ⟨u, hu_bm, by simp [u]⟩
+  · exact ⟨hu.1.mono_Icc le_rfl hτT, hu.2⟩
+
+/-- `erratum2Triangular` satisfies literal pointwise-at-`t₀` **H2** (equation (3.3)) everywhere
+on any `I` with input family `erratum2PointwiseH2Inputs`. -/
+theorem erratum2Triangular_pointwiseH2 (I : Set ℝ) :
+    ∀ t₀ ∈ I, ∀ τ, t₀ < τ → ∀ u ∈ erratum2PointwiseH2Inputs t₀ τ,
+      ∀ y : ℝ → EuclideanSpace ℝ (Fin 1), ∀ r : Fin 2, 0 < r.1 →
+        erratum2Triangular.a r t₀ (y t₀ 0) (u t₀) ≠ 0 :=
+  fun _ _ _ _ _ hu _ _ _ ↦ hu.2
+
+/-- Even when inputs are restricted to `erratum2PointwiseH2Inputs` (where **H1** and literal
+pointwise **H2** hold everywhere on `I`), `erratum2System` is still not observable over any
+nonempty `I ⊆ [0, ∞)` without a right-Lebesgue-point condition. -/
+theorem erratum2System_not_isObservableOver_pointwiseH2Inputs
+    (I : Set ℝ) (hIne : I.Nonempty) :
+    ¬ IsObservableOver erratum2System erratum2PointwiseH2Inputs I := by
+  rintro ⟨_, _, hobs⟩
+  obtain ⟨t₀, ht₀⟩ := hIne
+  obtain ⟨δ, hδ, J, hJsub, hJnull, huniq⟩ := hobs t₀ ht₀
+  have hJ_ne : J.Nonempty := by
+    by_contra hJe
+    rw [Set.not_nonempty_iff_eq_empty] at hJe
+    have hsub : Ioo t₀ (t₀ + δ) ⊆ Ioo t₀ (t₀ + δ) \ J := by
+      intro r hr; exact ⟨hr, by simp [hJe]⟩
+    have hvol : volume (Ioo t₀ (t₀ + δ)) = 0 := measure_mono_null hsub hJnull
+    rw [Real.volume_Ioo] at hvol
+    have hpos : (0 : ℝ) < t₀ + δ - t₀ := by linarith
+    exact (ENNReal.ofReal_pos.mpr hpos).ne' hvol
+  obtain ⟨τ, hτJ⟩ := hJ_ne
+  have ht₀τ : t₀ ≤ τ := le_of_lt (hJsub hτJ).1
+  let u : ℝ → EuclideanSpace ℝ (Fin 1) := fun r ↦ if r = t₀ then EuclideanSpace.single 0 1 else 0
+  have hzero_bm : IsBoundedMeasurableOn (0 : ℝ → EuclideanSpace ℝ (Fin 1)) t₀ τ := by
+    rw [isBoundedMeasurableOn_iff]
+    exact ⟨aestronglyMeasurable_zero, 0, Eventually.of_forall fun _ ↦ by simp⟩
+  have hu_bm : IsBoundedMeasurableOn u t₀ τ :=
+    hzero_bm.congr_ae ((erratum2SpikeAt_ae_zero t₀ t₀ τ).mono fun _ h ↦ h.symm)
+  have hu_in : u ∈ erratum2PointwiseH2Inputs t₀ τ := ⟨hu_bm, by simp [u]⟩
+  have hp1 : IsOutputTrajectoryPair erratum2System t₀ τ 0 u 0 (fun _ ↦ 0) :=
+    erratum2_const_pair_at ht₀τ 0 rfl
+  have hp2 : IsOutputTrajectoryPair erratum2System t₀ τ (EuclideanSpace.single 1 1) u 0
+      (fun _ ↦ EuclideanSpace.single 1 1) :=
+    erratum2_const_pair_at ht₀τ (EuclideanSpace.single 1 1) (by simp)
+  have hy_out : (0 : ℝ → EuclideanSpace ℝ (Fin 1)) ∈ outputSet erratum2System t₀ τ u :=
+    mem_outputSet_iff.mpr ⟨hzero_bm, 0, fun _ ↦ 0, hp1⟩
+  obtain ⟨x₀', _, huniq'⟩ := huniq τ hτJ u hu_in 0 hy_out
+  have h0eq : (0 : EuclideanSpace ℝ (Fin 2)) = EuclideanSpace.single 1 1 :=
+    (huniq' 0 ⟨fun _ ↦ 0, hp1⟩).trans (huniq' (EuclideanSpace.single 1 1) ⟨_, hp2⟩).symm
+  have h1 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) ↦ v 1) h0eq
+  simp at h1
+
 end Erratum2
 
 /-! ### Erratum 3: Super-exponential growth when `A(t, y, u(t))` is not uniformly bounded -/
@@ -463,7 +532,7 @@ allows super-exponential trajectory growth `x(T) = exp(T² / 2)`. -/
 @[expose] noncomputable def erratum3ExpTrajectory (t : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   EuclideanSpace.single 0 (Real.exp (t ^ 2 / 2))
 
-/-- **Counterexample for Erratum 3 (`arXiv:1803.08386v1`, lines 450, 477):**
+/-- **Counterexample for Erratum 3 (`arXiv:1803.08386v3`, lines 450, 477):**
 For `erratum3System` (`ẋ = t x`, `f = 0`, `y = x`), `f` is globally `0`-Lipschitz in `x` on
 `[0, ∞) × ℝ × ℝ` (satisfying (4.1) with `C = 0`), yet for every `T ≥ 0` and any input `u`,
 `x(t) = exp(t² / 2)` is a closed-loop trajectory (and output-trajectory pair with `y = x`) on
@@ -757,7 +826,7 @@ theorem remark21iiSystem_hasContractionPropertyA2 :
   exact mul_nonneg (le_of_lt hℓ)
     (supNormOn_nonneg 0 τ (hd₁.sub hd₂) hle)
 
-/-- **Counterexample for Erratum 4 (`arXiv:1803.08386v1`, Remark 2.1(ii), line 117):**
+/-- **Counterexample for Erratum 4 (`arXiv:1803.08386v3`, Remark 2.1(ii), line 117):**
 `remark21iiSystem` (`ẋ = 0`, `y = max(0, 1 - t) x`) satisfies `IsCaratheodoryRegular`,
 universal forward and backward completeness, **A1**, **A2**, and `IsApproxSEDPSolvableOver`
 at `{0}` with `U = L_∞`, yet fails both observability and approximate SEDP solvability over

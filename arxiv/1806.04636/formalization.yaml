@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/1806.04636"
     source_category: "arxiv"
     arxiv: "1806.04636"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.5269/bspm.44913"
     venue: "Boletim da Sociedade Paranaense de Matem\\'atica 2019"
 
@@ -40,9 +40,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Ashwin Renganathan, "Koopman-Based
    Approach to Non-intrusive Projection-Based Reduced-Order Modeling with Black-Box
-   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v1),
-   https://arxiv.org/abs/1811.05765v1, DOI: https://doi.org/10.2514/1.J058744. Original paper
+   High-Fidelity Models. Part II: Application", arXiv:1811.05765 (v2),
+   https://arxiv.org/abs/1811.05765v2, DOI: https://doi.org/10.2514/1.J058744. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -70,7 +70,7 @@ reconstruction, aerodynamic relative error metrics, and NACA0012 / RAE2822 frees
 
 ## Source correspondence
 
-Corresponds to `arXiv:1811.05765v1`, Section I (ideal-gas state equation, line 95) and Section III /
+Corresponds to `arXiv:1811.05765v2`, Section I (ideal-gas state equation, line 95) and Section III /
 Section III.A (, , Table , Equations
 , lifted differential operator Eq. (16), discrete finite-volume block system
 , algebraic closure constraints , and aerodynamic error

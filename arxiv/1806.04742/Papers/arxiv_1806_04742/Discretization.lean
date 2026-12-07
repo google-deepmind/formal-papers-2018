@@ -13,10 +13,11 @@ module
 public import Papers.arxiv_1806_04742.Defs
 public import Papers.arxiv_1806_04742.Bottleneck
 public import CslibFrontier.Foundations.Combinatorics.SimpleGraph.Separator
+public import CslibFrontier.Algorithms.Lean.MaxFlow.Dinitz
+public import CslibFrontier.Algorithms.Lean.MaxFlow.VertexSeparator
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Set.Card
-import CslibFrontier.Algorithms.Lean.MaxFlow.VertexSeparator
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -33,19 +34,18 @@ import Mathlib.Tactic.Ring
 # Discretization Graph, Nested Separators, and Algorithms 1–2
 
 This module formalizes the discretization construction and structural lemmas of Section 5
-(`sec:FPTAS`) of Sergio Cabello, Kshitij Jain, Anna Lubiw, and Debajyoti Mondal,
-*Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
+(`main.tex:353–497`) of Sergio Cabello, Kshitij Jain, Anna Lubiw, and Debajyoti Mondal,
+*Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`):
 
-* **Lemma 3 (`lemma:n-approx`)**: `p* ≤ OPT ≤ n * p*`.
-* **Algorithms 1 & 2 (`algorithm:construction`, `algorithm:approximation algorithm mspec`)**:
-  discretized graph `G'` and power extraction from a minimum `s`–`t` vertex separator of `G'`,
-  wired to the executable solver `Cslib.Algorithms.Lean.MaxFlow.minSeparator`.
-* **Claim 2 (`claim:neighbourhoods`)** and **Claim 3 (`claim:nestedstructure`)**: nested
-  neighborhoods `N(v(i₁)) ⊇ N(v(i₂))` for `i₁ < i₂` and the prefix structure of minimum vertex
-  separators.
-* **Sharp Repaired Lemma 4 (`lemma_feasible`)** and **Lemma 5 (`lemma_vc_bound`)**: feasibility
-  under the sharp copy-count condition `copyCount K v < c` and the vertex-cut upper bound
-  `|K*| ≤ ∑ ⌈p*_v / α⌉₊`.
+* **Lemma 2 (`main.tex:364–371`)**: `p* ≤ OPT ≤ n * p*`.
+* **Algorithms 1 & 2 (`main.tex:382–409`)**: discretized graph `G'` and power extraction from a
+  minimum `s`–`t` vertex separator of `G'`, wired to the executable solver
+  `Cslib.Algorithms.Lean.MaxFlow.dinitz`.
+* **Claim 2 (`main.tex:415–427`)** and **Claim 3 (`main.tex:429–440`)**: nested neighborhoods
+  `N(v(i₁)) ⊇ N(v(i₂))` for `i₁ < i₂` and the prefix structure of minimum vertex separators.
+* **Sharp Repaired Lemma 3 (`lemma_feasible`, `main.tex:443–473`)** and **Lemma 4
+  (`lemma_vc_bound`, `main.tex:478–497`)**: feasibility under the sharp copy-count condition
+  `copyCount K v < c` and the vertex-cut upper bound `|K*| ≤ ∑ ⌈p*_v / α⌉₊`.
 * **Formalization Note Counterexample (`algorithm1_literal_infeasible_counterexample`)**: proves
   that with the paper's literal copy count `c = ⌈n² / ε⌉₊`, Algorithm 1 + 2 returns an infeasible
   power assignment on a 4-vertex graph (`|V| = 2`) for infinitely many arbitrarily small
@@ -60,7 +60,7 @@ section LemmaNApprox
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- **Lemma 3 (`lemma:n-approx`, Section 5)**: for every finite MSPEC instance with `s ≠ t` and
+/-- **Lemma 2 (Section 5, `main.tex:364–371`)**: for every finite MSPEC instance with `s ≠ t` and
 `¬ G.Adj s t`, the bottleneck optimum `p*` and MSPEC optimum `OPT` satisfy
 `p* ≤ OPT ≤ n * p*`, where `n = numInternal s t = |V|`. -/
 theorem lemma_n_approx {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
@@ -168,8 +168,8 @@ theorem DiscretizedVert.proj_copy {α : Type*} {s t : α} {c : ℕ}
     (DiscretizedVert.copy v i).proj = v.1 := by
   rfl
 
-/-- **Algorithm 1 (`algorithm:construction`)**: the discretized graph `G' = (V', E')` with `c`
-copies per internal vertex and step size `αStep`. -/
+/-- **Algorithm 1 (Section 5, `main.tex:382–394`)**: the discretized graph
+`G' = (V', E')` with `c` copies per internal vertex and step size `αStep`. -/
 def discretizedGraph {α : Type*} (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α)
     (αStep : ℝ) (c : ℕ) : SimpleGraph (DiscretizedVert α s t c) where
   Adj
@@ -303,8 +303,9 @@ theorem ncard_edgeSet_discretizedGraph_le {α : Type*} [Fintype α]
         rw [Finset.sum_const, smul_eq_mul]
     _ ≤ G.edgeFinset.card * c ^ 2 := Nat.mul_le_mul_right _ (Finset.card_le_card himg_sub)
 
-/-- **Claim 2 (`claim:neighbourhoods`, Section 5)**: for `0 ≤ αStep`, `v ∈ V`, and `i₁ < i₂`,
-the neighborhood of `v(i₂)` in `G'` is contained in the neighborhood of `v(i₁)`. -/
+/-- **Claim 2 (Section 5, `main.tex:415–427`)**: for `0 ≤ αStep`,
+`v ∈ V`, and `i₁ < i₂`, the neighborhood of `v(i₂)` in `G'` is contained in the neighborhood of
+`v(i₁)`. -/
 theorem claim_neighbourhoods {α : Type*} (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α)
     {αStep : ℝ} (hα : 0 ≤ αStep) {c : ℕ} (v : {x : α // x ≠ s ∧ x ≠ t}) {i₁ i₂ : Fin c}
     (hlt : i₁.1 < i₂.1) :
@@ -394,8 +395,9 @@ theorem copyCount_le_card {α : Type*} [DecidableEq α] {s t : α} {c : ℕ}
         obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hz
         exact (Finset.mem_filter.mp hi).2
 
-/-- **Claim 3 (`claim:nestedstructure`, Section 5)**: in any minimum `s`–`t` vertex separator `K*`
-of `G'`, the copies of `v` in `K*` form the exact prefix `v(0), v(1), …, v(k*_v - 1)`. -/
+/-- **Claim 3 (Section 5, `main.tex:429–440`)**: in any minimum
+`s`–`t` vertex separator `K*` of `G'`, the copies of `v` in `K*` form the exact prefix
+`v(0), v(1), …, v(k*_v - 1)`. -/
 theorem claim_nested_structure {α : Type*} [DecidableEq α] {G : SimpleGraph α} {w : Sym2 α → ℝ}
     {s t : α} {αStep : ℝ} (hα : 0 ≤ αStep) {c : ℕ}
     {K : Finset (DiscretizedVert α s t c)}
@@ -452,8 +454,9 @@ section Algorithm2AndLemmas
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-/-- **Algorithm 2 (`algorithm:approximation algorithm mspec`)** power extraction: assign
-`p v = copyCount K v * αStep` for internal vertices `v ∈ V` and `p s = p t = 0`. -/
+/-- **Algorithm 2 (Section 5, `main.tex:399–409`)** power
+extraction: assign `p v = copyCount K v * αStep` for internal vertices `v ∈ V` and
+`p s = p t = 0`. -/
 def approxPowerOfCut (s t : α) (αStep : ℝ) (c : ℕ)
     (K : Finset (DiscretizedVert α s t c)) : α → ℝ :=
   fun v => if h : v ≠ s ∧ v ≠ t then (copyCount K ⟨v, h⟩ : ℝ) * αStep else 0
@@ -477,8 +480,8 @@ theorem isPowerAssignment_approxPowerOfCut {s t : α} {αStep : ℝ} (hα : 0 �
   · exact mul_nonneg (Nat.cast_nonneg _) hα
   · exact le_rfl
 
-/-- Second part of Lemma 4 (`lemma:feasible`): for any vertex set `K` avoiding `src` and `snk`,
-the total power assigned by Algorithm 2 equals `αStep * K.card`. -/
+/-- Second part of Lemma 3 (Section 5, `main.tex:443–473`): for any vertex set `K`
+avoiding `src` and `snk`, the total power assigned by Algorithm 2 equals `αStep * K.card`. -/
 theorem totalPower_approxPowerOfCut {s t : α} {αStep : ℝ} (hα : 0 ≤ αStep) {c : ℕ}
     {K : Finset (DiscretizedVert α s t c)} (hsrc : .src ∉ K) (hsnk : .snk ∉ K) :
     totalPower (approxPowerOfCut s t αStep c K) = αStep * (K.card : ℝ) := by
@@ -520,10 +523,10 @@ theorem totalPower_approxPowerOfCut {s t : α} {αStep : ℝ} (hα : 0 ≤ αSte
       (fun v _ => by simp [approxPowerOfCut, v.2.1, v.2.2])
   rw [hsum_int, ← Finset.sum_mul, hcard_eq, Nat.cast_sum, mul_comm]
 
-/-- **Sharp Repaired Lemma 4 (`lemma:feasible`, Section 5)**: if `K` is a minimum `src`–`snk`
-vertex separator of `G'` with `0 ≤ αStep` and `copyCount K v < c` for every internal vertex `v`
-(which holds whenever `K.card < c`), then `approxPowerOfCut s t αStep c K` is a feasible MSPEC
-solution of total power `αStep * K.card`. -/
+/-- **Sharp Repaired Lemma 3 (Section 5, `main.tex:443–473`)**: if `K`
+is a minimum `src`–`snk` vertex separator of `G'` with `0 ≤ αStep` and `copyCount K v < c` for
+every internal vertex `v` (which holds whenever `K.card < c`), then
+`approxPowerOfCut s t αStep c K` is a feasible MSPEC solution of total power `αStep * K.card`. -/
 theorem lemma_feasible {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
     (hst : s ≠ t) (hnadj : ¬ G.Adj s t) {αStep : ℝ} (hα : 0 ≤ αStep) {c : ℕ}
     {K : Finset (DiscretizedVert α s t c)}
@@ -603,11 +606,11 @@ theorem lemma_feasible {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
   obtain ⟨u, _, rfl⟩ := List.mem_map.mp hz_map
   exact hlift_not_K u hzK
 
-/-- **Lemma 5 (`lemma:VC-bound`, Section 5)**: for any feasible MSPEC power assignment `pStar` and
-positive step size `αStep` with `⌈pStar v / αStep⌉₊ ≤ c` for all internal `v`, the graph `G'`
-admits a `src`–`snk` vertex separator `K` of size `∑ v ∈ internalVerts s t, ⌈pStar v / αStep⌉₊`.
-Hence every minimum `src`–`snk` vertex separator `K*` satisfies
-`K*.card ≤ ∑ v ∈ internalVerts s t, ⌈pStar v / αStep⌉₊`. -/
+/-- **Lemma 4 (Section 5, `main.tex:478–497`)**: for any feasible MSPEC
+power assignment `pStar` and positive step size `αStep` with `⌈pStar v / αStep⌉₊ ≤ c` for all
+internal `v`, the graph `G'` admits a `src`–`snk` vertex separator `K` of size
+`∑ v ∈ internalVerts s t, ⌈pStar v / αStep⌉₊`. Hence every minimum `src`–`snk` vertex separator
+`K*` satisfies `K*.card ≤ ∑ v ∈ internalVerts s t, ⌈pStar v / αStep⌉₊`. -/
 theorem lemma_vc_bound {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
     {αStep : ℝ} (hα : 0 < αStep) {c : ℕ} {pStar : α → ℝ}
     (hpStar : IsFeasible G w s t pStar)
@@ -730,18 +733,78 @@ private def comapDecidableRel {β : Type*} {n : ℕ} (e : β ≃ Fin n) (H : Sim
     [DecidableRel H.Adj] : DecidableRel (SimpleGraph.comap e.symm H).Adj :=
   fun u v => inferInstanceAs (Decidable (H.Adj (e.symm u) (e.symm v)))
 
-/-- Executable minimum `s`–`t` vertex separator computed via
-`Cslib.Algorithms.Lean.MaxFlow.minSeparator` (vertex-splitting reduction to max-flow). -/
-noncomputable def computeMinVertexSep {β : Type*} [Fintype β] [DecidableEq β]
-    (H : SimpleGraph β) [DecidableRel H.Adj] (s t : β) : Finset β :=
+/-- Sparse valid neighbor list for any `Network (Fin N)` keeping only non-loop pairs `(u, v)`
+with positive capacity in either direction (`total length ≤ 2 * net.posArcs.card`). -/
+def sparseNetAdj {N : ℕ} (net : Cslib.Algorithms.Lean.MaxFlow.Network (Fin N)) :
+    Fin N → List (Fin N) :=
+  fun u => (List.finRange N).filter fun v => decide (u ≠ v ∧ 0 < net.cap u v + net.cap v u)
+
+/-- Definitional expansion of `sparseNetAdj`. -/
+theorem sparseNetAdj_def {N : ℕ} (net : Cslib.Algorithms.Lean.MaxFlow.Network (Fin N))
+    (u : Fin N) :
+    sparseNetAdj net u =
+      (List.finRange N).filter fun v => decide (u ≠ v ∧ 0 < net.cap u v + net.cap v u) := by
+  unfold sparseNetAdj
+  rfl
+
+/-- Validity of `sparseNetAdj net`. -/
+theorem adjValid_sparseNetAdj {N : ℕ}
+    (net : Cslib.Algorithms.Lean.MaxFlow.Network (Fin N)) :
+    Cslib.Algorithms.Lean.MaxFlow.AdjValid net (sparseNetAdj net) := by
+  intro u v huv hpos
+  simp [sparseNetAdj, huv]
+  omega
+
+/-- Dinitz output on the reindexed vertex-split network for `(H, s, t)`. -/
+noncomputable def computeMinVertexSepDinitzOut {β : Type*} [Fintype β] [DecidableEq β]
+    (H : SimpleGraph β) [DecidableRel H.Adj] (s t : β) :
+    let n := Fintype.card β
+    let e : β ≃ Fin n := Fintype.equivFin β
+    let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
+    let A : Vector Bool n := Vector.ofFn fun i => decide (H.Adj s (e.symm i))
+    let B : Vector Bool n := Vector.ofFn fun i => decide (H.Adj t (e.symm i))
+    let net := (Cslib.Algorithms.Lean.MaxFlow.vertexSplitNetwork
+      (SimpleGraph.comap e.symm H) Z A B).reindex
+        (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n)
+    Cslib.Algorithms.Lean.MaxFlow.DinitzOutput net :=
   let n := Fintype.card β
   let e : β ≃ Fin n := Fintype.equivFin β
   let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
   let A : Vector Bool n := Vector.ofFn fun i => decide (H.Adj s (e.symm i))
   let B : Vector Bool n := Vector.ofFn fun i => decide (H.Adj t (e.symm i))
-  let out := @Cslib.Algorithms.Lean.MaxFlow.minSeparator n (SimpleGraph.comap e.symm H)
-    (comapDecidableRel e H) Z A B
-  out.sep.toFinset.image e.symm
+  let net := (Cslib.Algorithms.Lean.MaxFlow.vertexSplitNetwork
+    (SimpleGraph.comap e.symm H) Z A B).reindex
+      (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n)
+  Cslib.Algorithms.Lean.MaxFlow.dinitz net (sparseNetAdj net)
+
+/-- Definitional expansion of `computeMinVertexSepDinitzOut`. -/
+theorem computeMinVertexSepDinitzOut_def {β : Type*} [Fintype β] [DecidableEq β]
+    (H : SimpleGraph β) [DecidableRel H.Adj] (s t : β) :
+    let n := Fintype.card β
+    let e : β ≃ Fin n := Fintype.equivFin β
+    let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
+    let A : Vector Bool n := Vector.ofFn fun i => decide (H.Adj s (e.symm i))
+    let B : Vector Bool n := Vector.ofFn fun i => decide (H.Adj t (e.symm i))
+    let net := (Cslib.Algorithms.Lean.MaxFlow.vertexSplitNetwork
+      (SimpleGraph.comap e.symm H) Z A B).reindex
+        (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n)
+    computeMinVertexSepDinitzOut H s t =
+      Cslib.Algorithms.Lean.MaxFlow.dinitz net (sparseNetAdj net) := by
+  unfold computeMinVertexSepDinitzOut
+  rfl
+
+/-- Executable minimum `s`–`t` vertex separator computed via Dinitz's blocking-flow algorithm
+(`Cslib.Algorithms.Lean.MaxFlow.dinitz` on `vertexSplitNetwork` with `sparseNetAdj`). -/
+noncomputable def computeMinVertexSep {β : Type*} [Fintype β] [DecidableEq β]
+    (H : SimpleGraph β) [DecidableRel H.Adj] (s t : β) : Finset β :=
+  let n := Fintype.card β
+  let e : β ≃ Fin n := Fintype.equivFin β
+  let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
+  let out := computeMinVertexSepDinitzOut H s t
+  let sepOut := Cslib.Algorithms.Lean.MaxFlow.separatorOfCut Z
+    (Cslib.Algorithms.Lean.MaxFlow.Network.cutOfReindex
+      (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n) out.cut)
+  sepOut.sep.toFinset.image e.symm
 
 /-- Exact correctness and minimality of `computeMinVertexSep` when `s ≠ t` and `¬ H.Adj s t`. -/
 theorem computeMinVertexSep_spec {β : Type*} [Fintype β] [DecidableEq β]
@@ -756,12 +819,27 @@ theorem computeMinVertexSep_spec {β : Type*} [Fintype β] [DecidableEq β]
   let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
   let A : Vector Bool n := Vector.ofFn fun i => decide (H.Adj s (e.symm i))
   let B : Vector Bool n := Vector.ofFn fun i => decide (H.Adj t (e.symm i))
-  let out := @Cslib.Algorithms.Lean.MaxFlow.minSeparator n Hfin instAdj Z A B
-  let K : Finset β := out.sep.toFinset.image e.symm
-  have hsep_fin := @Cslib.Algorithms.Lean.MaxFlow.minSeparator_isSeparator n Hfin instAdj Z A B
-  have hnot_Z (i : Fin n) (hi : i ∈ out.sep) : e.symm i ≠ s ∧ e.symm i ≠ t := by
-    have hZ := @Cslib.Algorithms.Lean.MaxFlow.minSeparator_vget_eq_false_of_mem_sep
-      n Hfin instAdj Z A B i hi
+  let baseNet := @Cslib.Algorithms.Lean.MaxFlow.vertexSplitNetwork n Hfin instAdj Z A B
+  let net := baseNet.reindex (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n)
+  let out := @Cslib.Algorithms.Lean.MaxFlow.dinitz _ net (sparseNetAdj net)
+  have hnet_st : net.s ≠ net.t :=
+    (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n).injective.ne
+      (by simp [baseNet, Cslib.Algorithms.Lean.MaxFlow.vertexSplitNetwork])
+  have hdin := Cslib.Algorithms.Lean.MaxFlow.dinitz_correct (adjValid_sparseNetAdj net) hnet_st
+  let S : Finset (Cslib.Algorithms.Lean.MaxFlow.SplitNode n) :=
+    Cslib.Algorithms.Lean.MaxFlow.Network.cutOfReindex
+      (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n) out.cut
+  have hS_min : baseNet.IsMinCut S :=
+    Cslib.Algorithms.Lean.MaxFlow.Network.isMinCut_cutOfReindex
+      (Cslib.Algorithms.Lean.MaxFlow.SplitNode.equivFin n) hdin.2.1
+  let sepOut := Cslib.Algorithms.Lean.MaxFlow.separatorOfCut Z S
+  let K : Finset β := sepOut.sep.toFinset.image e.symm
+  have hsep_fin : Hfin.IsSeparator {v | Cslib.Algorithms.Lean.MaxFlow.vget A v = true}
+      {v | Cslib.Algorithms.Lean.MaxFlow.vget B v = true}
+      ({v | Cslib.Algorithms.Lean.MaxFlow.vget Z v = true} ∪ {v | v ∈ sepOut.sep}) :=
+    Cslib.Algorithms.Lean.MaxFlow.separatorOfCut_isSeparator hS_min
+  have hnot_Z (i : Fin n) (hi : i ∈ sepOut.sep) : e.symm i ≠ s ∧ e.symm i ≠ t := by
+    have hZ := Cslib.Algorithms.Lean.MaxFlow.separatorOfCut_vget_eq_false_of_mem_sep hi
     simp only [Cslib.Algorithms.Lean.MaxFlow.vget, Z, Vector.getElem_ofFn,
       decide_eq_false_iff_not, not_or] at hZ
     exact hZ
@@ -822,16 +900,15 @@ theorem computeMinVertexSep_spec {β : Type*} [Fintype β] [DecidableEq β]
             Finset.mem_image.mpr ⟨e x, ?_, e.symm_apply_apply x⟩⟩
           exact List.mem_toFinset.mpr hyS
   refine ⟨hK_sep, fun K' hK' => ?_⟩
-  have hcard_K : K.card = out.sep.length := by
+  have hcard_K : K.card = sepOut.sep.length := by
     rw [Finset.card_image_of_injective _ e.symm.injective,
-      List.toFinset_card_of_nodup
-        (@Cslib.Algorithms.Lean.MaxFlow.minSeparator_nodup_sep n Hfin instAdj Z A B)]
+      List.toFinset_card_of_nodup (Cslib.Algorithms.Lean.MaxFlow.separatorOfCut_nodup_sep Z S)]
   change K.card ≤ K'.card
   rw [hcard_K]
   let Y : Finset (Fin n) := K'.image e
   have hcard_Y : Y.card = K'.card := Finset.card_image_of_injective K' e.injective
   rw [← hcard_Y]
-  refine @Cslib.Algorithms.Lean.MaxFlow.minSeparator_length_sep_le n Hfin instAdj Z A B Y ?_
+  refine Cslib.Algorithms.Lean.MaxFlow.separatorOfCut_length_sep_le hS_min ?_
   rw [SimpleGraph.isSeparator_iff_forall_isPath]
   intro u hu v hv p _
   simp only [Set.mem_ofPred_eq, Cslib.Algorithms.Lean.MaxFlow.vget, A, B, Vector.getElem_ofFn,
@@ -855,7 +932,7 @@ theorem computeMinVertexSep_spec {β : Type*} [Fintype β] [DecidableEq β]
 
 end Algorithm2AndLemmas
 
-section Case1Counterexample
+section LiteralCopyCounterexample
 
 /-- The 4-vertex counterexample graph (`0 = s, 1 = u, 2 = v, 3 = t`) with edges
 `{s, u}`, `{u, t}`, `{u, v}`, `{v, t}`. -/
@@ -883,7 +960,7 @@ theorem literalCopyCounterexampleWeight_apply (e : Sym2 (Fin 4)) :
 
 /-- Core separation/infeasibility lemma on `literalCopyCounterexampleGraph` for any copy count
 `c` with `2 * m + 1 ≤ c ≤ 4 * m + 2` and step size `αStep = 2 / (4 * m + 1)`. Shared between the
-Section 5 (`c = ⌈n² / ε⌉₊`) and Section 7 (`c = ⌈2n / ε⌉₊`) Case-1 counterexamples. -/
+Section 5 (`c = ⌈n² / ε⌉₊`) and Section 7 (`c = ⌈2n / ε⌉₊`) copy-count counterexamples. -/
 theorem literalCopyCounterexample_core (m : ℕ) (hm : 1 ≤ m) {c : ℕ}
     (hc_lo : 2 * m + 1 ≤ c) (hc_hi : c ≤ 4 * m + 2) :
     let G := literalCopyCounterexampleGraph
@@ -1072,7 +1149,7 @@ theorem literalCopyCounterexample_core (m : ℕ) (hm : 1 ≤ m) {c : ℕ}
     exact hfeas.not_reachable (e01.reachable.trans (e12.reachable.trans e23.reachable))
   exact ⟨Ku, hKu_sep, hKu_card, hother, hinfeas⟩
 
-/-- **Case-1 Source Discrepancy Disproof (`algorithm:construction` / `lemma:feasible`)**:
+/-- **Source Discrepancy Counterexample (Algorithm 1 & Lemma 3, `main.tex:387, 443–473`)**:
 for every `m ≥ 1` and `ε = 4 / (4 * m + 1) ∈ (0, 1)`, on the 4-vertex graph
 `literalCopyCounterexampleGraph` (`n = |V| = 2`, `p* = 1`, `OPT = 2`, connected `s`–`t`,
 positive weights, `¬ G.Adj s t`):
@@ -1223,6 +1300,6 @@ theorem algorithm1_literal_infeasible_counterexample (m : ℕ) (hm : 1 ≤ m) :
     · subst heq; exact le_rfl
     · rcases hKother K' hK' heq with h1 | h2 <;> omega
 
-end Case1Counterexample
+end LiteralCopyCounterexample
 
 end Papers.arxiv_1806_04742

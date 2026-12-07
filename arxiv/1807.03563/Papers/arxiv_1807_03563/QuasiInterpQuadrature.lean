@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,42 +18,42 @@ import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Data.Matrix.Mul
 
 /-!
-# Spline Quasi-Interpolation Quadrature Schemes (`arXiv:1807.03563v1`)
+# Spline Quasi-Interpolation Quadrature Schemes (`arXiv:1807.03563v2`)
 
 Formalization of Sections 4.2, 4.3, and 4.4 (`Quadrature.tex:88–259`) of Falini, Giannelli,
 Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM with hierarchical B-splines based on
-quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`), proved under standard Lean axioms:
+quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`), proved under standard Lean axioms:
 
 1. **Section 4.2 (`Quadrature.tex:88–144`) — Hermite & Nodal Spline Quasi-Interpolation**:
    * Quadratic ($p = 2$) Hermite quasi-interpolation coefficients `hermiteQuadraticQICoeff` and
      spline operator `hermiteQuadraticQI` on the uniform open knot vector
      `Quadrature.uniformOpenKnotVector n 2 a b`, together with exact degree-`≤ 2` polynomial
      reproduction (`hermiteQuadraticQI_eval_poly`).
-   * Nodal finite-difference quadrature `\eqref{Q1}` (`nodalSplineQuad`), the definite B-spline
-     integral formula `\eqref{eqn:integBspline}` (`bsplineIntegral_eq`), $O(|\boldsymbol{\tau}|^
+   * Nodal finite-difference quadrature Eq. (19) (`nodalSplineQuad`), the definite B-spline
+     integral formula Eq. (20) (`bsplineIntegral_eq`), $O(|\boldsymbol{\tau}|^
      {p+1})$ error bound (`nodalSplineQuad_error_le`), and even-$p$ $O(|\boldsymbol{\tau}|^{p+2})$
      superconvergence (`nodalSplineQuad_error_le_of_even`).
-   * **Remark 1 (`\label{rmk:QI}`, `Quadrature.tex:142–144`)**: scaling identity
+   * **Remark 1 (`Quadrature.tex:142–144`)**: scaling identity
      `iteratedDeriv_comp_sub_div` showing that `iteratedDeriv (p + 1)` of a dilated cardinal
      function $t \mapsto b_0((t - a) / h)$ scales as $h^{-(p + 1)}$, explaining the loss of
-     accuracy when applying `\eqref{Q1}` directly to $B_i^{\mathcal{H}} g$ as $h_{\ell_i} \to 0$.
+     accuracy when applying Eq. (19) directly to $B_i^{\mathcal{H}} g$ as $h_{\ell_i} \to 0$.
 2. **Section 4.3 (`Quadrature.tex:148–190`) — Regular Quadrature with a B-Spline Factor**:
    * Regular B-spline-weighted integral $I_B[g] = \int_{c_1}^{c_2} B(s)\,g(s)\,ds$
-     (`regularBsplineIntegral`, `\eqref{intreg}`), local product-space quadrature weights
+     (`regularBsplineIntegral`, Eq. (15)), local product-space quadrature weights
      $\mathbf{w}^{(i)} = \hat{C}^{(p)} G^{(p,d)} \mathbf{K}^{(d+p)}$ (`regularQuadWeights`), and
-     rule `\eqref{Q2}` (`regularBsplineQuad`).
+     rule Eq. (21) (`regularBsplineQuad`).
    * Exact spline-product quadrature identity `regularBsplineQuad_eq_integral_mul_quasiInterp`:
      $\mathcal{I}^Q_B[g] = \int_{c_1}^{c_2} B(s)\,\sigma_g(s)\,ds$, plus exactness for
      polynomials of degree `≤ p` (`regularBsplineQuad_eval_poly`).
-   * Tensor-product double quadrature `doubleRegularQuad` (`\eqref{eqn:IK1}`) and outer
+   * Tensor-product double quadrature `doubleRegularQuad` (Eq. (22)) and outer
      right-hand side quadratures `rhsIndirectQuad`, `rhsDoubleLayerQuad` for $\boldsymbol{\beta}_1$
      and $\boldsymbol{\beta}_2$ (`Quadrature.tex:189–194`).
 3. **Section 4.4 (`Quadrature.tex:197–256`) — Singular Quadrature with a B-Spline Factor**:
    * Singular B-spline-weighted integral
      $I_{w^s}[g] = \int_{c_1}^{c_2} K_2(s, t)\,B(t)\,g(t)\,dt$ (`singularBsplineIntegral`,
-     `\eqref{singint}`), modified-moment weight vector
+     Eq. (16)), modified-moment weight vector
      $\boldsymbol{\eta}^{(i)}(s) = \hat{C}^{(p)} G^{(p,d)} \boldsymbol{\mu}^{(i)}(s)$
-     (`singularQuadWeights`), and rule `\eqref{Q3}` (`singularBsplineQuad`).
+     (`singularQuadWeights`), and rule Eq. (27) (`singularBsplineQuad`).
    * Exact spline-product representation `singularBsplineQuad_eq_integral_mul_quasiInterp`:
      $\mathcal{I}^Q_{w^s}[g] = \int_{c_1}^{c_2} K_2(s, t)\,B(t)\,\sigma_g(t)\,dt$, plus exactness
      for polynomials of degree `≤ p` (`singularBsplineQuad_eval_poly`).
@@ -83,10 +83,10 @@ quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`), proved under sta
 
 ## Source correspondence
 
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 88–259):
-  quadratic Hermite QI functionals, `\eqref{Q1}`, `\eqref{eqn:integBspline}`, Remark 1
-  (`\label{rmk:QI}`), `\eqref{intreg}`, `\eqref{Q2}`, `\eqref{eqn:IK1}`, `\eqref{singint}`,
-  `\eqref{Q3}`, and compact singular double-integral matrix assembly (`Quadrature.tex:247–253`).
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 88–259):
+  quadratic Hermite QI functionals, Eq. (19), Eq. (20), Remark 1,
+  Eq. (15), Eq. (21), Eq. (22), Eq. (16), Eq. (27), and compact singular
+  double-integral matrix assembly (`Quadrature.tex:247–253`).
 
 ## Formalization notes
 
@@ -97,7 +97,7 @@ See `README.md#formalization-notes` and `Papers/arxiv-1807.03563/Errata.lean` fo
   `Quadrature.splineQuasiInterpMatrix`, `regularQuadWeights`, `singularQuadWeights`);
 * the pullback notation $u_D \circ \mathbf{F}^{-1}$ in `Quadrature.tex:189` ($u_D \circ
   \mathbf{F}$ in `rhsIndirectQuad`); and
-* the open-curve monomial moment exponent typo in `\eqref{eqn:momentsValues}`
+* the open-curve monomial moment exponent typo in Eq. (24)
   (`ModifiedMoments.lean`).
 -/
 
@@ -108,7 +108,7 @@ open scoped BigOperators Interval Matrix Real
 
 namespace Papers.arxiv_1807_03563
 
-/-! ### 1. Section 4.2: Quadratic Hermite Quasi-Interpolation & Nodal Rule `\eqref{Q1}` -/
+/-! ### 1. Section 4.2: Quadratic Hermite Quasi-Interpolation & Nodal Rule Eq. (19) -/
 
 /-- Quadratic ($p = 2$) Hermite quasi-interpolation coefficient functional $\lambda_j(g)$ on the
 uniform open knot vector `Quadrature.uniformOpenKnotVector n 2 a b` (`Quadrature.tex:105–108`,
@@ -485,7 +485,7 @@ theorem hermiteQuadraticQI_eval_poly {n : ℕ} (hn : 1 ≤ n) {a b : ℝ} (hab :
   rw [← hmonom r (Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)), Finset.mul_sum]
   exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- **B-spline definite integral formula `\eqref{eqn:integBspline}`** (`Quadrature.tex:134`):
+/-- **B-spline definite integral formula Eq. (20)** (`Quadrature.tex:134`):
 $\int_{k_i}^{k_{i+d+1}} B_{i,d}(s)\,ds = \frac{k_{i+d+1} - k_i}{d + 1}$ for any monotone knot
 sequence $k$. -/
 theorem bsplineIntegral_eq {k : ℕ → ℝ} (hk : Monotone k) (d i : ℕ) :
@@ -493,7 +493,7 @@ theorem bsplineIntegral_eq {k : ℕ → ℝ} (hk : Monotone k) (d i : ℕ) :
       (k (i + d + 1) - k i) / ((d + 1 : ℕ) : ℝ) :=
   BSpline.integral_basis_eq hk d i
 
-/-- Nodal finite-difference spline quasi-interpolation quadrature `\eqref{Q1}`
+/-- Nodal finite-difference spline quasi-interpolation quadrature Eq. (19)
 (`Quadrature.tex:117`): matches `Quadrature.splineQuasiInterpQuad n p a b g`. -/
 noncomputable def nodalSplineQuad (n p : ℕ) (a b : ℝ) (g : ℝ → ℝ) : ℝ :=
   Quadrature.splineQuasiInterpQuad n p a b g
@@ -505,7 +505,7 @@ theorem nodalSplineQuad_def (n p : ℕ) (a b : ℝ) (g : ℝ → ℝ) :
 theorem nodalSplineQuad_apply (n p : ℕ) (a b : ℝ) (g : ℝ → ℝ) :
     nodalSplineQuad n p a b g = Quadrature.splineQuasiInterpQuad n p a b g := by rfl
 
-/-- Quadrature error bound of order $O(|\boldsymbol{\tau}|^{p+1})$ for `\eqref{Q1}` on
+/-- Quadrature error bound of order $O(|\boldsymbol{\tau}|^{p+1})$ for Eq. (19) on
 $g \in C^{p+1}[a, b]$ (`Quadrature.tex:140`). -/
 theorem nodalSplineQuad_error_le {n p : ℕ} (hn : 1 ≤ n) (hpn : p ≤ n) {a b B : ℝ} (hab : a < b)
     {g : ℝ → ℝ} (hg : ContDiffOn ℝ (p + 1) g (Set.Icc a b))
@@ -514,7 +514,7 @@ theorem nodalSplineQuad_error_le {n p : ℕ} (hn : 1 ≤ n) (hpn : p ≤ n) {a b
       Quadrature.splineQuasiInterpErrorConst n p * (b - a) * ((b - a) / (n : ℝ)) ^ (p + 1) * B :=
   Quadrature.abs_integral_sub_splineQuasiInterpQuad_le_of_contDiffOn hn hpn hab hg hB
 
-/-- Even-$p$ superconvergence of order $O(|\boldsymbol{\tau}|^{p+2})$ for `\eqref{Q1}` on
+/-- Even-$p$ superconvergence of order $O(|\boldsymbol{\tau}|^{p+2})$ for Eq. (19) on
 $g \in C^{p+2}[a, b]$ (`Quadrature.tex:140`). -/
 theorem nodalSplineQuad_error_le_of_even {n p : ℕ} (hp : Even p) (hn : 1 ≤ n) (hpn : p ≤ n)
     {a b B : ℝ} (hab : a < b) {g : ℝ → ℝ} (hg : ContDiffOn ℝ (p + 2) g (Set.Icc a b))
@@ -524,7 +524,7 @@ theorem nodalSplineQuad_error_le_of_even {n p : ℕ} (hp : Even p) (hn : 1 ≤ n
         ((p + 2).factorial : ℝ)) * (b - a) * ((b - a) / (n : ℝ)) ^ (p + 2) * B :=
   Quadrature.abs_integral_sub_splineQuasiInterpQuad_le_of_even_of_contDiffOn hp hn hpn hab hg hB
 
-/-- **Remark 1 (`\label{rmk:QI}`, `Quadrature.tex:142–144`)**: for any $C^{k}$ reference profile
+/-- **Remark 1 (`Quadrature.tex:142–144`)**: for any $C^{k}$ reference profile
 $b_0 : \mathbb{R} \to \mathbb{R}$, translation $a$, and scale $h > 0$,
 $D^{k}[t \mapsto b_0((t - a) / h)](t) = h^{-k} D^{k} b_0((t - a) / h)$, demonstrating that
 $\|D^{p+1}(B_i^{\mathcal{H}} g)\|_{L^\infty(\overline{D}_i)}$ scales like $h_{\ell_i}^{-(p+1)}$ as
@@ -542,7 +542,7 @@ theorem iteratedDeriv_comp_sub_div {k : ℕ} {b₀ : ℝ → ℝ} (hb₀ : ContD
   have h2 := congrFun (iteratedDeriv_comp_const_mul hb₀ h⁻¹) (t - a)
   rw [h1, h2, ← div_eq_inv_mul, inv_pow, ← _root_.zpow_natCast, ← _root_.zpow_neg]
 
-/-- Product scaling consequence for Remark 1 (`\label{rmk:QI}`): taking absolute values in
+/-- Product scaling consequence for Remark 1: taking absolute values in
 `iteratedDeriv_comp_sub_div` gives $h^{-k} |D^k b_0((t - a)/h)|$ for $h > 0$. -/
 theorem abs_iteratedDeriv_comp_sub_div {k : ℕ} {b₀ : ℝ → ℝ} (hb₀ : ContDiff ℝ k b₀)
     (a : ℝ) {h : ℝ} (hh : 0 < h) (t : ℝ) :
@@ -551,10 +551,10 @@ theorem abs_iteratedDeriv_comp_sub_div {k : ℕ} {b₀ : ℝ → ℝ} (hb₀ : C
   rw [iteratedDeriv_comp_sub_div hb₀ a h t, _root_.zpow_neg, _root_.zpow_natCast, ← inv_pow,
     abs_mul, abs_of_nonneg (pow_nonneg (inv_nonneg.mpr hh.le) k)]
 
-/-! ### 2. Section 4.3: Regular Quadrature with a B-Spline Factor `\eqref{Q2}` -/
+/-! ### 2. Section 4.3: Regular Quadrature with a B-Spline Factor Eq. (21) -/
 
 /-- Regular B-spline-weighted integral $I_B[g] := \int_{c_1}^{c_2} B(s) \, g(s) \, ds$
-(`\eqref{intreg}`, `Quadrature.tex:10`). -/
+(Eq. (15), `Quadrature.tex:10`). -/
 noncomputable def regularBsplineIntegral (B g : ℝ → ℝ) (c₁ c₂ : ℝ) : ℝ :=
   ∫ s in c₁..c₂, B s * g s
 
@@ -626,7 +626,7 @@ theorem regularQuadWeights_apply (n p : ℕ) (c₁ c₂ : ℝ) (Ξ_prod : BSplin
   simp only [regularQuadWeights_def, Matrix.mulVec, dotProduct, Matrix.of_apply,
     Finset.mul_sum]
 
-/-- Regular B-spline-weighted quadrature rule `\eqref{Q2}` (`Quadrature.tex:161`):
+/-- Regular B-spline-weighted quadrature rule Eq. (21) (`Quadrature.tex:161`):
 $\mathcal{I}^Q_B[g] := (\mathbf{w}^{(i)})^\top \mathbf{g}^{(i)}$. -/
 noncomputable def regularBsplineQuad (n p : ℕ) (c₁ c₂ : ℝ) (Ξ_prod : BSpline.KnotVector)
     (B g : ℝ → ℝ) : ℝ :=
@@ -656,7 +656,7 @@ theorem bsplineProductKnotVector_def (n p : ℕ) (c₁ c₂ : ℝ) (Ξ_B : BSpli
     bsplineProductKnotVector n p c₁ c₂ Ξ_B =
       BSpline.unionProductKnotVector (Quadrature.uniformOpenKnotVector n p c₁ c₂) Ξ_B := by rfl
 
-/-- **Fundamental representation of `\eqref{Q2}`** (`Quadrature.tex:156–166`):
+/-- **Fundamental representation of Eq. (21)** (`Quadrature.tex:156–166`):
 when `B` lies in `BSpline.splineSpace Ξ_B` on `[c₁, c₂]` (`Ξ_B.IsClampedGrid`, `Ξ_B.firstKnot = c₁`,
 `Ξ_B.lastKnot = c₂`), the quadrature rule `regularBsplineQuad` equals the exact integral of
 `B * σ_g` over `[c₁, c₂]`. -/
@@ -738,7 +738,7 @@ theorem regularBsplineQuad_eq_integral_mul_quasiInterp {n p : ℕ} (hn : 1 ≤ n
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun m _ ↦ by ring
 
-/-- **Degree-`p` polynomial exactness of `\eqref{Q2}`**: when `1 ≤ n`, `p ≤ n`, `c₁ < c₂`, and
+/-- **Degree-`p` polynomial exactness of Eq. (21)**: when `1 ≤ n`, `p ≤ n`, `c₁ < c₂`, and
 `B ∈ BSpline.splineSpace Ξ_B` on `[c₁, c₂]`, `regularBsplineQuad` integrates `B * P.eval`
 exactly for every polynomial `P` of degree `≤ p`. -/
 theorem regularBsplineQuad_eval_poly {n p : ℕ} (hn : 1 ≤ n) (hpn : p ≤ n)
@@ -753,7 +753,7 @@ theorem regularBsplineQuad_eval_poly {n p : ℕ} (hn : 1 ≤ n) (hpn : p ≤ n)
   rw [Set.uIcc_of_le hc.le] at hs
   rw [Quadrature.nodalSplineQuasiInterp_eval_poly hn hpn hc hP hs]
 
-/-- Tensor-product regular double quadrature `\eqref{eqn:IK1}` (`Quadrature.tex:179–186`) for
+/-- Tensor-product regular double quadrature Eq. (22) (`Quadrature.tex:179–186`) for
 computing $I_{K_1}^{(i,j)}$ using weights $\mathbf{w}^{(i)}, \mathbf{w}^{(j)}$, Jacobian speed $J$,
 and regular kernel $K_1$. -/
 noncomputable def doubleRegularQuad (n p : ℕ) (c₁ d₁ c₂ d₂ : ℝ)
@@ -781,7 +781,7 @@ theorem doubleRegularQuad_def (n p : ℕ) (c₁ d₁ c₂ d₂ : ℝ)
         K₁ (Quadrature.uniformBreakpoint n c₁ d₁ k) (Quadrature.uniformBreakpoint n c₂ d₂ l)
       dotProduct wi ((Ji * Kmat * Jj) *ᵥ wj) := by rfl
 
-/-- Quadrature approximation `\eqref{Q2}` to the indirect right-hand side entry
+/-- Quadrature approximation Eq. (21) to the indirect right-hand side entry
 $\beta_1^{(i)} = \int_{c_1}^{c_2} B_i(s) \, J(s) \, u_D(s) \, ds$ (`Quadrature.tex:189`). -/
 noncomputable def rhsIndirectQuad (n p : ℕ) (c₁ c₂ : ℝ) (Ξ_prod : BSpline.KnotVector)
     (B J uD : ℝ → ℝ) : ℝ :=
@@ -807,10 +807,10 @@ theorem rhsDoubleLayerQuad_def (n p : ℕ) (c₁ d₁ a b : ℝ)
       doubleRegularQuad n p c₁ d₁ a b Ξ_prod₁ Ξ_prod₂ Bi (fun _ ↦ 1) J
         (fun s t ↦ WKernel s t * uD t) := by rfl
 
-/-! ### 3. Section 4.4: Singular Quadrature with a B-Spline Factor `\eqref{Q3}` -/
+/-! ### 3. Section 4.4: Singular Quadrature with a B-Spline Factor Eq. (27) -/
 
 /-- Singular B-spline-weighted integral
-$I_{w^s}[g] := \int_{c_1}^{c_2} K_2(s, t) \, B(t) \, g(t) \, dt$ (`\eqref{singint}`,
+$I_{w^s}[g] := \int_{c_1}^{c_2} K_2(s, t) \, B(t) \, g(t) \, dt$ (Eq. (16),
 `Quadrature.tex:14, 197–205`). -/
 noncomputable def singularBsplineIntegral (isClosed : Bool) (a b : ℝ)
     (B g : ℝ → ℝ) (c₁ c₂ s : ℝ) : ℝ :=
@@ -866,7 +866,7 @@ theorem singularQuadWeights_apply (isClosed : Bool) (a b : ℝ) (n p : ℕ)
   simp only [singularQuadWeights_def, Matrix.mulVec, dotProduct, Matrix.of_apply,
     Finset.mul_sum]
 
-/-- Singular B-spline-weighted quadrature rule `\eqref{Q3}` (`Quadrature.tex:235`):
+/-- Singular B-spline-weighted quadrature rule Eq. (27) (`Quadrature.tex:235`):
 $\mathcal{I}^Q_{w^s}[g] := \boldsymbol{\eta}^{(i)}(s)^\top \mathbf{g}^{(i)}$. -/
 noncomputable def singularBsplineQuad (isClosed : Bool) (a b : ℝ) (n p : ℕ)
     (c₁ c₂ : ℝ) (Ξ_prod : BSpline.KnotVector) (B g : ℝ → ℝ) (s : ℝ) : ℝ :=
@@ -904,7 +904,7 @@ private lemma intervalIntegrable_singularSplitKernel_mul_clampedBasisFun
   rw [pow_zero, mul_one, BSpline.clampedBasisFun_apply,
     BSpline.clampedBasis_eq_basis_of_ne _ _ _ _ ht]
 
-/-- **Fundamental representation of `\eqref{Q3}`** (`Quadrature.tex:202–241`):
+/-- **Fundamental representation of Eq. (27)** (`Quadrature.tex:202–241`):
 when `B ∈ BSpline.splineSpace Ξ_B` on `[c₁, c₂]`, `singularBsplineQuad` equals the exact singular
 integral of $K_2(s, \cdot) \, B(\cdot) \, \sigma_g(\cdot)$ over $[c_1, c_2]$. -/
 theorem singularBsplineQuad_eq_integral_mul_quasiInterp (isClosed : Bool) {a b : ℝ}
@@ -1014,7 +1014,7 @@ theorem singularBsplineQuad_eq_integral_mul_quasiInterp (isClosed : Bool) {a b :
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun m _ ↦ by ring
 
-/-- **Degree-`p` polynomial exactness of `\eqref{Q3}`**: when `1 ≤ n`, `p ≤ n`, `c₁ < c₂`, and
+/-- **Degree-`p` polynomial exactness of Eq. (27)**: when `1 ≤ n`, `p ≤ n`, `c₁ < c₂`, and
 `B ∈ BSpline.splineSpace Ξ_B` on `[c₁, c₂]`, `singularBsplineQuad` integrates
 $K_2(s, \cdot) \, B(\cdot) \, P(\cdot)$ exactly for every polynomial `P` of degree `≤ p`. -/
 theorem singularBsplineQuad_eval_poly (isClosed : Bool) {a b : ℝ}
@@ -1069,7 +1069,7 @@ theorem doubleSingularQuad_def (isClosed : Bool) (a b : ℝ) (n p : ℕ)
       dotProduct wi (Ji *ᵥ (Mij *ᵥ (Gᵀ *ᵥ (C_hatᵀ *ᵥ (Jj *ᵥ e))))) := by rfl
 
 /-- **Outer–inner quadrature equivalence for $I_{K_2}^{(i,j)}$** (`Quadrature.tex:247–253`):
-applying outer regular quadrature `\eqref{Q2}` to
+applying outer regular quadrature Eq. (21) to
 $s \mapsto J(s) \, \mathcal{I}^Q_{w_j^s}[J]$ equals the compact algebraic matrix-vector form
 `doubleSingularQuad`. -/
 theorem doubleSingularQuad_eq_matrix_form (isClosed : Bool) (a b : ℝ) (n p : ℕ)

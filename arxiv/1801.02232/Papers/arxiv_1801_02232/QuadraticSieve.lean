@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Index, Prime Ideal
-   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v1
+   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v2
    (2018-01-07), https://arxiv.org/abs/1801.02232. Original paper copyright (c) 2018 Mohammed
    Seddik, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.RingTheory.Int.Basic
 This module establishes the asymptotic density of integers $m \in [1, M]$ in a dyadic residue
 class $m \equiv r \pmod{2^a}$ for which the odd part $\mathrm{ordCompl}_2(m^2 + 16)$ is
 squarefree, providing the analytic counting engine for the simplest quartic field family
-$\mathbb{K}_m$ defined by $x^4 - m x^3 - 6 x^2 + m x + 1$ (`arXiv:1801.02232v1`).
+$\mathbb{K}_m$ defined by $x^4 - m x^3 - 6 x^2 + m x + 1$ (`arXiv:1801.02232v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ $\mathbb{K}_m$ defined by $x^4 - m x^3 - 6 x^2 + m x + 1$ (`arXiv:1801.02232v1`)
 
 ## Source correspondence
 
-`arXiv:1801.02232v1` (`main.tex`):
+`arXiv:1801.02232v2` (`main.tex`):
 - Analytic sieve engine for Theorem 2.2 (asymptotic count of simplest quartic fields with
   discriminant $\le x$ and given index) and its Corollary, established via a two-cutoff
   Brahmagupta–Pell determinant squarefree sieve on $\mathrm{ordCompl}_2(m^2 + 16)$.

@@ -1,5 +1,7 @@
 # Mean values of arithmetic functions in short intervals and in arithmetic progressions in the large-degree limit
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ofir Gorodetsky's paper *"Mean values of arithmetic functions in short intervals and in arithmetic progressions in the large-degree limit"* (`arXiv:1810.00483v2`), proving uniform short-interval and arithmetic-progression mean-value and variance bounds for arbitrary factorization functions over $\mathbb{F}_q[T]$, together with large-degree asymptotic equivalences for degree-$d$ divisor indicators and Hooley's $\Delta_q$ function.
 
 ## Formalization Notes

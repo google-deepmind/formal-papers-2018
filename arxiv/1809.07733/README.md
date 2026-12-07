@@ -1,5 +1,7 @@
 # Reverse Markov- and Bernstein-Type Inequalities for Incomplete Polynomials (`arXiv:1809.07733v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Tamás Erdélyi, *Reverse Markov- and Bernstein-type inequalities for incomplete polynomials*, `arXiv:1809.07733v1` (2018), proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope

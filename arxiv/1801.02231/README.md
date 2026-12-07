@@ -1,13 +1,15 @@
-# Formalization of `arXiv:1801.02231v1`
+# Formalization of `arXiv:1801.02231v2`
 
-Formalization in Lean 4 (`v4.36.0`) of Mohammed Seddik, *Common Divisors of Values Polynomials and common factors of indices in a Number Field* (`arXiv:1801.02231v1`, 2018-01-07). All compiled theorems and corollaries are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while the introductory Question 1 degree-6 splitting claim (`main.tex:133`, `arXiv:1801.02231v1`) is disproved by `Papers.arxiv_1801_02231.question_one_degree_six_refutation` (with no downstream theorems depending on it) and the two defining-polynomial discrepancies in Theorem 1.6 (`main.tex:300–301`) are repaired with compiling counterexamples (see `## Formalization Notes`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`) of Mohammed Seddik, *Common Divisors of Values Polynomials and common factors of indices in a Number Field* (`arXiv:1801.02231v2`, 2018-01-07). All compiled theorems and corollaries are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while the introductory Question 1 degree-6 splitting claim (`main.tex:133`, `arXiv:1801.02231v2`) is disproved by `Papers.arxiv_1801_02231.question_one_degree_six_refutation` (with no downstream theorems depending on it) and the two defining-polynomial discrepancies in Theorem 1.6 (`main.tex:300–301`) are repaired with compiling counterexamples (see `## Formalization Notes`).
 
 ## Source & Attribution
 
 - **Title**: *Common Divisors of Values Polynomials and common factors of indices in a Number Field*
 - **Author(s)**: Mohammed Seddik
 - **Copyright**: Copyright © 2018 Mohammed Seddik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1801.02231 (`arXiv:1801.02231v1`); arXiv math.NT (2018)
+- **Source**: https://arxiv.org/abs/1801.02231 (`arXiv:1801.02231v2`); arXiv math.NT (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and this `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,19 +21,19 @@ Formalization in Lean 4 (`v4.36.0`) of Mohammed Seddik, *Common Divisors of Valu
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `main.tex` (`arXiv:1801.02231v1`, 2018-01-07). Three source discrepancies in `arXiv:1801.02231v1` were identified during formalization and are verified with compiling Lean 4 counterexamples/refutations and sharp repairs under standard Lean axioms:
+All references below are to the compiled LaTeX source `main.tex` (`arXiv:1801.02231v2`, 2018-01-07). Three source discrepancies in `arXiv:1801.02231v2` were identified during formalization and are verified with compiling Lean 4 counterexamples/refutations and sharp repairs under standard Lean axioms:
 
-1. **Question 1 degree-6 splitting remark (`main.tex:133`, `arXiv:1801.02231v1`)**:
+1. **Question 1 degree-6 splitting remark (`main.tex:133`, `arXiv:1801.02231v2`)**:
    - *Source text*: In discussing Ayad and Kihel's Question 1, the introductory remark at `main.tex:133` states that there exist degree-$6$ number fields $\mathbb{K}_1, \mathbb{K}_2$ in which $3$ has the same splitting type $P_1 P_2$ while $v_3(I(\mathbb{K}_1)) \neq v_3(I(\mathbb{K}_2))$.
    - *Mathematical resolution*: For every number field $K$ of degree $6$ in which $3$ has exactly $r_3 = 2$ prime ideal factors above it (in particular whenever $3 \mathcal{O}_K = P_1 P_2$), we have $v_3(I(K)) = 0$ and $v_3(i(K)) = 0$. By MacCluer's criterion, $3 \mid i(K)$ requires $r_3 \ge 3$, so $r_3 = 2$ forces $3 \nmid i(K)$. By Hensel's criterion, $3 \mid I(K)$ requires $r_{3,d} > N_3(d)$ for some $d \ge 1$. Since $N_3(1) = 3$, $N_3(2) = 3$, $N_3(3) \ge 2$, and $N_3(d) \ge 1$ for all $d \ge 1$, while $\sum_{P \mid 3} e_P f_P = 6$ with $r_3 = 2$ prevents two primes from sharing an inertia degree $d \ge 4$, no degree $d \ge 1$ can satisfy $r_{3,d} > N_3(d)$, forcing $3 \nmid I(K)$. No numbered theorem or corollary depends on this introductory remark.
    - *Lean formalization*: Proved in `Papers.arxiv_1801_02231.degree_six_two_primes_over_three_valuations_zero`, `Papers.arxiv_1801_02231.degree_six_two_primes_over_three_valuations_eq`, and `Papers.arxiv_1801_02231.question_one_degree_six_refutation`, with explicit non-vacuity witnesses `Papers.arxiv_1801_02231.exists_degree_six_two_primes_over_three` and `Papers.arxiv_1801_02231.exists_degree_six_split_two_primes_over_three` (defined by $X^6 + 4X^4 + 4X^2 + 3X + 5$, where $3 \mathcal{O}_K = P_1 P_2$ with $f(P_1/3) = f(P_2/3) = 3$) in `Papers/arxiv_1801_02231/ExistenceAndQuestions.lean`.
 
-2. **Excluded parameter set for simplest sextic fields (`main.tex:300`, `arXiv:1801.02231v1`)**:
+2. **Excluded parameter set for simplest sextic fields (`main.tex:300`, `arXiv:1801.02231v2`)**:
    - *Source text*: Before Theorem 1.6, `main.tex:300` assumes $m \notin \{-8, -5, -3, 0\}$ for the simplest sextic polynomial $s_m(x)$.
    - *Mathematical resolution & repair*: The discriminant factor $m^2 + 3m + 9$ is a rational square precisely when $4(m^2 + 3m + 9) = (2m + 3)^2 + 27$ is a square, which occurs for $m \in \{-8, -3, 0, 5\}$ rather than $-5$. At $m = 5$, $s_5(x) = (x^3 - 12x^2 - 15x - 1)(x^3 + 2x^2 - x - 1)$ is reducible over $\mathbb{Q}$ and does not define a sextic field, whereas at $m = -5$ we have $m^2 + 3m + 9 = 19$ (non-square) and $s_{-5}(x)$ is irreducible over $\mathbb{Q}$.
    - *Lean formalization*: Theorem 1.6 is formalized under the repaired exclusion $m \notin \{-8, -3, 0, 5\}$ in `Papers.arxiv_1801_02231.simplestSexticPoly_irreducible`, `Papers.arxiv_1801_02231.simplest_sextic_fieldIndex_and_fieldPolyValGcd_sharp`, and `Papers.arxiv_1801_02231.simplest_sextic_fieldIndex_and_fieldPolyValGcd` (with non-vacuity witness `Papers.arxiv_1801_02231.simplest_sextic_hypotheses_nonvacuous`), and the reducibility at $m = 5$ is proved in `Papers.arxiv_1801_02231.simplest_sextic_reducible_at_five` (`Papers/arxiv_1801_02231/SexticFields.lean`).
 
-3. **Duplicate $-20x^4$ term in $s_m(x)$ (`main.tex:301`, `arXiv:1801.02231v1`)**:
+3. **Duplicate $-20x^4$ term in $s_m(x)$ (`main.tex:301`, `arXiv:1801.02231v2`)**:
    - *Source text*: At `main.tex:301`, the defining polynomial of the simplest sextic fields (citing Lettl, Pethő, and Voutier) is printed as $s_m(x) = x^6 - 2mx^5 - (5m + 15)x^4 - 20x^4 - 20x^3 + 5mx^2 + (2m + 6)x + 1$.
    - *Mathematical resolution & repair*: The term $-20x^4$ is a typographical duplication of $-20x^3$; the Lettl–Pethő–Voutier polynomial is $s_m(x) = x^6 - 2mx^5 - (5m + 15)x^4 - 20x^3 + 5mx^2 + (2m + 6)x + 1$. Taking the literal printed polynomial `simplestSexticPolyTypo m` at $m = 39$ (which satisfies $m \notin \{-8, -5, -3, 0\}$ and $m \equiv 39 \pmod{243}$), its reduction modulo $3$ is $x^6 + x^4 + x^3 + 1$, which is irreducible over $\mathbb{F}_3$; hence `simplestSexticPolyTypo 39` is irreducible over $\mathbb{Q}$ and defines a sextic field $K$ in which $3$ is inert ($r_3 = 1$), giving $v_3(i(K)) = 0 \neq 2$.
    - *Lean formalization*: Theorem 1.6 is formalized on the Lettl–Pethő–Voutier polynomial `Papers.arxiv_1801_02231.simplestSexticPoly`, and the counterexample at $m = 39$ for the literal printed polynomial `Papers.arxiv_1801_02231.simplestSexticPolyTypo` is proved in `Papers.arxiv_1801_02231.simplest_sextic_typo_not_three_dvd_at_39` (`Papers/arxiv_1801_02231/SexticFields.lean`).

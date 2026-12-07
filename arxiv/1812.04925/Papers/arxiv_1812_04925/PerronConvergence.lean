@@ -16,7 +16,7 @@ public import Papers.arxiv_1812_04925.PerronFormula
 # Perron–Riesz Convergence Formula for All $k \ge 0$ (Including $k = 0$)
 
 Formalization of the full convergence statement of Lemma 3.6 (Eq. (11), `main.tex:370–375`) of
-Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`),
+Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`),
 covering both $k > 0$ and the discontinuous case $k = 0$ ($x \notin \lambda$) via vertical
 contour shift and Abel tail estimation.
 
@@ -26,7 +26,7 @@ contour shift and Abel tail estimation.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3 (Lemma 3.6, Eq. (11), lines 370–375).
+- `main.tex` (`arXiv:1812.04925v2`), Section 3 (Lemma 3.6, Eq. (11), lines 370–375).
 
 ## Formalization notes
 

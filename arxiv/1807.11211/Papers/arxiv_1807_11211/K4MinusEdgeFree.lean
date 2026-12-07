@@ -26,7 +26,7 @@ when `H` is $(K_4^3 - e)$-free and contains a $5$-vertex tight path on $n \ge 6$
 (`¬ ContainsBoundedBergeK4 H 9`), `#(traceEdges H B.base) ≤ traceBound (Fintype.card V - 3)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -54,6 +54,7 @@ theorem finset_triple_rev {V : Type*} [DecidableEq V] (a b c : V) :
   ext v; simp only [mem_insert, mem_singleton]; tauto
 
 /-- Reverse a `BergeTriangle H` by swapping `(v₁, x) ↔ (v₃, y)`, preserving `base` as a finset. -/
+@[expose]
 def BergeTriangle.symm {V : Type*} [DecidableEq V] {H : UniformHypergraph 3 V}
     (B : BergeTriangle H) : BergeTriangle H where
   v₁ := B.v₃
@@ -854,9 +855,10 @@ theorem dumbbell_or_good_of_k4MinusEdge_free {V : Type*} [Fintype V] [DecidableE
           exact hk4m (bad_surplusBlock_in_Z_structure B hfree hQblk hQZ hQbad).2.2.2
     exact hgood_univ
 
-/-- **Subclaim 4 (`main.tex:300–320`)**: if `H` is $(K_4^3 - e)$-free (`¬ k4MinusEdge.Embeds H`),
-`¬ ContainsBoundedBergeK4 H 9`, `6 ≤ Fintype.card V`, and `(tightPath 3 5).Embeds H`, then there
-exists `A ∈ H.edges` with `#(traceEdges H A) ≤ traceBound (Fintype.card V - 3)`. -/
+/-- **Subclaim 4 of Lemma 8 (`main.tex:300–320`)**: if `H` is $(K_4^3 - e)$-free
+(`¬ k4MinusEdge.Embeds H`), `¬ ContainsBoundedBergeK4 H 9`, `6 ≤ Fintype.card V`, and
+`(tightPath 3 5).Embeds H`, then there exists `A ∈ H.edges` with
+`#(traceEdges H A) ≤ traceBound (Fintype.card V - 3)`. -/
 theorem exists_base_traceEdges_le_of_k4MinusEdge_free {V : Type*} [Fintype V] [DecidableEq V]
     {H : UniformHypergraph 3 V} (hn : 6 ≤ Fintype.card V)
     (hk4m : ¬ k4MinusEdge.Embeds H) (hfree : ¬ ContainsBoundedBergeK4 H 9)

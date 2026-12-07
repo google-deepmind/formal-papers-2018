@@ -1,5 +1,7 @@
 # Reduction of Wide Subcategories and Recollements (`arXiv:1801.04410v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yingying Zhang, *Reduction of wide subcategories and recollements* (`arXiv:1801.04410v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution

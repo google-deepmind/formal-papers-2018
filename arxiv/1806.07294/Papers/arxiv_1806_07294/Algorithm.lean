@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -46,7 +46,7 @@ uniform `q`-memorization probability laws (`UniformQMemLaw`, `stepExpect`, `path
 
 ## Source correspondence
 
-Read against `index.tex` (`arXiv:1806.07294v1`):
+Read against `index.tex` (`arXiv:1806.07294v2`):
 Definition 1 / Eq. (1), Algorithm 1, and Algorithm 2 (`memAvg`,
 `memUpdate`, `vrtosGradEst`, `vrtosSparseStep`, `vrtosStep`, `vrtosSparseIter`, `dualIterate`,
 `ergodicAvg`, `UniformQMemLaw`, `stepExpect`, `pathProb`, `pathExpect`, `sagaMemLaw`,

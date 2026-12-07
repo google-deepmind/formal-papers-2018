@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ $$\dot{x} = A(t, y, u) x + f(t, y, x, u), \qquad y = C(t, u) x.$$
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   system (1.1), regularity conditions (2.1), output set (2.2), Definitions 2.1–2.3, equation (2.4),
   and the implication chain (2.4)–(2.6).
 
@@ -58,7 +58,7 @@ $$\dot{x} = A(t, y, u) x + f(t, y, x, u), \qquad y = C(t, u) x.$$
   `caseTwo_algorithm_converges`, and `proposition_2_1` in `MainEstimation.lean`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -86,7 +86,7 @@ structure NonlinearControlSystem (n m k : ℕ) where
 3. `f` is locally Lipschitz in `x` uniformly on bounded `(t, y, u, x)`-balls;
 4. `A(t, y, u)`, `C(t, u)`, and `f(t, y, 0, u)` are locally essentially bounded in `t` uniformly
    on bounded `(y, u)`-balls. -/
-def IsCaratheodoryRegular {n m k : ℕ} (sys : NonlinearControlSystem n m k) : Prop :=
+@[expose] def IsCaratheodoryRegular {n m k : ℕ} (sys : NonlinearControlSystem n m k) : Prop :=
   (∀ t ≥ (0 : ℝ), Continuous fun p : EuclideanSpace ℝ (Fin k) × EuclideanSpace ℝ (Fin m) ↦
     sys.A t p.1 p.2) ∧
   (∀ t ≥ (0 : ℝ), Continuous fun u : EuclideanSpace ℝ (Fin m) ↦ sys.C t u) ∧
@@ -125,6 +125,7 @@ theorem isCaratheodoryRegular_def {n m k : ℕ} (sys : NonlinearControlSystem n 
 
 /-- A function `g : ℝ → E` belongs to `L_∞([a, b]; E)` (strongly measurable and a.e. bounded on
 `[a, b]`). -/
+@[expose]
 def IsBoundedMeasurableOn {E : Type*} [NormedAddCommGroup E] (g : ℝ → E) (a b : ℝ) : Prop :=
   AEStronglyMeasurable g (volume.restrict (Icc a b)) ∧
     ∃ M : ℝ, ∀ᵐ t ∂volume.restrict (Icc a b), ‖g t‖ ≤ M
@@ -169,7 +170,7 @@ abbrev InputFamily (m : ℕ) := ℝ → ℝ → Set (ℝ → EuclideanSpace ℝ 
 /-- Validity conditions on a family `U` of admissible input sets `U_{[t₀, τ]}`:
 nonemptiness, `L_∞([t₀, τ]; ℝ^m)` membership, and restriction stability to subintervals
 `[t₀, τ] ⊆ [t₀, T]`. -/
-def IsValidInputFamily {m : ℕ} (U : InputFamily m) : Prop :=
+@[expose] def IsValidInputFamily {m : ℕ} (U : InputFamily m) : Prop :=
   (∀ t₀ τ : ℝ, 0 ≤ t₀ → t₀ < τ → (U t₀ τ).Nonempty) ∧
   (∀ t₀ τ : ℝ, ∀ u, 0 ≤ t₀ → t₀ < τ → u ∈ U t₀ τ → IsBoundedMeasurableOn u t₀ τ) ∧
   (∀ t₀ τ T : ℝ, ∀ u, 0 ≤ t₀ → t₀ < τ → τ ≤ T → u ∈ U t₀ T → u ∈ U t₀ τ)
@@ -182,7 +183,7 @@ theorem isValidInputFamily_def {m : ℕ} (U : InputFamily m) :
 
 /-- The full `L_∞([t₀, τ]; ℝ^m)` input family `U_{[t₀, τ]} := L_∞([t₀, τ]; ℝ^m)` used in
 Section III of the paper. -/
-def fullBoundedMeasurableInputs (m : ℕ) : InputFamily m :=
+@[expose] def fullBoundedMeasurableInputs (m : ℕ) : InputFamily m :=
   fun t₀ τ ↦ {u | IsBoundedMeasurableOn u t₀ τ}
 
 theorem fullBoundedMeasurableInputs_def (m : ℕ) (t₀ τ : ℝ) :
@@ -202,7 +203,7 @@ theorem isValidInputFamily_fullBoundedMeasurableInputs (m : ℕ) :
 
 /-- A Carathéodory trajectory `x` of `ẋ = A(t, y(t), u(t)) x + f(t, y(t), x, u(t))` on `[t₀, τ]`
 with initial value `x(t₀) = x₀`. -/
-def IsClosedLoopTrajectory {n m k : ℕ} (sys : NonlinearControlSystem n m k)
+@[expose] def IsClosedLoopTrajectory {n m k : ℕ} (sys : NonlinearControlSystem n m k)
     (t₀ τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (y : ℝ → EuclideanSpace ℝ (Fin k))
     (x : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -238,7 +239,7 @@ theorem IsClosedLoopTrajectory.mono_right {n m k : ℕ} {sys : NonlinearControlS
 
 /-- A compatible state-output pair `(x, y)` on `[t₀, τ]` with initial state `x₀` and input `u`,
 satisfying both the closed-loop ODE and `y(t) = C(t, u(t)) x(t)` for a.e. `t ∈ [t₀, τ]`. -/
-def IsOutputTrajectoryPair {n m k : ℕ} (sys : NonlinearControlSystem n m k)
+@[expose] def IsOutputTrajectoryPair {n m k : ℕ} (sys : NonlinearControlSystem n m k)
     (t₀ τ : ℝ) (x₀ : EuclideanSpace ℝ (Fin n))
     (u : ℝ → EuclideanSpace ℝ (Fin m)) (y : ℝ → EuclideanSpace ℝ (Fin k))
     (x : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
@@ -265,7 +266,7 @@ theorem IsOutputTrajectoryPair.mono_right {n m k : ℕ} {sys : NonlinearControlS
 
 /-- The set `Y_{[t₀, τ], u}` of `L_∞([t₀, τ]; ℝ^k)` outputs corresponding to input `u` on `[t₀, τ]`
 and some initial state `x₀ ∈ ℝ^n` (equation (2.2)). -/
-def outputSet {n m k : ℕ} (sys : NonlinearControlSystem n m k)
+@[expose] def outputSet {n m k : ℕ} (sys : NonlinearControlSystem n m k)
     (t₀ τ : ℝ) (u : ℝ → EuclideanSpace ℝ (Fin m)) :
     Set (ℝ → EuclideanSpace ℝ (Fin k)) :=
   {y | IsBoundedMeasurableOn y t₀ τ ∧ ∃ x₀ x, IsOutputTrajectoryPair sys t₀ τ x₀ u y x}
@@ -293,7 +294,7 @@ theorem outputSet_mono_right {n m k : ℕ} {sys : NonlinearControlSystem n m k}
 System (1.1) is observable over a nonempty set `I ⊆ ℝ≥0` if for every `t₀ ∈ I`, almost all
 `τ > t₀` near `t₀`, every admissible input `u ∈ U_{[t₀, τ]}`, and every output
 `y ∈ Y_{[t₀, τ], u}`, there is a unique initial state `x₀ ∈ ℝ^n` producing `y`. -/
-def IsObservableOver {n m k : ℕ} (sys : NonlinearControlSystem n m k)
+@[expose] def IsObservableOver {n m k : ℕ} (sys : NonlinearControlSystem n m k)
     (U : InputFamily m) (I : Set ℝ) : Prop :=
   I.Nonempty ∧ I ⊆ Ici 0 ∧
   ∀ t₀ ∈ I, ∃ δ > 0, ∃ J ⊆ Ioo t₀ (t₀ + δ), volume (Ioo t₀ (t₀ + δ) \ J) = 0 ∧
@@ -349,7 +350,7 @@ Note: this extensional `L_∞` invariance condition does not forbid nonconstruct
 are extensionally equivalent in classical logic. The paper's explicit derivative-free integral
 constructions are provided by `fixedPointOp`, `caseOne_algorithm_converges`,
 `caseTwo_algorithm_converges`, and `proposition_2_1`. -/
-def IsAeInvariantFunctional {m k n : ℕ} (t₀ : ℝ)
+@[expose] def IsAeInvariantFunctional {m k n : ℕ} (t₀ : ℝ)
     (X : ℝ → (ℝ → EuclideanSpace ℝ (Fin k)) → (ℝ → EuclideanSpace ℝ (Fin m)) →
       EuclideanSpace ℝ (Fin n)) : Prop :=
   ∀ τ : ℝ, t₀ < τ → ∀ y₁ y₂ u₁ u₂,
@@ -370,7 +371,7 @@ theorem isAeInvariantFunctional_def {m k n : ℕ} (t₀ : ℝ)
 The State Estimation Design Problem (SEDP) is solvable over `I ⊆ ℝ≥0` if there exists an
 a.e.-invariant (derivative-free) functional `X` reconstructing `x₀` for all `t₀ ∈ I` and almost
 all `τ > t₀` near `t₀`. -/
-def IsSEDPSolvableOver {n m k : ℕ} (sys : NonlinearControlSystem n m k)
+@[expose] def IsSEDPSolvableOver {n m k : ℕ} (sys : NonlinearControlSystem n m k)
     (U : InputFamily m) (I : Set ℝ) : Prop :=
   I.Nonempty ∧ I ⊆ Ici 0 ∧
   ∀ t₀ ∈ I, ∃ δ > 0, ∃ J ⊆ Ioo t₀ (t₀ + δ), volume (Ioo t₀ (t₀ + δ) \ J) = 0 ∧
@@ -395,7 +396,7 @@ theorem isSEDPSolvableOver_def {n m k : ℕ} (sys : NonlinearControlSystem n m k
 The approximate SEDP is solvable over `I ⊆ ℝ≥0` if there exists a sequence of a.e.-invariant
 (derivative-free) functionals `X_ν` (`ν : ℕ`) whose evaluations `ξ_ν := X_ν(τ, y, u)` converge
 to the unique initial state `x₀` producing `y`. -/
-def IsApproxSEDPSolvableOver {n m k : ℕ} (sys : NonlinearControlSystem n m k)
+@[expose] def IsApproxSEDPSolvableOver {n m k : ℕ} (sys : NonlinearControlSystem n m k)
     (U : InputFamily m) (I : Set ℝ) : Prop :=
   I.Nonempty ∧ I ⊆ Ici 0 ∧
   ∀ t₀ ∈ I, ∃ δ > 0, ∃ J ⊆ Ioo t₀ (t₀ + δ), volume (Ioo t₀ (t₀ + δ) \ J) = 0 ∧

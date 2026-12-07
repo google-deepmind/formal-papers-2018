@@ -13,7 +13,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Order
 # The Case of the Square and Non-Existence of a Regular Functional Equation
 
 This module formalizes the first part of Section 6 ("The Case of the Square") of Michael Montoro's
-*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v1`). We compute the Hlawka
+*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v2`). We compute the Hlawka
 zeta function of the centered square $Q = [-1, 1]^2$, establish its $s \mapsto 3/2 - s$
 functional equation, prove the convergence half-plane and pole at $s = 1$ for general continuous
 radial profiles, and prove that the square admits no regular Selberg-type Gamma-factor functional

@@ -1,5 +1,7 @@
 # Decentralized Accelerated Gradient Methods With Increasing Penalty Parameters
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `APM.tex` (`arXiv:1810.01053`, updated 2020-08-18).
 
 ## Formalization Notes
@@ -51,7 +53,7 @@ Formalization notes for `APM.tex` (`arXiv:1810.01053`, updated 2020-08-18). Each
 - **Title**: *Decentralized Accelerated Gradient Methods With Increasing Penalty Parameters*
 - **Author(s)**: Huan Li, Cong Fang, Wotao Yin, Zhouchen Lin
 - **Copyright**: Copyright © 2018–2020 Huan Li, Cong Fang, Wotao Yin, Zhouchen Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1810.01053 (`arXiv:1810.01053`); arXiv math.OC (submitted 2018-10-01, updated 2020-08-18)
+- **Source**: https://arxiv.org/abs/1810.01053 (`arXiv:1810.01053v3`); arXiv math.OC (submitted 2018-10-01, updated 2020-08-18)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

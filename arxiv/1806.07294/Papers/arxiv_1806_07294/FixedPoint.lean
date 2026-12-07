@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 
 This module formalizes Appendix B of Fabian
 Pedregosa, Kilian Fatras, and Mattia Casotto, *Proximal Splitting Meets Variance Reduction*
-(`arXiv:1806.07294v1`).
+(`arXiv:1806.07294v2`).
 
 Under the standing regularity assumptions (`IsProperConvexLSC g`, `IsProperConvexLSC h`, convex
 differentiable `f` with gradient `df`, `D.PosDef`, `0 < γ`) and the relative-interior qualification
@@ -63,7 +63,7 @@ condition `HasRelintQualification g h`, it proves:
 
 ## Source correspondence
 
-Read against `index.tex` (`arXiv:1806.07294v1`, Appendix B):
+Read against `index.tex` (`arXiv:1806.07294v2`, Appendix B):
 
 * Theorem 4, Eq. (51) (`index.tex:1163–1260`):
   `tosMap_eq_self_iff_mem_subdifferential`, `tosMap_fixedPoints_eq`.

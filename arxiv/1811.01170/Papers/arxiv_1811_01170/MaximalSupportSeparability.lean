@@ -25,7 +25,7 @@ import Mathlib.NumberTheory.ZetaValues
 
 Formalization of the separability part of Section 4.5 of Anar Dosi, *Separable morphisms of
 operator Hilbert systems, Pietsch factorizations and entanglement breaking maps*
-(`arXiv:1811.01170v1`), continuing `Papers.«arxiv-1811.01170».HilbertSchmidtSupport`: the exact
+(`arXiv:1811.01170v2`), continuing `Papers.«arxiv-1811.01170».HilbertSchmidtSupport`: the exact
 countable-range / strict-maximality / norm-closure characterizations for Theorem `\label{thMX1}`,
 the `dim H = 3` counterexample to literal Part 2 of `\label{thMX1}`, the `ℓ²` trigonometric
 Example (lines 3776–3805), and Corollary `\label{corCHe2}`.

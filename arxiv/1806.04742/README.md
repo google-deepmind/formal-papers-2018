@@ -1,5 +1,7 @@
 # Minimum Shared-Power Edge Cut (`arXiv:1806.04742v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Minimum Shared-Power Edge Cut** by Sergio Cabello, Kshitij Jain, Anna Lubiw, and Debajyoti Mondal (`arXiv:1806.04742v1`).
 
 ## Source & Attribution
@@ -16,12 +18,14 @@ Lean 4 (`v4.36.0`) formalization of **Minimum Shared-Power Edge Cut** by Sergio 
 
 | Module | Contents |
 |---|---|
-| `Papers.arxiv_1806_04742` | Root re-export of all submodules |
 | `Papers.arxiv_1806_04742.Defs` | Core MSPEC & Bottleneck definitions, cut-partition equivalence, compactness attainment |
 | `Papers.arxiv_1806_04742.Formulations` | Section 2: Egerváry duality, terminal-split cut-matching minimax, ILP (Eq. 1), integrality gap ≥ 2 |
-| `Papers.arxiv_1806_04742.BarrierCoverage` | Section 3: Euclidean sensor-disk barrier coverage in `ℝ²` and exact Minimum Shrinkage → MSPEC reduction |
-| `Papers.arxiv_1806_04742.Bottleneck` | Section 4: Claim 1 (tightness) and Theorem 1 (executable binary-search + BFS bottleneck algorithm) |
-| `Papers.arxiv_1806_04742.Discretization` | Section 5: Lemma 2, Algorithms 1–2, Claims 2–3, repaired Lemma 3, Lemma 4, `computeMinVertexSep`, literal-copy-count infeasibility counterexample |
+| `Papers.arxiv_1806_04742.PoincareMiranda` | Section 3: 2D Poincaré–Miranda theorem (`poincare_miranda_2d` from `PaperLib.Combinatorics.Grid.DiscreteBrouwer`) and planar horizontal/vertical crossing obstruction |
+| `Papers.arxiv_1806_04742.LocalPathAccessibility` | Section 3: Local path-accessibility of planar rectangles minus finitely many open Euclidean disks |
+| `Papers.arxiv_1806_04742.PlanarBarrier` | Section 3: Vertical crossing existence (`exists_vertical_crossing_of_open_partition`) for partitioned open disk clusters |
+| `Papers.arxiv_1806_04742.BarrierCoverage` | Section 3: Euclidean sensor-disk barrier coverage in `ℝ²`, topological equivalence to continuous free-space paths, and exact Minimum Shrinkage → MSPEC reduction |
+| `Papers.arxiv_1806_04742.Bottleneck` | Section 4: Claim 1 (tightness) and Theorem 1 (executable `TimeM.mergeSort` + binary-search + BFS bottleneck algorithm) |
+| `Papers.arxiv_1806_04742.Discretization` | Section 5: Lemma 2, Algorithms 1–2, Claims 2–3, repaired Lemma 3, Lemma 4, `computeMinVertexSep`, `computeMinVertexSepDinitzOut`, literal-copy-count infeasibility counterexample |
 | `Papers.arxiv_1806_04742.FPTAS` | Section 5: Even–Tarjan unit-vertex-capacity Dinitz phase bound and Theorem 5 (`O(n^{5.5} m ε^{-2.5})` FPTAS) |
 | `Papers.arxiv_1806_04742.Variations` | Sections 6.1–6.2: integral/`{0,1}` optima, uniform-weight min vertex cut, exact bounded-integer solver, polynomial-domain real max-flow/min-cut reduction |
 | `Papers.arxiv_1806_04742.VertexCosts` | Section 6.3: multiplicative vertex costs, zero-cost pruning, power-cost bottleneck, and FPTAS |
@@ -31,27 +35,27 @@ Lean 4 (`v4.36.0`) formalization of **Minimum Shared-Power Edge Cut** by Sergio 
 
 | Paper Item (`main.tex`) | Lean Declaration(s) (`Papers.arxiv_1806_04742.*`) | Status |
 |---|---|---|
-| §1 MSPEC & residual graph (`main.tex:93–101`) | `IsPowerAssignment`, `residualGraph`, `IsFeasible`, `IsOptimal`, `mspecOpt`, `exists_isOptimal` | Proved |
+| §1 MSPEC & residual graph (`main.tex:81–86`) | `IsPowerAssignment`, `residualGraph`, `IsFeasible`, `IsOptimal`, `mspecOpt`, `exists_isOptimal` | Proved |
 | §2 Bipartite cut-matching minimax (`main.tex:183–184`) | `exists_nat_egervary`, `exists_real_egervary`, `exists_cut_matching_duality`, `mspecOpt_eq_min_maxCutMatching`, `unsplit_bipartite_matching_counterexample` | Proved (see Formalization Notes) |
-| §2 ILP formulation, Eq. (1) (`main.tex:190–206`) | `IsLPFeasible`, `IsILPFeasible`, `ilp_equiv_mspec` | Proved |
-| §2 LP integrality gap ≥ 2, Fig. 2(b) (`main.tex:209–221`) | `lpGapGraph`, `ilp_integrality_gap_ge_two` | Proved |
-| §3.2–3.3 Minimum Shrinkage → MSPEC (`main.tex:260–305`) | `inter_ball_nonempty_iff_dist_lt`, `inter_ball_verticalLine_nonempty_iff`, `barrierGraph`, `barrierWeight`, `isShrinkageFeasible_iff_mspec`, `minShrinkageOpt_eq_mspecOpt`, `unitDisk_minShrinkageOpt_eq_mspecOpt` | Proved |
-| §4 Claim 1 (`main.tex:322–331`) | `claim_tight` | Proved |
-| §4 Theorem 1 (`main.tex:333–362`) | `binSearchMin`, `binSearchMin_spec`, `bfsReachable`, `bfsReachable_spec`, `theorem_bottleneck` | Proved |
-| §5 Lemma 2 (`main.tex:371–379`) | `lemma_n_approx` | Proved |
-| §5 Algorithms 1 & 2 (`main.tex:387–436`) | `DiscretizedVert`, `discretizedGraph`, `approxPowerOfCut`, `computeMinVertexSep`, `computeMinVertexSep_spec` | Proved |
-| §5 Claim 2 (`main.tex:443–449`) | `claim_neighbourhoods` | Proved |
-| §5 Claim 3 (`main.tex:451–460`) | `mem_of_neighborSet_subset_of_isMinVertexSeparator`, `claim_nested_structure` | Proved |
-| §5 Lemma 3 (`main.tex:462–474`) | `lemma_feasible`, `totalPower_approxPowerOfCut`, `algorithm1_literal_infeasible_counterexample` | Sharp repair proved (see Formalization Notes) |
-| §5 Lemma 4 (`main.tex:476–494`) | `lemma_vc_bound` | Proved |
+| §2 ILP formulation, Eq. (1) (`main.tex:187–200`) | `IsLPFeasible`, `IsILPFeasible`, `ilp_equiv_mspec` | Proved |
+| §2 LP integrality gap ≥ 2, Fig. 2(b) (`main.tex:202–213`) | `lpGapGraph`, `ilp_integrality_gap_ge_two` | Proved |
+| §3.2–3.3 Minimum Shrinkage → MSPEC (`main.tex:275–305`) | `poincare_miranda_2d`, `no_horizontal_curve_when_vertical_crossing`, `exists_vertical_crossing_of_open_partition`, `IsContinuousShrinkageFeasible`, `minContinuousShrinkageOpt`, `isContinuousShrinkageFeasible_iff_isShrinkageFeasible`, `barrierGraph`, `barrierWeight`, `isShrinkageFeasible_iff_mspec`, `isContinuousShrinkageFeasible_iff_mspec`, `minShrinkageOpt_eq_mspecOpt`, `minContinuousShrinkageOpt_eq_mspecOpt`, `unitDisk_minContinuousShrinkageOpt_eq_mspecOpt` | Proved (see Formalization Notes) |
+| §4 Claim 1 (`main.tex:323–330`) | `claim_tight` | Proved |
+| §4 Theorem 1 (`main.tex:332–348`) | `binSearchMin`, `binSearchMin_spec`, `bfsReachable`, `bfsReachable_spec`, `theorem_bottleneck` | Proved |
+| §5 Lemma 2 (`main.tex:364–371`) | `lemma_n_approx` | Proved |
+| §5 Algorithms 1 & 2 (`main.tex:382–409`) | `DiscretizedVert`, `discretizedGraph`, `approxPowerOfCut`, `computeMinVertexSep`, `computeMinVertexSep_spec`, `computeMinVertexSepDinitzOut`, `computeMinVertexSepDinitzOut_spec` | Proved |
+| §5 Claim 2 (`main.tex:415–427`) | `claim_neighbourhoods` | Proved |
+| §5 Claim 3 (`main.tex:429–440`) | `mem_of_neighborSet_subset_of_isMinVertexSeparator`, `claim_nested_structure` | Proved |
+| §5 Lemma 3 (`main.tex:443–473`) | `lemma_feasible`, `totalPower_approxPowerOfCut`, `algorithm1_literal_infeasible_counterexample` | Sharp repair proved (see Formalization Notes) |
+| §5 Lemma 4 (`main.tex:478–497`) | `lemma_vc_bound` | Proved |
 | §5 Even–Tarjan Dinitz phase bound (`main.tex:523`) | `isDinitzStep_value_lt`, `dinitz_unit_vertex_cap_phases_le` | Proved |
 | §5 Theorem 5 (`main.tex:499–527`) | `fptasCopies`, `mspecFPTAS`, `theorem_fptas` | Proved (with repaired `+ n` copies) |
 | §6.1 Integral & `{0,1}` weights (`main.tex:541–557`) | `exists_isOptimal_nat_of_nat_weights`, `exists_isOptimal_zero_one_of_unit_weights`, `mspecOpt_unit_weights_eq_minVertexSeparator`, `mspecOpt_uniform_weights`, `integral_mspec_exact_discretization` | Proved |
-| §6.2 Polynomial Domain (`main.tex:561–593`) | `domain_shift_min`, `polyDomainGraph`, `polyDomain_nested_neighborhoods`, `polyDomain_prefix_of_minCost`, `polyDomain_equiv_minCostSep`, `polyDomain_vertexSplit_maxFlow_minCut` | Proved |
-| §6.3 MSPEC with Vertex Costs (`main.tex:595–614`) | `exists_isVertexCostOptimal`, `vertexCost_zero_reduction`, `exists_vertexCostBottleneckOpt`, `vertexCost_n_approx`, `mspecVertexCostFPTAS`, `theorem_vertexCost_fptas` | Proved |
-| §7 Discrete MSPEC & Theorem 6, Eq. (3) (`main.tex:627–656`) | `discreteDomain`, `sum_card_discreteDomain_le`, `discrete_is_polyDomain`, `exists_isDiscreteOptimal`, `theorem_two_approx` | Proved |
+| §6.2 Polynomial Domain (`main.tex:561–592`) | `domain_shift_min`, `polyDomainGraph`, `polyDomain_nested_neighborhoods`, `polyDomain_prefix_of_minCost`, `polyDomain_equiv_minCostSep`, `polyDomain_vertexSplit_maxFlow_minCut` | Proved |
+| §6.3 MSPEC with Vertex Costs (`main.tex:595–613`) | `exists_isVertexCostOptimal`, `vertexCost_zero_reduction`, `exists_vertexCostBottleneckOpt`, `vertexCost_n_approx`, `mspecVertexCostFPTAS`, `theorem_vertexCost_fptas` | Proved |
+| §7 Discrete MSPEC & Theorem 6, Eq. (3) (`main.tex:627–655`) | `discreteDomain`, `sum_card_discreteDomain_le`, `discrete_is_polyDomain`, `exists_isDiscreteOptimal`, `theorem_two_approx` | Proved |
 | §7 Faster FPTAS (`main.tex:657–662`) | `fast_fptas_literal_infeasible_counterexample`, `fastFptasCopies`, `mspecFastFPTAS`, `theorem_fast_fptas` | Sharp repair proved (see Formalization Notes) |
-| Intended-domain non-vacuity witnesses | `mspec_nontrivial_joint_witness`, `barrier_coverage_nontrivial_witness` | Proved |
+| Intended-domain non-vacuity witnesses | `mspec_nontrivial_joint_witness`, `barrier_coverage_nontrivial_witness`, `continuous_barrier_coverage_nontrivial_witness` | Proved |
 
 ## Formalization Notes
 
@@ -63,3 +67,7 @@ Lean 4 (`v4.36.0`) formalization of **Minimum Shared-Power Edge Cut** by Sergio 
 2. **Terminal-splitting in Section 2 bipartite matching duality (`main.tex:183–184`, `arXiv:1806.04742v1`)**:
    - Because MSPEC fixes `p_s = p_t = 0`, crossing edges of a partition `(S, T)` incident to `s` or `t` must be covered solely by their internal endpoints. Consequently, the dual maximum-weight matching in the crossing bipartite graph allows unbounded degree at `s` and `t` (equivalently, splitting each edge incident to `s` or `t` onto a dedicated copy of the terminal), while preserving degree at most `1` at every internal vertex.
    - `Papers.arxiv_1806_04742.unsplit_bipartite_matching_counterexample` certifies on the 4-vertex unit-weight diamond `s — {u₁, u₂} — t` that `mspecOpt = 2` while every ordinary (unsplit) matching across `S = {s}` has weight at most `1`. `Papers.arxiv_1806_04742.mspecOpt_eq_min_maxCutMatching` establishes exact minimax duality for the terminal-split matching formulation.
+
+3. **Continuous rectangular barrier equivalence (`main.tex:233–235`, `main.tex:281–304`, `arXiv:1806.04742v1`)**:
+   - Section 3 reduces Minimum Shrinkage for a rectangular barrier `[x_l, x_r] × [y_b, y_t]` to MSPEC via Kumar et al.'s (2007) criterion by checking left-to-right disk chains against the left and right boundary lines `R_l` (`x = x_l`) and `R_r` (`x = x_r`), implicitly assuming sensor disks do not protrude past the top or bottom edges `y = y_t` and `y = y_b`.
+   - Under this open-strip hypothesis (`y_b < (c i) 1 - r i ∧ (c i) 1 + r i < y_t` for every positive-radius disk), `Papers.arxiv_1806_04742.isContinuousShrinkageFeasible_iff_isShrinkageFeasible`, `minContinuousShrinkageOpt_eq_mspecOpt`, and `unitDisk_minContinuousShrinkageOpt_eq_mspecOpt` prove the full topological equivalence between existence of a continuous bottom-to-top free-space curve in `[x_l, x_r] × [y_b, y_t]` and Kumar et al.'s combinatorial disk-chain criterion via `poincare_miranda_2d` (`PoincareMiranda.lean`), `LocalPathAccessibility.lean`, and `exists_vertical_crossing_of_open_partition` (`PlanarBarrier.lean`).

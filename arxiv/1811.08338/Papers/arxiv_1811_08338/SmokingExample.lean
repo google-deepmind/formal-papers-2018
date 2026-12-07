@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import Papers.arxiv_1811_08338.Surgery
 public import Papers.arxiv_1811_08338.CombDisintegration
 
 /-!
-# The Smoking Scenarios: Naive and Confounded Models (`arXiv:1811.08338v1`, Section 4)
+# The Smoking Scenarios: Naive and Confounded Models (`arXiv:1811.08338v2`, Section 4)
 
 Formalization of Section 4 (Eqs. (5)–(7)) of *Causal Inference by String Diagram Surgery*
-(`arXiv:1811.08338v1`), constructing the naive smoking-cancer network (`S → C`) and the
+(`arXiv:1811.08338v2`), constructing the naive smoking-cancer network (`S → C`) and the
 latent-confounder network (`H → S, H → C, S → C`) together with the non-identifiability theorem
 under standard Lean axioms.
 
@@ -30,7 +30,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 4, naive model (`lines 747-780`, Eq. (5), `figures/smoking-disint.tikz`)
 - Section 4, latent-confounder model (`lines 781-834`, Eqs. (6)–(7),
   `figures/smoking-with-latent*.tikz`)

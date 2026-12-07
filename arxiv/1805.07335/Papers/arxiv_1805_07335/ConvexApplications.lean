@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Convex-Analytic Applications of Maximal Monotone Degree Theory
 
-Section 3 of Mohammad Niksirat (`arXiv:1805.07335v1`, lines 532–653):
+Section 3 of Mohammad Niksirat (`arXiv:1805.07335v2`, lines 532–653):
 
 1. **Convex indicator of the closed ball and its subdifferential** (`indicatorClosedBall`,
    `subdiffIndicatorClosedBall`, `subdiffIndicatorClosedBall_of_mem_ball`,
@@ -36,7 +36,7 @@ Section 3 of Mohammad Niksirat (`arXiv:1805.07335v1`, lines 532–653):
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 3:
 - Proposition 3.2 (De Figueiredo, lines 532–615) and Equation (3.1) (lines 545–550)
 - Theorem 3.3 (Browder, lines 620–653) and Equation (3.6) (lines 637–639)
 -/

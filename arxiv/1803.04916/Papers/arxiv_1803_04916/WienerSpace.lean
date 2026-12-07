@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Measure.PiWithDensity
 This module formalizes Section 4.A ("The space process",
 Definition 6, Equation (22), Definition 7) and the Wiener interval
 transition probabilities of Section 4.C of Luca Curcuraci, *"On non-commutativity in quantum theory
-(II): toy models for non-commutative kinematics"*, `arXiv:1803.04916v1`, and bridges them to
+(II): toy models for non-commutative kinematics"*, `arXiv:1803.04916v2`, and bridges them to
 Mathlib's `ProbabilityTheory.IsPreBrownianReal`, `ProbabilityTheory.IsBrownianReal`, and finite
 product measures `MeasureTheory.Measure.pi`.
 

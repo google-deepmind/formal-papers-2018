@@ -48,9 +48,9 @@ global linear independence of all active multi-level $hp$ basis functions.
 
 ## Source correspondence
 
-- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v1`):
+- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v2`):
   Section 2.2 (compatibility and linear independence).
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2 (lines 82–85, $(p + 1)$ polynomial degrees of
   freedom spanned on cut elements).
 -/

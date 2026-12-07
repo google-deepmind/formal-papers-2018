@@ -1,1 +1,0 @@
-/paperlib/PaperLib/LinearAlgebra/Multilinear/PiezoelectricTensor/SphereMax.lean:61:def unitDotSphere (I : Type*) [Fintype I] : Set (I → ℝ) := {x | x ⬝ᵥ x = 1}

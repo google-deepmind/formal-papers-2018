@@ -10,7 +10,7 @@ import Mathlib.Tactic.FinCases
 # Appendix B: Semimetric Point-Distribution Distances
 
 Formalization of Appendix B of L. Curcuraci, *"On non-commutativity in quantum theory (II): toy
-models for non-commutative kinematics"*, `arXiv:1803.04916v1` (`b2.tex`, ll. 1259–1338;
+models for non-commutative kinematics"*, `arXiv:1803.04916v2` (`b2.tex`, ll. 1259–1338;
 `ApB4.png`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. Semimetrics, metric distances, and Wilson's metrization theorem.
 2. NNG-distance $d_1$, asymmetry of $\delta$ (Fig. 6), and triangle failure.
@@ -20,7 +20,7 @@ models for non-commutative kinematics"*, `arXiv:1803.04916v1` (`b2.tex`, ll. 125
 
 ## Formalization notes
 
-* **Appendix B Remark (`b2.tex`, lines 1329 and 1338, `arXiv:1803.04916v1`)**: The remark states
+* **Appendix B Remark (`b2.tex`, lines 1329 and 1338, `arXiv:1803.04916v2`)**: The remark states
   that the $1$-D $0$-simplex T-distance $d_2$ is a semimetric on a discrete set of points,
   whereas adjacent points $a \neq b$ with no intermediate sample point satisfy $d_2(a, b) = 0$
   (`exists_triangularDistance_singletons_real_not_isSemimetric`). On the full ambient space

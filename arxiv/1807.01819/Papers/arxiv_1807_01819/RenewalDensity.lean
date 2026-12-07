@@ -71,6 +71,21 @@ private theorem setLIntegral_Icc_nnvolume_eq {f : ℝ → ℝ≥0∞} (hf : Meas
       inter_eq_left.mpr (fun x (hx : x ∈ Icc (a : ℝ) (b : ℝ)) ↦ (NNReal.coe_nonneg a).trans hx.1)]
   rw [← hres, setLIntegral_map measurableSet_Icc hf measurable_coe_nnreal_real, hsub]
 
+private theorem setIntegral_Iic_nnvolume_eq_intervalIntegral_of_aestronglyMeasurable
+    {f : ℝ → ℝ} (hf : AEStronglyMeasurable f (volume.restrict (Ici 0))) (t : ℝ≥0) :
+    ∫ x in Iic t, f x ∂nnvolume = ∫ x in (0 : ℝ)..(t : ℝ), f x := by
+  have hsub : ((↑) : ℝ≥0 → ℝ) ⁻¹' Icc (0 : ℝ) t = Iic t := by
+    ext x; simp
+  have hres : (nnvolume.map ((↑) : ℝ≥0 → ℝ)).restrict (Icc (0 : ℝ) t) =
+      volume.restrict (Icc (0 : ℝ) t) := by
+    rw [map_coe_nnvolume, Measure.restrict_restrict measurableSet_Icc,
+      inter_eq_left.mpr (fun x (hx : x ∈ Icc (0 : ℝ) t) ↦ hx.1)]
+  have hae : AEStronglyMeasurable f (nnvolume.map ((↑) : ℝ≥0 → ℝ)) := by
+    rw [map_coe_nnvolume]
+    exact hf
+  rw [intervalIntegral.integral_of_le (NNReal.coe_nonneg t), ← integral_Icc_eq_integral_Ioc,
+    ← hres, setIntegral_map measurableSet_Icc hae measurable_coe_nnreal_real.aemeasurable, hsub]
+
 theorem triangle_integral_swap {a : ℝ} (ha : 0 ≤ a) {F : ℝ → ℝ → ℝ}
     (hF : ContinuousOn (Function.uncurry F) (Icc 0 a ×ˢ Icc 0 a)) :
     (∫ r in (0 : ℝ)..a, ∫ w in (0 : ℝ)..r, F r w) =
@@ -287,6 +302,25 @@ theorem isProbabilityMeasure_densityMeasure {p : ℝ → ℝ} (hp : p ∈ Contin
       measurable_coe_nnreal_real.aemeasurable).mp h1
   rw [← ofReal_integral_eq_lintegral_ofReal hp_int_nn (ae_of_all _ fun x ↦ hp_nn x x.2),
     integral_nnvolume_eq_setIntegral hp_cont, hp_one, ENNReal.ofReal_one]
+
+/-- For an `L¹` probability density `p ∈ L1DensitySpace`, `densityMeasure p` is a
+probability measure on `ℝ≥0` (`intro.tex:23`). -/
+theorem isProbabilityMeasure_densityMeasure_of_L1 {p : ℝ → ℝ} (hp : p ∈ L1DensitySpace) :
+    IsProbabilityMeasure (densityMeasure p) := by
+  have ⟨hp_int, hp_nn, hp_one⟩ := mem_L1DensitySpace_iff.mp hp
+  constructor
+  rw [densityMeasure_apply p MeasurableSet.univ, Measure.restrict_univ]
+  have hmap : Measure.map ((↑) : ℝ≥0 → ℝ) nnvolume = volume.restrict (Ici 0) := map_coe_nnvolume
+  have hp_int_nn : Integrable (fun x : ℝ≥0 ↦ p x) nnvolume := by
+    have h1 : Integrable p (nnvolume.map ((↑) : ℝ≥0 → ℝ)) := hmap ▸ hp_int
+    exact (integrable_map_measure h1.aestronglyMeasurable
+      measurable_coe_nnreal_real.aemeasurable).mp h1
+  have hp_nn_nn : ∀ᵐ x : ℝ≥0 ∂nnvolume, 0 ≤ p x :=
+    ae_of_ae_map measurable_coe_nnreal_real.aemeasurable (hmap ▸ hp_nn)
+  have hint_eq : ∫ x : ℝ≥0, p x ∂nnvolume = ∫ x in Ici (0 : ℝ), p x := by
+    rw [← hmap, integral_map measurable_coe_nnreal_real.aemeasurable
+      (hmap ▸ hp_int.aestronglyMeasurable)]
+  rw [← ofReal_integral_eq_lintegral_ofReal hp_int_nn hp_nn_nn, hint_eq, hp_one, ENNReal.ofReal_one]
 
 /-- Every `densityMeasure p` has zero mass at the origin `{0}` since `nnvolume {0} = 0`. -/
 theorem densityMeasure_singleton_zero (p : ℝ → ℝ) : densityMeasure p {0} = 0 := by
@@ -608,31 +642,106 @@ theorem contDiffOn_renewalDensity {p u₀ : ℝ → ℝ} (hp : p ∈ ContinuousD
   rw [renewalDensity_of_nonneg p u₀ hτ]
   simpa [Real.coe_toNNReal τ hτ] using (congrFun hf_eq τ.toNNReal).symm
 
+private lemma delayedRenewalMeasure_Iic_le_renewalMeasure_Iic_aux (μ ν : Measure ℝ≥0)
+    [IsProbabilityMeasure ν] [SFinite μ.renewalMeasure] (t : ℝ≥0) :
+    delayedRenewalMeasure μ ν (Iic t) ≤ μ.renewalMeasure (Iic t) := by
+  rw [delayedRenewalMeasure_def, Measure.conv,
+    Measure.map_apply measurable_add measurableSet_Iic]
+  have hsub : (fun q : ℝ≥0 × ℝ≥0 ↦ q.1 + q.2) ⁻¹' Iic t ⊆ univ ×ˢ Iic t := by
+    rintro ⟨x, y⟩ hxy
+    exact ⟨mem_univ x, NNReal.coe_le_coe.mp (by
+      have h := NNReal.coe_le_coe.mpr hxy
+      dsimp only at h; push_cast at h; linarith [x.coe_nonneg])⟩
+  calc (ν.prod μ.renewalMeasure) ((fun q : ℝ≥0 × ℝ≥0 ↦ q.1 + q.2) ⁻¹' Iic t)
+      ≤ (ν.prod μ.renewalMeasure) (univ ×ˢ Iic t) := measure_mono hsub
+    _ = ν univ * μ.renewalMeasure (Iic t) := Measure.prod_prod univ (Iic t)
+    _ = μ.renewalMeasure (Iic t) := by simp
+
+private lemma conv_renewalMeasure_absolutelyContinuous_nnvolume {p : ℝ → ℝ}
+    (hp : p ∈ L1DensitySpace) {U : Measure ℝ≥0} [SFinite U] :
+    densityMeasure p ∗ U ≪ nnvolume := by
+  have : IsProbabilityMeasure (densityMeasure p) :=
+    isProbabilityMeasure_densityMeasure_of_L1 hp
+  intro A hA
+  obtain ⟨B, hAB, hB_meas, hB_zero⟩ := exists_measurable_superset_of_null hA
+  have hB_conv : (densityMeasure p ∗ U) B = 0 := by
+    have h1 : (densityMeasure p ∗ U) B =
+        ∫⁻ z : ℝ≥0, B.indicator (fun _ ↦ (1 : ℝ≥0∞)) z ∂(densityMeasure p ∗ U) :=
+      (lintegral_indicator_one hB_meas).symm
+    rw [h1, Measure.lintegral_conv (measurable_const.indicator hB_meas),
+      lintegral_lintegral_swap]
+    · have hzero : ∀ y : ℝ≥0,
+          (∫⁻ x : ℝ≥0, B.indicator (fun _ ↦ (1 : ℝ≥0∞)) (x + y) ∂densityMeasure p) = 0 := by
+        intro y
+        have hpre_meas : MeasurableSet ((fun x : ℝ≥0 ↦ x + y) ⁻¹' B) :=
+          hB_meas.preimage (measurable_id.add_const y)
+        have hrew : (∫⁻ x : ℝ≥0, B.indicator (fun _ ↦ (1 : ℝ≥0∞)) (x + y)
+              ∂densityMeasure p) =
+            densityMeasure p ((fun x : ℝ≥0 ↦ x + y) ⁻¹' B) := by
+          rw [← lintegral_indicator_one hpre_meas]
+          refine lintegral_congr fun x ↦ ?_
+          by_cases hx : x + y ∈ B <;> simp [hx]
+        rw [hrew]
+        have hnn_pre : nnvolume ((fun x : ℝ≥0 ↦ x + y) ⁻¹' B) = 0 := by
+          rw [nnvolume_apply]
+          have himg_sub : ((↑) : ℝ≥0 → ℝ) '' ((fun x : ℝ≥0 ↦ x + y) ⁻¹' B) ⊆
+              (fun r : ℝ ↦ r + (y : ℝ)) ⁻¹' (((↑) : ℝ≥0 → ℝ) '' B) := by
+            rintro r ⟨x, hx, rfl⟩
+            exact ⟨x + y, hx, by push_cast; rfl⟩
+          have hvol_B : volume (((↑) : ℝ≥0 → ℝ) '' B) = 0 := by
+            rwa [← nnvolume_apply]
+          have hvol_pre : volume ((fun r : ℝ ↦ r + (y : ℝ)) ⁻¹'
+              (((↑) : ℝ≥0 → ℝ) '' B)) = 0 := by
+            rw [measure_preimage_add_right, hvol_B]
+          exact measure_mono_null himg_sub hvol_pre
+        rw [densityMeasure_def]
+        exact withDensity_absolutelyContinuous _ _ hnn_pre
+      simp_rw [hzero]
+      rw [lintegral_zero]
+    · exact ((measurable_const.indicator hB_meas).comp measurable_add).aemeasurable
+  exact measure_mono_null hAB hB_conv
+
 /-- **Consistency of expected renewals `A(τ)` with the delayed renewal CDF `(1.6)` / `(3.7)`**
-(`intro.tex:53`, `solutions.tex:163`):
-for `p, u₀ ∈ ContinuousDensitySpace` and `τ ≥ 0`,
+(`intro.tex:23, 53`, `solutions.tex:163`):
+for `p, u₀ ∈ L1DensitySpace` and `τ ≥ 0`,
 `expectedRenewals p u₀ τ = delayedRenewalCDF (densityMeasure p) (densityMeasure u₀) τ`. -/
 theorem expectedRenewals_eq_delayedRenewalCDF {p u₀ : ℝ → ℝ}
-    (hp : p ∈ ContinuousDensitySpace) (hu₀ : u₀ ∈ ContinuousDensitySpace) {τ : ℝ} (hτ : 0 ≤ τ) :
+    (hp : p ∈ L1DensitySpace) (hu₀ : u₀ ∈ L1DensitySpace) {τ : ℝ} (hτ : 0 ≤ τ) :
     expectedRenewals p u₀ τ = delayedRenewalCDF (densityMeasure p) (densityMeasure u₀) τ := by
-  have hprob_p : IsProbabilityMeasure (densityMeasure p) := isProbabilityMeasure_densityMeasure hp
+  have hprob_p : IsProbabilityMeasure (densityMeasure p) :=
+    isProbabilityMeasure_densityMeasure_of_L1 hp
   have hprob_u₀ : IsProbabilityMeasure (densityMeasure u₀) :=
-    isProbabilityMeasure_densityMeasure hu₀
-  have ⟨hu₀_cont, _, hu₀_nn, _⟩ := mem_ContinuousDensitySpace_iff.mp hu₀
+    isProbabilityMeasure_densityMeasure_of_L1 hu₀
+  have ⟨hu₀_int, hu₀_nn, _⟩ := mem_L1DensitySpace_iff.mp hu₀
   let μ := densityMeasure p
   let ν := densityMeasure u₀
   let U := μ.renewalMeasure
   have hloc : IsLocallyFiniteMeasure U :=
     Measure.isLocallyFiniteMeasure_renewalMeasure μ (densityMeasure_singleton_zero_lt_one p)
+  have : SFinite U := inferInstance
   let t : ℝ≥0 := τ.toNNReal
   have ht_coe : (t : ℝ) = τ := Real.coe_toNNReal τ hτ
-  let u₀Ext : ℝ → ℝ := fun x ↦ u₀ (max x 0)
-  have hu₀Ext_meas : Measurable (fun x : ℝ ↦ ENNReal.ofReal (u₀Ext x)) :=
-    ENNReal.measurable_ofReal.comp
-      (hu₀_cont.comp_continuous (continuous_id.max continuous_const)
-        (fun x ↦ le_max_right x 0)).measurable
+  let g₀ : ℝ → ℝ := fun x ↦ max (hu₀_int.aestronglyMeasurable.mk u₀ x) 0
+  have hg₀_meas : Measurable g₀ :=
+    (hu₀_int.aestronglyMeasurable.stronglyMeasurable_mk.measurable).max measurable_const
+  have hg₀_nn : ∀ x, 0 ≤ g₀ x := fun x ↦ le_max_right _ _
+  have hg₀_ae : g₀ =ᵐ[volume.restrict (Ici 0)] u₀ := by
+    filter_upwards [hu₀_int.aestronglyMeasurable.ae_eq_mk, hu₀_nn] with x hx_mk hx_nn
+    dsimp [g₀]
+    rw [← hx_mk, max_eq_left hx_nn]
+  have hν_eq : ν = densityMeasure g₀ := by
+    dsimp [ν]
+    rw [densityMeasure_def, densityMeasure_def]
+    refine withDensity_congr_ae ?_
+    have hmap : Measure.map ((↑) : ℝ≥0 → ℝ) nnvolume = volume.restrict (Ici 0) := map_coe_nnvolume
+    have hae_nn : ∀ᵐ x : ℝ≥0 ∂nnvolume, g₀ x = u₀ x :=
+      ae_of_ae_map measurable_coe_nnreal_real.aemeasurable (hmap ▸ hg₀_ae)
+    filter_upwards [hae_nn] with x hx
+    rw [hx]
+  have hg₀_comp_meas : Measurable (fun x : ℝ≥0 ↦ g₀ x) :=
+    hg₀_meas.comp measurable_coe_nnreal_real
   have hconv_apply : (ν ∗ U) (Iic t) =
-      ∫⁻ s in Iic t, ENNReal.ofReal (renewalDensity p u₀ s) ∂nnvolume := by
+      ∫⁻ s in Iic t, ∫⁻ y in Iic s, ENNReal.ofReal (g₀ ((s - y : ℝ≥0) : ℝ)) ∂U ∂nnvolume := by
     have h1_ind : (ν ∗ U) (Iic t) =
         ∫⁻ z : ℝ≥0, (Iic t).indicator (fun _ ↦ (1 : ℝ≥0∞)) z ∂(ν ∗ U) :=
       (lintegral_indicator_one measurableSet_Iic).symm
@@ -641,7 +750,7 @@ theorem expectedRenewals_eq_delayedRenewalCDF {p u₀ : ℝ → ℝ}
       lintegral_lintegral_swap]
     · have hinner : ∀ y : ℝ≥0,
           (∫⁻ x : ℝ≥0, (Iic t).indicator (fun _ ↦ (1 : ℝ≥0∞)) (x + y) ∂ν) =
-            ∫⁻ s in Iic t, (if y ≤ s then ENNReal.ofReal (u₀ ((s - y : ℝ≥0) : ℝ)) else 0)
+            ∫⁻ s in Iic t, (if y ≤ s then ENNReal.ofReal (g₀ ((s - y : ℝ≥0) : ℝ)) else 0)
               ∂nnvolume := by
         intro y
         by_cases hyt : y ≤ t
@@ -654,28 +763,26 @@ theorem expectedRenewals_eq_delayedRenewalCDF {p u₀ : ℝ → ℝ}
             · have hxy : ¬ x + y ≤ t := fun h ↦ hx (le_tsub_of_add_le_right h)
               simp [hx, hxy]
           simp_rw [hset]
-          rw [lintegral_indicator measurableSet_Iic, setLIntegral_one,
-            densityMeasure_apply u₀ measurableSet_Iic]
-          have htr : (∫⁻ x in Iic (t - y), ENNReal.ofReal (u₀ x) ∂nnvolume) =
-              ∫⁻ s in Icc y t, ENNReal.ofReal (u₀ ((s - y : ℝ≥0) : ℝ)) ∂nnvolume := by
-            have h1 : (∫⁻ x in Iic (t - y), ENNReal.ofReal (u₀ x) ∂nnvolume) =
-                ∫⁻ x in Icc (0 : ℝ≥0) (t - y), ENNReal.ofReal (u₀Ext x) ∂nnvolume := by
+          rw [lintegral_indicator measurableSet_Iic, setLIntegral_one, hν_eq,
+            densityMeasure_apply g₀ measurableSet_Iic]
+          have htr : (∫⁻ x in Iic (t - y), ENNReal.ofReal (g₀ x) ∂nnvolume) =
+              ∫⁻ s in Icc y t, ENNReal.ofReal (g₀ ((s - y : ℝ≥0) : ℝ)) ∂nnvolume := by
+            have h1 : (∫⁻ x in Iic (t - y), ENNReal.ofReal (g₀ x) ∂nnvolume) =
+                ∫⁻ x in Icc (0 : ℝ≥0) (t - y), ENNReal.ofReal (g₀ x) ∂nnvolume := by
               rw [show Iic (t - y) = Icc (0 : ℝ≥0) (t - y) by ext x; simp]
-              refine setLIntegral_congr_fun measurableSet_Icc fun x _ ↦ ?_
-              simp [u₀Ext]
-            have h2 : (∫⁻ s in Icc y t, ENNReal.ofReal (u₀ ((s - y : ℝ≥0) : ℝ)) ∂nnvolume) =
-                ∫⁻ s in Icc y t, ENNReal.ofReal (u₀Ext ((s : ℝ) - y)) ∂nnvolume := by
+            have h2 : (∫⁻ s in Icc y t, ENNReal.ofReal (g₀ ((s - y : ℝ≥0) : ℝ)) ∂nnvolume) =
+                ∫⁻ s in Icc y t, ENNReal.ofReal (g₀ ((s : ℝ) - y)) ∂nnvolume := by
               refine setLIntegral_congr_fun measurableSet_Icc fun s hs ↦ ?_
-              have hsub : ((s - y : ℝ≥0) : ℝ) = (s : ℝ) - y := NNReal.coe_sub hs.1
-              rw [hsub]
-              simp [u₀Ext, max_eq_left (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hs.1))]
-            rw [h1, h2, setLIntegral_Icc_nnvolume_eq hu₀Ext_meas 0 (t - y),
-              setLIntegral_Icc_nnvolume_eq (f := fun x : ℝ ↦ ENNReal.ofReal (u₀Ext (x - y)))
-                (hu₀Ext_meas.comp (measurable_id.sub_const (y : ℝ))) y t]
+              rw [NNReal.coe_sub hs.1]
+            rw [h1, h2, setLIntegral_Icc_nnvolume_eq (f := fun x : ℝ ↦ ENNReal.ofReal (g₀ x))
+                (ENNReal.measurable_ofReal.comp hg₀_meas) 0 (t - y),
+              setLIntegral_Icc_nnvolume_eq (f := fun x : ℝ ↦ ENNReal.ofReal (g₀ (x - y)))
+                (ENNReal.measurable_ofReal.comp
+                  (hg₀_meas.comp (measurable_id.sub_const (y : ℝ)))) y t]
             rw [← lintegral_indicator measurableSet_Icc, ← lintegral_indicator measurableSet_Icc]
             have hshift := lintegral_add_right_eq_self (μ := volume)
               (fun x : ℝ ↦ (Icc (y : ℝ) (t : ℝ)).indicator
-                (fun s ↦ ENNReal.ofReal (u₀Ext (s - y))) x) (y : ℝ)
+                (fun s ↦ ENNReal.ofReal (g₀ (s - y))) x) (y : ℝ)
             rw [← hshift]
             congr 1; ext x
             have hty : ((t - y : ℝ≥0) : ℝ) = (t : ℝ) - y := NNReal.coe_sub hyt
@@ -702,40 +809,148 @@ theorem expectedRenewals_eq_delayedRenewalCDF {p u₀ : ℝ → ℝ}
       simp_rw [hinner]
       rw [lintegral_lintegral_swap]
       · refine setLIntegral_congr_fun measurableSet_Iic fun s _ ↦ ?_
-        have hrew : (∫⁻ y : ℝ≥0, (if y ≤ s then ENNReal.ofReal (u₀ ((s - y : ℝ≥0) : ℝ)) else 0)
-            ∂U) = ∫⁻ y in Iic s, ENNReal.ofReal (u₀ ((s - y : ℝ≥0) : ℝ)) ∂U := by
-          rw [← lintegral_indicator measurableSet_Iic]
-          rfl
-        rw [hrew, renewalDensity_coe, renewalConv_def]
-        have hint : IntegrableOn (fun y : ℝ≥0 ↦ u₀ ((s - y : ℝ≥0) : ℝ)) (Iic s) U := by
-          obtain ⟨C, hC⟩ := continuousOn_bounded_Iic (continuous_coe_comp hu₀_cont) s
-          exact integrableOn_Iic_sub (continuous_coe_comp hu₀_cont).measurable hC
-            measure_Iic_lt_top.ne
-        rw [← ofReal_integral_eq_lintegral_ofReal hint
-          (ae_of_all _ fun y ↦ hu₀_nn _ (NNReal.coe_nonneg _))]
+        rw [← lintegral_indicator measurableSet_Iic]
+        rfl
       · refine (Measurable.ite (measurableSet_le measurable_fst measurable_snd) ?_
           measurable_const).aemeasurable
         exact ENNReal.measurable_ofReal.comp
-          ((continuous_coe_comp hu₀_cont).measurable.comp (measurable_snd.sub measurable_fst))
+          (hg₀_comp_meas.comp (measurable_snd.sub measurable_fst))
     · exact ((measurable_const.indicator measurableSet_Iic).comp
         (measurable_fst.add measurable_snd)).aemeasurable
-  rw [delayedRenewalCDF_of_nonneg _ _ hτ, delayedRenewalMeasure_def, Measure.real_def, hconv_apply]
-  have hα_cont : ContinuousOn (renewalDensity p u₀) (Ici 0) :=
-    continuousOn_renewalDensity hp hu₀_cont
-  have hcomp_Iic : IsCompact (Iic t) := by
-    rw [show Iic t = Icc (0 : ℝ≥0) t by ext s; simp]; exact isCompact_Icc
-  have hα_int : IntegrableOn (fun s : ℝ≥0 ↦ renewalDensity p u₀ s) (Iic t) nnvolume :=
-    (continuous_coe_comp hα_cont).continuousOn.integrableOn_compact hcomp_Iic
-  have hα_int_nn : 0 ≤ ∫ s in Iic t, renewalDensity p u₀ s ∂nnvolume :=
-    setIntegral_nonneg measurableSet_Iic fun s _ ↦ renewalDensity_nonneg hu₀_nn s
-  rw [← ofReal_integral_eq_lintegral_ofReal hα_int
-    (ae_of_all _ fun s ↦ renewalDensity_nonneg hu₀_nn s),
-    ENNReal.toReal_ofReal hα_int_nn,
-    setIntegral_Iic_nnvolume_eq_intervalIntegral hα_cont t, ht_coe, expectedRenewals_def]
+  let φ : ℝ≥0 → ℝ≥0∞ :=
+    fun s ↦ ∫⁻ y in Iic s, ENNReal.ofReal (g₀ ((s - y : ℝ≥0) : ℝ)) ∂U
+  have hφ_meas : Measurable φ := by
+    let K : ℝ≥0 × ℝ≥0 → ℝ≥0∞ :=
+      fun q ↦ if q.2 ≤ q.1 then ENNReal.ofReal (g₀ ((q.1 - q.2 : ℝ≥0) : ℝ)) else 0
+    have hK_meas : Measurable K := by
+      refine Measurable.ite (measurableSet_le measurable_snd measurable_fst) ?_ measurable_const
+      exact ENNReal.measurable_ofReal.comp
+        (hg₀_comp_meas.comp (measurable_fst.sub measurable_snd))
+    have hrew : φ = fun s : ℝ≥0 ↦ ∫⁻ y : ℝ≥0, K (s, y) ∂U := by
+      ext s; dsimp [φ, K]; rw [← lintegral_indicator measurableSet_Iic]; rfl
+    rw [hrew]
+    exact hK_meas.lintegral_prod_right'
+  have hconv_lt_top : (ν ∗ U) (Iic t) < ∞ := by
+    change (ν ∗ μ.renewalMeasure) (Iic t) < ∞
+    rw [← delayedRenewalMeasure_def]
+    exact (delayedRenewalMeasure_Iic_le_renewalMeasure_Iic_aux μ ν t).trans_lt
+      (μ.renewalMeasure_Iic_lt_top (densityMeasure_singleton_zero_lt_one p) t)
+  have hφ_ae_lt : ∀ᵐ s ∂(nnvolume.restrict (Iic t)), φ s < ∞ := by
+    refine ae_lt_top hφ_meas ?_
+    change (∫⁻ s in Iic t, φ s ∂nnvolume) ≠ ⊤
+    rw [← hconv_apply]
+    exact hconv_lt_top.ne
+  have hg₀_conv_ae : ∀ᵐ s ∂(nnvolume.restrict (Iic t)),
+      ENNReal.ofReal (renewalConv (fun r : ℝ≥0 ↦ g₀ r) U s) = φ s := by
+    filter_upwards [hφ_ae_lt] with s hs_lt
+    dsimp [φ] at hs_lt ⊢
+    rw [renewalConv_def]
+    have hint_s : IntegrableOn (fun y : ℝ≥0 ↦ g₀ ((s - y : ℝ≥0) : ℝ)) (Iic s) U := by
+      refine ⟨(hg₀_comp_meas.comp (measurable_const.sub measurable_id)).aestronglyMeasurable, ?_⟩
+      rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun y ↦ hg₀_nn _)]
+      exact hs_lt
+    rw [← ofReal_integral_eq_lintegral_ofReal hint_s (ae_of_all _ fun y ↦ hg₀_nn _)]
+  let αg : ℝ≥0 → ℝ := renewalConv (fun r : ℝ≥0 ↦ g₀ r) U
+  have hαg_meas : Measurable αg := measurable_renewalConv hg₀_comp_meas U
+  have hαg_nn : ∀ s : ℝ≥0, 0 ≤ αg s := fun s ↦ by
+    dsimp [αg]; rw [renewalConv_def]
+    exact setIntegral_nonneg measurableSet_Iic fun y _ ↦ hg₀_nn _
+  have hαg_lint : ∫⁻ s in Iic t, ENNReal.ofReal (αg s) ∂nnvolume = (ν ∗ U) (Iic t) := by
+    rw [hconv_apply]
+    exact lintegral_congr_ae hg₀_conv_ae
+  have hαg_int : IntegrableOn αg (Iic t) nnvolume := by
+    refine ⟨hαg_meas.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ hαg_nn), hαg_lint]
+    exact hconv_lt_top
+  have hαg_eq_real : ∫ s in Iic t, αg s ∂nnvolume = ((ν ∗ U) (Iic t)).toReal := by
+    rw [← hαg_lint, ← ofReal_integral_eq_lintegral_ofReal hαg_int (ae_of_all _ hαg_nn),
+      ENNReal.toReal_ofReal (setIntegral_nonneg measurableSet_Iic fun s _ ↦ hαg_nn s)]
+  have hN_vol : volume {x : ℝ | 0 ≤ x ∧ g₀ x ≠ u₀ x} = 0 := by
+    have h1 : (volume.restrict (Ici (0 : ℝ))) {x : ℝ | g₀ x ≠ u₀ x} = 0 := ae_iff.mp hg₀_ae
+    rwa [Measure.restrict_apply' measurableSet_Ici,
+      show {x : ℝ | g₀ x ≠ u₀ x} ∩ Ici (0 : ℝ) = {x : ℝ | 0 ≤ x ∧ g₀ x ≠ u₀ x} by
+        ext x; simp [and_comm]] at h1
+  obtain ⟨M, hNM, hM_meas, hM_vol⟩ := exists_measurable_superset_of_null hN_vol
+  let N' : Set ℝ≥0 := ((↑) : ℝ≥0 → ℝ) ⁻¹' M
+  have hN'_meas : MeasurableSet N' := hM_meas.preimage measurable_coe_nnreal_real
+  have hN'_null : nnvolume N' = 0 := by
+    rw [nnvolume_apply]
+    exact measure_mono_null (image_preimage_subset _ _) hM_vol
+  have hconv_eq_notN : ∀ s : ℝ≥0, s ∉ N' →
+      renewalConv (fun r : ℝ≥0 ↦ u₀ r) U s = αg s := by
+    intro s hs_not
+    dsimp [αg]
+    rw [renewalConv_def, renewalConv_def]
+    let Bs : Set ℝ≥0 := {y : ℝ≥0 | y ≤ s ∧ s - y ∈ N'}
+    have hBs_meas : MeasurableSet Bs :=
+      (measurableSet_le measurable_id measurable_const).inter
+        (hN'_meas.preimage (measurable_const.sub measurable_id))
+    have hBs_nn : nnvolume Bs = 0 := by
+      rw [nnvolume_apply]
+      have himg : ((↑) : ℝ≥0 → ℝ) '' Bs ⊆ (fun r : ℝ ↦ (s : ℝ) - r) ⁻¹' M := by
+        rintro r ⟨y, hy, rfl⟩
+        have hsub : ((s - y : ℝ≥0) : ℝ) = (s : ℝ) - (y : ℝ) := NNReal.coe_sub hy.1
+        change (s : ℝ) - (y : ℝ) ∈ M
+        rw [← hsub]
+        exact hy.2
+      have hmp := (Measure.measurePreserving_sub_left volume (s : ℝ)).measure_preimage
+        hM_meas.nullMeasurableSet
+      exact measure_mono_null himg (hmp.trans hM_vol)
+    have hBs_conv : (μ ∗ U) Bs = 0 := conv_renewalMeasure_absolutelyContinuous_nnvolume hp hBs_nn
+    have hBs_dirac : (Measure.dirac (0 : ℝ≥0)) Bs = 0 := by
+      rw [Measure.dirac_apply' _ hBs_meas]
+      have h0_not : (0 : ℝ≥0) ∉ Bs := fun h0 ↦ hs_not (by simpa [Bs] using h0.2)
+      simp [h0_not]
+    have hBs_U : U Bs = 0 := by
+      dsimp [U]
+      rw [Measure.renewalMeasure_eq_dirac_add_conv, add_apply, hBs_dirac, hBs_conv,
+        add_zero]
+    refine setIntegral_congr_ae measurableSet_Iic ?_
+    have hnotBs : ∀ᵐ y ∂U, y ∉ Bs := by
+      rw [ae_iff]; simpa [not_not] using hBs_U
+    filter_upwards [hnotBs] with y hy hy_mem
+    by_contra hne
+    apply hy
+    refine ⟨hy_mem, ?_⟩
+    apply hNM
+    exact ⟨NNReal.coe_nonneg _, fun heq ↦ hne heq.symm⟩
+  have hconv_ae_eq : ∀ᵐ s : ℝ≥0 ∂nnvolume,
+      renewalConv (fun r : ℝ≥0 ↦ u₀ r) U s = αg s := by
+    have hnotN : ∀ᵐ s : ℝ≥0 ∂nnvolume, s ∉ N' := by
+      rw [ae_iff]; simpa [not_not] using hN'_null
+    filter_upwards [hnotN] with s hs_not
+    exact hconv_eq_notN s hs_not
+  have hα_aesm : AEStronglyMeasurable (renewalDensity p u₀) (volume.restrict (Ici 0)) := by
+    let F : ℝ → ℝ := fun x ↦ αg x.toNNReal
+    have hF_meas : Measurable F := hαg_meas.comp measurable_real_toNNReal
+    have hnotM : ∀ᵐ x ∂(volume.restrict (Ici (0 : ℝ))), x ∉ M := by
+      rw [ae_iff]
+      simp only [not_not]
+      exact le_antisymm ((Measure.restrict_apply_le _ _).trans hM_vol.le) zero_le
+    have hF_ae : renewalDensity p u₀ =ᵐ[volume.restrict (Ici 0)] F := by
+      filter_upwards [ae_restrict_mem measurableSet_Ici, hnotM] with x hx hxM
+      have hx_notN' : x.toNNReal ∉ N' := by
+        intro hmem
+        apply hxM
+        change (x.toNNReal : ℝ) ∈ M at hmem
+        rwa [Real.coe_toNNReal x hx] at hmem
+      rw [renewalDensity_of_nonneg p u₀ hx]
+      exact hconv_eq_notN x.toNNReal hx_notN'
+    exact hF_meas.aestronglyMeasurable.congr hF_ae.symm
+  have hα_int_eq :
+      ∫ s in Iic t, renewalDensity p u₀ s ∂nnvolume = ∫ s in Iic t, αg s ∂nnvolume := by
+    refine setIntegral_congr_ae measurableSet_Iic ?_
+    filter_upwards [hconv_ae_eq] with s hs _
+    rw [renewalDensity_coe]
+    exact hs
+  rw [delayedRenewalCDF_of_nonneg _ _ hτ, delayedRenewalMeasure_def, Measure.real_def,
+    ← hαg_eq_real, ← hα_int_eq,
+    setIntegral_Iic_nnvolume_eq_intervalIntegral_of_aestronglyMeasurable hα_aesm t, ht_coe,
+    expectedRenewals_def]
 
 private theorem tsum_prob_arrival_eq_delayedRenewalMeasure {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {p u₀ : ℝ → ℝ}
-    (hp : p ∈ ContinuousDensitySpace) (hu₀ : u₀ ∈ ContinuousDensitySpace)
+    (hp : p ∈ L1DensitySpace) (hu₀ : u₀ ∈ L1DensitySpace)
     {X : ℕ → Ω → ℝ≥0} (hX_meas : ∀ n : ℕ, Measurable (X n))
     (hindep : ProbabilityTheory.iIndepFun X P)
     (hX₀ : ProbabilityTheory.HasLaw (X 0) (densityMeasure u₀) P)
@@ -743,9 +958,10 @@ private theorem tsum_prob_arrival_eq_delayedRenewalMeasure {Ω : Type*} [Measura
     (t : ℝ≥0) :
     (∑' k : ℕ, P {ω | ∑ j ∈ Finset.range (k + 1), X j ω ≤ t}) =
       (delayedRenewalMeasure (densityMeasure p) (densityMeasure u₀)) (Iic t) := by
-  have hprob_p : IsProbabilityMeasure (densityMeasure p) := isProbabilityMeasure_densityMeasure hp
+  have hprob_p : IsProbabilityMeasure (densityMeasure p) :=
+    isProbabilityMeasure_densityMeasure_of_L1 hp
   have hprob_u₀ : IsProbabilityMeasure (densityMeasure u₀) :=
-    isProbabilityMeasure_densityMeasure hu₀
+    isProbabilityMeasure_densityMeasure_of_L1 hu₀
   let μ := densityMeasure p
   let ν := densityMeasure u₀
   have hloc : IsLocallyFiniteMeasure μ.renewalMeasure :=
@@ -820,13 +1036,14 @@ private theorem tsum_prob_arrival_eq_delayedRenewalMeasure {Ω : Type*} [Measura
   exact (((measurable_const.indicator measurableSet_Iic).comp
     measurable_add).lintegral_prod_right').aemeasurable
 
-/-- **Delayed renewal count expectation `(1.6)`** (`intro.tex:53`):
+/-- **Delayed renewal count expectation `(1.6)`** (`intro.tex:23, 53`):
 for an independent measurable holding-time sequence `X : ℕ → Ω → ℝ≥0` with `X 0` distributed with
-density `u₀` and `{X (i + 1)}` i.i.d. with density `p`, the expected number of renewals up to time
-`τ ≥ 0` equals `expectedRenewals p u₀ τ = ∫₀^τ α(s) ds`. -/
+`L¹` density `u₀ ∈ L1DensitySpace` and `{X (i + 1)}` i.i.d. with `L¹` density
+`p ∈ L1DensitySpace`, the expected number of renewals up to time `τ ≥ 0` equals
+`expectedRenewals p u₀ τ = ∫₀^τ α(s) ds`. -/
 theorem tsum_probReal_arrival_eq_expectedRenewals {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {p u₀ : ℝ → ℝ}
-    (hp : p ∈ ContinuousDensitySpace) (hu₀ : u₀ ∈ ContinuousDensitySpace)
+    (hp : p ∈ L1DensitySpace) (hu₀ : u₀ ∈ L1DensitySpace)
     {X : ℕ → Ω → ℝ≥0} (hX_meas : ∀ n : ℕ, Measurable (X n))
     (hindep : ProbabilityTheory.iIndepFun X P)
     (hX₀ : ProbabilityTheory.HasLaw (X 0) (densityMeasure u₀) P)
@@ -841,14 +1058,14 @@ theorem tsum_probReal_arrival_eq_expectedRenewals {Ω : Type*} [MeasurableSpace 
     ← hsum_enn, ENNReal.tsum_toReal_eq (fun k ↦ measure_ne_top P _)]
   simp_rw [Measure.real_def]
 
-/-- **Expected renewals identity `(1.6)` (`E[N(τ)] = ∫₀^τ α(s) ds`)** (`intro.tex:53`):
+/-- **Expected renewals identity `(1.6)` (`E[N(τ)] = ∫₀^τ α(s) ds`)** (`intro.tex:23, 53`):
 for an independent measurable delayed holding-time sequence `X : ℕ → Ω → ℝ≥0` with `X 0`
-distributed with density `u₀` and `{X (i + 1)}` i.i.d. with density `p`, the delayed renewal count
-`N(τ) = renewalCountNat X τ.toNNReal` is integrable and satisfies
-`∫ ω, (N(τ)(ω) : ℝ) ∂P = expectedRenewals p u₀ τ = ∫₀^τ α(s) ds`. -/
+distributed with `L¹` density `u₀ ∈ L1DensitySpace` and `{X (i + 1)}` i.i.d. with `L¹` density
+`p ∈ L1DensitySpace`, the delayed renewal count `N(τ) = renewalCountNat X τ.toNNReal` is integrable
+and satisfies `∫ ω, (N(τ)(ω) : ℝ) ∂P = expectedRenewals p u₀ τ = ∫₀^τ α(s) ds`. -/
 theorem integral_renewalCountNat_eq_expectedRenewals {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {p u₀ : ℝ → ℝ}
-    (hp : p ∈ ContinuousDensitySpace) (hu₀ : u₀ ∈ ContinuousDensitySpace)
+    (hp : p ∈ L1DensitySpace) (hu₀ : u₀ ∈ L1DensitySpace)
     {X : ℕ → Ω → ℝ≥0} (hX_meas : ∀ n : ℕ, Measurable (X n))
     (hindep : ProbabilityTheory.iIndepFun X P)
     (hX₀ : ProbabilityTheory.HasLaw (X 0) (densityMeasure u₀) P)
@@ -902,9 +1119,10 @@ theorem integral_renewalCountNat_eq_expectedRenewals {Ω : Type*} [MeasurableSpa
     have hmeas_set : MeasurableSet {ω | ∑ j ∈ Finset.range (k + 1), X j ω ≤ t} :=
       measurableSet_le (Finset.measurable_sum _ fun j _ ↦ hX_meas j) measurable_const
     exact lintegral_indicator_one hmeas_set
-  have hprob_p : IsProbabilityMeasure (densityMeasure p) := isProbabilityMeasure_densityMeasure hp
+  have hprob_p : IsProbabilityMeasure (densityMeasure p) :=
+    isProbabilityMeasure_densityMeasure_of_L1 hp
   have hprob_u₀ : IsProbabilityMeasure (densityMeasure u₀) :=
-    isProbabilityMeasure_densityMeasure hu₀
+    isProbabilityMeasure_densityMeasure_of_L1 hu₀
   have hsum_enn := tsum_prob_arrival_eq_delayedRenewalMeasure hp hu₀ hX_meas hindep hX₀ hX t
   have hsum_ne_top : (∑' k : ℕ, P {ω | ∑ j ∈ Finset.range (k + 1), X j ω ≤ t}) ≠ ∞ := by
     rw [hsum_enn]

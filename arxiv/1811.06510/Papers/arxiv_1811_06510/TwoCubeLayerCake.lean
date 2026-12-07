@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module proves the layer-cake exponential bound on `UnitAddCircle` and measurability /
 Fourier-rewriting helpers used in Theorem 8 (Section 4.3, lines 1843–1870) of Rao
-and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Layer-cake exponential torus bound (`integral_exp_neg_mul_circleSinSum_le`)**: combines
    `haarAddCircle_circleSinSum_lt_le` (Section 4.3 `Claim`) with Fubini's theorem on `[0, 1]` and
@@ -42,7 +42,7 @@ and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v2`,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Layer-cake integration in Section 4.3 (lines 1843–1870):
     `integral_exp_neg_mul_circleSinSum_le`.
 -/

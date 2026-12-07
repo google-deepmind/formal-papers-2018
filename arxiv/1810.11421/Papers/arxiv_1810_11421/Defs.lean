@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kyle Kloster, Blair D. Sullivan, Andrew van
-   der Poel, "Mining Maximal Induced Bicliques using Odd Cycle Transversals", arXiv:1810.11421v1,
-   https://arxiv.org/abs/1810.11421v1. Original paper copyright (c) 2018 the author(s), licensed
+   der Poel, "Mining Maximal Induced Bicliques using Odd Cycle Transversals", arXiv:1810.11421v2,
+   https://arxiv.org/abs/1810.11421v2. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Core Definitions for Maximal Induced Biclique Enumeration and OCT Decompositions
 
 This module defines the graph-theoretic notions from Section 2.2 of Kloster, Sullivan, and
-van der Poel (`arXiv:1810.11421v1`): independent-from sets `I(S)`, completely-connected sets `C(S)`,
+van der Poel (`arXiv:1810.11421v2`): independent-from sets `I(S)`, completely-connected sets `C(S)`,
 maximal independent sets in induced subgraphs, induced and maximal induced bicliques (MIBs),
 crossing and maximal crossing bicliques (MCBs), and odd cycle transversal (OCT) decompositions
 `G[L, R, O]`. It also establishes the Moon–Moser bound `I_O ≤ 3^(n_O / 3)` on the number of
@@ -1126,7 +1126,7 @@ theorem card_maximalIndepFinsetsIn_pow_three_le {V : Type*} [DecidableEq V]
           _ = 3 ^ U.card := by rw [Nat.add_sub_of_le hUge]
   exact hmain U.card U le_rfl
 
-/-- Moon–Moser theorem (real form as in Theorem 5.2 of `arXiv:1810.11421v1`):
+/-- Moon–Moser theorem (real form as in Theorem 5.2 of `arXiv:1810.11421v2`):
 `I_O ≤ 3^(n_O / 3)`. -/
 theorem card_maximalIndepFinsetsIn_le_rpow {V : Type*} [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (U : Finset V) :

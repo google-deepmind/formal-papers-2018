@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 Formalization of Sections 5.3–5.4 (`\label{lemConcM1}`, `\label{propEXM1}`, and the two-point
 symmetric measure `μ_s = 2⁻¹ δ_s + 2⁻¹ δ_{s-}` at lines 5251–5303) of Anar Dosi, *Separable
 morphisms of operator Hilbert systems, Pietsch factorizations and entanglement breaking maps*
-(`arXiv:1811.01170v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:1811.01170v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 See `L2Factorization.lean` for the `L²`-support setup (`lines 5305–5349`) and Section 5.5.
 
 ## Main declarations
@@ -50,7 +50,7 @@ See `L2Factorization.lean` for the `L²`-support setup (`lines 5305–5349`) and
 
 ## Formalization notes
 
-* In `arXiv:1811.01170v1`, Section 5.4 (lines 5251–5303), `μ_s = 2⁻¹ δ_s + 2⁻¹ δ_{s-}` is assumed
+* In `arXiv:1811.01170v2`, Section 5.4 (lines 5251–5303), `μ_s = 2⁻¹ δ_s + 2⁻¹ δ_{s-}` is assumed
   only to satisfy `s₀ ≠ 0`, and lines 5280–5289 assert `ι_s(s₀) = f_s`, exactness of `μ_s`, and
   `ι_s(c) = ℓ₂(2)_+`. In fact `ι_s(s₀) = ‖s₀‖² f_s` and
   `ι_s(ball H_h^e) = {r f_s : |r| ≤ ‖s₀‖}`, so `μ_s` is exact if and only if `‖s₀‖ = 1`

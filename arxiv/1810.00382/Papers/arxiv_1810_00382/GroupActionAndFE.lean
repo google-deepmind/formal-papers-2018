@@ -19,7 +19,7 @@ import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -32,7 +32,7 @@ import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic
 This module formalizes the second half of Section 4 ("Action of $\mathrm{GL}(2, \mathbb{R})$ on
 Functions" and "Functional Equation for the Eisenstein Series in Question") and the open
 conjectures in Sections 4 and 7 of Michael Montoro's *The Hlawka Zeta Function as a Respectable
-Object* (`arXiv:1810.00382v1`), using standard Lean axioms only.
+Object* (`arXiv:1810.00382v2`), using standard Lean axioms only.
 
 ## Main declarations
 

@@ -126,8 +126,8 @@ theorem witness_K5_core_and_mps :
     · rw [h]
     · exact (show (completeGraph (Fin 5)).Adj a b from h).reachable
   have hmps := mps_models_equivalent (completeGraph (Fin 5)) (fun _ ↦ 1) hconn5
-    (by simp [Nat.card_eq_fintype_card]) (fun _ ↦ le_rfl) 0 6 (by simp [Nat.card_eq_fintype_card])
-    (fun a b : Fin 5 ↦ a < b)
+    (by simp [Nat.card_eq_fintype_card]) 0 6 (by simp [Nat.card_eq_fintype_card])
+    (fun _ a b : Fin 5 ↦ a < b)
   obtain ⟨s, hs_w, hs_k, hs_fw, hs_sch, hs_lrc⟩ := hmps.2.2.2.2
   rw [hmax] at hs_w
   exact ⟨hcore, hmax, hskew, ⟨s, hs_w, hs_k, hs_fw, hs_sch, hs_lrc⟩⟩

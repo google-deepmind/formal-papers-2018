@@ -40,13 +40,13 @@ $\frac{1}{r} + \frac{1}{r'} = 1$):
     `IsLipDominatedMeasureWith`, `IsLipDominatedSeqWith`, `lipDominated_iff_measure_iff_seq`,
     `isLipDominatedSeqWith_lipDominatedNorm`, `isLipDominatedMeasureWith_lipDominatedNorm`,
     `lipDominatedNorm_eq_sInf_measure`, `lipDominatedNorm_eq_sInf_seq`.
-  - Corollary 1 (lines 1100–1130):
+  - Corollary 1 (lines 1099–1130, Eq. (26)):
     `isComplete_lipDominated`, `instCompleteSpaceLipDominatedSpace`.
   - Proposition 23 (lines 1135–1137):
     `lipDominatedIdeal`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -126,9 +126,9 @@ private lemma rpow_integral_dual_eq {q ν : ℝ} (hq0 : 0 < q) (hν1 : ν < 1)
 
 /-! ### 2. Pietsch-type measure and sequence-norm characterizations (Theorem 3) -/
 
-/-- Pietsch-type two-measure domination condition (condition `(2)` of the characterization
-theorem) with constant $C \ge 0$: regular Borel probability measures $\mu$ on $B_{X^\#}$ and
-$\tau$ on $B_{F^{**}}$ satisfying the interpolated integral bound. -/
+/-- Pietsch-type two-measure domination condition (Theorem 3 `(2)`,
+`main.tex:1001-1005`) with constant $C \ge 0$: regular Borel probability measures $\mu$ on
+$B_{X^\#}$ and $\tau$ on $B_{F^{**}}$ satisfying the interpolated integral bound. -/
 def IsLipDominatedMeasureWith (p θ q ν C : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   0 ≤ C ∧
@@ -141,8 +141,9 @@ def IsLipDominatedMeasureWith (p θ q ν C : ℝ)
             (∫ ψ : DualUnitBall F.dual,
               (|ψ b| ^ (1 - ν) * ‖b‖ ^ ν) ^ (q / (1 - ν)) ∂τ) ^ ((1 - ν) / q)
 
-/-- Sequence-norm characterization condition (condition `(3)` of the characterization theorem) with
-constant $C \ge 0$: $\ell_{r'}$ norm bound against $\delta^L_{p,\theta}$ and $\delta_{q,\nu}$. -/
+/-- Sequence-norm characterization condition (Theorem 3 `(3)`,
+`main.tex:1006-1010`) with constant $C \ge 0$: $\ell_{r'}$ norm bound against $\delta^L_{p,\theta}$
+and $\delta_{q,\nu}$. -/
 def IsLipDominatedSeqWith (p θ q ν r' C : ℝ)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   0 ≤ C ∧ ∀ (m : ℕ) (σ : Fin m → ℝ) (x' x'' : Fin m → X) (b : Fin m → StrongDual ℝ F),
@@ -176,7 +177,7 @@ private lemma lipDominated_imp_measure_const {p θ q ν : ℝ} (hp1 : 1 ≤ p) (
     simpa [dist_eq_norm] using hμ x' x''
   have hR_meas : ‖R b‖ ≤ (R.summingENorm qE).toReal *
       (∫ ψ : DualUnitBall F.dual, |ψ b| ^ q ∂τ) ^ (1 / q) := by
-    simpa using hτ b
+    simpa [Real.norm_eq_abs] using hτ b
   have hpowS : ‖S x' - S x''‖ ^ (1 - θ) ≤ lipPSummingNorm p S.toLipMap ^ (1 - θ) *
       (∫ f : LipUnitBall X, |f x' - f x''| ^ p ∂μ) ^ ((1 - θ) / p) := by
     calc
@@ -265,7 +266,7 @@ private lemma measure_imp_lipDominated_const {p θ q ν C : ℝ} (hp1 : 1 ≤ p)
       simpa [hpE_toReal] using norm_lipUnitBallEvalLp_sub (X := X) hpE_ne μ x' x''
     have hR_eq : ‖R b‖ = (∫ ψ : DualUnitBall F.dual, |ψ b| ^ q ∂τ) ^ (1 / q) := by
       change ‖evalDualLp F.dual qE τ b‖ = _
-      simpa [hqE_toReal] using norm_evalDualLp_apply (E := F.dual) hqE_ne τ b
+      simpa [hqE_toReal, Real.norm_eq_abs] using norm_evalDualLp_apply (E := F.dual) hqE_ne τ b
     have hS_pow : ‖S x' - S x''‖ ^ (1 - θ) =
         (∫ f : LipUnitBall X, |f x' - f x''| ^ p ∂μ) ^ ((1 - θ) / p) := by
       rw [hS_eq, ← Real.rpow_mul (integral_nonneg fun _ ↦ by positivity), one_div_mul_eq_div]
@@ -322,8 +323,10 @@ private lemma measure_imp_seq_const {p θ q ν r r' C : ℝ} (hp1 : 1 ≤ p) (hq
         continuous_const).rpow_const fun _ ↦ Or.inr hp₁.le⟩
   let hcontR (j : Fin m) : C(DualUnitBall F.dual, ℝ) :=
     ⟨fun ψ ↦ (|ψ (b j)| ^ (1 - ν) * ‖b j‖ ^ ν) ^ (q / (1 - ν)),
-      (((evalDualRpow (E := F.dual) (b j) h1ν.le).continuous).mul continuous_const).rpow_const
-        fun _ ↦ Or.inr hq₁.le⟩
+      (Continuous.mul (by
+        convert (evalDualRpow (E := F.dual) (b j) h1ν.le).continuous using 1
+        ext ψ; simp [Real.norm_eq_abs])
+        continuous_const).rpow_const fun _ ↦ Or.inr hq₁.le⟩
   let I (j : Fin m) : ℝ := ∫ f : LipUnitBall X, hcontL j f ∂μ
   let J (j : Fin m) : ℝ := ∫ ψ : DualUnitBall F.dual, hcontR j ψ ∂τ
   have hI0 (j : Fin m) : 0 ≤ I j :=
@@ -379,6 +382,7 @@ private lemma measure_imp_seq_const {p θ q ν r r' C : ℝ} (hp1 : 1 ≤ p) (hq
       continuousMap_integrable' τ (hcontR j))
       (integrable_const (linearDeltaNorm (E := F.dual) q ν b ^ (q / (1 - ν)))) fun ψ ↦ by
         have hψ := le_linearDeltaNorm (E := F.dual) hq0.le hν1.le b ψ
+        simp only [Real.norm_eq_abs] at hψ
         have hpow := Real.rpow_le_rpow (Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦
           by positivity) _) hψ hq₁.le
         rw [← Real.rpow_mul (Finset.sum_nonneg fun _ _ ↦ by positivity),
@@ -424,7 +428,9 @@ private def evalDualDeltaRpow {E : RealBanachSpace} (b : E) {q ν : ℝ} (hq : 0
     C(DualUnitBall E, ℝ) where
   toFun ψ := (|ψ b| ^ (1 - ν) * ‖b‖ ^ ν) ^ (q / (1 - ν))
   continuous_toFun :=
-    (((evalDualRpow b (sub_nonneg.2 hν)).continuous).mul continuous_const).rpow_const
+    (Continuous.mul (by
+      convert (evalDualRpow b (sub_nonneg.2 hν)).continuous using 1
+      ext ψ; simp [Real.norm_eq_abs]) continuous_const).rpow_const
       fun _ ↦ Or.inr (div_nonneg hq (sub_nonneg.2 hν))
 
 @[simp]
@@ -470,6 +476,7 @@ private lemma exists_domProd_lt_of_seq {p θ q ν r r' C : ℝ} (hp1 : 1 ≤ p) 
   let b : Fin m → StrongDual ℝ F := fun j ↦ w (u j) ^ ((1 - ν) / q) • (u j).2.2.2
   obtain ⟨f₀, hf₀⟩ := exists_attaining_lipDeltaNorm hp0.le hθ1.le σ x' x''
   obtain ⟨ψ₀, hψ₀⟩ := exists_attaining_linearDeltaNorm (E := F.dual) hq0.le hν1.le b
+  simp only [Real.norm_eq_abs] at hψ₀
   refine ⟨(f₀, ψ₀), lt_of_le_of_lt ?_ hδ⟩
   have hζ0 : 0 ≤ lipDeltaNorm p θ σ x' x'' := lipDeltaNorm_nonneg p θ σ x' x''
   have hβ0 : 0 ≤ linearDeltaNorm (E := F.dual) q ν b :=
@@ -807,10 +814,11 @@ private lemma seq_imp_measure_const {p θ q ν r r' C : ℝ} (hp1 : 1 ≤ p) (hq
   exact ge_of_tendsto hlim
     (eventually_atTop.2 ⟨0, fun n _ ↦ hmain ((1 : ℝ) / ((n : ℝ) + 1)) (by positivity)⟩)
 
-/-- **Main characterization theorem** for Lipschitz $(p, \theta, q, \nu)$-dominated operators:
-factor domination, two-measure Pietsch-type domination on $B_{X^\#}$ and $B_{F^{**}}$, and the
-$\ell_{r'}$ sequence-norm inequality against $\delta^L_{p,\theta}$ and $\delta_{q,\nu}$ are
-pairwise equivalent. -/
+/-- **Theorem 3** (`main.tex:996-1010`): characterization of Lipschitz
+$(p, \theta, q, \nu)$-dominated operators:
+factor domination `(1)`, two-measure Pietsch-type domination on $B_{X^\#}$ and $B_{F^{**}}$ with
+regular Borel probability measures `(2)`, and the $\ell_{r'}$ sequence-norm inequality against
+$\delta^L_{p,\theta}$ and $\delta_{q,\nu}$ `(3)` are pairwise equivalent. -/
 theorem lipDominated_iff_measure_iff_seq {p θ q ν r r' : ℝ}
     (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hrr' : 1 / r + 1 / r' = 1)
@@ -824,7 +832,7 @@ theorem lipDominated_iff_measure_iff_seq {p θ q ν r r' : ℝ}
       fun ⟨C, hseq⟩ ↦ ⟨C, seq_imp_measure_const hp1 hq1 hθ1 hν1 hrel hrr' hseq⟩⟩⟩
 
 /-- Exact equality of `lipDominatedNorm p θ q ν T` and the infimum of admissible constants in the
-two-measure Pietsch-type domination condition. -/
+two-measure Pietsch-type domination condition (Theorem 3, `main.tex:996-1010`). -/
 theorem lipDominatedNorm_eq_sInf_measure {p θ q ν : ℝ}
     (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) :
@@ -846,7 +854,7 @@ theorem lipDominatedNorm_eq_sInf_measure {p θ q ν : ℝ}
     rw [lipDominatedNorm_eq_zero_of_not hT, hemp₂, Real.sInf_empty]
 
 /-- Exact equality of `lipDominatedNorm p θ q ν T` and the infimum of admissible constants in the
-$\ell_{r'}$ sequence-norm characterization. -/
+$\ell_{r'}$ sequence-norm characterization (Theorem 3, `main.tex:996-1010`). -/
 theorem lipDominatedNorm_eq_sInf_seq {p θ q ν r r' : ℝ}
     (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hrr' : 1 / r + 1 / r' = 1)
@@ -859,7 +867,8 @@ theorem lipDominatedNorm_eq_sInf_seq {p θ q ν r r' : ℝ}
     fun h ↦ seq_imp_measure_const hp1 hq1 hθ1 hν1 hrel hrr' h⟩
 
 /-- Attainment of the $\ell_{r'}$ sequence-norm inequality at `lipDominatedNorm p θ q ν T` whenever
-$T \in \mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$. -/
+$T \in \mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ (Theorem 3,
+`main.tex:996-1010`). -/
 theorem isLipDominatedSeqWith_lipDominatedNorm {p θ q ν r r' : ℝ}
     (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hrr' : 1 / r + 1 / r' = 1)
@@ -885,7 +894,8 @@ theorem isLipDominatedSeqWith_lipDominatedNorm {p θ q ν r r' : ℝ}
 
 /-- Attainment of the two-measure Pietsch-type domination condition at `lipDominatedNorm p θ q ν T`
 whenever $T \in \mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ and
-$\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$ with $\frac{1}{r} + \frac{1}{r'} = 1$. -/
+$\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$ with $\frac{1}{r} + \frac{1}{r'} = 1$
+(Theorem 3, `main.tex:996-1010`). -/
 theorem isLipDominatedMeasureWith_lipDominatedNorm {p θ q ν r r' : ℝ}
     (hp1 : 1 ≤ p) (hq1 : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hrr' : 1 / r + 1 / r' = 1)
@@ -959,7 +969,8 @@ private lemma lipDominatedSeqWith_tail_of_cauchy {p θ q ν r r' : ℝ}
     _ ≤ ε * lipDeltaNorm p θ σ x' x'' * linearDeltaNorm (E := F.dual) q ν b :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hkn_lt.le h1) h2
 
-/-- Completeness of $\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ under $D^L_{(p, \theta, q, \nu)}$
+/-- Corollary 1 (Eq. (26) `main.tex:1099-1130`):
+completeness of $\mathcal{D}^L_{(p, \theta, q, \nu)}(X, F)$ under $D^L_{(p, \theta, q, \nu)}$
 for $1 \le p, q$, $0 \le \theta, \nu < 1$, and $1 \le r$ with
 $\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$. -/
 theorem isComplete_lipDominated (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
@@ -1004,7 +1015,8 @@ theorem isComplete_lipDominated (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤
   rw [abs_of_nonneg (lipDominatedNorm_nonneg p θ q ν _)]
   linarith
 
-/-- Completeness instance on `LipDominatedSpace`. -/
+/-- Completeness instance on `LipDominatedSpace` (Corollary 1,
+`main.tex:1099-1130`). -/
 instance instCompleteSpaceLipDominatedSpace (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
     (hr1 : 1 ≤ r) (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1)
@@ -1014,8 +1026,9 @@ instance instCompleteSpaceLipDominatedSpace (p θ q ν r : ℝ) (hp1 : 1 ≤ p) 
   NormedNonlinearIdeal.Component.completeSpace_of_isComplete
     (isComplete_lipDominated p θ q ν r hp1 hq1 hθ0 hθ1 hν0 hν1 hr1 hrel)
 
-/-- The Banach nonlinear ideal $[\mathcal{D}^L_{(p, \theta, q, \nu)}, D^L_{(p, \theta, q, \nu)}]$
-for $1 \le p, q$, $0 \le \theta, \nu < 1$, and $1 \le r$ satisfying
+/-- Proposition 23 (`main.tex:1135-1137`): the Banach nonlinear ideal
+$[\mathcal{D}^L_{(p, \theta, q, \nu)}, D^L_{(p, \theta, q, \nu)}]$ for $1 \le p, q$,
+$0 \le \theta, \nu < 1$, and $1 \le r$ satisfying
 $\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$. -/
 def lipDominatedIdeal (p θ q ν r : ℝ) (hp1 : 1 ≤ p) (hq1 : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)

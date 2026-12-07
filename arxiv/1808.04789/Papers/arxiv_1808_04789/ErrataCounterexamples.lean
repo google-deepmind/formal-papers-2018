@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    "Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete
-   Riemannian manifold", arXiv:1808.04789v1, https://arxiv.org/abs/1808.04789. Original paper
+   Riemannian manifold", arXiv:1808.04789v2, https://arxiv.org/abs/1808.04789. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Vec
 
 Formalizes counterexamples to three compiled source claims in Absos Ali Shaikh and Chandan Kumar
 Mondal, *Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete
-Riemannian manifold* (`arXiv:1808.04789v1`), together with the repaired complete-manifold
+Riemannian manifold* (`arXiv:1808.04789v2`), together with the repaired complete-manifold
 first-order convexity characterization:
 
 1. **Definition 2.2 tangent-vector typo (Section 2)**:
@@ -64,7 +64,7 @@ first-order convexity characterization:
 
 ## Source correspondence
 
-* `arXiv:1808.04789v1`:
+* `arXiv:1808.04789v2`:
   * Section 2, Definition 2.2: `not_geodesicConvexity_gradExpGrad_counterexample`,
     `geodesicConvexity_inner_mgradient_le_exp`.
   * Section 3, Theorem 2(i) (`Eq. (6)`): `not_compactSpace_counterexample_theorem2_i`.

@@ -1,5 +1,7 @@
 # Trajectories of Two Identical Particles on a Plane in a Constant Magnetic Field Subject to Non-Coulomb Potentials
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:1801.06276v1` by André Vallières and Malik Amir (`AmirVallieres.tex`). All theorems are proved without `sorry` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_1801_06276`.
 
 Discrepancies in the preprint—principally the `G₂` turning-point upper bound (Section IV.ii, Eqs. (47), (51), (54), (55)–(60), `AmirVallieres.tex:599-650`), omitted termwise differentiation factors in the effective radial forces (Eqs. (31), (48), (69)), and minor subscript/filter typos (Eqs. (20), (52), (73))—are accompanied by explicit counterexamples, sharp repairs, and non-vacuity witnesses in [Formalization Notes](#formalization-notes) and [`Papers/arxiv_1801_06276/Errata.lean`](Papers/arxiv_1801_06276/Errata.lean). Qualitative computer-algebra remarks regarding non-elementarity via the Risch algorithm and illustrative numerical trajectory plots serve as motivating background rather than numbered formal theorems.

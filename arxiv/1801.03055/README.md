@@ -1,5 +1,7 @@
 # Deconvolving RNA Base Pairing Signals (`arXiv:1801.03055v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Torin Greenwood and Christine E. Heitsch, *Deconvolving RNA base pairing signals* (`arXiv:1801.03055v2`, revised December 15, 2019; initially submitted January 9, 2018; published in *Bulletin of Mathematical Biology* 82, 120 (2020), DOI `10.1007/s11538-020-00804-0`), compiled LaTeX source `DeconvolvingRNA.tex`.
 
 ## Source & Attribution

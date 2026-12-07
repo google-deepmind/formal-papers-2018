@@ -33,8 +33,8 @@ import Mathlib.Topology.Order.Compact
 /-!
 # MSPEC with Multiplicative Vertex Costs
 
-This module formalizes Subsection 6.3 (`main.tex:595–614`) of Sergio Cabello, Kshitij Jain,
-Anna Lubiw, and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
+This module formalizes Subsection 6.3 (`main.tex:595–613`) of Sergio Cabello, Kshitij Jain,
+Anna Lubiw, and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`):
 
 * **Definitions & Attainment**: `weightedTotalPower`, `IsVertexCostOptimal`, `vertexCostOpt`, and
   compactness attainment (`exists_isVertexCostOptimal`).
@@ -84,6 +84,14 @@ def IsVertexCostOptimal [Fintype α] (G : SimpleGraph α) (w : Sym2 α → ℝ) 
     (s t : α) (p : α → ℝ) : Prop :=
   IsFeasible G w s t p ∧
     ∀ q, IsFeasible G w s t q → weightedTotalPower cost p ≤ weightedTotalPower cost q
+
+/-- Characterization of `IsVertexCostOptimal`. -/
+theorem isVertexCostOptimal_iff [Fintype α] {G : SimpleGraph α} {w : Sym2 α → ℝ} {cost : α → ℝ}
+    {s t : α} {p : α → ℝ} :
+    IsVertexCostOptimal G w cost s t p ↔
+      IsFeasible G w s t p ∧
+        ∀ q, IsFeasible G w s t q → weightedTotalPower cost p ≤ weightedTotalPower cost q :=
+  Iff.rfl
 
 /-- Optimal objective value `OPT_c` for MSPEC with multiplicative vertex costs. -/
 noncomputable def vertexCostOpt [Fintype α] (G : SimpleGraph α) (w : Sym2 α → ℝ) (cost : α → ℝ)
@@ -333,6 +341,14 @@ def IsVertexCostBottleneckFeasible (G : SimpleGraph α) (w : Sym2 α → ℝ) (c
     (s t : α) (q₀ : ℝ) : Prop :=
   0 ≤ q₀ ∧ ¬ (residualGraph G w (costUniformPower s t cost q₀)).Reachable s t
 
+omit [Fintype α] in
+/-- Characterization of `IsVertexCostBottleneckFeasible`. -/
+theorem isVertexCostBottleneckFeasible_iff {G : SimpleGraph α} {w : Sym2 α → ℝ} {cost : α → ℝ}
+    {s t : α} {q₀ : ℝ} :
+    IsVertexCostBottleneckFeasible G w cost s t q₀ ↔
+      0 ≤ q₀ ∧ ¬ (residualGraph G w (costUniformPower s t cost q₀)).Reachable s t :=
+  Iff.rfl
+
 /-- Minimum uniform power-cost `q*` separating `s` from `t` (Section 6.3, line 610). -/
 noncomputable def vertexCostBottleneckOpt (G : SimpleGraph α) (w : Sym2 α → ℝ) (cost : α → ℝ)
     (s t : α) : ℝ :=
@@ -347,7 +363,7 @@ noncomputable def costEdgeThreshold (s t : α) (cost : α → ℝ) (w : Sym2 α 
     else max 0 (w s(u, v)) * cost u * cost v / (cost u + cost v)
 
 /-- Finite candidate set of size at most `|E| + 1` attaining `vertexCostBottleneckOpt`
-(enabling `O((n + m) log m)` binary search as in Theorem 2). -/
+(enabling `O((n + m) log m)` binary search as in Theorem 1). -/
 noncomputable def vertexCostBottleneckCandidates (G : SimpleGraph α) (w : Sym2 α → ℝ)
     (cost : α → ℝ) (s t : α) : Finset ℝ := by
   classical

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noam Zeilberger, "A sequent calculus for a semi-associative law", arXiv:1803.10080v2 (LMCS Vol. 15,
+Noam Zeilberger, "A sequent calculus for a semi-associative law", arXiv:1803.10080v3 (LMCS Vol. 15,
 Issue 1, 2019, DOI: 10.23638/LMCS-15(1:9)2019), https://arxiv.org/abs/1803.10080. Original paper
 copyright (c) 2018-2019 Noam Zeilberger, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -43,7 +43,7 @@ context join laws, and the resulting bounded lattice structures on `FormulaFront
 
 ## Source correspondence
 
-Corresponds to `tamari-lmcs.tex` (`arXiv:1803.10080v2`):
+Corresponds to `tamari-lmcs.tex` (`arXiv:1803.10080v3`):
 * Lemma 2.14 (equation (2.4)): `contextJoin`,
   `contextJoin_isLUB`, `contextJoin_eq_of_pushout`, `toFormula_contextJoin_eq`.
 * Lemma 2.15: `isLUB_cons_of_isLUB`, `cons_sup_cons`.

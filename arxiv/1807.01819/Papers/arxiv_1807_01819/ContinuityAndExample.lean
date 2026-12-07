@@ -240,7 +240,7 @@ theorem strictMonoOn_delayedRenewalCDF_imp_continuousOn_renewalTimeScale {P F₀
         linarith
   exact hcontAt.continuousWithinAt
 
-/-- **Repaired Theorem 4(3)** (`solutions.tex:198, 257`, matching the paper's proof):
+/-- **Theorem 4(3)** (amended to match the paper's proof at `solutions.tex:198, 257`):
 if `A(τ)` is strictly increasing on `{τ ≥ 0 | 0 < A(τ)}` (in particular, if `A(τ)` is strictly
 increasing on `[0, ∞)`), then `t ↦ F_t` is weakly continuous on `(0, ∞)` in
 `ProbabilityMeasure ℝ≥0`. -/
@@ -1346,10 +1346,13 @@ theorem exists_renewalCountNat_eq_expectedRenewals_witness :
     ProbabilityTheory.iIndepFun_infinitePi fun _ : ℕ ↦ measurable_id
   have hlaw : ∀ n : ℕ, ProbabilityTheory.HasLaw (X n) expOneMeasure P := fun n ↦
     ⟨(hX_meas n).aemeasurable, Measure.infinitePi_map_eval _ n⟩
-  have hres := integral_renewalCountNat_eq_expectedRenewals hp hp hX_meas hindep
-    (expOneMeasure_def ▸ hlaw 0) (fun i ↦ expOneMeasure_def ▸ hlaw (i + 1)) zero_le_one
-  have htsum := tsum_probReal_arrival_eq_expectedRenewals hp hp hX_meas hindep
-    (expOneMeasure_def ▸ hlaw 0) (fun i ↦ expOneMeasure_def ▸ hlaw (i + 1)) zero_le_one
+  have hp_l1 : p ∈ L1DensitySpace := ContinuousDensitySpace.l1DensitySpace hp
+  have hres := integral_renewalCountNat_eq_expectedRenewals hp_l1 hp_l1
+    hX_meas hindep (expOneMeasure_def ▸ hlaw 0) (fun i ↦ expOneMeasure_def ▸ hlaw (i + 1))
+    zero_le_one
+  have htsum := tsum_probReal_arrival_eq_expectedRenewals hp_l1 hp_l1
+    hX_meas hindep (expOneMeasure_def ▸ hlaw 0) (fun i ↦ expOneMeasure_def ▸ hlaw (i + 1))
+    zero_le_one
   exact ⟨P, inferInstance, p, u₀, X, 1, hp, hp, hX_meas, hindep,
     expOneMeasure_def ▸ hlaw 0, fun i ↦ expOneMeasure_def ▸ hlaw (i + 1),
     zero_lt_one, hres.1, hres.2, htsum⟩

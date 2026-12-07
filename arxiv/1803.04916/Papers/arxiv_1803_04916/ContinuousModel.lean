@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 # Model B: Continuous-Time 1-D Kinematics on a Random Space
 
 This module formalizes Sections 4.B–4.E of Luca Curcuraci, *"On non-commutativity in quantum
-theory (II): toy models for non-commutative kinematics"* (`arXiv:1803.04916v1`), building on
+theory (II): toy models for non-commutative kinematics"* (`arXiv:1803.04916v2`), building on
 `Papers.arxiv_1803_04916.WienerSpace` (Section 4.A) and
 `Papers.arxiv_1803_04916.ConditionalProbability` (Appendix C). All declarations are verified
 under standard Lean axioms.

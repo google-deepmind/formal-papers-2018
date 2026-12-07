@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Conlon, "The Ramsey number
    of books", Advances in Combinatorics 2019:3, 12 pp. (DOI: 10.19086/aic.10808),
-   arXiv:1808.03157v2 (updated 23 October 2019; published 30 October 2019),
+   arXiv:1808.03157v3 (updated 23 October 2019; published 30 October 2019),
    https://arxiv.org/abs/1808.03157. Original paper copyright (c) 2019 D. Conlon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import Papers.arxiv_1808_03157.TechnicalLemmas
 # Regularity Proof of the Asymptotic Upper Bound for Book Ramsey Numbers
 
 This module formalizes Section 3 ("Proof of Theorem 1") of David Conlon's paper *"The Ramsey number
-of books"* (`arXiv:1808.03157v2`, *Advances in Combinatorics* 2019:3), establishing the local Ramsey
+of books"* (`arXiv:1808.03157v3`, *Advances in Combinatorics* 2019:3), establishing the local Ramsey
 multiplicity lower bound for monochromatic $K_{k+1}$ extensions of a monochromatic $K_k$ and the
 resulting asymptotic upper bound $r(B_n^{(k)}) \le (2^k + \varepsilon) n$ for $k \ge 2$ and
 sufficiently large $n$, proved unconditionally under standard Lean axioms.

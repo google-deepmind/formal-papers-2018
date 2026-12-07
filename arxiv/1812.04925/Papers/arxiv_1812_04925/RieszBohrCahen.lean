@@ -16,7 +16,7 @@ public import Papers.arxiv_1812_04925.RieszShiftKernel
 # Bohr–Cahen Formula for Uniform Convergence of Riesz Means ($0 < k \le 1$)
 
 Formalization of Lemma 3.8 (Eq. (15) and non-negative equality, `main.tex:425–508`) of Ingo
-Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`):
+Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`):
 
 * **First half (Eq. (15))**: `abscissaRieszUnif_le_limsup`, proving
   $$\sigma_u^k(D) \le \limsup_{x \to \infty} \frac{\log \|R_x^k(D)\|_\infty}{x}$$
@@ -35,7 +35,7 @@ Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3, Lemma 3.8 (Eqs. (15)–(16), lines 425–508).
+- `main.tex` (`arXiv:1812.04925v2`), Section 3, Lemma 3.8 (Eqs. (15)–(16), lines 425–508).
 
 ## Formalization notes
 

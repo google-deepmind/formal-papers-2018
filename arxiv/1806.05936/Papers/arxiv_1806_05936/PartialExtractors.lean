@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import PaperLib.Computability.ComputableAnalysis.OracleReal
 /-!
 # Partial Single-Source Kolmogorov Extractors (Section 4)
 
-This module brings together Section 4 of `arXiv:1806.05936v1` by importing
+This module brings together Section 4 of `arXiv:1806.05936v2` by importing
 `Papers.arxiv_1806_05936.PartialDeviation` (which re-exports Lemma 4.1 from
 `Papers.arxiv_1806_05936.PartialPeeling` and proves Theorem 4.2, Corollary 4.3, and
 `EXTp 1 = EXT 1`) and `Papers.arxiv_1806_05936.ThresholdComputable` (Theorem 4.4), and proves
@@ -40,7 +40,7 @@ threshold curve:
 - `dimension_extractors_6.tex`, Section 4 (L888–1082), specifically
   Theorem 4.5 (L1074–1082) and the threshold dichotomy
   combining Theorems 4.4 and 4.5.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

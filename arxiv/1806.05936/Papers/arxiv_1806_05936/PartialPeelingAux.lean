@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,14 +22,14 @@ This internal support module provides the primitive-recursive list deduplication
 insertion sort (with its top-`m` pigeonhole average bound), dovetailed symmetrization `symEvalAt`
 of a finite list of plain-machine codes, and the iterative heavy-output peeling operator `peelIter`
 used in `Papers.arxiv_1806_05936.PartialPeeling` to prove Lemma 4.1 (`lem:negative-partial-2`) of
-`arXiv:1806.05936v1`.
+`arXiv:1806.05936v2`.
 
 ## Source correspondence
 
 - `dimension_extractors_6.tex`, Section 4, Lemma 4.1
   (L902–945), construction of the symmetrized partial family and
   the iterative subsets `A_r, B_r`.
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 -/
 
 public section

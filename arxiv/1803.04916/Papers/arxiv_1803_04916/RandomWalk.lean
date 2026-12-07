@@ -16,7 +16,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 3.A (Equations (2)–(6)) of
 Luca Curcuraci, *"On non-commutativity in quantum theory (II): toy models for non-commutative
-kinematics"* (`arXiv:1803.04916v1`, `b2.tex`), verified in Lean 4
+kinematics"* (`arXiv:1803.04916v2`, `b2.tex`), verified in Lean 4
 with standard Lean axioms (`propext`, `Classical.choice`, and `Quot.sound`).
 
 ## Main declarations

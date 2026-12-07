@@ -33,9 +33,9 @@ Experiments"* (`arXiv:1804.07143`, `main.tex`, lines 467–493):
 
 * Strict partial orders, realizers (`IsRealizer`), Dushnik–Miller order dimension (`HasOrderDimLE`,
   `orderDim`), the vertex–edge incidence poset (`incidenceLt`), and graph dimension (`graphDim`).
-* **Schnyder's Lemma 2.1** (`schnyder_lemma_2_1`, `lemma:Schnyder1989L2.1`, `main.tex:487–493`):
+* **Schnyder's Lemma 2.1** (`schnyder_lemma_2_1`, Lemma 1, `main.tex:487–493`):
   characterization of `graphDim G ≤ d` via `d` strict total orders on `V` (`IsSchnyderOrders`).
-* **Schnyder's Theorem** (`schnyder_theorem` in `SchnyderNecessity.lean`, `thm:Sch`,
+* **Schnyder's Theorem** (`schnyder_theorem` in `SchnyderNecessity.lean`, Theorem 2,
   `main.tex:478–480`): a finite simple graph is topologically planar if and only if its
   incidence-poset dimension is at most `3`.
   - Sufficiency (`isTopologicallyPlanar_of_graphDim_le_three`, Schnyder Theorem 6.2, proved here):
@@ -63,15 +63,28 @@ relation `lt` on `α` if `lt` equals the intersection of the `R i` (`main.tex:47
 def IsRealizer {d : ℕ} (lt : α → α → Prop) (R : Fin d → α → α → Prop) : Prop :=
   (∀ i : Fin d, IsStrictTotalOrder α (R i)) ∧ ∀ x y : α, lt x y ↔ ∀ i : Fin d, R i x y
 
+theorem isRealizer_iff {d : ℕ} {lt : α → α → Prop} {R : Fin d → α → α → Prop} :
+    IsRealizer lt R ↔
+      (∀ i : Fin d, IsStrictTotalOrder α (R i)) ∧ ∀ x y : α, lt x y ↔ ∀ i : Fin d, R i x y :=
+  Iff.rfl
+
 /-- A relation `lt` on `α` has Dushnik–Miller dimension at most `d` if it admits a `d`-element
 realizer. -/
 def HasOrderDimLE (lt : α → α → Prop) (d : ℕ) : Prop :=
   ∃ R : Fin d → α → α → Prop, IsRealizer lt R
 
+theorem hasOrderDimLE_iff {lt : α → α → Prop} {d : ℕ} :
+    HasOrderDimLE lt d ↔ ∃ R : Fin d → α → α → Prop, IsRealizer lt R :=
+  Iff.rfl
+
 /-- The **Dushnik–Miller dimension** `orderDim lt` of a poset `(α, lt)` is the minimum cardinality
 over all finite realizers (`main.tex:473`). -/
 noncomputable def orderDim (lt : α → α → Prop) : ℕ :=
   sInf {d : ℕ | HasOrderDimLE lt d}
+
+theorem orderDim_eq (lt : α → α → Prop) :
+    orderDim lt = sInf {d : ℕ | HasOrderDimLE lt d} := by
+  rfl
 
 /-- The vertex–edge **incidence poset** relation `≺_G` on `V ⊕ G.edgeSet` (`main.tex:474`):
 `x ≺_G y` if and only if `x` is a vertex `v ∈ V`, `y` is an edge `e ∈ E(G)`, and `v ∈ e`. -/
@@ -79,10 +92,18 @@ def incidenceLt (G : SimpleGraph V) : (V ⊕ G.edgeSet) → (V ⊕ G.edgeSet) �
   | Sum.inl v, Sum.inr e => v ∈ e.1
   | _, _ => False
 
+theorem incidenceLt_iff (G : SimpleGraph V) (x y : V ⊕ G.edgeSet) :
+    incidenceLt G x y ↔ ∃ v : V, ∃ e : G.edgeSet, x = Sum.inl v ∧ y = Sum.inr e ∧ v ∈ e.1 := by
+  cases x <;> cases y <;> simp [incidenceLt]
+
 /-- The **dimension** of a graph `G` is the Dushnik–Miller dimension of its incidence poset
 `P_G = (V ∪ E, ≺_G)` (`main.tex:475`). -/
 noncomputable def graphDim (G : SimpleGraph V) : ℕ :=
   orderDim (incidenceLt G)
+
+theorem graphDim_eq (G : SimpleGraph V) :
+    graphDim G = orderDim (incidenceLt G) := by
+  rfl
 
 /-- A `d`-tuple of strict total orders on `V` satisfying Schnyder's Lemma 2.1 conditions
 (`main.tex:488–492`): (1) their intersection is empty, and (2) for every edge `{x, y}` and vertex
@@ -470,8 +491,8 @@ private lemma exists_isSchnyderOrders_mono {G : SimpleGraph V} {d₁ d₂ : ℕ}
       exact ⟨⟨j.1, lt_of_lt_of_le j.2 hle⟩, by simpa only [hj] using hjx,
         by simpa only [hj] using hjy⟩
 
-/-- **Schnyder's Lemma 2.1** (`lemma:Schnyder1989L2.1`, `main.tex:487–493`): a finite simple graph
-`G` has incidence-poset dimension at most `d` if and only if there exist `d` strict total orders
+/-- **Schnyder's Lemma 2.1** (Lemma 1, `main.tex:487–493`): a finite simple graph `G` has
+incidence-poset dimension at most `d` if and only if there exist `d` strict total orders
 `<_0, …, <_{d-1}` on `V` whose intersection is empty and such that for every edge `{x, y}` and
 vertex `z ∉ {x, y}`, some `<_i` satisfies `x <_i z ∧ y <_i z`. -/
 theorem schnyder_lemma_2_1 [Finite V] (G : SimpleGraph V) (d : ℕ) :

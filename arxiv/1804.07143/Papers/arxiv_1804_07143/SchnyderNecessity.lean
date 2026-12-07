@@ -28,7 +28,7 @@ import Papers.arxiv_1804_07143.SchnyderSplice
 /-!
 # Section 4 (Necessity & Schnyder's Theorem): Planar Graphs Have Dimension at Most 3
 
-Completes the proof of Schnyder's Theorem (`thm:Sch`, `main.tex:478–480`) in Section 4 of
+Completes the proof of Schnyder's Theorem (Theorem 2, `main.tex:478–480`) in Section 4 of
 Markus Chimani, Ivo Hedtke, and Tilo Wiedera (`arXiv:1804.07143`):
 
 * `graphDim_le_three_of_isTopologicallyPlanar` (Schnyder Theorem 4.1): strong induction on
@@ -849,7 +849,7 @@ theorem graphDim_le_three_of_isTopologicallyPlanar [Finite V] {G : SimpleGraph V
       exists_isOuterSchnyder_nearTriangulation (Nat.card V) rfl h2H MH d_out htri
     exact ⟨R, hOS.isSchnyderOrders.mono (hGM₁.trans (hM₁M₂.trans hM₂H))⟩
 
-/-- **Schnyder's Theorem** (`thm:Sch`, Theorems 4.1 and 6.2 of Schnyder 1989, `main.tex:478–480`):
+/-- **Schnyder's Theorem** (Theorem 2, Theorems 4.1 and 6.2 of Schnyder 1989, `main.tex:478–480`):
 a finite simple graph is topologically planar if and only if its incidence-poset dimension is at
 most `3`. -/
 theorem schnyder_theorem [Finite V] (G : SimpleGraph V) :

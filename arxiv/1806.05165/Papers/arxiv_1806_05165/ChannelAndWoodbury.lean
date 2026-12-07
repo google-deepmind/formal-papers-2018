@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omid Esrafilian, Rajeev Gangula, David
    Gesbert, "Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches",
-   arXiv:1806.05165 (v1), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
+   arXiv:1806.05165 (v2), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -62,10 +62,9 @@ average channel gain and Gaussian shadowing moment identities, and Jensen's thro
 
 Corresponds to Sections II-A, III-A, III-B, IV-C, V, and Appendix A of Omid Esrafilian, Rajeev
 Gangula, and David Gesbert, *"Learning to Communicate in UAV-aided Wireless Networks: Map-based
-Approaches"* (`arXiv:1806.05165v1`, `TrajectoryDesign.tex`): `eq:CH_Model`, `eq:CH_Model_dB`,
-`eq:regression-function-1-1-1`, `eq:EachSegMeas-1-1`, `eq:TotalCHMeasModel`, `eq:MLE_Sol`,
-`eq:Param_MSE-1`, `eq:LearningTrjError`, `eq:Learn_ReGenOpt`, `eq:LoS_Prob`, `eq:AverageChGain`,
-`eq:Cap_upperBound`, `eq:AvgChGain_Proof`, `eq:AverageChGain_b`.
+Approaches"* (`arXiv:1806.05165v2`, `TrajectoryDesign.tex`): eq. (2), eq. (3), eq. (6), eq. (7),
+eq. (8), eq. (9), eq. (12), eq. (13), eq. (16), eq. (25), eq. (26), eq. (28), eq. (36), and
+eq. (37).
 -/
 
 public section
@@ -465,7 +464,8 @@ lemma learningStageCost_of_ne_zero (kappa e1Los e1Nlos : ℝ) (rLos rNlos : ℕ 
 
 private lemma totalLearningObjective_eq_add (kappa : ℝ) (GLos GNlos : Matrix (Fin 2) (Fin 2) ℝ) :
     totalLearningObjective kappa GLos GNlos =
-      segmentError GLos + (kappa : ℝ) * segmentError GNlos := rfl
+      segmentError GLos + (kappa : ℝ) * segmentError GNlos :=
+  totalLearningObjective_def kappa GLos GNlos
 
 /-- Additive DP objective reformulation eq. (16a): when both segments are full-rank from slot `1`,
 `e_LoS[N] + kappa * e_NLoS[N]` equals `∑_{k=0}^{N-1} (e_tilde_LoS[k] + kappa * e_tilde_NLoS[k])`.
@@ -566,7 +566,7 @@ theorem integral_shadowing_gaussianReal (v : ℝ≥0) :
   simpa [zero_mul, zero_add, mul_comm, mul_left_comm, mul_assoc] using hMgf
 
 /-- Gaussian log-normal shadowing mean for a random variable `eta : Ω → ℝ` with law
-`gaussianReal 0 v` (eq. (3) and Appendix A `subsec:ProofOfAvgChGain`). -/
+`gaussianReal 0 v` (eq. (3) and Appendix A). -/
 theorem integral_shadowing_of_map_eq_gaussianReal {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {eta : Ω → ℝ} {v : ℝ≥0}
     (hMeas : AEMeasurable eta P) (hLaw : P.map eta = gaussianReal 0 v) :

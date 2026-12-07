@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1812.07186"
     source_category: "arxiv"
     arxiv: "1812.07186"
+    arxiv_version: "v3"
     submitted_date: "2018-12-18"
     venue: "arXiv math.OC (2018)"
 

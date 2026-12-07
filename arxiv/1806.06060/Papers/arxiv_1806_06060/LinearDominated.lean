@@ -9,8 +9,9 @@ import TauCeti.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Linear `(p, θ, q, ν)`-Dominated Operator Ideals
 
-Formalizes Section 2 (`main.tex:181–211`, Theorem 2) of `main.tex`
-(`arXiv:1806.06060v1`): López Molina and Sánchez Pérez's $(p, \theta, q, \nu)$-dominated operators
+Formalizes Section 2 (`main.tex:181-211`, Eq. (7), Theorem 2) of
+`main.tex` (`arXiv:1806.06060v1`) over a generic scalar field `𝕜` (`[RCLike 𝕜]`): López Molina
+and Sánchez Pérez's $(p, \theta, q, \nu)$-dominated operators
 $\mathcal{D}_{(p, \theta, q, \nu)}(E, F)$ (`IsLinearDominated`, `linearDominatedNorm`), their
 four-way characterization and exact `sInf` norm identities (`linearDominated_tfae`,
 `linearDominatedNorm_eq_sInf_measure`, `linearDominatedNorm_eq_sInf_seq`, plus infimum attainment),
@@ -36,7 +37,7 @@ the $\theta = \nu = 0$ specialization recovering $[\mathcal{D}_{(p, q)}, D_{(p, 
   `IsLinearDominatedFactorization`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -47,41 +48,46 @@ namespace Papers.arxiv_1806_06060
 
 /-! ### 1. Definitions and basic properties of $\mathcal{D}_{(p, \theta, q, \nu)}$ -/
 
-/-- Admissible domination factor (Eq. (7), `main.tex:181-185`). -/
-def IsLinearDominatedFactor (p θ q ν : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F)
-    (G H : RealBanachSpace) (S : E →L[ℝ] G) (R : F.dual →L[ℝ] H) (C : ℝ) : Prop :=
+/-- Admissible domination factor (Eq. (7) `main.tex:181-185`). -/
+def IsLinearDominatedFactor (p θ q ν : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) (G H : BanachSpace 𝕜) (S : E →L[𝕜] G) (R : F.dual →L[𝕜] H) (C : ℝ) : Prop :=
   S.summingENorm (expOfReal p) ≠ ∞ ∧ R.summingENorm (expOfReal q) ≠ ∞ ∧ 0 < C ∧
     ∀ (x : E) (b : F.dual),
-      |b (T x)| ≤ C * ‖x‖ ^ θ * ‖S x‖ ^ (1 - θ) * ‖b‖ ^ ν * ‖R b‖ ^ (1 - ν)
+      ‖b (T x)‖ ≤ C * ‖x‖ ^ θ * ‖S x‖ ^ (1 - θ) * ‖b‖ ^ ν * ‖R b‖ ^ (1 - ν)
 
-/-- Membership predicate for $\mathcal{D}_{(p, \theta, q, \nu)}(E, F)$ (`main.tex:181-187`). -/
-def IsLinearDominated (p θ q ν : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F) : Prop :=
-  ∃ (G H : RealBanachSpace) (S : E →L[ℝ] G) (R : F.dual →L[ℝ] H) (C : ℝ),
+/-- Membership predicate for $\mathcal{D}_{(p, \theta, q, \nu)}(E, F)$ (`main.tex:181-187`,
+Eq. (7)). -/
+def IsLinearDominated (p θ q ν : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : Prop :=
+  ∃ (G H : BanachSpace 𝕜) (S : E →L[𝕜] G) (R : F.dual →L[𝕜] H) (C : ℝ),
     IsLinearDominatedFactor p θ q ν T G H S R C
 
 /-- Admissible factor values $C \pi_p(S)^{1-\theta} \pi_q(R)^{1-\nu}$ (`main.tex:187`). -/
-def linearDominatedValueSet (p θ q ν : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F) : Set ℝ :=
-  {v : ℝ | ∃ (G H : RealBanachSpace) (S : E →L[ℝ] G) (R : F.dual →L[ℝ] H) (C : ℝ),
+def linearDominatedValueSet (p θ q ν : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : Set ℝ :=
+  {v : ℝ | ∃ (G H : BanachSpace 𝕜) (S : E →L[𝕜] G) (R : F.dual →L[𝕜] H) (C : ℝ),
     IsLinearDominatedFactor p θ q ν T G H S R C ∧
       v = C * (S.summingENorm (expOfReal p)).toReal ^ (1 - θ) *
         (R.summingENorm (expOfReal q)).toReal ^ (1 - ν)}
 
-/-- The $(p, \theta, q, \nu)$-dominated quasi-norm $D_{(p, \theta, q, \nu)}(T)$ (`main.tex:187`). -/
-def linearDominatedNorm (p θ q ν : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F) : ℝ :=
+/-- The $(p, \theta, q, \nu)$-dominated quasi-norm $D_{(p, \theta, q, \nu)}(T)$
+(`main.tex:187`). -/
+def linearDominatedNorm (p θ q ν : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : ℝ :=
   sInf (linearDominatedValueSet p θ q ν T)
 
-private lemma linearDominatedValueSet_bddBelow (p θ q ν : ℝ) {E F : RealBanachSpace}
-    (T : E →L[ℝ] F) : BddBelow (linearDominatedValueSet p θ q ν T) := by
+private lemma linearDominatedValueSet_bddBelow (p θ q ν : ℝ) {𝕜 : Type} [RCLike 𝕜]
+    {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) : BddBelow (linearDominatedValueSet p θ q ν T) := by
   refine ⟨0, ?_⟩; rintro _ ⟨_, _, _, _, _, ⟨_, _, hC, -⟩, rfl⟩; positivity
 
 /-- Nonnegativity `0 ≤ linearDominatedNorm p θ q ν T`. -/
-theorem linearDominatedNorm_nonneg (p θ q ν : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F) :
-    0 ≤ linearDominatedNorm p θ q ν T :=
+theorem linearDominatedNorm_nonneg (p θ q ν : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : 0 ≤ linearDominatedNorm p θ q ν T :=
   Real.sInf_nonneg fun _ ⟨_, _, _, _, _, ⟨_, _, hC, _⟩, hv⟩ ↦ by rw [hv]; positivity
 
 /-- Any admissible factor bounds `linearDominatedNorm p θ q ν T` from above. -/
-theorem linearDominatedNorm_le_of_factor {p θ q ν C : ℝ} {E F G H : RealBanachSpace}
-    {T : E →L[ℝ] F} {S : E →L[ℝ] G} {R : F.dual →L[ℝ] H}
+theorem linearDominatedNorm_le_of_factor {p θ q ν C : ℝ} {𝕜 : Type} [RCLike 𝕜]
+    {E F G H : BanachSpace 𝕜} {T : E →L[𝕜] F} {S : E →L[𝕜] G} {R : F.dual →L[𝕜] H}
     (hf : IsLinearDominatedFactor p θ q ν T G H S R C) :
     linearDominatedNorm p θ q ν T ≤
       C * (S.summingENorm (expOfReal p)).toReal ^ (1 - θ) *
@@ -89,10 +95,10 @@ theorem linearDominatedNorm_le_of_factor {p θ q ν C : ℝ} {E F G H : RealBana
   csInf_le (linearDominatedValueSet_bddBelow p θ q ν T) ⟨G, H, S, R, C, hf, rfl⟩
 
 /-- Greatest-lower-bound characterization of `c ≤ linearDominatedNorm p θ q ν T` when `hT` holds. -/
-theorem le_linearDominatedNorm_iff {p θ q ν c : ℝ} {E F : RealBanachSpace} {T : E →L[ℝ] F}
-    (hT : IsLinearDominated p θ q ν T) :
+theorem le_linearDominatedNorm_iff {p θ q ν c : ℝ} {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    {T : E →L[𝕜] F} (hT : IsLinearDominated p θ q ν T) :
     c ≤ linearDominatedNorm p θ q ν T ↔
-      ∀ (G H : RealBanachSpace) (S : E →L[ℝ] G) (R : F.dual →L[ℝ] H) (C : ℝ),
+      ∀ (G H : BanachSpace 𝕜) (S : E →L[𝕜] G) (R : F.dual →L[𝕜] H) (C : ℝ),
         IsLinearDominatedFactor p θ q ν T G H S R C →
           c ≤ C * (S.summingENorm (expOfReal p)).toReal ^ (1 - θ) *
             (R.summingENorm (expOfReal q)).toReal ^ (1 - ν) := by
@@ -102,85 +108,89 @@ theorem le_linearDominatedNorm_iff {p θ q ν c : ℝ} {E F : RealBanachSpace} {
   exact ⟨fun h G H S R C hf ↦ h _ ⟨G, H, S, R, C, hf, rfl⟩,
     fun h _ ⟨G, H, S, R, C, hf, hv⟩ ↦ hv ▸ h G H S R C hf⟩
 
-/-- Condition `(2)` of Theorem (`main.tex:197-200`) with constant `C ≥ 0`. -/
-def IsLinearDominatedMeasureWith (p θ q ν C : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F) : Prop :=
+/-- Condition `(2)` of Theorem 2 (`main.tex:197-200`) with constant `C ≥ 0`. -/
+def IsLinearDominatedMeasureWith (p θ q ν C : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : Prop :=
   0 ≤ C ∧ ∃ (μ : Measure (DualUnitBall E)) (τ : Measure (DualUnitBall F.dual)),
     IsProbabilityMeasure μ ∧ μ.Regular ∧ IsProbabilityMeasure τ ∧ τ.Regular ∧
-    ∀ (x : E) (b : F.dual), |b (T x)| ≤ C *
-      (∫ a : DualUnitBall E, (|a x| ^ (1 - θ) * ‖x‖ ^ θ) ^ (p / (1 - θ)) ∂μ) ^ ((1 - θ) / p) *
+    ∀ (x : E) (b : F.dual), ‖b (T x)‖ ≤ C *
+      (∫ a : DualUnitBall E, (‖a x‖ ^ (1 - θ) * ‖x‖ ^ θ) ^ (p / (1 - θ)) ∂μ) ^ ((1 - θ) / p) *
       (∫ bss : DualUnitBall F.dual,
-        (|bss b| ^ (1 - ν) * ‖b‖ ^ ν) ^ (q / (1 - ν)) ∂τ) ^ ((1 - ν) / q)
+        (‖bss b‖ ^ (1 - ν) * ‖b‖ ^ ν) ^ (q / (1 - ν)) ∂τ) ^ ((1 - ν) / q)
 
-/-- Condition `(3)` of Theorem (`main.tex:201-205`) with constant `C ≥ 0` and exponent `r'`. -/
-def IsLinearDominatedSeqWith (p θ q ν r' C : ℝ) {E F : RealBanachSpace} (T : E →L[ℝ] F) : Prop :=
+/-- Condition `(3)` of Theorem 2 (`main.tex:201-205`) with constant `C ≥ 0` and exponent `r'`. -/
+def IsLinearDominatedSeqWith (p θ q ν r' C : ℝ) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : Prop :=
   0 ≤ C ∧ ∀ (m : ℕ) (x : Fin m → E) (b : Fin m → F.dual),
     seqLpNorm (ENNReal.ofReal r') (fun j ↦ b j (T (x j))) ≤
       C * linearDeltaNorm p θ x * linearDeltaNorm q ν b
 
-/-- Condition `(4)` of Theorem (`main.tex:206`): $T = B \circ A$ with
+/-- Condition `(4)` of Theorem 2 (`main.tex:206`): $T = B \circ A$ with
 $A \in (\Pi_p)_\theta(E, G)$ and $B^* \in (\Pi_q)_\nu(F^*, G^*)$. -/
 def IsLinearDominatedFactorization (p θ q ν : ℝ) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
-    (hν0 : 0 ≤ ν) (hν1 : ν < 1) {E F : RealBanachSpace} (T : E →L[ℝ] F) : Prop :=
-  ∃ (G : RealBanachSpace) (A : E →L[ℝ] G) (B : G →L[ℝ] F),
-    ((pSummingLinearIdeal (expOfReal p)).interp θ hθ0 hθ1).mem A ∧
-    ((pSummingLinearIdeal (expOfReal q)).interp ν hν0 hν1).mem
+    (hν0 : 0 ≤ ν) (hν1 : ν < 1) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : Prop :=
+  ∃ (G : BanachSpace 𝕜) (A : E →L[𝕜] G) (B : G →L[𝕜] F),
+    ((pSummingLinearIdeal 𝕜 (expOfReal p)).interp θ hθ0 hθ1).mem A ∧
+    ((pSummingLinearIdeal 𝕜 (expOfReal q)).interp ν hν0 hν1).mem
       (E := F.dual) (F := G.dual) (dualAdj B) ∧
     T = B.comp A
 
 /-! ### 2. Four-way characterization and exact `sInf` norm identities (`main.tex:191-211`) -/
 
-private def fromSeminormComplL {E F : RealBanachSpace} (N₀ : Seminorm ℝ E) (T : E →L[ℝ] F)
-    (hT : ∀ x : E, ‖T x‖ ≤ N₀ x) : seminormComplSpace N₀ →L[ℝ] F :=
+private def fromSeminormComplL {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} (N₀ : Seminorm 𝕜 E)
+    (T : E →L[𝕜] F) (hT : ∀ x : E, ‖T x‖ ≤ N₀ x) : seminormComplSpace N₀ →L[𝕜] F :=
   (LinearMap.mkContinuous
     ({ toFun := fun y : SeminormCopy N₀ ↦ T y.val
        map_add' := fun _ _ ↦ map_add T _ _
-       map_smul' := fun _ _ ↦ map_smul T _ _ } : SeminormCopy N₀ →ₗ[ℝ] F)
+       map_smul' := fun _ _ ↦ map_smul T _ _ } : SeminormCopy N₀ →ₗ[𝕜] F)
     1 fun y ↦ by rw [one_mul]; exact hT y.val).fromCompletion
 
-private lemma fromSeminormComplL_comp_toSeminormComplL {E F : RealBanachSpace} (N₀ : Seminorm ℝ E)
-    (T : E →L[ℝ] F) (hT : ∀ x : E, ‖T x‖ ≤ N₀ x) {M : ℝ}
+private lemma fromSeminormComplL_comp_toSeminormComplL {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (N₀ : Seminorm 𝕜 E) (T : E →L[𝕜] F) (hT : ∀ x : E, ‖T x‖ ≤ N₀ x) {M : ℝ}
     (hbound : ∀ x : E, N₀ x ≤ M * ‖x‖) :
     (fromSeminormComplL N₀ T hT).comp (toSeminormComplL N₀ hbound) = T := by
   ext x; unfold fromSeminormComplL
-  change ((LinearMap.mkContinuous _ 1 _) : SeminormCopy N₀ →L[ℝ] F).fromCompletion
+  change ((LinearMap.mkContinuous _ 1 _) : SeminormCopy N₀ →L[𝕜] F).fromCompletion
     (toSeminormComplL N₀ hbound x : UniformSpace.Completion (SeminormCopy N₀)) = T x
   rw [toSeminormComplL_apply, ContinuousLinearMap.fromCompletion_apply_coe]; rfl
 
-private lemma norm_dualAdj_fromSeminormComplL_le {E F : RealBanachSpace} (N₀ : Seminorm ℝ E)
-    (T : E →L[ℝ] F) (hT : ∀ x : E, ‖T x‖ ≤ N₀ x) (b : F.dual) {K : ℝ} (hK : 0 ≤ K)
-    (hb : ∀ x : E, |b (T x)| ≤ K * N₀ x) :
+private lemma norm_dualAdj_fromSeminormComplL_le {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (N₀ : Seminorm 𝕜 E) (T : E →L[𝕜] F) (hT : ∀ x : E, ‖T x‖ ≤ N₀ x) (b : F.dual) {K : ℝ}
+    (hK : 0 ≤ K) (hb : ∀ x : E, ‖b (T x)‖ ≤ K * N₀ x) :
     ‖dualAdj (fromSeminormComplL N₀ T hT) b‖ ≤ K := by
   refine (dualAdj (fromSeminormComplL N₀ T hT) b).opNorm_le_bound hK fun g ↦ ?_
-  change |b (fromSeminormComplL N₀ T hT g)| ≤ K * ‖g‖
+  change ‖b (fromSeminormComplL N₀ T hT g)‖ ≤ K * ‖g‖
   induction g using UniformSpace.Completion.induction_on with
   | hp => exact isClosed_le (by fun_prop) (by fun_prop)
   | ih y =>
     unfold fromSeminormComplL
-    change |b (((LinearMap.mkContinuous _ 1 _) : SeminormCopy N₀ →L[ℝ] F).fromCompletion
-      (y : UniformSpace.Completion (SeminormCopy N₀)))| ≤
+    change ‖b (((LinearMap.mkContinuous _ 1 _) : SeminormCopy N₀ →L[𝕜] F).fromCompletion
+      (y : UniformSpace.Completion (SeminormCopy N₀)))‖ ≤
       K * ‖(y : UniformSpace.Completion (SeminormCopy N₀))‖
     rw [ContinuousLinearMap.fromCompletion_apply_coe, UniformSpace.Completion.norm_coe]
     exact hb y.val
 
-private lemma deltaIntegral_le_norm {E : RealBanachSpace} {p θ : ℝ} (hp : 1 ≤ p)
-    (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (μ : Measure (DualUnitBall E)) [IsProbabilityMeasure μ] (x : E) :
-    (∫ a : DualUnitBall E, (|a x| ^ (1 - θ) * ‖x‖ ^ θ) ^ (p / (1 - θ)) ∂μ) ^ ((1 - θ) / p) ≤
+private lemma deltaIntegral_le_norm {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} {p θ : ℝ}
+    (hp : 1 ≤ p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (μ : Measure (DualUnitBall E))
+    [IsProbabilityMeasure μ] (x : E) :
+    (∫ a : DualUnitBall E, (‖a x‖ ^ (1 - θ) * ‖x‖ ^ θ) ^ (p / (1 - θ)) ∂μ) ^ ((1 - θ) / p) ≤
       ‖x‖ := by
   have hp0 : 0 < p := zero_lt_one.trans_le hp; have h1θ : 0 < 1 - θ := sub_pos.2 hθ1
   rw [integral_evalDualDeltaRpow_eq hp hθ1 μ x]
-  have hint : Integrable (fun a : DualUnitBall E ↦ |a x| ^ p) μ :=
+  have hint : Integrable (fun a : DualUnitBall E ↦ ‖a x‖ ^ p) μ :=
     (evalDualRpow x hp0.le).continuous.integrable_of_hasCompactSupport (.of_compactSpace _)
-  have hle : ∫ a : DualUnitBall E, |a x| ^ p ∂μ ≤ ‖x‖ ^ p :=
+  have hle : ∫ a : DualUnitBall E, ‖a x‖ ^ p ∂μ ≤ ‖x‖ ^ p :=
     (integral_mono hint (integrable_const (‖x‖ ^ p)) fun a ↦
-      Real.rpow_le_rpow (abs_nonneg _) (a.abs_apply_le x) hp0.le).trans_eq (by simp)
+      Real.rpow_le_rpow (norm_nonneg _) (a.norm_apply_le x) hp0.le).trans_eq (by simp)
   exact (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (integral_nonneg fun _ ↦ by positivity)
     hle (div_pos h1θ hp0).le) (by positivity)).trans_eq <| by
       rw [← Real.rpow_mul (norm_nonneg x), show p * ((1 - θ) / p) = 1 - θ by field_simp,
         ← Real.rpow_add_of_nonneg (norm_nonneg x) h1θ.le hθ0, sub_add_cancel, Real.rpow_one]
 
 private lemma measureWith_of_linearDominatedFactor {p θ q ν : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
-    (hθ1 : θ < 1) (hν1 : ν < 1) {E F G H : RealBanachSpace} {T : E →L[ℝ] F}
-    {S : E →L[ℝ] G} {R : F.dual →L[ℝ] H} {C : ℝ}
+    (hθ1 : θ < 1) (hν1 : ν < 1) {𝕜 : Type} [RCLike 𝕜] {E F G H : BanachSpace 𝕜}
+    {T : E →L[𝕜] F} {S : E →L[𝕜] G} {R : F.dual →L[𝕜] H} {C : ℝ}
     (hf : IsLinearDominatedFactor p θ q ν T G H S R C) :
     IsLinearDominatedMeasureWith p θ q ν
       (C * (S.summingENorm (expOfReal p)).toReal ^ (1 - θ) *
@@ -207,16 +217,16 @@ private lemma measureWith_of_linearDominatedFactor {p θ q ν : ℝ} (hp : 1 ≤
       (by positivity)).trans_eq (by ring)
 
 private lemma exists_linearDominatedFactor_of_measureWith {p θ q ν C : ℝ} (hp : 1 ≤ p)
-    (hq : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1) {E F : RealBanachSpace} {T : E →L[ℝ] F}
-    (hm : IsLinearDominatedMeasureWith p θ q ν C T) :
-    ∃ (G H : RealBanachSpace) (S : E →L[ℝ] G) (R : F.dual →L[ℝ] H) (C' : ℝ),
+    (hq : 1 ≤ q) (hθ1 : θ < 1) (hν1 : ν < 1) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    {T : E →L[𝕜] F} (hm : IsLinearDominatedMeasureWith p θ q ν C T) :
+    ∃ (G H : BanachSpace 𝕜) (S : E →L[𝕜] G) (R : F.dual →L[𝕜] H) (C' : ℝ),
       IsLinearDominatedFactor p θ q ν T G H S R C' ∧
       C' * (S.summingENorm (expOfReal p)).toReal ^ (1 - θ) *
         (R.summingENorm (expOfReal q)).toReal ^ (1 - ν) ≤ C := by
   obtain ⟨hC, μ, τ, hμ, -, hτ, -, hdom⟩ := hm
   have h1θ : 0 < 1 - θ := sub_pos.2 hθ1; have h1ν : 0 < 1 - ν := sub_pos.2 hν1
   rcases hC.eq_or_lt with rfl | hC_pos
-  · exact ⟨realBanach, realBanach, 0, 0, 1, ⟨by simp, by simp, one_pos, fun x b ↦
+  · exact ⟨scalarBanach 𝕜, scalarBanach 𝕜, 0, 0, 1, ⟨by simp, by simp, one_pos, fun x b ↦
       (hdom x b).trans (by simp [Real.zero_rpow h1θ.ne'])⟩, by simp [Real.zero_rpow h1θ.ne']⟩
   · set pE := expOfReal p; set qE := expOfReal q
     let S := evalDualLp E pE μ; let R := evalDualLp F.dual qE τ
@@ -225,16 +235,16 @@ private lemma exists_linearDominatedFactor_of_measureWith {p θ q ν C : ℝ} (h
     have hRq_le : (R.summingENorm qE).toReal ≤ 1 := by
       simpa using ENNReal.toReal_mono ENNReal.one_ne_top
         (summingENorm_evalDualLp_le_one F.dual qE τ)
-    refine ⟨RealBanachSpace.of (Lp ℝ pE μ), RealBanachSpace.of (Lp ℝ qE τ), S, R, C,
+    refine ⟨BanachSpace.of 𝕜 (Lp 𝕜 pE μ), BanachSpace.of 𝕜 (Lp 𝕜 qE τ), S, R, C,
       ⟨ne_top_of_le_ne_top ENNReal.one_ne_top (summingENorm_evalDualLp_le_one E pE μ),
        ne_top_of_le_ne_top ENNReal.one_ne_top (summingENorm_evalDualLp_le_one F.dual qE τ),
        hC_pos, fun x b ↦ ?_⟩, ?_⟩
     · have h := hdom x b
       rw [integral_evalDualDeltaRpow_eq hp hθ1 μ x, integral_evalDualDeltaRpow_eq hq hν1 τ b] at h
       refine h.trans_eq ?_
-      rw [show ‖S x‖ = (∫ a : DualUnitBall E, |a x| ^ p ∂μ) ^ (1 / p) by
+      rw [show ‖S x‖ = (∫ a : DualUnitBall E, ‖a x‖ ^ p ∂μ) ^ (1 / p) by
             simpa [S, pE, toReal_expOfReal hp] using norm_evalDualLp_apply (expOfReal_ne_top p) μ x,
-          show ‖R b‖ = (∫ bss : DualUnitBall F.dual, |bss b| ^ q ∂τ) ^ (1 / q) by
+          show ‖R b‖ = (∫ bss : DualUnitBall F.dual, ‖bss b‖ ^ q ∂τ) ^ (1 / q) by
             simpa [R, qE, toReal_expOfReal hq] using
               norm_evalDualLp_apply (expOfReal_ne_top q) τ b,
           ← Real.rpow_mul (integral_nonneg fun _ ↦ by positivity),
@@ -246,41 +256,44 @@ private lemma exists_linearDominatedFactor_of_measureWith {p θ q ν C : ℝ} (h
           ((Real.rpow_le_rpow ENNReal.toReal_nonneg hSp_le h1θ.le).trans_eq (Real.one_rpow _)))
 
 private lemma factorization_of_measureWith {p θ q ν C : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
-    (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
-    {E F : RealBanachSpace} {T : E →L[ℝ] F} (hm : IsLinearDominatedMeasureWith p θ q ν C T) :
+    (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1) {𝕜 : Type} [RCLike 𝕜]
+    {E F : BanachSpace 𝕜} {T : E →L[𝕜] F} (hm : IsLinearDominatedMeasureWith p θ q ν C T) :
     IsLinearDominatedFactorization p θ q ν hθ0 hθ1 hν0 hν1 T := by
-  obtain ⟨hC, μ, τ, hμ, hμr, hτ, hτr, hdom⟩ := hm; rcases hC.eq_or_lt with rfl | hC_pos
+  obtain ⟨hC, μ, τ, hμ, -, hτ, -, hdom⟩ := hm; rcases hC.eq_or_lt with rfl | hC_pos
   · have hT0 : T = 0 := by
       ext x; by_contra hTx
-      obtain ⟨b, -, hb_app⟩ := exists_dual_vector ℝ (T x) (norm_ne_zero_iff.2 hTx)
-      exact hTx (norm_le_zero_iff.1 (by simpa [hb_app] using hdom x b))
-    refine ⟨realBanach, 0, 0, ((pSummingLinearIdeal (expOfReal p)).interp θ hθ0 hθ1).zero_mem E _,
-      ?_, by ext x; simp [hT0]⟩
-    have hd0 : dualAdj (0 : realBanach →L[ℝ] F) = 0 :=
+      obtain ⟨b, -, hb_app⟩ := exists_dual_vector 𝕜 (T x) (norm_ne_zero_iff.2 hTx)
+      exact hTx (norm_le_zero_iff.1 (by
+        simpa [hb_app, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)] using hdom x b))
+    refine ⟨scalarBanach 𝕜, 0, 0,
+      ((pSummingLinearIdeal 𝕜 (expOfReal p)).interp θ hθ0 hθ1).zero_mem E _, ?_,
+      by ext x; simp [hT0]⟩
+    have hd0 : dualAdj (0 : scalarBanach 𝕜 →L[𝕜] F) = 0 :=
       ContinuousLinearMap.ext fun b ↦ ContinuousLinearMap.ext fun y ↦ by rw [dualAdj_apply]; simp
-    rw [hd0]; exact ((pSummingLinearIdeal (expOfReal q)).interp ν hν0 hν1).zero_mem F.dual _
+    rw [hd0]; exact ((pSummingLinearIdeal 𝕜 (expOfReal q)).interp ν hν0 hν1).zero_mem F.dual _
   let Φ (x : E) : ℝ :=
-    (∫ a : DualUnitBall E, (|a x| ^ (1 - θ) * ‖x‖ ^ θ) ^ (p / (1 - θ)) ∂μ) ^ ((1 - θ) / p)
+    (∫ a : DualUnitBall E, (‖a x‖ ^ (1 - θ) * ‖x‖ ^ θ) ^ (p / (1 - θ)) ∂μ) ^ ((1 - θ) / p)
   let Ψ (b : F.dual) : ℝ :=
-    (∫ bss : DualUnitBall F.dual, (|bss b| ^ (1 - ν) * ‖b‖ ^ ν) ^ (q / (1 - ν)) ∂τ) ^ ((1 - ν) / q)
+    (∫ bss : DualUnitBall F.dual, (‖bss b‖ ^ (1 - ν) * ‖b‖ ^ ν) ^ (q / (1 - ν)) ∂τ) ^ ((1 - ν) / q)
   have hΦ_nn (x : E) : 0 ≤ Φ x := Real.rpow_nonneg (integral_nonneg fun _ ↦ by positivity) _
   have hΨ_nn (b : F.dual) : 0 ≤ Ψ b := Real.rpow_nonneg (integral_nonneg fun _ ↦ by positivity) _
   have hΦ_le_norm (x : E) : Φ x ≤ ‖x‖ := deltaIntegral_le_norm hp hθ0 hθ1 μ x
   have hΨ_le_norm (b : F.dual) : Ψ b ≤ ‖b‖ := deltaIntegral_le_norm (E := F.dual) hq hν0 hν1 τ b
   have hΦ0 : Φ 0 = 0 := le_antisymm (by simpa using hΦ_le_norm 0) (hΦ_nn 0)
-  let pair : E →ₗ[ℝ] (F.dual → ℝ) :=
+  let pair : E →ₗ[𝕜] (F.dual → 𝕜) :=
     { toFun := fun x b ↦ b (T x), map_add' := fun _ _ ↦ by ext; simp,
       map_smul' := fun _ _ ↦ by ext; simp }
-  let N₀ : Seminorm ℝ E := pairingSupSeminorm pair (fun x ↦ C * Φ x) Ψ
+  let N₀ : Seminorm 𝕜 E := pairingSupSeminorm pair (fun x ↦ C * Φ x) Ψ
     (fun x ↦ mul_nonneg hC_pos.le (hΦ_nn x)) (by simp [hΦ0]) hdom
   have hN₀_le (x : E) : N₀ x ≤ C * Φ x := pairingSupSeminorm_le _ _ _ _ _ _ x
-  have hpair (x : E) (b : F.dual) : |b (T x)| ≤ N₀ x * Ψ b :=
-    abs_le_pairingSupSeminorm_mul pair (fun x ↦ C * Φ x) Ψ _ _ hΨ_nn hdom x b
+  have hpair (x : E) (b : F.dual) : ‖b (T x)‖ ≤ N₀ x * Ψ b :=
+    norm_le_pairingSupSeminorm_mul pair (fun x ↦ C * Φ x) Ψ _ _ hΨ_nn hdom x b
   have hT_le_N₀ (x : E) : ‖T x‖ ≤ N₀ x := by
     by_cases hTx : T x = 0; · rw [hTx, norm_zero]; exact apply_nonneg N₀ x
-    obtain ⟨b, hb_norm, hb_app⟩ := exists_dual_vector ℝ (T x) (norm_ne_zero_iff.2 hTx)
-    have happ : b (T x) = ‖T x‖ := by simpa using hb_app
-    exact (abs_norm (T x) ▸ happ ▸ hpair x b).trans
+    obtain ⟨b, hb_norm, hb_app⟩ := exists_dual_vector 𝕜 (T x) (norm_ne_zero_iff.2 hTx)
+    have happ : ‖b (T x)‖ = ‖T x‖ := by
+      rw [hb_app, RCLike.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
+    exact (happ ▸ hpair x b).trans
       ((mul_le_mul_of_nonneg_left ((hΨ_le_norm b).trans_eq hb_norm)
         (apply_nonneg N₀ x)).trans_eq (mul_one _))
   have hN₀_norm (x : E) : N₀ x ≤ C * ‖x‖ :=
@@ -290,17 +303,18 @@ private lemma factorization_of_measureWith {p θ q ν C : ℝ} (hp : 1 ≤ p) (h
   refine ⟨seminormComplSpace N₀, A, B, ?_, ?_,
     (fromSeminormComplL_comp_toSeminormComplL N₀ T hT_le_N₀ hN₀_norm).symm⟩
   · have hiff := (linearPThetaSumming_iff hp hθ0 hθ1 A).out 2 1
-    refine hiff.1 ⟨C, hC_pos.le, μ, hμ, hμr, fun x ↦ ?_⟩
+    refine hiff.1 ⟨C, hC_pos.le, μ, hμ, fun x ↦ ?_⟩
     rw [norm_toSeminormComplL]; exact hN₀_le x
   · have hiff := (linearPThetaSumming_iff hq hν0 hν1
       (E := F.dual) (F := (seminormComplSpace N₀).dual) (dualAdj B)).out 2 1
-    refine hiff.1 ⟨1, zero_le_one, τ, hτ, hτr, fun b ↦ ?_⟩
+    refine hiff.1 ⟨1, zero_le_one, τ, hτ, fun b ↦ ?_⟩
     rw [one_mul]; exact norm_dualAdj_fromSeminormComplL_le N₀ T hT_le_N₀ b (hΨ_nn b)
       fun x ↦ (hpair x b).trans_eq (mul_comm _ _)
 
 private lemma isLinearDominatedSeqWith_iff_measureWith_of_inv {p θ q ν r' C : ℝ} (hp : 1 ≤ p)
     (hq : 1 ≤ q) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1) (hr'_pos : 0 < r')
-    (hr'_inv : 1 / r' = (1 - θ) / p + (1 - ν) / q) {E F : RealBanachSpace} (T : E →L[ℝ] F) :
+    (hr'_inv : 1 / r' = (1 - θ) / p + (1 - ν) / q) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) :
     IsLinearDominatedSeqWith p θ q ν r' C T ↔ IsLinearDominatedMeasureWith p θ q ν C T := by
   refine and_congr_right fun hC ↦ ?_
   simp_rw [seqLpNorm_ofReal hr'_pos.le]
@@ -310,7 +324,7 @@ private lemma isLinearDominatedSeqWith_iff_measureWith_of_inv {p θ q ν r' C : 
 private lemma isLinearDominatedSeqWith_iff_measureWith {p θ q ν r r' C : ℝ} (hp : 1 ≤ p)
     (hq : 1 ≤ q) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hconj : 1 / r + 1 / r' = 1)
-    {E F : RealBanachSpace} (T : E →L[ℝ] F) :
+    {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
     IsLinearDominatedSeqWith p θ q ν r' C T ↔ IsLinearDominatedMeasureWith p θ q ν C T := by
   have hr'_inv : 1 / r' = (1 - θ) / p + (1 - ν) / q := by linarith
   have hr'_pos : 0 < r' := one_div_pos.1 <| hr'_inv ▸ add_pos
@@ -318,12 +332,12 @@ private lemma isLinearDominatedSeqWith_iff_measureWith {p θ q ν r r' C : ℝ} 
     (div_pos (sub_pos.2 hν1) (zero_lt_one.trans_le hq))
   exact isLinearDominatedSeqWith_iff_measureWith_of_inv hp hq hθ0 hθ1 hν0 hν1 hr'_pos hr'_inv T
 
-/-- **López Molina–Sánchez Pérez characterization of $(p, \theta, q, \nu)$-dominated operators**
-(`Theorem`, `main.tex:191-211`). -/
+/-- **Theorem 2** (`main.tex:191-211`): López Molina–Sánchez Pérez characterization of
+$(p, \theta, q, \nu)$-dominated operators. -/
 theorem linearDominated_tfae {p θ q ν r r' : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hconj : 1 / r + 1 / r' = 1)
-    {E F : RealBanachSpace} (T : E →L[ℝ] F) :
+    {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
     List.TFAE
       [ IsLinearDominated p θ q ν T, ∃ C, IsLinearDominatedMeasureWith p θ q ν C T,
         ∃ C, IsLinearDominatedSeqWith p θ q ν r' C T,
@@ -338,17 +352,17 @@ theorem linearDominated_tfae {p θ q ν r r' : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q
   tfae_have 4 → 1 := by
     rintro ⟨G, A, B, ⟨G₁, S, hS, hA_dom⟩, ⟨H₁, R, hR, hB_dom⟩, rfl⟩
     refine ⟨G₁, H₁, S, R, 1, hS, hR, one_pos, fun x b ↦ ?_⟩
-    calc |b (B.comp A x)| = |(dualAdj B b) (A x)| := rfl
-      _ ≤ ‖dualAdj B b‖ * ‖A x‖ := by simpa [Real.norm_eq_abs] using (dualAdj B b).le_opNorm (A x)
+    calc ‖b (B.comp A x)‖ = ‖(dualAdj B b) (A x)‖ := rfl
+      _ ≤ ‖dualAdj B b‖ * ‖A x‖ := (dualAdj B b).le_opNorm (A x)
       _ ≤ (‖R b‖ ^ (1 - ν) * ‖b‖ ^ ν) * (‖S x‖ ^ (1 - θ) * ‖x‖ ^ θ) :=
           mul_le_mul (hB_dom b) (hA_dom x) (norm_nonneg _) (by positivity)
       _ = 1 * ‖x‖ ^ θ * ‖S x‖ ^ (1 - θ) * ‖b‖ ^ ν * ‖R b‖ ^ (1 - ν) := by ring
   tfae_finish
 
 /-- Exact norm equality between $D_{(p, \theta, q, \nu)}(T)$ and the infimum of two-measure
-domination constants in condition `(2)` (`Theorem`, `main.tex:208`). -/
+domination constants in condition `(2)` (`Theorem 2`, `main.tex:208`). -/
 theorem linearDominatedNorm_eq_sInf_measure {p θ q ν : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
-    (hθ1 : θ < 1) (hν1 : ν < 1) {E F : RealBanachSpace} {T : E →L[ℝ] F}
+    (hθ1 : θ < 1) (hν1 : ν < 1) {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}
     (hT : IsLinearDominated p θ q ν T) :
     linearDominatedNorm p θ q ν T =
       sInf {C : ℝ | IsLinearDominatedMeasureWith p θ q ν C T} := by
@@ -362,11 +376,12 @@ theorem linearDominatedNorm_eq_sInf_measure {p θ q ν : ℝ} (hp : 1 ≤ p) (hq
     exact csInf_le ⟨0, fun _ h ↦ h.1⟩ (measureWith_of_linearDominatedFactor hp hq hθ1 hν1 hf)
 
 /-- Exact norm equality between $D_{(p, \theta, q, \nu)}(T)$ and the infimum of sequence
-domination constants in condition `(3)` (`Theorem`, `main.tex:208`). -/
+domination constants in condition `(3)` (`Theorem 2`, `main.tex:208`). -/
 theorem linearDominatedNorm_eq_sInf_seq {p θ q ν r r' : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hconj : 1 / r + 1 / r' = 1)
-    {E F : RealBanachSpace} {T : E →L[ℝ] F} (hT : IsLinearDominated p θ q ν T) :
+    {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}
+    (hT : IsLinearDominated p θ q ν T) :
     linearDominatedNorm p θ q ν T =
       sInf {C : ℝ | IsLinearDominatedSeqWith p θ q ν r' C T} := by
   rw [linearDominatedNorm_eq_sInf_measure hp hq hθ1 hν1 hT]
@@ -374,11 +389,12 @@ theorem linearDominatedNorm_eq_sInf_seq {p θ q ν r r' : ℝ} (hp : 1 ≤ p) (h
   exact (isLinearDominatedSeqWith_iff_measureWith hp hq hθ0 hθ1 hν0 hν1 hrel hconj T).symm
 
 /-- Attainment of the sequence-domination infimum at `C = linearDominatedNorm p θ q ν T` in
-condition `(3)` of `linearDominated_tfae`. -/
+condition `(3)` of `linearDominated_tfae` (`Theorem 2`, `main.tex:208`). -/
 theorem isLinearDominatedSeqWith_linearDominatedNorm {p θ q ν r r' : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
     (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) (hconj : 1 / r + 1 / r' = 1)
-    {E F : RealBanachSpace} {T : E →L[ℝ] F} (hT : IsLinearDominated p θ q ν T) :
+    {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}
+    (hT : IsLinearDominated p θ q ν T) :
     IsLinearDominatedSeqWith p θ q ν r' (linearDominatedNorm p θ q ν T) T := by
   obtain ⟨C₀, hC₀⟩ := ((linearDominated_tfae hp hq hθ0 hθ1 hν0 hν1 hrel hconj T).out 1 3).1 hT
   have hne : {C : ℝ | IsLinearDominatedSeqWith p θ q ν r' C T}.Nonempty := ⟨C₀, hC₀⟩
@@ -394,10 +410,11 @@ theorem isLinearDominatedSeqWith_linearDominatedNorm {p θ q ν r r' : ℝ} (hp 
     exact le_csInf hne fun _ hC ↦ (div_le_iff₀ hWpos).2 (by simpa [mul_assoc] using hC.2 m x b)
 
 /-- Attainment of the two-measure domination infimum at `C = linearDominatedNorm p θ q ν T` in
-condition `(2)` of `linearDominated_tfae`. -/
+condition `(2)` of `linearDominated_tfae` (`Theorem 2`, `main.tex:208`). -/
 theorem isLinearDominatedMeasureWith_linearDominatedNorm {p θ q ν : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
-    {E F : RealBanachSpace} {T : E →L[ℝ] F} (hT : IsLinearDominated p θ q ν T) :
+    {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}
+    (hT : IsLinearDominated p θ q ν T) :
     IsLinearDominatedMeasureWith p θ q ν (linearDominatedNorm p θ q ν T) T := by
   set u := (1 - θ) / p + (1 - ν) / q
   have hu_pos : 0 < u := add_pos (div_pos (sub_pos.2 hθ1) (zero_lt_one.trans_le hp))
@@ -427,8 +444,8 @@ theorem isLinearDominatedMeasureWith_linearDominatedNorm {p θ q ν : ℝ} (hp :
 
 /-- At $\theta = \nu = 0$ ($1 \le p, q < \infty$), $\mathcal{D}_{(p, 0, q, 0)}(E, F)$ coincides
 with Pietsch's $(p, q)$-dominated class $\mathcal{D}_{(p, q)}(E, F)$ (`main.tex:181`). -/
-theorem isLinearDominated_zero_iff {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) {E F : RealBanachSpace}
-    (T : E →L[ℝ] F) :
+theorem isLinearDominated_zero_iff {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) {𝕜 : Type} [RCLike 𝕜]
+    {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
     IsLinearDominated p 0 q 0 T ↔ IsPQDominated (ENNReal.ofReal p) (ENNReal.ofReal q) T := by
   let pE := ENNReal.ofReal p; let qE := ENNReal.ofReal q
   have : Fact (1 ≤ pE) := ⟨ENNReal.one_le_ofReal.2 hp⟩
@@ -443,8 +460,8 @@ theorem isLinearDominated_zero_iff {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) {E 
 
 /-- At $\theta = \nu = 0$ ($1 \le p, q < \infty$), $D_{(p, 0, q, 0)}(T)$ equals Pietsch's
 $(p, q)$-dominated quasi-norm $D_{(p, q)}(T)$ (`main.tex:181, 187`). -/
-theorem linearDominatedNorm_zero_eq {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) {E F : RealBanachSpace}
-    (T : E →L[ℝ] F) :
+theorem linearDominatedNorm_zero_eq {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) {𝕜 : Type} [RCLike 𝕜]
+    {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
     linearDominatedNorm p 0 q 0 T = pqDominatedNorm (ENNReal.ofReal p) (ENNReal.ofReal q) T := by
   let pE := ENNReal.ofReal p; let qE := ENNReal.ofReal q; let sE := (pE⁻¹ + qE⁻¹)⁻¹
   by_cases hT : IsLinearDominated p 0 q 0 T
@@ -481,44 +498,47 @@ theorem linearDominatedNorm_zero_eq {p q : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) {E
     simp [linearDominatedNorm, pqDominatedNorm_def, rpqSummingNorm_def, hemp₁, hemp₂]
 
 private lemma linearDeltaNorm_single_le {p θ : ℝ} (hp0 : 0 < p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
-    {E : RealBanachSpace} (x₀ : E) : linearDeltaNorm p θ (fun _ : Fin 1 ↦ x₀) ≤ ‖x₀‖ := by
+    {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} (x₀ : E) :
+    linearDeltaNorm p θ (fun _ : Fin 1 ↦ x₀) ≤ ‖x₀‖ := by
   have h1θ : 0 < 1 - θ := sub_pos.2 hθ1
   refine (linearDeltaNorm_le_iff hp0.le hθ1.le _).2 fun ξ ↦ ?_
   rw [Fin.sum_univ_one, ← Real.rpow_mul (by positivity),
     show (p / (1 - θ)) * ((1 - θ) / p) = 1 by field_simp, Real.rpow_one]
-  exact (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (abs_nonneg _) (ξ.abs_apply_le x₀) h1θ.le)
+  exact (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (norm_nonneg _) (ξ.norm_apply_le x₀) h1θ.le)
     (by positivity)).trans_eq
     (by rw [← Real.rpow_add_of_nonneg (norm_nonneg x₀) h1θ.le hθ0, sub_add_cancel, Real.rpow_one])
 
 private lemma seqLpNorm_eval_le_linearDeltaNorm {p θ : ℝ} (hp0 : 0 < p) (hθ0 : 0 ≤ θ)
-    (hθ1 : θ < 1) {E : RealBanachSpace} {m : ℕ} (x : Fin m → E) (a : StrongDual ℝ E) :
+    (hθ1 : θ < 1) {𝕜 : Type} [RCLike 𝕜] {E : BanachSpace 𝕜} {m : ℕ} (x : Fin m → E)
+    (a : StrongDual 𝕜 E) :
     seqLpNorm (ENNReal.ofReal (p / (1 - θ))) (fun j ↦ a (x j)) ≤ ‖a‖ * linearDeltaNorm p θ x := by
   have h1θ : 0 < 1 - θ := sub_pos.2 hθ1; set p₀ := p / (1 - θ); have hp₀ : 0 < p₀ := div_pos hp0 h1θ
   have hp₀_pos : 0 < ENNReal.ofReal p₀ := ENNReal.ofReal_pos.2 hp₀
   rcases (norm_nonneg a).eq_or_lt with ha0 | hapos
   · rw [norm_le_zero_iff.1 ha0.ge, norm_zero, zero_mul]
     exact (seqLpNorm_zero hp₀_pos m).le
-  · let ξ : DualUnitBall E := DualUnitBall.ofStrongDual (‖a‖⁻¹ • a)
-      (by rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hapos), inv_mul_cancel₀ hapos.ne'])
+  · let ξ : DualUnitBall E := DualUnitBall.ofStrongDual ((RCLike.ofReal ‖a‖⁻¹ : 𝕜) • a)
+      (by rw [norm_smul, RCLike.norm_ofReal, abs_of_pos (inv_pos.2 hapos),
+        inv_mul_cancel₀ hapos.ne'])
     have hξ : seqLpNorm (ENNReal.ofReal p₀) (fun j ↦ ξ (x j)) ≤ linearDeltaNorm p θ x := by
       rw [seqLpNorm_ofReal hp₀.le]
       refine (Real.rpow_le_rpow (Finset.sum_nonneg fun _ _ ↦ by positivity)
-        (Finset.sum_le_sum fun j _ ↦ Real.rpow_le_rpow (abs_nonneg _) ?_ hp₀.le)
+        (Finset.sum_le_sum fun j _ ↦ Real.rpow_le_rpow (norm_nonneg _) ?_ hp₀.le)
         (one_div_pos.2 hp₀).le).trans
         (by simpa [p₀, one_div_div] using le_linearDeltaNorm hp0.le hθ1.le x ξ)
-      calc |ξ (x j)| = |ξ (x j)| ^ (1 - θ) * |ξ (x j)| ^ θ := by
-            rw [← Real.rpow_add_of_nonneg (abs_nonneg _) h1θ.le hθ0, sub_add_cancel, Real.rpow_one]
-        _ ≤ |ξ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ :=
-            mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (abs_nonneg _) (ξ.abs_apply_le (x j)) hθ0)
-              (by positivity)
+      calc ‖ξ (x j)‖ = ‖ξ (x j)‖ ^ (1 - θ) * ‖ξ (x j)‖ ^ θ := by
+            rw [← Real.rpow_add_of_nonneg (norm_nonneg _) h1θ.le hθ0, sub_add_cancel, Real.rpow_one]
+        _ ≤ ‖ξ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ :=
+            mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (norm_nonneg _) (ξ.norm_apply_le (x j))
+              hθ0) (by positivity)
     have hsmul : seqLpNorm (ENNReal.ofReal p₀) (fun j ↦ ξ (x j)) =
         ‖a‖⁻¹ * seqLpNorm (ENNReal.ofReal p₀) (fun j ↦ a (x j)) := by
-      simpa [ξ, abs_of_pos (inv_pos.2 hapos)] using
-        seqLpNorm_smul hp₀_pos ‖a‖⁻¹ (fun j ↦ a (x j))
+      simpa [ξ, RCLike.norm_ofReal, abs_of_pos (inv_pos.2 hapos)] using
+        seqLpNorm_smul hp₀_pos (RCLike.ofReal ‖a‖⁻¹ : 𝕜) (fun j ↦ a (x j))
     rwa [hsmul, inv_mul_le_iff₀ hapos] at hξ
 
 private lemma linearDeltaNorm_comp_le {p θ : ℝ} (hp0 : 0 < p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
-    {E₀ E : RealBanachSpace} (A : E₀ →L[ℝ] E) {m : ℕ} (x : Fin m → E₀) :
+    {𝕜 : Type} [RCLike 𝕜] {E₀ E : BanachSpace 𝕜} (A : E₀ →L[𝕜] E) {m : ℕ} (x : Fin m → E₀) :
     linearDeltaNorm p θ (A ∘ x) ≤ ‖A‖ * linearDeltaNorm p θ x := by
   have h1θ : 0 < 1 - θ := sub_pos.2 hθ1; set p₀ := p / (1 - θ); have hp₀ : 0 < p₀ := div_pos hp0 h1θ
   rcases (norm_nonneg A).eq_or_lt with hA0 | hApos
@@ -527,29 +547,30 @@ private lemma linearDeltaNorm_comp_le {p θ : ℝ} (hp0 : 0 < p) (hθ0 : 0 ≤ �
     simp [ξ.map_zero, Real.zero_rpow h1θ.ne', Real.zero_rpow (div_pos hp0 h1θ).ne',
       Real.zero_rpow (div_pos h1θ hp0).ne']
   · refine (linearDeltaNorm_le_iff hp0.le hθ1.le _).2 fun ξ ↦ ?_
-    let ξ₀ : DualUnitBall E₀ := DualUnitBall.ofStrongDual (‖A‖⁻¹ • (ξ.toStrongDual.comp A)) (by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hApos)]
+    let ξ₀ : DualUnitBall E₀ :=
+      DualUnitBall.ofStrongDual ((RCLike.ofReal ‖A‖⁻¹ : 𝕜) • (ξ.toStrongDual.comp A)) (by
+      rw [norm_smul, RCLike.norm_ofReal, abs_of_pos (inv_pos.2 hApos)]
       exact (inv_mul_le_iff₀ hApos).2 ((ContinuousLinearMap.opNorm_comp_le _ _).trans
         (by simpa using mul_le_mul_of_nonneg_right ξ.norm_le_one (norm_nonneg A))))
-    have hterm (j : Fin m) : (|ξ (A (x j))| ^ (1 - θ) * ‖A (x j)‖ ^ θ) ^ p₀ ≤
-        ‖A‖ ^ p₀ * (|ξ₀ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ p₀ := by
-      have hξ_eq : |ξ (A (x j))| = ‖A‖ * |ξ₀ (x j)| := by
-        simp [ξ₀, abs_mul, abs_of_pos (inv_pos.2 hApos), mul_inv_cancel_left₀ hApos.ne']
-      have hle : |ξ (A (x j))| ^ (1 - θ) * ‖A (x j)‖ ^ θ ≤
-          ‖A‖ * (|ξ₀ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) := by
-        rw [hξ_eq, Real.mul_rpow hApos.le (abs_nonneg _)]
+    have hterm (j : Fin m) : (‖ξ (A (x j))‖ ^ (1 - θ) * ‖A (x j)‖ ^ θ) ^ p₀ ≤
+        ‖A‖ ^ p₀ * (‖ξ₀ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ p₀ := by
+      have hξ_eq : ‖ξ (A (x j))‖ = ‖A‖ * ‖ξ₀ (x j)‖ := by
+        simp [ξ₀, norm_mul, mul_inv_cancel_left₀ hApos.ne']
+      have hle : ‖ξ (A (x j))‖ ^ (1 - θ) * ‖A (x j)‖ ^ θ ≤
+          ‖A‖ * (‖ξ₀ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) := by
+        rw [hξ_eq, Real.mul_rpow hApos.le (norm_nonneg _)]
         refine (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (norm_nonneg _) (A.le_opNorm (x j))
           hθ0) (by positivity)).trans_eq ?_
         rw [Real.mul_rpow hApos.le (norm_nonneg _), mul_mul_mul_comm,
           ← Real.rpow_add_of_nonneg hApos.le h1θ.le hθ0, sub_add_cancel, Real.rpow_one]
       exact (Real.rpow_le_rpow (by positivity) hle hp₀.le).trans_eq
         (Real.mul_rpow hApos.le (by positivity))
-    calc (∑ j : Fin m, (|ξ (A (x j))| ^ (1 - θ) * ‖A (x j)‖ ^ θ) ^ p₀) ^ ((1 - θ) / p)
-        ≤ (‖A‖ ^ p₀ * ∑ j : Fin m, (|ξ₀ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ p₀) ^ ((1 - θ) / p) := by
+    calc (∑ j : Fin m, (‖ξ (A (x j))‖ ^ (1 - θ) * ‖A (x j)‖ ^ θ) ^ p₀) ^ ((1 - θ) / p)
+        ≤ (‖A‖ ^ p₀ * ∑ j : Fin m, (‖ξ₀ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ p₀) ^ ((1 - θ) / p) := by
           refine Real.rpow_le_rpow (Finset.sum_nonneg fun _ _ ↦ by positivity) ?_
             (div_pos h1θ hp0).le
           rw [Finset.mul_sum]; exact Finset.sum_le_sum fun j _ ↦ hterm j
-      _ = ‖A‖ * (∑ j : Fin m, (|ξ₀ (x j)| ^ (1 - θ) * ‖x j‖ ^ θ) ^ p₀) ^ ((1 - θ) / p) := by
+      _ = ‖A‖ * (∑ j : Fin m, (‖ξ₀ (x j)‖ ^ (1 - θ) * ‖x j‖ ^ θ) ^ p₀) ^ ((1 - θ) / p) := by
           rw [Real.mul_rpow (by positivity) (Finset.sum_nonneg fun _ _ ↦ by positivity),
             ← Real.rpow_mul hApos.le, show p₀ * ((1 - θ) / p) = 1 by dsimp [p₀]; field_simp,
             Real.rpow_one]
@@ -559,8 +580,8 @@ private lemma linearDeltaNorm_comp_le {p θ : ℝ} (hp0 : 0 < p) (hθ0 : 0 ≤ �
 /-- Operator-norm domination `‖T‖ ≤ linearDominatedNorm p θ q ν T`. -/
 theorem norm_le_linearDominatedNorm {p θ q ν : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1)
-    {E F : RealBanachSpace} {T : E →L[ℝ] F} (hT : IsLinearDominated p θ q ν T) :
-    ‖T‖ ≤ linearDominatedNorm p θ q ν T := by
+    {𝕜 : Type} [RCLike 𝕜] {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}
+    (hT : IsLinearDominated p θ q ν T) : ‖T‖ ≤ linearDominatedNorm p θ q ν T := by
   have hp0 : 0 < p := zero_lt_one.trans_le hp; have hq0 : 0 < q := zero_lt_one.trans_le hq
   set u := (1 - θ) / p + (1 - ν) / q
   have hu_pos : 0 < u := add_pos (div_pos (sub_pos.2 hθ1) hp0) (div_pos (sub_pos.2 hν1) hq0)
@@ -570,22 +591,22 @@ theorem norm_le_linearDominatedNorm {p θ q ν : ℝ} (hp : 1 ≤ p) (hq : 1 ≤
     hr'_inv T).2 (isLinearDominatedMeasureWith_linearDominatedNorm hp hq hθ0 hθ1 hν0 hν1 hT)
   refine T.opNorm_le_bound hw.1 fun x ↦ ?_
   by_cases hTx : T x = 0; · rw [hTx, norm_zero]; exact mul_nonneg hw.1 (norm_nonneg x)
-  obtain ⟨b, hb_norm, hb_app⟩ := exists_dual_vector ℝ (T x) (norm_ne_zero_iff.2 hTx)
+  obtain ⟨b, hb_norm, hb_app⟩ := exists_dual_vector 𝕜 (T x) (norm_ne_zero_iff.2 hTx)
   have h1 := hw.2 1 (fun _ ↦ x) (fun _ ↦ b)
-  rw [seqLpNorm_single (ENNReal.ofReal_pos.2 hr'_pos),
-    show |b (T x)| = ‖T x‖ by simp [hb_app]] at h1
+  rw [seqLpNorm_single (ENNReal.ofReal_pos.2 hr'_pos), hb_app, RCLike.norm_ofReal,
+    abs_of_nonneg (norm_nonneg _)] at h1
   exact h1.trans <| (mul_le_mul
     (mul_le_mul_of_nonneg_left (linearDeltaNorm_single_le hp0 hθ0 hθ1 x) hw.1)
     ((linearDeltaNorm_single_le (E := F.dual) hq0 hν0 hν1 b).trans_eq hb_norm)
     (linearDeltaNorm_nonneg q ν _) (mul_nonneg hw.1 (norm_nonneg x))).trans_eq (mul_one _)
 
 /-- **López Molina–Sánchez Pérez $(p, \theta, q, \nu)$-dominated normed operator ideal**
-$[\mathcal{D}_{(p, \theta, q, \nu)}, D_{(p, \theta, q, \nu)}]$ (`main.tex:181-188`) for
-$1 \le p, q < \infty$, $0 \le \theta, \nu < 1$, $1 \le r < \infty$ with
+$[\mathcal{D}_{(p, \theta, q, \nu)}, D_{(p, \theta, q, \nu)}]$ (`main.tex:181-188`, Eq. (7))
+for $1 \le p, q < \infty$, $0 \le \theta, \nu < 1$, $1 \le r < \infty$ with
 $\frac{1}{r} + \frac{1-\theta}{p} + \frac{1-\nu}{q} = 1$. -/
-def linearDominatedOperatorIdeal (p θ q ν r : ℝ) (hp : 1 ≤ p) (hq : 1 ≤ q)
+def linearDominatedOperatorIdeal (𝕜 : Type) [RCLike 𝕜] (p θ q ν r : ℝ) (hp : 1 ≤ p) (hq : 1 ≤ q)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) (hν0 : 0 ≤ ν) (hν1 : ν < 1) (hr1 : 1 ≤ r)
-    (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) : NormedOperatorIdeal :=
+    (hrel : 1 / r + (1 - θ) / p + (1 - ν) / q = 1) : NormedOperatorIdeal 𝕜 :=
   let u := (1 - θ) / p + (1 - ν) / q
   have hp0 := zero_lt_one.trans_le hp; have hq0 := zero_lt_one.trans_le hq
   have hu_pos : 0 < u := add_pos (div_pos (sub_pos.2 hθ1) hp0) (div_pos (sub_pos.2 hν1) hq0)
@@ -593,16 +614,16 @@ def linearDominatedOperatorIdeal (p θ q ν r : ℝ) (hp : 1 ≤ p) (hq : 1 ≤ 
   let r' := u⁻¹; have hr'_pos : 0 < r' := inv_pos.2 hu_pos
   have hr'1 : 1 ≤ ENNReal.ofReal r' := ENNReal.one_le_ofReal.2 (one_le_inv₀ hu_pos |>.2 hu_le)
   have hconj : 1 / r + 1 / r' = 1 := by rw [show 1 / r' = u by simp [r']]; linarith
-  have hmem_iff {E F : RealBanachSpace} (T : E →L[ℝ] F) :
+  have hmem_iff {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
       IsLinearDominated p θ q ν T ↔ ∃ C, IsLinearDominatedSeqWith p θ q ν r' C T :=
     (linearDominated_tfae hp hq hθ0 hθ1 hν0 hν1 hrel hconj T).out 1 3
-  have hle_of_seq {E F : RealBanachSpace} {T : E →L[ℝ] F} {C : ℝ}
+  have hle_of_seq {E F : BanachSpace 𝕜} {T : E →L[𝕜] F} {C : ℝ}
       (hs : IsLinearDominatedSeqWith p θ q ν r' C T) : linearDominatedNorm p θ q ν T ≤ C := by
     rw [linearDominatedNorm_eq_sInf_seq hp hq hθ0 hθ1 hν0 hν1 hrel hconj ((hmem_iff T).2 ⟨C, hs⟩)]
     exact csInf_le ⟨0, fun _ h ↦ h.1⟩ hs
-  have hrank {E F : RealBanachSpace} (a : StrongDual ℝ E) (e : F) :
+  have hrank {E F : BanachSpace 𝕜} (a : StrongDual 𝕜 E) (e : F) :
       IsLinearDominatedSeqWith p θ q ν r' (‖a‖ * ‖e‖) (a.smulRight e) := by
-    let ê : StrongDual ℝ F.dual := NormedSpace.inclusionInDoubleDualLi ℝ e
+    let ê : StrongDual 𝕜 F.dual := NormedSpace.inclusionInDoubleDualLi 𝕜 e
     set p₀ := p / (1 - θ); set q₀ := q / (1 - ν)
     have hp₀ := div_pos hp0 (sub_pos.2 hθ1); have hq₀ := div_pos hq0 (sub_pos.2 hν1)
     have hexp : (ENNReal.ofReal r')⁻¹ ≤ (ENNReal.ofReal p₀)⁻¹ + (ENNReal.ofReal q₀)⁻¹ := by
@@ -617,8 +638,8 @@ def linearDominatedOperatorIdeal (p θ q ν r : ℝ) (hp : 1 ≤ p) (hq : 1 ≤ 
       (mul_le_mul (seqLpNorm_eval_le_linearDeltaNorm hp0 hθ0 hθ1 x a)
         (seqLpNorm_eval_le_linearDeltaNorm (E := F.dual) hq0 hν0 hν1 b ê)
         (seqLpNorm_nonneg _ _) (mul_nonneg (norm_nonneg a) (linearDeltaNorm_nonneg p θ x))).trans_eq
-        (by rw [(NormedSpace.inclusionInDoubleDualLi ℝ).norm_map e]; ring)
-  have hadd {E F : RealBanachSpace} {S T : E →L[ℝ] F} {CS CT : ℝ}
+        (by rw [(NormedSpace.inclusionInDoubleDualLi 𝕜).norm_map e]; ring)
+  have hadd {E F : BanachSpace 𝕜} {S T : E →L[𝕜] F} {CS CT : ℝ}
       (hCS : IsLinearDominatedSeqWith p θ q ν r' CS S)
       (hCT : IsLinearDominatedSeqWith p θ q ν r' CT T) :
       IsLinearDominatedSeqWith p θ q ν r' (CS + CT) (S + T) :=
@@ -627,7 +648,7 @@ def linearDominatedOperatorIdeal (p θ q ν r : ℝ) (hp : 1 ≤ p) (hq : 1 ≤ 
         (fun j ↦ b j (S (x j))) + (fun j ↦ b j (T (x j))) by ext j; simp]
       exact (seqLpNorm_add_le hr'1 _ _).trans ((add_le_add (hCS.2 m x b) (hCT.2 m x b)).trans_eq
         (by ring))⟩
-  have hcomp {E₀ E F F₀ : RealBanachSpace} (B : F →L[ℝ] F₀) {T : E →L[ℝ] F} (A : E₀ →L[ℝ] E)
+  have hcomp {E₀ E F F₀ : BanachSpace 𝕜} (B : F →L[𝕜] F₀) {T : E →L[𝕜] F} (A : E₀ →L[𝕜] E)
       {C : ℝ} (hC : IsLinearDominatedSeqWith p θ q ν r' C T) :
       IsLinearDominatedSeqWith p θ q ν r' (‖B‖ * C * ‖A‖) (B.comp (T.comp A)) :=
     ⟨mul_nonneg (mul_nonneg (norm_nonneg B) hC.1) (norm_nonneg A), fun m x b ↦ by
@@ -639,7 +660,7 @@ def linearDominatedOperatorIdeal (p θ q ν r : ℝ) (hp : 1 ≤ p) (hq : 1 ≤ 
         (linearDeltaNorm_nonneg q ν _)
         (mul_nonneg hC.1 (mul_nonneg (norm_nonneg A) (linearDeltaNorm_nonneg p θ x)))).trans_eq
         (by ring)⟩
-  { mem := fun T ↦ IsLinearDominated p θ q ν T
+  { memSet := {T | IsLinearDominated p θ q ν T}
     rankOne_mem := fun a e ↦ (hmem_iff _).2 ⟨_, hrank a e⟩
     add_mem := fun {_ _ S T} hS hT ↦ (hmem_iff _).2
       ⟨_, hadd ((hmem_iff S).1 hS).choose_spec ((hmem_iff T).1 hT).choose_spec⟩

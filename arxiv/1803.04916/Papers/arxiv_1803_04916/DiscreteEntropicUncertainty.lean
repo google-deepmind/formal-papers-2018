@@ -13,7 +13,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 # Model A and Discretized Model B Entropic Uncertainty Relations
 
 Formalizes Sections 3.D and discretized 4.C of Luca Curcuraci, *"On non-commutativity in quantum
-theory (II): toy models for non-commutative kinematics"* (`arXiv:1803.04916v1`,
+theory (II): toy models for non-commutative kinematics"* (`arXiv:1803.04916v2`,
 `b2.tex`, CC0 1.0 Universal), under standard Lean axioms:
 walk laws and mixtures (`walkStepProb`, `walkStepMixture`, `condVelMixtureTwoLevel`),
 fiber entropy on general `[MeasurableSpace Ω]` (`sum_condProb_selection_eq_one`,

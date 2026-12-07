@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.MeanInequalitiesPow
 # Average-Direction Two-Cube Fourier Decay (Lemma 11)
 
 This module formalizes Lemma 11 (Section 4.2) from Rao and Yehudayoff,
-*"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+*"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 * For every `κ > 0` and `0 < c₀ ≤ 1`, there exists `c > 0` such that for any `0 < ν ≤ 1`,
   `η : ℝ`, non-degenerate two-cube `A = twoCube u v ⊆ ℤ^n` (`∀ j, u j ≠ v j`) with
@@ -43,7 +43,7 @@ functions `φ j` depending only on `x_{> j}`, by reverse coordinate induction (`
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Lemma 11 (lines 1375–1450): `lemma_techU2_gen`, `lemma_techU2`.
 -/
 

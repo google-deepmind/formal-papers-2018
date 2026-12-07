@@ -1,5 +1,7 @@
 # Two Dimensional Plane, Modified Symplectic Structure and Quantization (`arXiv:1802.02330v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mohd Faudzi Umar, Nurisya Mohd Shah, and Hishamuddin Zainuddin, *Two Dimensional Plane, Modified Symplectic Structure and Quantization* (`arXiv:1802.02330v1`), carrying out Isham's canonical group quantization for the two-dimensional noncommutative plane.
 
 ## Formalization Notes

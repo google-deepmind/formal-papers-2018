@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noam Zeilberger, "A sequent calculus for a semi-associative law", arXiv:1803.10080v2 (LMCS Vol. 15,
+Noam Zeilberger, "A sequent calculus for a semi-associative law", arXiv:1803.10080v3 (LMCS Vol. 15,
 Issue 1, 2019, DOI: 10.23638/LMCS-15(1:9)2019), https://arxiv.org/abs/1803.10080. Original paper
 copyright (c) 2018-2019 Noam Zeilberger, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ import Mathlib.Data.List.Basic
 # Context and Forest Bounded Lattices and Restricted Adjoint Triples
 
 This module completes Section 2 of *A sequent calculus for a semi-associative law*
-(`arXiv:1803.10080v2`), establishing bounded lattice structures on fixed-frontier contexts
+(`arXiv:1803.10080v3`), establishing bounded lattice structures on fixed-frontier contexts
 `ContextFrontier Ω` (`F(Y)_Ω`) and unlabelled binary-tree forests `TamariForest n` (`F(Y)_{[n]}`),
 the order isomorphism `ContextFrontier Ω ≃o TamariForest n`, and the restricted adjoint triples
 `ψ_Ω ⊣ φ_Ω ⊣ i_Ω` and `ψ_n ⊣ φ_n ⊣ i_n`.
@@ -41,7 +41,7 @@ the order isomorphism `ContextFrontier Ω ≃o TamariForest n`, and the restrict
 
 ## Source correspondence
 
-Corresponds to `tamari-lmcs.tex` (`arXiv:1803.10080v2`):
+Corresponds to `tamari-lmcs.tex` (`arXiv:1803.10080v3`):
 * Remark 2.8 & Equation (2.1):
   `galoisConnection_toFormulaFrontier_embedSingleton`,
   `galoisConnection_maxDecompFrontier_toFormula`,

@@ -1,23 +1,25 @@
-# Formalization of arXiv:1801.02232v1 — *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants*
+# Formalization of arXiv:1801.02232v2 — *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants*
 
-- **Paper**: Mohammed Seddik, *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants* ([arXiv:1801.02232v1](https://arxiv.org/abs/1801.02232))
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper**: Mohammed Seddik, *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants* ([arXiv:1801.02232v2](https://arxiv.org/abs/1801.02232))
 - **Lean module root**: `Papers/arxiv_1801_02232/` (`namespace Papers.arxiv_1801_02232`)
-- **Scope**: Complete machine-checked Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all original definitions, theorems, propositions, remarks, and corollaries in the compiled source text of `arXiv:1801.02232v1` (`main.tex`) inside `namespace Papers.arxiv_1801_02232`, including explicit integral bases, field indices, prime ideal decompositions, discriminant counting reductions, and two-cutoff quadratic sieve asymptotics. Background historical survey remarks on other families in Sections 1.1–1.2 are context rather than new paper claims. Three statement discrepancies in the source preprint are formally disproved on intended-domain objects and repaired (see [Formalization Notes](#formalization-notes)).
+- **Scope**: Complete machine-checked Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all original definitions, theorems, propositions, remarks, and corollaries in the compiled source text of `arXiv:1801.02232v2` (`main.tex`) inside `namespace Papers.arxiv_1801_02232`, including explicit integral bases, field indices, prime ideal decompositions, discriminant counting reductions, and two-cutoff quadratic sieve asymptotics. Background historical survey remarks on other families in Sections 1.1–1.2 are context rather than new paper claims. Three statement discrepancies in the source preprint are formally disproved on intended-domain objects and repaired (see [Formalization Notes](#formalization-notes)).
 - **Build**: `lake build Papers_arxiv_1801_02232`
 
 ## Formalization Notes
 
-Three statement discrepancies in `arXiv:1801.02232v1` (Theorem 2.1 Part 3(3), Theorem 2.1 Part 3(4), and the leading constants in Theorem 2.2 Part 2 and its Corollary) are documented below with compiling disproofs and amended theorems.
+Three statement discrepancies in `arXiv:1801.02232v2` (Theorem 2.1 Part 3(3), Theorem 2.1 Part 3(4), and the leading constants in Theorem 2.2 Part 2 and its Corollary) are documented below with compiling disproofs and amended theorems.
 
-Source: Mohammed Seddik, *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants*, `arXiv:1801.02232v1` (`2018-01-07`, `main.tex`).
+Source: Mohammed Seddik, *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants*, `arXiv:1801.02232v2` (`2018-01-07`, `main.tex`).
 
-Each entry below records a statement discrepancy in the compiled text of `arXiv:1801.02232v1` relative to the paper's own standing hypotheses, together with a compiling Lean 4 counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical simplest quartic fields and the amended theorem proved in `namespace Papers.arxiv_1801_02232`.
+Each entry below records a statement discrepancy in the compiled text of `arXiv:1801.02232v2` relative to the paper's own standing hypotheses, together with a compiling Lean 4 counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical simplest quartic fields and the amended theorem proved in `namespace Papers.arxiv_1801_02232`.
 
 ---
 
 ### Statement Discrepancy 1 — Non-Integral Prime Ideal Generator in Theorem 2.1, Part 3(3) ($v_2(m) = 3$)
 
-1. **Source location**: `main.tex` (`arXiv:1801.02232v1`), Section 2.1, Theorem 2.1, Part 3, item `3)` (line 231):
+1. **Source location**: `main.tex` (`arXiv:1801.02232v2`), Section 2.1, Theorem 2.1, Part 3, item `3)` (line 231):
    $$2\mathbb{O}_{\mathbb{K}_m} = \left\langle 2, \frac{(m^3 + 25m + 4)\theta^3 + (5m^2 + 168)\theta^2 - (m^3 + 21m - 56)\theta - m^2 + 8}{16} \right\rangle^2.$$
 2. **Discrepancy and counterexample**: Writing $m = 8k$ and expanding in the integral $\mathbb{Z}$-basis $\{1, \theta, (3 + 2\theta + \theta^2)/4, (2 + 3\theta + \theta^3)/4\}$ of $\mathcal{O}_{\mathbb{K}_m}$ (`Papers.arxiv_1801_02232.span_eightDvdBasisVecs_eq_top` in `IntegralBasis.lean`), the $\theta$-coordinate relation gives
    $$4c_1 = -512k^3 - 160k^2 - 192k - 73,$$
@@ -36,7 +38,7 @@ Each entry below records a statement discrepancy in the compiled text of `arXiv:
 
 ### Statement Discrepancy 2 — Non-Integral Second Prime Ideal Generator in Theorem 2.1, Part 3(4) ($v_2(m) \ge 4$)
 
-1. **Source location**: `main.tex` (`arXiv:1801.02232v1`), Section 2.1, Theorem 2.1, Part 3, item `4)` (line 233):
+1. **Source location**: `main.tex` (`arXiv:1801.02232v2`), Section 2.1, Theorem 2.1, Part 3, item `4)` (line 233):
    $$2\mathbb{O}_{\mathbb{K}_m} = \left\langle 2, \frac{2 + 7\theta + \theta^3}{4} \right\rangle^2 \left\langle 2, \frac{5 + 7\theta + \theta^3}{4} \right\rangle^2.$$
 2. **Discrepancy and counterexample**: Whenever $8 \mid m$ (in particular for $16 \mid m$, such as the admissible parameter $m = 16$ where $16^2 + 16 = 2^4 \cdot 17$), the first generator $\eta = (2 + 7\theta + \theta^3)/4$ belongs to $\mathcal{O}_{\mathbb{K}_m}$ (`Papers.arxiv_1801_02232.isIntegral_eightDvdEta` in `IntegralBasis.lean`). Thus
    $$\frac{5 + 7\theta + \theta^3}{4} - \eta = \frac{3}{4} \notin \mathbb{Z},$$
@@ -55,7 +57,7 @@ Each entry below records a statement discrepancy in the compiled text of `arXiv:
 
 ### Statement Discrepancy 3 — Factor-of-$2$ Undercount in Leading Constants of Theorem 2.2, Part 2 and Corollary
 
-1. **Source location**: `main.tex` (`arXiv:1801.02232v1`), Section 2.2, Theorem 2.2, Part 2 (lines 264–275) and Corollary (lines 281–282):
+1. **Source location**: `main.tex` (`arXiv:1801.02232v2`), Section 2.2, Theorem 2.2, Part 2 (lines 264–275) and Corollary (lines 281–282):
    $$C_1 = \left(\frac{1}{4\sqrt[3]{4}} + \frac{1}{4\sqrt[3]{2}} + \frac{1}{4}\right) \prod_{\substack{p \equiv 1 \pmod 4 \\ p \text{ prime}}} \left(1 - \frac{2}{p^2}\right), \qquad C_2 = \frac{1}{4}\prod_{\substack{p \equiv 1 \pmod 4 \\ p \text{ prime}}} \left(1 - \frac{2}{p^2}\right),$$
    and total constant $\left(\frac{1}{4\sqrt[3]{4}} + \frac{1}{4\sqrt[3]{2}} + \frac{1}{2}\right)\prod_{\substack{p \equiv 1 \pmod 4 \\ p \text{ prime}}}(1 - 2/p^2)$.
 2. **Discrepancy and counterexample**: By injectivity of $\mathbb{K}_m \subseteq \mathbb{C}$ over admissible $m \in \mathbb{Z}^+$ (`Papers.arxiv_1801_02232.simplestQuarticSubfield_injOn`), the counting functions partition into four dyadic progression counts:
@@ -79,7 +81,7 @@ Each entry below records a statement discrepancy in the compiled text of `arXiv:
 - **Title**: *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants*
 - **Author(s)**: Mohammed Seddik
 - **Copyright**: Copyright © 2018 Mohammed Seddik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1801.02232 (`arXiv:1801.02232v1`, 2018-01-07); arXiv math.NT (2018)
+- **Source**: https://arxiv.org/abs/1801.02232 (`arXiv:1801.02232v2`, 2018-01-07); arXiv math.NT (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_1801_02232/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint (with statement discrepancies documented in [Formalization Notes](#formalization-notes)). No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -93,7 +95,7 @@ Each entry below records a statement discrepancy in the compiled text of `arXiv:
 
 ## Paper Modules (`Papers/arxiv_1801_02232/`, `namespace Papers.arxiv_1801_02232`)
 
-| Source item (`arXiv:1801.02232v1`) | Lean module | Key declarations |
+| Source item (`arXiv:1801.02232v2`) | Lean module | Key declarations |
 |:--- |:--- |:--- |
 | §1.1 Equations (1.1)–(1.2), Abstract/§1.3 ($P_m$, odd-squarefree admissibility), §2.2 Equation (2.1), Theorem 2.2 constants | [`Defs.lean`](Papers/arxiv_1801_02232/Defs.lean) | `discr_charpoly_eq_index_sq_mul_discr`, `fieldIndex`, `not_dvd_fieldIndex_iff_exists_not_dvd_index`, `poly`, `ratPoly`, `IsParam`, `expectedDiscr`, `IsSimplestQuarticSubfield`, `countingSet`, `countingFunction`, `totalCountingSet`, `totalCountingFunction`, `eulerConst`, `trueC1`, `trueC2`, `trueTotalConst`, `paperC1`, `paperC2`, `paperTotalConst` |
 | §1.3 Gras irreducibility, cyclic Galois structure, canonical subfield $\mathbb{K}_m \subseteq \mathbb{C}$, §2.1 odd-prime Remark | [`QuarticField.lean`](Papers/arxiv_1801_02232/QuarticField.lean) | `discr_poly`, `not_isSquare_sq_add_sixteen`, `irreducible_poly`, `irreducible_ratPoly`, `galoisAut`, `isGalois_of_aeval_ratPoly_eq_zero`, `sqrtDiscElt`, `simplestQuarticSubfield`, `not_odd_prime_dvd_fieldIndex`, `odd_prime_splitting_remark` |

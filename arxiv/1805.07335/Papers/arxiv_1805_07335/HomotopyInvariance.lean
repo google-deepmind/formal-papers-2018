@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Admissible Maximal Monotone Homotopies and Homotopy Invariance
 
 Admissible homotopies of maximal monotone maps and homotopy invariance of `maximalMonotoneDegree`
-(`arXiv:1805.07335v1`, Section 2, Definition 2.6 and Proposition 2.7, lines 459–481).
+(`arXiv:1805.07335v2`, Section 2, Definition 2.6 and Proposition 2.7, lines 459–481).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 2:
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 2:
 - Definition 2.6 (admissible homotopy, lines 459–466)
 - Proposition 2.7 (homotopy invariance, lines 468–481)
 -/

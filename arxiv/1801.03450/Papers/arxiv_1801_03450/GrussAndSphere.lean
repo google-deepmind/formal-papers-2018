@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -17,19 +17,23 @@ public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
+import TauCeti.Probability.Density
 
 /-!
 # Grüss-Type Covariance Inequality and 3D Doi–Onsager Operator on `S²`
 
 This module formalizes two foundational analytic ingredients from Mohammad Niksirat,
-*"A new generalization of Browder's degree"* (`arXiv:1801.03450v1`):
+*"A new generalization of Browder's degree"* (`arXiv:1801.03450v4`):
 
 1. **Grüss-type covariance inequality** (`abs_integral_mul_sub_integral_le` and
    `abs_integral_mul_sub_integral_le_eLpNorm`): for a probability measure `μ` and measurable
@@ -45,7 +49,7 @@ This module formalizes two foundational analytic ingredients from Mohammad Niksi
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal NNReal InnerProductSpace Matrix BoundedContinuousFunction
@@ -131,9 +135,9 @@ private lemma norm_toLp_sub_mean_le {f : Ω → ℝ} (hf : Measurable f) {M : �
     linarith [sq_nonneg mf]
   nlinarith [norm_nonneg F]
 
-/-- **Grüss-type covariance inequality** for bounded measurable functions on a probability space:
-if `|f| ≤ M` and `|g| ≤ N` almost everywhere with `0 ≤ M, N`, then
-`|(∫ x, f x ∂μ) * (∫ x, g x ∂μ) - ∫ x, f x * g x ∂μ| ≤ M * N`. -/
+/-- **Grüss-type covariance inequality** (Lemma 4.5, `main.tex:494–499`) for
+bounded measurable functions on a probability space: if `|f| ≤ M` and `|g| ≤ N` almost everywhere
+with `0 ≤ M, N`, then `|(∫ x, f x ∂μ) * (∫ x, g x ∂μ) - ∫ x, f x * g x ∂μ| ≤ M * N`. -/
 theorem abs_integral_mul_sub_integral_le
     {f g : Ω → ℝ} (hf : Measurable f) (hg : Measurable g)
     {M N : ℝ} (hM : 0 ≤ M) (hN : 0 ≤ N)
@@ -164,7 +168,7 @@ theorem abs_integral_mul_sub_integral_le
     (mul_le_mul (norm_toLp_sub_mean_le hf hM hfM) (norm_toLp_sub_mean_le hg hN hgN)
       (norm_nonneg _) hM)
 
-/-- `L^∞`-seminorm version of the Grüss-type covariance inequality
+/-- `L^∞`-seminorm version of the Grüss-type covariance inequality (Lemma 4.5, `main.tex:494–499`),
 `abs_integral_mul_sub_integral_le`. -/
 theorem abs_integral_mul_sub_integral_le_eLpNorm
     {f g : Ω → ℝ} (hf : Measurable f) (hg : Measurable g)
@@ -204,8 +208,8 @@ def antipodal (r : S2) : S2 :=
   ⟨-r.1, by simp⟩
 
 @[simp]
-lemma coe_antipodal (r : S2) : (antipodal r : EuclideanSpace ℝ (Fin 3)) = -r.1 :=
-  rfl
+lemma coe_antipodal (r : S2) : (antipodal r : EuclideanSpace ℝ (Fin 3)) = -r.1 := by
+  dsimp only [antipodal]
 
 @[simp]
 lemma antipodal_antipodal (r : S2) : antipodal (antipodal r) = r := by
@@ -546,8 +550,9 @@ private lemma lipschitzWith_sphereRawBCF_of_mem_sphereOmega {σ : Measure S2} [I
     _ = dist r₁ r₂ * sphereDenom σ u := integral_const_mul _ _
     _ = sphereDenom σ u * dist r₁ r₂ := mul_comm _ _
 
-/-- The 3D Doi–Onsager integral operator `Γ : H_0(S²) → H_0(S²)`, obtained by embedding the
-continuous integral operator `sphereRawBCF` into `L²(S², σ)` and projecting onto `H_0(S²)`. -/
+/-- The 3D Doi–Onsager integral operator $\Gamma : H_0(S^2) \to H_0(S^2)$ (Eq. (1.7),
+`main.tex:82–85`), obtained by embedding the continuous integral operator
+`sphereRawBCF` into `L²(S², σ)` and projecting onto `H_0(S²)`. -/
 noncomputable def sphereGamma (σ : Measure S2) [IsFiniteMeasure σ]
     [Fact (MeasurePreserving antipodal σ σ)] (u : sphereH0 σ) : sphereH0 σ :=
   ⟨(sphereH0 σ).starProjection
@@ -599,9 +604,9 @@ theorem coe_sphereGamma_eq_toLp_of_integral_kernel_eq_zero (σ : Measure S2)
       simp [h_zero]
   exact Submodule.starProjection_eq_self_iff.mpr hg_mem
 
-/-- **Theorem 1.1 (Continuity on `Ω_λ`)**: For every `λ ∈ ℝ`, the 3D Doi–Onsager operator
-`sphereGamma σ` is continuous on `Ω_λ = {u ∈ H_0(S²) : ‖u‖_∞ ≤ λ}` with respect to the
-`L²(S², σ)` topology. -/
+/-- **Theorem 1.1 (Continuity on `Ω_λ`, `main.tex:102–109`)**: For every `λ ∈ ℝ`, the 3D
+Doi–Onsager operator `sphereGamma σ` is continuous on `Ω_λ = {u ∈ H_0(S²) : ‖u‖_∞ ≤ λ}` with
+respect to the `L²(S², σ)` topology. -/
 theorem continuousOn_sphereGamma (σ : Measure S2) [IsFiniteMeasure σ] [NeZero σ]
     [Fact (MeasurePreserving antipodal σ σ)] (lam : ℝ) :
     ContinuousOn (sphereGamma σ) (sphereOmega σ lam) := by
@@ -703,7 +708,7 @@ theorem continuousOn_sphereGamma (σ : Measure S2) [IsFiniteMeasure σ] [NeZero 
     (sphereH0 σ).starProjection.continuous.subtype_mk _
   exact (h_proj_cont.tendsto _).comp h_toLp_tendsto
 
-/-- **Theorem 1.1 (Compactness on `Ω_λ`)**: For every `λ ∈ ℝ`, the image of
+/-- **Theorem 1.1 (Compactness on `Ω_λ`, `main.tex:102–109`)**: For every `λ ∈ ℝ`, the image of
 `Ω_λ = {u ∈ H_0(S²) : ‖u‖_∞ ≤ λ}` under `sphereGamma σ` has compact closure in `H_0(S²)`. -/
 theorem isCompact_closure_image_sphereGamma (σ : Measure S2) [IsFiniteMeasure σ] [NeZero σ]
     [Fact (MeasurePreserving antipodal σ σ)] (lam : ℝ) :
@@ -744,6 +749,476 @@ theorem isCompact_closure_image_sphereGamma (σ : Measure S2) [IsFiniteMeasure �
   have hΦ_compact : IsCompact (Φ '' closure A) := hA_compact.image hΦ_cont
   exact hΦ_compact.of_isClosed_subset isClosed_closure
     (hΦ_compact.isClosed.closure_subset_iff.mpr (Set.image_mono subset_closure))
+
+section SurfaceMeasure
+
+open scoped Pointwise
+
+private abbrev E3 := EuclideanSpace ℝ (Fin 3)
+
+/-- Canonical rotational-invariant surface measure on `S² ⊂ ℝ³`, defined via Mathlib's
+spherical measure `(volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere` (normalized so that
+the area of `S²` is `4π`; see `sphereSurfaceMeasure_univ`). -/
+noncomputable def sphereSurfaceMeasure : Measure S2 :=
+  (volume : Measure (EuclideanSpace ℝ (Fin 3))).toSphere
+
+instance instIsFiniteMeasureSphereSurfaceMeasure :
+    IsFiniteMeasure sphereSurfaceMeasure := by
+  rw [sphereSurfaceMeasure]; infer_instance
+
+scoped instance instNeZeroSphereSurfaceMeasure :
+    NeZero sphereSurfaceMeasure := by
+  rw [neZero_iff, ne_eq, ← Measure.measure_univ_eq_zero, sphereSurfaceMeasure,
+    Measure.toSphere_apply_univ, EuclideanSpace.volume_ball_fin_three]
+  have hdim3 : Module.finrank ℝ E3 = 3 := by simp
+  rw [hdim3, ENNReal.ofReal_one, one_pow, one_mul]
+  intro h
+  simp at h
+  linarith [Real.pi_pos]
+
+private lemma e2_mem_S2 : !₂[(0 : ℝ), 0, 1] ∈ Metric.sphere (0 : E3) 1 := by
+  rw [Metric.mem_sphere, dist_zero_right, EuclideanSpace.norm_eq]
+  simp [Fin.sum_univ_three]
+
+private def e2S2 : S2 := ⟨!₂[0, 0, 1], e2_mem_S2⟩
+
+private lemma cross3_smul_left (c : ℝ) (x y : E3) : cross3 (c • x) y = c • cross3 x y := by
+  ext i
+  fin_cases i <;> simp [cross3, crossProduct]
+
+private lemma norm_cross3_sq (x y : E3) :
+    ‖cross3 x y‖ ^ 2 = ‖x‖ ^ 2 * ‖y‖ ^ 2 - ⟪x, y⟫_ℝ ^ 2 := by
+  rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
+    PiLp.inner_apply]
+  simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, cross3, crossProduct,
+    WithLp.ofLp_toLp, LinearMap.mk₂_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val_two, Matrix.vecHead, Matrix.vecTail, Nat.succ_eq_add_one, Nat.reduceAdd,
+    Function.comp_apply, Fin.succ_zero_eq_one, RCLike.inner_apply, conj_trivial]
+  ring
+
+private lemma norm_cross3_linearIsometryEquiv (T : E3 ≃ₗᵢ[ℝ] E3) (x y : E3) :
+    ‖cross3 (T x) (T y)‖ = ‖cross3 x y‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_cross3_sq, norm_cross3_sq,
+    T.norm_map, T.norm_map, T.inner_map_map]
+
+private lemma measurePreserving_sphereOfLinearIsometryEquiv (T : E3 ≃ₗᵢ[ℝ] E3) :
+    MeasurePreserving (fun r : S2 ↦ (⟨T r.1, by simp⟩ : S2))
+      sphereSurfaceMeasure sphereSurfaceMeasure := by
+  let f : S2 → S2 := fun r ↦ ⟨T r.1, by simp⟩
+  have hf_cont : Continuous f :=
+    Continuous.subtype_mk (T.continuous.comp continuous_subtype_val) _
+  refine ⟨hf_cont.measurable, Measure.ext fun s hs ↦ ?_⟩
+  rw [Measure.map_apply hf_cont.measurable hs]
+  have hs' : MeasurableSet (f ⁻¹' s) := hs.preimage hf_cont.measurable
+  rw [sphereSurfaceMeasure, Measure.toSphere_apply' (volume : Measure E3) hs,
+    Measure.toSphere_apply' (volume : Measure E3) hs']
+  congr 1
+  have hset : Set.Ioo (0 : ℝ) 1 • (Subtype.val '' (f ⁻¹' s)) =
+      T ⁻¹' (Set.Ioo (0 : ℝ) 1 • (Subtype.val '' s)) := by
+    ext x
+    simp only [Set.mem_preimage, f]
+    constructor
+    · rintro ⟨t, ht, _, ⟨r, hr, rfl⟩, rfl⟩
+      exact ⟨t, ht, T r.1, ⟨⟨T r.1, by simp⟩, hr, rfl⟩, (T.map_smul t r.1).symm⟩
+    · rintro ⟨t, ht, _, ⟨r, hr, rfl⟩, hTx⟩
+      refine ⟨t, ht, T.symm r.1, ⟨⟨T.symm r.1, by simp⟩, ?_, rfl⟩, ?_⟩
+      · change (⟨T (T.symm r.1), _⟩ : S2) ∈ s
+        have hsub : (⟨T (T.symm r.1), by simp⟩ : S2) = r := by ext1; simp
+        rwa [hsub]
+      · apply T.injective
+        change T (t • T.symm r.1) = T x
+        rw [T.map_smul, T.apply_symm_apply]
+        exact hTx
+  rw [hset]
+  let e : E3 ≃ᵐ E3 := T.toHomeomorph.toMeasurableEquiv
+  have he_coe : (e : E3 → E3) = T := rfl
+  have hmp : MeasurePreserving e volume volume := by
+    rw [he_coe]; exact T.measurePreserving
+  change volume (e ⁻¹' (Set.Ioo (0 : ℝ) 1 • (Subtype.val '' s))) = _
+  exact hmp.measure_preimage_equiv _
+
+/-- The antipodal map preserves `sphereSurfaceMeasure`. -/
+theorem measurePreserving_antipodal_sphereSurfaceMeasure :
+    MeasurePreserving antipodal sphereSurfaceMeasure sphereSurfaceMeasure :=
+  measurePreserving_sphereOfLinearIsometryEquiv
+    { toLinearEquiv :=
+        { toFun := fun x : E3 ↦ -x
+          invFun := fun x : E3 ↦ -x
+          left_inv := neg_neg
+          right_inv := neg_neg
+          map_add' := neg_add
+          map_smul' := fun c x ↦ by simp [smul_neg] }
+      norm_map' := norm_neg }
+
+scoped instance instFactMeasurePreservingAntipodalSphereSurfaceMeasure :
+    Fact (MeasurePreserving antipodal sphereSurfaceMeasure sphereSurfaceMeasure) :=
+  ⟨measurePreserving_antipodal_sphereSurfaceMeasure⟩
+
+private lemma exists_linearIsometryEquiv_apply_eq (r₁ r₂ : S2) :
+    ∃ T : E3 ≃ₗᵢ[ℝ] E3, T r₁.1 = r₂.1 := by
+  by_cases h : r₁ = r₂
+  · exact ⟨LinearIsometryEquiv.refl ℝ E3, by rw [h]; rfl⟩
+  · let w : E3 := r₁.1 - r₂.1
+    have hw_ne : w ≠ 0 := sub_ne_zero.mpr (fun h0 ↦ h (Subtype.ext h0))
+    have hw_sq : ‖w‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.mpr hw_ne)
+    let L : E3 →ₗ[ℝ] E3 :=
+      { toFun := fun x ↦ x - (2 * ⟪w, x⟫_ℝ / ‖w‖ ^ 2) • w
+        map_add' := fun x y ↦ by
+          rw [inner_add_right, mul_add, add_div, add_smul]
+          module
+        map_smul' := fun c x ↦ by
+          rw [inner_smul_right, RingHom.id_apply]
+          have h1 : 2 * (c * ⟪w, x⟫_ℝ) / ‖w‖ ^ 2 = c * (2 * ⟪w, x⟫_ℝ / ‖w‖ ^ 2) := by ring
+          rw [h1]; module }
+    let T : E3 ≃ₗᵢ[ℝ] E3 := LinearIsometry.toLinearIsometryEquiv
+      { toLinearMap := L
+        norm_map' := fun x ↦ by
+          rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), ← real_inner_self_eq_norm_sq,
+            ← real_inner_self_eq_norm_sq]
+          dsimp only [L, LinearMap.coe_mk, AddHom.coe_mk]
+          rw [inner_sub_left, inner_sub_right, inner_sub_right, inner_smul_left, inner_smul_right,
+            inner_smul_left, inner_smul_right, starRingEnd_apply, star_trivial,
+            real_inner_comm x w, real_inner_self_eq_norm_sq w]
+          field_simp [hw_sq]
+          ring } rfl
+    refine ⟨T, ?_⟩
+    change r₁.1 - (2 * ⟪w, r₁.1⟫_ℝ / ‖w‖ ^ 2) • w = r₂.1
+    have h1 : ‖r₁.1‖ = 1 := by simp
+    have h2 : ‖r₂.1‖ = 1 := by simp
+    have h_norm_w : ‖w‖ ^ 2 = 2 - 2 * ⟪r₁.1, r₂.1⟫_ℝ := by
+      dsimp only [w]
+      rw [norm_sub_sq_real, h1, h2]; ring
+    have h_in : ⟪w, r₁.1⟫_ℝ = 1 - ⟪r₁.1, r₂.1⟫_ℝ := by
+      dsimp only [w]
+      rw [inner_sub_left, real_inner_self_eq_norm_sq, h1, real_inner_comm r₂.1 r₁.1]; norm_num
+    have h_in_ne : 1 - ⟪r₁.1, r₂.1⟫_ℝ ≠ 0 := by
+      intro h0
+      apply hw_sq
+      rw [h_norm_w]
+      linarith
+    have hcoeff : 2 * ⟪w, r₁.1⟫_ℝ / ‖w‖ ^ 2 = 1 := by
+      rw [h_norm_w, h_in]
+      field_simp [h_in_ne]
+    rw [hcoeff, one_smul]
+    dsimp only [w]
+    abel
+
+private lemma norm_cross3_e2S2 (x : E3) :
+    ‖cross3 x e2S2.1‖ = Real.sqrt (x 0 ^ 2 + x 1 ^ 2) := by
+  rw [EuclideanSpace.norm_eq]
+  congr 1
+  simp [Fin.sum_univ_three, cross3, crossProduct, e2S2]
+  ring
+
+private lemma continuous_cross3_e2S2 : Continuous (fun x : E3 ↦ ‖cross3 x e2S2.1‖) := by
+  simp_rw [norm_cross3_e2S2]
+  fun_prop
+
+private lemma integral_one_sub_sq_mul_sqrt :
+    ∫ x in (-1 : ℝ)..1, (1 - x ^ 2) * Real.sqrt (1 - x ^ 2) = 3 * Real.pi / 8 :=
+  calc
+    _ = ∫ x in Real.sin (-(Real.pi / 2))..Real.sin (Real.pi / 2),
+          (1 - x ^ 2) * Real.sqrt (1 - x ^ 2) := by
+        rw [Real.sin_neg, Real.sin_pi_div_two]
+    _ = ∫ x in (-(Real.pi / 2))..(Real.pi / 2),
+          ((1 - Real.sin x ^ 2) * Real.sqrt (1 - Real.sin x ^ 2)) * Real.cos x :=
+        (intervalIntegral.integral_comp_mul_deriv (fun x _ ↦ Real.hasDerivAt_sin x)
+          Real.continuousOn_cos (by fun_prop)).symm
+    _ = ∫ x in (-(Real.pi / 2))..(Real.pi / 2), Real.cos x ^ (2 + 2) := by
+        refine intervalIntegral.integral_congr_ae (ae_of_all _ fun x hx ↦ ?_)
+        rw [Set.uIoc_of_le (neg_le_self (le_of_lt (half_pos Real.pi_pos))), Set.mem_Ioc] at hx
+        rw [← Real.cos_eq_sqrt_one_sub_sin_sq (le_of_lt hx.1) hx.2, ← Real.cos_sq']
+        ring
+    _ = 3 * Real.pi / 8 := by
+        rw [integral_cos_pow 2, integral_cos_sq]
+        norm_num [Real.sin_pi_div_two, Real.cos_pi_div_two]
+        ring
+
+private lemma integral_ball_norm_cross3_e2S2 :
+    ∫ x in Metric.ball (0 : E3) 1, ‖cross3 x e2S2.1‖ = Real.pi ^ 2 / 4 := by
+  have hint_E3 : Integrable (fun x : E3 ↦ if ‖x‖ < 1 then ‖cross3 x e2S2.1‖ else 0) := by
+    have h_ind : (fun x : E3 ↦ if ‖x‖ < 1 then ‖cross3 x e2S2.1‖ else 0) =
+        (Metric.ball (0 : E3) 1).indicator (fun x : E3 ↦ ‖cross3 x e2S2.1‖) := by
+      ext x; simp [Metric.mem_ball, dist_zero_right, Set.indicator]
+    rw [h_ind, integrable_indicator_iff measurableSet_ball]
+    exact (continuous_cross3_e2S2.continuousOn.integrableOn_compact
+      (isCompact_closedBall 0 1)).mono_set Metric.ball_subset_closedBall
+  have heq : (∫ x in Metric.ball (0 : E3) 1, ‖cross3 x e2S2.1‖) =
+      ∫ x : E3, (if ‖x‖ < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0) := by
+    rw [← integral_indicator measurableSet_ball]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    simp [Metric.mem_ball, dist_zero_right, norm_cross3_e2S2, Set.indicator]
+  rw [heq]
+  have hint_Fin3 : Integrable (fun x : Fin 3 → ℝ ↦
+      if x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0) := by
+    have hmp := PiLp.volume_preserving_toLp (Fin 3)
+    have h2 := (hmp.integrable_comp_emb
+      (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).measurableEmbedding).mpr hint_E3
+    refine h2.congr (ae_of_all _ fun x ↦ ?_)
+    have hnorm : ‖WithLp.toLp 2 x‖ < 1 ↔ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 < 1 := by
+      rw [← sq_lt_one_iff₀ (norm_nonneg _), EuclideanSpace.norm_sq_eq]
+      simp [Fin.sum_univ_three]
+    dsimp only [Function.comp_apply]
+    simp [hnorm, norm_cross3_e2S2]
+  have hpiLp : (∫ x : E3, (if ‖x‖ < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0)) =
+      ∫ x : Fin 3 → ℝ,
+        (if x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0) := by
+    have hmp := (PiLp.volume_preserving_toLp (Fin 3)).integral_comp
+      (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).measurableEmbedding
+      (fun x : E3 ↦ if ‖x‖ < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0)
+    rw [← hmp]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    have hnorm : ‖WithLp.toLp 2 x‖ < 1 ↔ x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 < 1 := by
+      rw [← sq_lt_one_iff₀ (norm_nonneg _), EuclideanSpace.norm_sq_eq]
+      simp [Fin.sum_univ_three]
+    simp [hnorm]
+  rw [hpiLp]
+  let eqv := MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2
+  have heqv : ∀ (p : ℝ × (Fin 2 → ℝ)),
+      (eqv.symm p) 0 = p.2 0 ∧ (eqv.symm p) 1 = p.2 1 ∧ (eqv.symm p) 2 = p.1 := fun p ↦
+    ⟨rfl, rfl, rfl⟩
+  have hfub_mp := (volume_preserving_piFinSuccAbove (fun _ : Fin 3 ↦ ℝ) 2).symm
+  have hint_prod : Integrable (fun p : ℝ × (Fin 2 → ℝ) ↦
+      if p.2 0 ^ 2 + p.2 1 ^ 2 + p.1 ^ 2 < 1 then
+        Real.sqrt (p.2 0 ^ 2 + p.2 1 ^ 2) else 0) (volume.prod volume) := by
+    rw [← Measure.volume_eq_prod]
+    have h := (hfub_mp.integrable_comp_emb eqv.symm.measurableEmbedding).mpr hint_Fin3
+    refine h.congr (ae_of_all _ fun p ↦ ?_)
+    obtain ⟨h0, h1, h2⟩ := heqv p
+    dsimp only [Function.comp_apply]
+    change (if eqv.symm p 0 ^ 2 + eqv.symm p 1 ^ 2 + eqv.symm p 2 ^ 2 < 1 then
+      Real.sqrt (eqv.symm p 0 ^ 2 + eqv.symm p 1 ^ 2) else 0) = _
+    rw [h0, h1, h2]
+  have hfub' :
+      (∫ x : Fin 3 → ℝ,
+        (if x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0)) =
+      ∫ p : ℝ × (Fin 2 → ℝ),
+        (if p.2 0 ^ 2 + p.2 1 ^ 2 + p.1 ^ 2 < 1 then
+          Real.sqrt (p.2 0 ^ 2 + p.2 1 ^ 2) else 0) := by
+    have h := hfub_mp.integral_comp eqv.symm.measurableEmbedding
+      (fun x : Fin 3 → ℝ ↦
+        if x 0 ^ 2 + x 1 ^ 2 + x 2 ^ 2 < 1 then Real.sqrt (x 0 ^ 2 + x 1 ^ 2) else 0)
+    rw [← h]
+    refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
+    obtain ⟨h0, h1, h2⟩ := heqv p
+    dsimp only [Function.comp_apply]
+    change (if eqv.symm p 0 ^ 2 + eqv.symm p 1 ^ 2 + eqv.symm p 2 ^ 2 < 1 then
+      Real.sqrt (eqv.symm p 0 ^ 2 + eqv.symm p 1 ^ 2) else 0) = _
+    rw [h0, h1, h2]
+  rw [hfub', Measure.volume_eq_prod, integral_prod _ hint_prod]
+  have hinner : ∀ z : ℝ,
+      (∫ y : Fin 2 → ℝ,
+        (if y 0 ^ 2 + y 1 ^ 2 + z ^ 2 < 1 then Real.sqrt (y 0 ^ 2 + y 1 ^ 2) else 0)) =
+      if z ∈ Set.Ioo (-1 : ℝ) 1 then
+        (2 * Real.pi / 3) * (Real.sqrt (1 - z ^ 2)) ^ 3 else 0 := by
+    intro z
+    split_ifs with hz
+    · have hz_sq : z ^ 2 < 1 := by rcases hz with ⟨h1, h2⟩; nlinarith
+      let R : ℝ := Real.sqrt (1 - z ^ 2)
+      have hR_pos : 0 < R := Real.sqrt_pos.mpr (by linarith)
+      have h2 := (PiLp.volume_preserving_toLp (Fin 2)).integral_comp
+        (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).measurableEmbedding
+        (fun y : EuclideanSpace ℝ (Fin 2) ↦ if ‖y‖ < R then ‖y‖ else 0)
+      have hlhs :
+          (∫ y : Fin 2 → ℝ,
+            (if y 0 ^ 2 + y 1 ^ 2 + z ^ 2 < 1 then Real.sqrt (y 0 ^ 2 + y 1 ^ 2) else 0)) =
+          ∫ y : EuclideanSpace ℝ (Fin 2), (if ‖y‖ < R then ‖y‖ else 0) := by
+        rw [← h2]
+        refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
+        have hny : ‖WithLp.toLp 2 y‖ = Real.sqrt (y 0 ^ 2 + y 1 ^ 2) := by
+          rw [EuclideanSpace.norm_eq]; simp [Fin.sum_univ_two]
+        have hcond : y 0 ^ 2 + y 1 ^ 2 + z ^ 2 < 1 ↔ ‖WithLp.toLp 2 y‖ < R := by
+          rw [hny, Real.sqrt_lt' hR_pos]
+          dsimp only [R]
+          rw [Real.sq_sqrt (by linarith)]
+          constructor <;> intro h <;> linarith
+        simp [hcond, hny]
+      rw [hlhs]
+      have hrad := integral_fun_norm_addHaar (volume : Measure (EuclideanSpace ℝ (Fin 2)))
+        (fun r : ℝ ↦ if r < R then r else 0)
+      have hdim2 : Module.finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 := by simp
+      simp only [hdim2, EuclideanSpace.volume_ball_fin_two,
+        Measure.real_def, ENNReal.ofReal_one, one_pow, one_mul,
+        ENNReal.toReal_ofReal Real.pi_pos.le, smul_eq_mul] at hrad
+      rw [hrad]
+      have hint_r : (∫ r in Set.Ioi (0 : ℝ), r * if r < R then r else 0) = R ^ 3 / 3 := by
+        have h_eq : (∫ r in Set.Ioi (0 : ℝ), r * if r < R then r else 0) =
+            ∫ r in Set.Ioo (0 : ℝ) R, r ^ 2 := by
+          rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioo]
+          refine integral_congr_ae (ae_of_all _ fun r ↦ ?_)
+          by_cases h0 : 0 < r <;> by_cases hR : r < R <;>
+            simp [Set.indicator, Set.mem_Ioi, Set.mem_Ioo, h0, hR, sq]
+        rw [h_eq, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hR_pos.le,
+          integral_pow]
+        norm_num
+      norm_num at hint_r ⊢
+      rw [hint_r]
+      ring
+    · have h0 : ∀ y : Fin 2 → ℝ, ¬ (y 0 ^ 2 + y 1 ^ 2 + z ^ 2 < 1) := by
+        intro y hlt
+        apply hz
+        have h1 : z ^ 2 < 1 := by nlinarith [sq_nonneg (y 0), sq_nonneg (y 1)]
+        exact ⟨by nlinarith, by nlinarith⟩
+      simp [h0]
+  simp_rw [hinner]
+  have hint_z :
+      (∫ z : ℝ, if z ∈ Set.Ioo (-1 : ℝ) 1 then
+        (2 * Real.pi / 3) * (Real.sqrt (1 - z ^ 2)) ^ 3 else 0) =
+      (2 * Real.pi / 3) * ∫ z in (-1 : ℝ)..1, (1 - z ^ 2) * Real.sqrt (1 - z ^ 2) := by
+    have h_ind :
+        (fun z : ℝ ↦ if z ∈ Set.Ioo (-1 : ℝ) 1 then
+          (2 * Real.pi / 3) * (Real.sqrt (1 - z ^ 2)) ^ 3 else 0) =
+        (Set.Ioo (-1 : ℝ) 1).indicator
+          (fun z ↦ (2 * Real.pi / 3) * ((1 - z ^ 2) * Real.sqrt (1 - z ^ 2))) := by
+      ext z
+      split_ifs with hz
+      · have hnn : 0 ≤ 1 - z ^ 2 := by rcases hz with ⟨h1, h2⟩; nlinarith
+        rw [Set.indicator_of_mem hz, pow_succ', Real.sq_sqrt hnn, mul_comm _ (1 - z ^ 2)]
+      · rw [Set.indicator_of_notMem hz]
+    rw [h_ind, integral_indicator measurableSet_Ioo, ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le (by norm_num), intervalIntegral.integral_const_mul]
+  rw [hint_z, integral_one_sub_sq_mul_sqrt]
+  ring
+
+private lemma integral_cross3_e2S2_sphereSurfaceMeasure :
+    ∫ r : S2, ‖cross3 r.1 e2S2.1‖ ∂sphereSurfaceMeasure = Real.pi ^ 2 := by
+  have hball : ∫ x in Metric.ball (0 : E3) 1, ‖cross3 x e2S2.1‖ =
+      (∫ r : S2, ‖cross3 r.1 e2S2.1‖ ∂sphereSurfaceMeasure) * (1 / 4 : ℝ) := by
+    have h1 : ∫ x in Metric.ball (0 : E3) 1, ‖cross3 x e2S2.1‖ =
+        ∫ x : E3, (if ‖x‖ < 1 then ‖cross3 x e2S2.1‖ else 0) := by
+      rw [← integral_indicator measurableSet_ball]
+      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+      simp [Metric.mem_ball, dist_zero_right, Set.indicator]
+    rw [h1, ← restrict_compl_singleton (μ := (volume : Measure E3)) (0 : E3),
+      ← integral_subtype_comap (measurableSet_singleton (0 : E3)).compl
+        (fun x : E3 ↦ if ‖x‖ < 1 then ‖cross3 x e2S2.1‖ else 0)]
+    have hmp := ((volume : Measure E3).measurePreserving_homeomorphUnitSphereProd).integral_comp
+      (Homeomorph.measurableEmbedding _)
+      (fun p : S2 × Set.Ioi (0 : ℝ) ↦ if p.2.1 < 1 then p.2.1 * ‖cross3 p.1.1 e2S2.1‖ else 0)
+    have hcomap :
+        (∫ x : ({(0 : E3)}ᶜ : Set E3), (if ‖x.1‖ < 1 then ‖cross3 x.1 e2S2.1‖ else 0)
+          ∂(volume.comap Subtype.val)) =
+        ∫ p : S2 × Set.Ioi (0 : ℝ),
+          (if p.2.1 < 1 then p.2.1 * ‖cross3 p.1.1 e2S2.1‖ else 0)
+          ∂(sphereSurfaceMeasure.prod (Measure.volumeIoiPow (Module.finrank ℝ E3 - 1))) := by
+      change _ = ∫ p : S2 × Set.Ioi (0 : ℝ),
+        (if p.2.1 < 1 then p.2.1 * ‖cross3 p.1.1 e2S2.1‖ else 0)
+        ∂((volume : Measure E3).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ E3 - 1)))
+      rw [← hmp]
+      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+      dsimp only [Function.comp_apply]
+      have hx_norm : ((homeomorphUnitSphereProd E3 x).2 : ℝ) = ‖x.1‖ := by
+        simp [homeomorphUnitSphereProd]
+      have hx_unit : ((homeomorphUnitSphereProd E3 x).1 : E3) = ‖x.1‖⁻¹ • x.1 := by
+        simp [homeomorphUnitSphereProd]
+      have hpos : 0 < ‖x.1‖ := norm_pos_iff.mpr x.2
+      rw [hx_norm, hx_unit, cross3_smul_left, norm_smul,
+        Real.norm_of_nonneg (inv_nonneg.mpr hpos.le),
+        ← mul_assoc, mul_inv_cancel₀ hpos.ne', one_mul]
+    rw [hcomap]
+    have hsplit : (fun p : S2 × Set.Ioi (0 : ℝ) ↦
+        if p.2.1 < 1 then p.2.1 * ‖cross3 p.1.1 e2S2.1‖ else 0) =
+        fun p : S2 × Set.Ioi (0 : ℝ) ↦
+          ‖cross3 p.1.1 e2S2.1‖ * (if p.2.1 < 1 then p.2.1 else 0) := by
+      ext ⟨r, ρ⟩; split_ifs <;> ring
+    rw [hsplit, integral_prod_mul (f := fun r : S2 ↦ ‖cross3 r.1 e2S2.1‖)
+      (g := fun ρ : Set.Ioi (0 : ℝ) ↦ if ρ.1 < 1 then ρ.1 else 0)]
+    congr 1
+    have hdim3 : Module.finrank ℝ E3 - 1 = 2 := by simp
+    rw [hdim3, Measure.volumeIoiPow]
+    rw [TauCeti.Probability.integral_withDensity_ofReal
+      (measurable_subtype_coe.pow_const 2).aemeasurable (ae_of_all _ fun y ↦ sq_nonneg _)]
+    rw [integral_subtype_comap measurableSet_Ioi
+      (fun y : ℝ ↦ (y ^ 2) • if y < 1 then y else 0)]
+    have h_eq_Ioo :
+        (∫ y in Set.Ioi (0 : ℝ), (y ^ 2) • if y < 1 then y else 0) =
+        ∫ y in Set.Ioo (0 : ℝ) 1, y ^ 3 := by
+      rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioo]
+      refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
+      by_cases h0 : 0 < y <;> by_cases h1 : y < 1 <;>
+        simp [Set.indicator, Set.mem_Ioi, Set.mem_Ioo, h0, h1, smul_eq_mul, pow_succ]
+    rw [h_eq_Ioo, ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one,
+      integral_pow]
+    norm_num
+  linarith [integral_ball_norm_cross3_e2S2]
+
+/-- Total area of `S²` under `sphereSurfaceMeasure` is `4π`. -/
+lemma sphereSurfaceMeasure_univ :
+    sphereSurfaceMeasure Set.univ = ENNReal.ofReal (4 * Real.pi) := by
+  rw [sphereSurfaceMeasure, Measure.toSphere_apply_univ, EuclideanSpace.volume_ball_fin_three]
+  have hdim3 : Module.finrank ℝ E3 = 3 := by simp
+  rw [hdim3, ENNReal.ofReal_one, one_pow, one_mul, ← ENNReal.ofReal_natCast,
+    ← ENNReal.ofReal_mul (by positivity)]
+  congr 1; ring
+
+/-- Balance identity for the canonical surface measure on `S²`: for every `r' ∈ S²`,
+`∫ r, (‖r × r'‖ - π/4) dσ(r) = 0`. -/
+theorem integral_sphereKernel_sphereSurfaceMeasure (r' : S2) :
+    ∫ r, sphereKernel r r' ∂sphereSurfaceMeasure = 0 := by
+  obtain ⟨T, hTe2⟩ := exists_linearIsometryEquiv_apply_eq e2S2 r'
+  let f : S2 → S2 := fun r ↦ ⟨T r.1, by simp⟩
+  let g : S2 → S2 := fun r ↦ ⟨T.symm r.1, by simp⟩
+  let e : S2 ≃ᵐ S2 :=
+    { toFun := f
+      invFun := g
+      left_inv := fun r ↦ Subtype.ext (T.symm_apply_apply r.1)
+      right_inv := fun r ↦ Subtype.ext (T.apply_symm_apply r.1)
+      measurable_toFun :=
+        (Continuous.subtype_mk (T.continuous.comp continuous_subtype_val) _).measurable
+      measurable_invFun :=
+        (Continuous.subtype_mk (T.symm.continuous.comp continuous_subtype_val) _).measurable }
+  have hmp : MeasurePreserving e sphereSurfaceMeasure sphereSurfaceMeasure :=
+    measurePreserving_sphereOfLinearIsometryEquiv T
+  have hcross : ∫ r : S2, ‖cross3 r.1 r'.1‖ ∂sphereSurfaceMeasure = Real.pi ^ 2 := by
+    calc ∫ r : S2, ‖cross3 r.1 r'.1‖ ∂sphereSurfaceMeasure
+        = ∫ r : S2, ‖cross3 (e r).1 r'.1‖ ∂sphereSurfaceMeasure :=
+          (hmp.integral_comp e.measurableEmbedding (fun r : S2 ↦ ‖cross3 r.1 r'.1‖)).symm
+      _ = ∫ r : S2, ‖cross3 (T r.1) (T e2S2.1)‖ ∂sphereSurfaceMeasure := by
+          refine integral_congr_ae (ae_of_all _ fun r ↦ ?_)
+          change ‖cross3 (T r.1) r'.1‖ = _
+          rw [← hTe2]
+      _ = ∫ r : S2, ‖cross3 r.1 e2S2.1‖ ∂sphereSurfaceMeasure := by
+          refine integral_congr_ae (ae_of_all _ fun r ↦ ?_)
+          exact norm_cross3_linearIsometryEquiv T r.1 e2S2.1
+      _ = Real.pi ^ 2 := integral_cross3_e2S2_sphereSurfaceMeasure
+  have hint_cross : Integrable (fun r : S2 ↦ ‖cross3 r.1 r'.1‖) sphereSurfaceMeasure := by
+    have hc : Continuous (fun r : S2 ↦ ‖cross3 r.1 r'.1‖) := by
+      refine Continuous.norm ((PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp
+        (continuous_pi fun i ↦ ?_))
+      fin_cases i <;> dsimp [crossProduct] <;> fun_prop
+    exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hfn : (fun r : S2 ↦ sphereKernel r r') = fun r ↦ ‖cross3 r.1 r'.1‖ - Real.pi / 4 := rfl
+  rw [hfn, integral_sub hint_cross (integrable_const _), hcross, integral_const,
+    Measure.real_def, sphereSurfaceMeasure_univ, ENNReal.toReal_ofReal (by positivity),
+    smul_eq_mul]
+  ring
+
+/-- For the canonical surface measure `sphereSurfaceMeasure`, `sphereGamma` coincides directly
+with the `L²`-embedding of `sphereRawBCF` without requiring orthogonal projection onto `H_0(S²)`. -/
+theorem coe_sphereGamma_surface_eq_toLp {lam : ℝ} {u : sphereH0 sphereSurfaceMeasure}
+    (hu : u ∈ sphereOmega sphereSurfaceMeasure lam) :
+    ((sphereGamma sphereSurfaceMeasure u : sphereH0 sphereSurfaceMeasure) :
+      Lp ℝ 2 sphereSurfaceMeasure) =
+      BoundedContinuousFunction.toLp 2 sphereSurfaceMeasure ℝ
+        (sphereRawBCF sphereSurfaceMeasure (u : Lp ℝ 2 sphereSurfaceMeasure)) :=
+  coe_sphereGamma_eq_toLp_of_integral_kernel_eq_zero sphereSurfaceMeasure
+    integral_sphereKernel_sphereSurfaceMeasure hu
+
+/-- **Theorem 1.1 (Continuity on `Ω_λ` for surface measure, `main.tex:102–109`)**:
+`sphereGamma sphereSurfaceMeasure` is continuous on `sphereOmega sphereSurfaceMeasure lam`. -/
+theorem continuousOn_sphereGamma_surface (lam : ℝ) :
+    ContinuousOn (sphereGamma sphereSurfaceMeasure) (sphereOmega sphereSurfaceMeasure lam) :=
+  continuousOn_sphereGamma sphereSurfaceMeasure lam
+
+/-- **Theorem 1.1 (Compactness on `Ω_λ` for surface measure, `main.tex:102–109`)**:
+the image of `sphereOmega sphereSurfaceMeasure lam` under `sphereGamma sphereSurfaceMeasure`
+has compact closure in `sphereH0 sphereSurfaceMeasure`. -/
+theorem isCompact_closure_image_sphereGamma_surface (lam : ℝ) :
+    IsCompact
+      (closure (sphereGamma sphereSurfaceMeasure '' sphereOmega sphereSurfaceMeasure lam)) :=
+  isCompact_closure_image_sphereGamma sphereSurfaceMeasure lam
+
+end SurfaceMeasure
 
 end DoiOnsagerSphere
 

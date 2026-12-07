@@ -20,7 +20,7 @@ import TauCeti.Analysis.Complex.PhragmenLindelof.VerticalStrip
 
 Formalization of the analytic building blocks for Lemma 3.8 (Eqs. (17), (18), (19), (21), and
 (22), `main.tex:437–494`) of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet
-series* (`arXiv:1812.04925v1`):
+series* (`arXiv:1812.04925v2`):
 
 * **Supremum norm and Phragmén–Lindelöf vertical-line bounds**: `rieszMeanSupNorm`,
   `rieszGrowthTerm`, `norm_entire_le_of_verticalLine`, `norm_rieszMean_diff_le_of_verticalLine`,
@@ -42,7 +42,7 @@ series* (`arXiv:1812.04925v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3 (Eqs. (17)–(19), (21)–(22), lines 437–494).
+- `main.tex` (`arXiv:1812.04925v2`), Section 3 (Eqs. (17)–(19), (21)–(22), lines 437–494).
 
 ## Formalization notes
 

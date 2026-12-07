@@ -28,8 +28,9 @@ sources:
     url: "https://arxiv.org/abs/1804.10985"
     source_category: "arxiv"
     arxiv: "1804.10985"
+    arxiv_version: "v1"
     submitted_date: "2018-01-01"
-    updated_date: "2018-01-01"
+    updated_date: "2018-04-29"
     venue: "arXiv:1804.10985"
     language: "en"
 

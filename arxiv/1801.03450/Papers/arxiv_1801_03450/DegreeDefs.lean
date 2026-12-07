@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -42,7 +42,7 @@ embedded in $X$ via $i : Y \to X$.
   finite-rank zeros in $D \cap Y_n$ to an exact solution $A(z) = 0$ in $D$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -198,12 +198,12 @@ namespace GalerkinFiltration
 variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
 /-- The `n`-th finite-dimensional Galerkin subspace spanned by the first `n` basis vectors. -/
+@[expose]
 def subspace (F : GalerkinFiltration Y) (n : ℕ) : Submodule ℝ Y :=
   Submodule.span ℝ (F.basisVec '' Set.Iio n)
 
 theorem subspace_def (F : GalerkinFiltration Y) (n : ℕ) :
-    F.subspace n = Submodule.span ℝ (F.basisVec '' Set.Iio n) :=
-  rfl
+    F.subspace n = Submodule.span ℝ (F.basisVec '' Set.Iio n) := rfl
 
 theorem basisVec_mem_subspace (F : GalerkinFiltration Y) {k n : ℕ} (hk : k < n) :
     F.basisVec k ∈ F.subspace n :=
@@ -214,8 +214,9 @@ theorem zero_mem_subspace (F : GalerkinFiltration Y) (n : ℕ) :
   (F.subspace n).zero_mem
 
 theorem subspace_mono (F : GalerkinFiltration Y) {m n : ℕ} (hmn : m ≤ n) :
-    F.subspace m ≤ F.subspace n :=
-  Submodule.span_mono (Set.image_mono (Set.Iio_subset_Iio hmn))
+    F.subspace m ≤ F.subspace n := by
+  rw [F.subspace_def, F.subspace_def]
+  exact Submodule.span_mono (Set.image_mono (Set.Iio_subset_Iio hmn))
 
 instance finiteDimensional_subspace (F : GalerkinFiltration Y) (n : ℕ) :
     FiniteDimensional ℝ (F.subspace n) :=
@@ -332,6 +333,7 @@ theorem exists_tendsto_mem_subspace (F : GalerkinFiltration Y) (u : Y)
     rw [Nat.ble_eq_true_of_le hk]
 
 /-- The coordinate linear map `ℝⁿ →L[ℝ] Y` sending `c` to `∑ k : Fin n, c k • F.basisVec k.1`. -/
+@[expose]
 noncomputable def coordCLM (F : GalerkinFiltration Y) (n : ℕ) : EuclideanSpace ℝ (Fin n) →L[ℝ] Y :=
   LinearMap.toContinuousLinearMap
     { toFun := fun c ↦ ∑ k : Fin n, c k • F.basisVec k.1
@@ -342,8 +344,7 @@ noncomputable def coordCLM (F : GalerkinFiltration Y) (n : ℕ) : EuclideanSpace
 
 @[simp, grind =]
 theorem coordCLM_apply (F : GalerkinFiltration Y) (n : ℕ) (c : EuclideanSpace ℝ (Fin n)) :
-    F.coordCLM n c = ∑ k : Fin n, c k • F.basisVec k.1 :=
-  rfl
+    F.coordCLM n c = ∑ k : Fin n, c k • F.basisVec k.1 := rfl
 
 theorem coordCLM_mem_subspace (F : GalerkinFiltration Y) (n : ℕ)
     (c : EuclideanSpace ℝ (Fin n)) :
@@ -385,6 +386,7 @@ theorem set_range_coordCLM_eq_subspace (F : GalerkinFiltration Y) (n : ℕ) :
 
 /-- The canonical continuous linear isomorphism between `EuclideanSpace ℝ (Fin n)` and the
 `n`-th Galerkin subspace `F.subspace n`, corresponding to `(y_i, y_j) = δ_{ij}`. -/
+@[expose]
 noncomputable def coordEquiv (F : GalerkinFiltration Y) (n : ℕ) :
     EuclideanSpace ℝ (Fin n) ≃L[ℝ] F.subspace n :=
   LinearEquiv.toContinuousLinearEquiv
@@ -399,8 +401,7 @@ noncomputable def coordEquiv (F : GalerkinFiltration Y) (n : ℕ) :
 @[simp, grind =]
 theorem coe_coordEquiv_apply (F : GalerkinFiltration Y) (n : ℕ)
     (c : EuclideanSpace ℝ (Fin n)) :
-    ((F.coordEquiv n c : F.subspace n) : Y) = F.coordCLM n c :=
-  rfl
+    ((F.coordEquiv n c : F.subspace n) : Y) = F.coordCLM n c := rfl
 
 theorem coordEquiv_symm_coordCLM (F : GalerkinFiltration Y) (n : ℕ)
     (c : EuclideanSpace ℝ (Fin n)) :
@@ -418,6 +419,7 @@ section Boundedness
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
 /-- Boundedness of `A : Y → StrongDual ℝ X` on a subset `S ⊆ Y`. -/
+@[expose]
 def IsBoundedOn (A : Y → StrongDual ℝ X) (S : Set Y) : Prop :=
   Bornology.IsBounded (A '' S)
 
@@ -451,35 +453,36 @@ section Operators
 variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
-/-- The `n`-th Galerkin finite-rank approximation $A_n : Y \to \mathbb{R}^n$ defined in
-coordinates by $(A_n(u))_k = \langle A(u), i(y_k) \rangle$. -/
+/-- **Definition 2.1** (Eq. (2.1), `main.tex:122–130`):
+The `n`-th Galerkin finite-rank approximation $A_n : Y \to \mathbb{R}^n$ defined in coordinates by
+$(A_n(u))_k = \langle A(u), i(y_k) \rangle$. -/
+@[expose]
 def finiteRankApprox (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) (u : Y) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun k : Fin n ↦ A u (i (F.basisVec k.1))
 
 theorem finiteRankApprox_def (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) (u : Y) :
-    finiteRankApprox i F A n u = WithLp.toLp 2 fun k : Fin n ↦ A u (i (F.basisVec k.1)) :=
-  rfl
+    finiteRankApprox i F A n u = WithLp.toLp 2 fun k : Fin n ↦ A u (i (F.basisVec k.1)) := rfl
 
 @[simp, grind =]
 theorem finiteRankApprox_apply (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) (u : Y) (k : Fin n) :
-    finiteRankApprox i F A n u k = A u (i (F.basisVec k.1)) :=
-  rfl
+    finiteRankApprox i F A n u k = A u (i (F.basisVec k.1)) := rfl
 
 /-- The Euclidean inner product with `finiteRankApprox i F A n u` equals the duality pairing
 `A u (i (F.coordCLM n c))`. -/
 theorem finiteRankApprox_inner_eq (i : Y →L[ℝ] X) (F : GalerkinFiltration Y)
     (A : Y → StrongDual ℝ X) (n : ℕ) (u : Y) (c : EuclideanSpace ℝ (Fin n)) :
     ⟪finiteRankApprox i F A n u, c⟫_ℝ = A u (i (F.coordCLM n c)) := by
-  rw [PiLp.inner_apply, GalerkinFiltration.coordCLM_apply, map_sum, map_sum]
+  rw [PiLp.inner_apply, F.coordCLM_apply, map_sum, map_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [RCLike.inner_apply, conj_trivial, finiteRankApprox_apply, map_smul, map_smul,
     smul_eq_mul, mul_comm]
 
 /-- A mapping `A : Y → StrongDual ℝ X` vanishes on a subspace `W ≤ Y` at `u` if
 `⟨A(u), i(v)⟩ = 0` for all `v ∈ W`. -/
+@[expose]
 def VanishesOnSubspace (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X)
     (W : Submodule ℝ Y) (u : Y) : Prop :=
   ∀ v ∈ W, A u (i v) = 0
@@ -489,7 +492,7 @@ theorem vanishesOnSubspace_def (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X)
     VanishesOnSubspace i A W u ↔ ∀ v ∈ W, A u (i v) = 0 :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem vanishesOnSubspace_iff (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X)
     (W : Submodule ℝ Y) (u : Y) :
     VanishesOnSubspace i A W u ↔ ∀ v ∈ W, A u (i v) = 0 :=
@@ -512,6 +515,7 @@ theorem vanishesOnSubspace_subspace_iff (i : Y →L[ℝ] X) (F : GalerkinFiltrat
 
 /-- Demi-continuity of `A : Y → StrongDual ℝ X` on `S ⊆ Y` relative to the embedding
 `i : Y →L[ℝ] X`: the pairing `u ↦ ⟨A(u), i(y)⟩` is continuous on `S` for every `y ∈ Y`. -/
+@[expose]
 def IsDemiContinuousOn (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set Y) : Prop :=
   ∀ y : Y, Continuous fun u : S ↦ A u.1 (i y)
 
@@ -519,7 +523,7 @@ theorem isDemiContinuousOn_def (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) 
     IsDemiContinuousOn i A S ↔ ∀ y : Y, Continuous fun u : S ↦ A u.1 (i y) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isDemiContinuousOn_iff (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set Y) :
     IsDemiContinuousOn i A S ↔ ∀ y : Y, Continuous fun u : S ↦ A u.1 (i y) :=
   Iff.rfl
@@ -551,6 +555,7 @@ theorem continuousOn_finiteRankApprox {i : Y →L[ℝ] X} (F : GalerkinFiltratio
 /-- The $(S)_+$ property of `A : Y → StrongDual ℝ X` on `S ⊆ Y` relative to `i : Y →L[ℝ] X`:
 every sequence `(u_n)` in `S` converging weakly in `Y` to `z` with
 `limsup_{n → ∞} ⟨A(u_n), i(u_n - z)⟩ ≤ 0` converges strongly to `z` in `Y`. -/
+@[expose]
 def IsSPlusOn (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set Y) : Prop :=
   ∀ (u : ℕ → Y) (z : Y), (∀ n : ℕ, u n ∈ S) →
     (∀ f : StrongDual ℝ Y, Tendsto (fun n ↦ f (u n)) atTop (nhds (f z))) →
@@ -565,7 +570,7 @@ theorem isSPlusOn_def (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set 
         Tendsto u atTop (nhds z) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSPlusOn_iff (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set Y) :
     IsSPlusOn i A S ↔
       ∀ (u : ℕ → Y) (z : Y), (∀ n : ℕ, u n ∈ S) →
@@ -581,6 +586,7 @@ theorem IsSPlusOn.mono {i : Y →L[ℝ] X} {A : Y → StrongDual ℝ X} {S T : S
 
 /-- Condition `(H)` of `A : Y → StrongDual ℝ X` on `S ⊆ Y` relative to `i : Y →L[ℝ] X`:
 if `u ∈ S` satisfies `⟨A(u), i(y)⟩ = 0` for all `y ∈ Y`, then `A(u) = 0` in `X^*`. -/
+@[expose]
 def SatisfiesConditionHOn (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set Y) : Prop :=
   ∀ u ∈ S, (∀ y : Y, A u (i y) = 0) → A u = 0
 
@@ -588,7 +594,7 @@ theorem satisfiesConditionHOn_def (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ 
     SatisfiesConditionHOn i A S ↔ ∀ u ∈ S, (∀ y : Y, A u (i y) = 0) → A u = 0 :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem satisfiesConditionHOn_iff (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (S : Set Y) :
     SatisfiesConditionHOn i A S ↔ ∀ u ∈ S, (∀ y : Y, A u (i y) = 0) → A u = 0 :=
   Iff.rfl
@@ -616,7 +622,7 @@ structure IsAdmissibleMap (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (Ω :
   /-- `0` does not lie in the image of `frontier Ω` under `A`. -/
   zero_notMem_frontier : (0 : StrongDual ℝ X) ∉ A '' frontier Ω
 
-@[simp, grind =]
+@[grind =]
 theorem isAdmissibleMap_iff (i : Y →L[ℝ] X) (A : Y → StrongDual ℝ X) (Ω : Set Y) :
     IsAdmissibleMap i A Ω ↔
       IsOpen Ω ∧
@@ -633,9 +639,9 @@ end Operators
 
 /-! ### Passage from Finite-Rank Zeros to Exact Solutions -/
 
-/-- If `D ⊆ closure Ω` is closed and there exists a sequence `u_k ∈ D ∩ Y_{φ(k)}` along a
-strictly monotone sequence `φ : ℕ → ℕ` such that the finite-rank approximations satisfy
-`A_{φ(k)}(u_k) = 0`, then `A(z) = 0` has a solution `z ∈ D`. -/
+/-- **Lemma 2.2** (`main.tex:159–165`): If `D ⊆ closure Ω` is closed and there
+exists a sequence `u_k ∈ D ∩ Y_{φ(k)}` along a strictly monotone sequence `φ : ℕ → ℕ` such that the
+finite-rank approximations satisfy `A_{φ(k)}(u_k) = 0`, then `A(z) = 0` has a solution `z ∈ D`. -/
 theorem exists_zero_of_finiteRank_zeros {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]
@@ -729,7 +735,8 @@ theorem exists_zero_of_finiteRank_zeros {X Y : Type*}
       simpa using (tendsto_const_nhds.mul (tendsto_const_nhds.mul hnorm_zero))
   exact tendsto_nhds_unique hlim1 hlim2
 
-/-- Particular case of `exists_zero_of_finiteRank_zeros` on the boundary `D = frontier Ω`. -/
+/-- **Lemma 2.2** (`main.tex:159–165`, boundary case):
+Particular case of `exists_zero_of_finiteRank_zeros` on the boundary `D = frontier Ω`. -/
 theorem exists_zero_frontier_of_finiteRank_zeros {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y]

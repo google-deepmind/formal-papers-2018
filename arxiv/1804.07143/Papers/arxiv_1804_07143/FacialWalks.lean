@@ -73,43 +73,42 @@ def FacialWalksCore (G : SimpleGraph V) (fBar : ℕ) (s : G.edgeSet → ℤ)
     (x : Fin fBar → ℤ) (c : Fin fBar → G.Dart → ℤ)
     (p : ∀ v : V, G.neighborSet v → G.neighborSet v → ℤ) : Prop :=
   IsBinary s ∧ IsBinary x ∧ (∀ i, IsBinary (c i)) ∧ (∀ v u, IsBinary (p v u)) ∧
-  -- (1a) eq:fw-euler: n + x([f̄]) = 2 + ∑_{e ∈ E} s_e
+  -- (1a): n + x([f̄]) = 2 + ∑_{e ∈ E} s_e
   ((Nat.card V : ℤ) + ∑ i : Fin fBar, x i = 2 + ∑ᶠ e : G.edgeSet, s e) ∧
-  -- (1d) eq:fw-at-least-3-darts: 3 * x_i ≤ c^{{i}}(A)
+  -- (1d): 3 * x_i ≤ c^{{i}}(A)
   (∀ i : Fin fBar, 3 * x i ≤ ∑ᶠ a : G.Dart, c i a) ∧
-  -- (1e) eq:fw-face-must-exist: c^i_a ≤ x_i
+  -- (1e): c^i_a ≤ x_i
   (∀ (a : G.Dart) (i : Fin fBar), c i a ≤ x i) ∧
-  -- (1f) eq:fw-dart-needs-face: c^{[f̄]}(a) = s_{e(a)}
+  -- (1f): c^{[f̄]}(a) = s_{e(a)}
   (∀ a : G.Dart, (∑ i : Fin fBar, c i a) = s ⟨a.edge, a.edge_mem⟩) ∧
-  -- (1g) eq:fw-in-out: c^{{i}}(δ^-(v)) = c^{{i}}(δ^+(v))
+  -- (1g): c^{{i}}(δ^-(v)) = c^{{i}}(δ^+(v))
   (∀ (i : Fin fBar) (v : V),
     (∑ᶠ a : {a : G.Dart | a.snd = v}, c i a.1) =
       ∑ᶠ a : {a : G.Dart | a.fst = v}, c i a.1) ∧
-  -- (1h) eq:fw-succ-1: c^i_{vw} ≥ c^i_{uv} + p^v_{u,w} - 1
+  -- (1h): c^i_{vw} ≥ c^i_{uv} + p^v_{u,w} - 1
   (∀ (i : Fin fBar) (v : V) (u w : G.neighborSet v),
     c i ⟨(u.1, v), u.2.symm⟩ + p v u w - 1 ≤ c i ⟨(v, w.1), w.2⟩) ∧
-  -- (1i) eq:fw-succ-2: c^i_{uv} ≥ c^i_{vw} + p^v_{u,w} - 1
+  -- (1i): c^i_{uv} ≥ c^i_{vw} + p^v_{u,w} - 1
   (∀ (i : Fin fBar) (v : V) (u w : G.neighborSet v),
     c i ⟨(v, w.1), w.2⟩ + p v u w - 1 ≤ c i ⟨(u.1, v), u.2.symm⟩) ∧
-  -- (1j) eq:fw-succ-exists-1: p^v(u × N(v)) = s_{vu}
+  -- (1j): p^v(u × N(v)) = s_{vu}
   (∀ (v : V) (u : G.neighborSet v),
     (∑ᶠ w : G.neighborSet v, p v u w) = s ⟨s(v, u.1), u.2⟩) ∧
-  -- (1k) eq:fw-succ-exists-2: p^v(N(v) × w) = s_{vw}
+  -- (1k): p^v(N(v) × w) = s_{vw}
   (∀ (v : V) (w : G.neighborSet v),
     (∑ᶠ u : G.neighborSet v, p v u w) = s ⟨s(v, w.1), w.2⟩) ∧
-  -- (1l) eq:fw-cycles: cut constraints prohibiting multiple cycles at v
+  -- (1l): cut constraints prohibiting multiple cycles at v
   (∀ (v : V) (U : Set (G.neighborSet v)),
     ∀ u ∈ U, ∀ u' ∉ U,
       s ⟨s(v, u.1), u.2⟩ + s ⟨s(v, u'.1), u'.2⟩ - 1 ≤
         ∑ᶠ a : U, ∑ᶠ b : (Uᶜ : Set (G.neighborSet v)), p v a.1 b.1)
 
-/-- Optional constraint `(1b)` (`eq:fw-at-least-3-faces`, `main.tex:416`): `x_i = 1` for
-`i ∈ [3]`. -/
+/-- Optional constraint `(1b)` (`main.tex:416`): `x_i = 1` for `i ∈ [3]`. -/
 def FacialWalksAtLeastThreeFaces {fBar : ℕ} (x : Fin fBar → ℤ) : Prop :=
   ∀ i : Fin fBar, i.1 < 3 → x i = 1
 
-/-- Optional symmetry-breaking constraint `(1c)` (`eq:fw-faces-desc`, `main.tex:417`):
-`x_i ≥ x_{i+1}` for all `i ∈ [f̄ - 1]`. -/
+/-- Optional symmetry-breaking constraint `(1c)` (`main.tex:417`): `x_i ≥ x_{i+1}` for all
+`i ∈ [f̄ - 1]`. -/
 def FacialWalksFacesDesc {fBar : ℕ} (x : Fin fBar → ℤ) : Prop :=
   ∀ i : Fin fBar, ∀ h : i.1 + 1 < fBar, x ⟨i.1 + 1, h⟩ ≤ x i
 

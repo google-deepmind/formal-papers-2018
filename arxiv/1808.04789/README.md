@@ -1,20 +1,22 @@
-# Formalization of `arXiv:1808.04789v1`
+# Formalization of `arXiv:1808.04789v2`
 
-Lean 4 formalization of Absos Ali Shaikh and Chandan Kumar Mondal, *"Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold"* (`arXiv:1808.04789v1`, `2018-08-14`). All definitions, theorems, repairs, non-vacuity witnesses, and statement-discrepancy counterexamples are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or megatheorems, strictly inside `namespace Papers.arxiv_1808_04789`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Absos Ali Shaikh and Chandan Kumar Mondal, *"Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold"* (`arXiv:1808.04789v2`, `2018-08-14`). All definitions, theorems, repairs, non-vacuity witnesses, and statement-discrepancy counterexamples are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms or megatheorems, strictly inside `namespace Papers.arxiv_1808_04789`.
 
 ## Source & Attribution
 
 - **Title**: *Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold*
 - **Author(s)**: Absos Ali Shaikh, Chandan Kumar Mondal
 - **Copyright**: Copyright © 2018 Absos Ali Shaikh, Chandan Kumar Mondal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1808.04789 (`arXiv:1808.04789v1`); arXiv math.DG (2018)
+- **Source**: https://arxiv.org/abs/1808.04789 (`arXiv:1808.04789v2`); arXiv math.DG (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Coverage & Repairs**: Every compiled definition, lemma, proposition, and theorem in `arXiv:1808.04789v1` is formalized on canonical Riemannian geometry carriers from `Mathlib`, `TauCeti`, and `PaperLib`. Three compiled claims admit counterexamples as literally stated (`Definition 2.2`, `Theorem 2(i)` / `Eq. (6)`, and `Theorem 6`); all three are formally disproved under standard Lean axioms in `Papers.arxiv_1808_04789.ErrataCounterexamples` and proved with repaired hypotheses (see [Formalization Notes](#formalization-notes)).
+- **Coverage & Repairs**: Every compiled definition, lemma, proposition, and theorem in `arXiv:1808.04789v2` is formalized on canonical Riemannian geometry carriers from `Mathlib`, `TauCeti`, and `PaperLib`. Three compiled claims admit counterexamples as literally stated (`Definition 2.2`, `Theorem 2(i)` / `Eq. (6)`, and `Theorem 6`); all three are formally disproved under standard Lean axioms in `Papers.arxiv_1808_04789.ErrataCounterexamples` and proved with repaired hypotheses (see [Formalization Notes](#formalization-notes)).
 - **Mathematical Notes on Sections 3 and 4**:
   1. **Section 4 Conformal Rigidity ($\sigma = 0$ for $n \ge 3$)**: `Papers.arxiv_1808_04789.conformalFactor_eq_zero_of_isGradientRhoEinsteinSoliton` proves via Schur's lemma ($n \ge 3$) and Yano's divergence integral identity (`Theorem 5`) that on a compact connected boundaryless gradient $\rho$-Einstein soliton of dimension $n \ge 3$, any conformal gradient field $\nabla f$ has vanishing conformal factor $\sigma = 0$ ($\nabla f$ is Killing). Thus the non-triviality hypothesis $\sigma \neq 0$ in `Theorem 4`, repaired `Theorem 6`, and `Proposition 10` holds vacuously for $n \ge 3$; moreover, the informal derivation $R > 0 \Rightarrow n\lambda > 1 - n\rho$ preceding `Proposition 10` fails algebraically when $0 < 1 - n\rho$ and $0 < n\lambda \le 1 - n\rho$ (e.g., $n = 3$, $\lambda = 1/10$, $\rho = 1/6$). Yano's conformal sphere theorem (`Theorem 3`) and integral identity (`Theorem 5`) are genuinely non-vacuous in every dimension $n \ge 2$ (witnessed on $S^2$ and $S^3$), as are the scalar curvature bounds (`Propositions 8 and 9`, witnessed on $S^3$ and $\mathbb{R}^3$).
   2. **Section 3 Theorem 1**: Formalized without requiring orientability (unneeded for the Riemannian divergence theorem on compact manifolds) and using `IsAlmostEtaRicciSoliton` matching the proof of `Theorem 1`.
@@ -31,7 +33,7 @@ Lean 4 formalization of Absos Ali Shaikh and Chandan Kumar Mondal, *"Some result
 
 ## Formalization Notes
 
-This section documents three compiled statement discrepancies in Absos Ali Shaikh and Chandan Kumar Mondal, *"Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold"* (`arXiv:1808.04789v1`, `2018-08-14`), together with the corresponding counterexamples and repaired theorems formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in `Papers.arxiv_1808_04789`.
+This section documents three compiled statement discrepancies in Absos Ali Shaikh and Chandan Kumar Mondal, *"Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete Riemannian manifold"* (`arXiv:1808.04789v2`, `2018-08-14`), together with the corresponding counterexamples and repaired theorems formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) in `Papers.arxiv_1808_04789`.
 
 ### 1. Tangent-Vector Argument in Definition 2.2
 

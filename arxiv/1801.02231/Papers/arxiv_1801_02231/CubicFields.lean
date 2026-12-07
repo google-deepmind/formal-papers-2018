@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.RingTheory.Polynomial.Monic.Irreducible
 /-!
 # Cubic Number Fields: Llorente–Nart Criterion, Pure Cubics, and Simplest Cubics
 
-This module formalizes the cubic number field results in Section 1 of `arXiv:1801.02231v1`
+This module formalizes the cubic number field results in Section 1 of `arXiv:1801.02231v2`
 (`main.tex` L193–258): cubic $v_2(i(K))$ and $v_3(i(K))$ formulas, $I(K) \in \{1, 2\}$, the
 Llorente–Nart criterion, Theorem 1.2, Corollary 1.1, and Theorem 1.3.
 
@@ -48,7 +48,7 @@ Llorente–Nart criterion, Theorem 1.2, Corollary 1.1, and Theorem 1.3.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1801.02231v1`, Section 1):
+- `main.tex` (`arXiv:1801.02231v2`, Section 1):
   - Llorente–Nart criterion (L200–202): `cubic_fieldIndex_eq_one_or_two`,
     `cubic_fieldIndex_eq_two_iff`
   - Theorem 1.2 (L203–222): `cubic_fieldPolyValGcd`

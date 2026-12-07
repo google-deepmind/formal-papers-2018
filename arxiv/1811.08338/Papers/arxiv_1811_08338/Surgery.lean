@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import Papers.arxiv_1811_08338.JointDiagram
 public import Papers.arxiv_1811_08338.BayesianNetwork
 
 /-!
-# Diagram Surgery and Intervention Endofunctors (`arXiv:1811.08338v1`, Section 5)
+# Diagram Surgery and Intervention Endofunctors (`arXiv:1811.08338v2`, Section 5)
 
 Formalization of string diagram surgery (`synCut`), the induced idempotent intervention
 endofunctor `cut` on `BN G`, concrete CPT surgery `FiniteBayesianNetwork.cut`, and the
@@ -46,7 +46,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 5, Definition 5.1 (`lines 936-985`, `figures/channelCut.tikz`): `synCut`, `wordCounit`,
   `counit_wordEval`, `synCut_map_couponEval_self_wirewise`, `cut`, `cut_comp_self`,
   `FiniteBayesianNetwork.cut`, `FiniteBayesianNetwork.cut_toCDUFunctorCat`,

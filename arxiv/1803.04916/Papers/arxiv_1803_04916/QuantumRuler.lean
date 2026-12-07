@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes the quantum ruler position-measurement model from Section 2 and Appendix A
 of Luca Curcuraci, *"On non-commutativity in quantum theory (II): toy models for non-commutative
-kinematics"*, `arXiv:1803.04916v1` (`b2.tex`).
+kinematics"*, `arXiv:1803.04916v2` (`b2.tex`).
 
 1. **General Measure-Theoretic Quantum Ruler Detection Probability**:
    `quantumRulerDetectionProb` and `quantumRulerDetectionProbDensity` formalize the spin-flip
@@ -84,7 +84,7 @@ kinematics"*, `arXiv:1803.04916v1` (`b2.tex`).
 ## Source correspondence
 
 - Paper: Luca Curcuraci, *"On non-commutativity in quantum theory (II): toy models for
-  non-commutative kinematics"*, `arXiv:1803.04916v1` (`b2.tex`).
+  non-commutative kinematics"*, `arXiv:1803.04916v2` (`b2.tex`).
 - Section 2 unlabeled display (line 290) and Appendix A, Figure 4 (lines 1175–1240):
   `quantumRulerDetectionProb`, `quantumRulerDetectionProb_def`, `quantumRulerDetectionProbDensity`,
   `quantumRulerDetectionProbDensity_def`, `quantumRulerDetectionProb_nonneg`,

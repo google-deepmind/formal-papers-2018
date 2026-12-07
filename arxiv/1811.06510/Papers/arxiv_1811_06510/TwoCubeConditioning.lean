@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_1811_06510.HypercubeEncoding
 
 This module formalizes the reverse-order coordinate conditioning `μ_j(x)`, high-entropy set
 `J'(x)`, and intersection `G(x, y) = J'(x) ∩ J(y)` on a discrete two-cube `A ⊆ ℤ^n` from
-Section 4.2 of Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v2`,
+Section 4.2 of Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v4`,
 `CC BY 4.0`), together with the two-cube analogue of Lemma 5 obtained via
 coordinate reversal:
 
@@ -44,7 +44,7 @@ coordinate reversal:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Reverse conditioning `μ_j`, `J'(x)`, `G(x, y)` (Section 4.2, lines 1355–1366):
     `revCondMinProb`, `revGoodJ`, `twoCubeGoodG`.
   * Symmetric application of Lemma 5 to `J'(x)` (line 1821): `card_badRevJ_le`.

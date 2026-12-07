@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Probability.Distributions.Bernoulli.Basic
 # Random Tuple Hypergraphs and Computable Search for Unbounded-Advice Extractors
 
 This module formalizes the combinatorial core and effective finite search underlying Theorem 5.3
-(Section 5, lines 1115–1137) of `arXiv:1806.05936v1`:
+(Section 5, lines 1115–1137) of `arXiv:1806.05936v2`:
 
 - Fixed-width binary bitstring round-trip lemmas (`ofBits_lt_two_pow_length`,
   `padBits_length_ofBits`) and computable bounded-quantifier / search combinators.
@@ -61,7 +61,7 @@ This module formalizes the combinatorial core and effective finite search underl
 
 - `dimension_extractors_6.tex`, Section 5, proof of Theorem 5.3
   (lines 1115–1137).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 # Appendix D Penalties and Extension to `k` Proximal Terms
 
 Formalizes Appendix D, Section 2.2, and Appendix E of
-Pedregosa–Fatras–Casotto (`arXiv:1806.07294v1`).
+Pedregosa–Fatras–Casotto (`arXiv:1806.07294v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ Pedregosa–Fatras–Casotto (`arXiv:1806.07294v1`).
 
 ## Source correspondence
 
-Read against `index.tex` (`arXiv:1806.07294v1`):
+Read against `index.tex` (`arXiv:1806.07294v2`):
 Appendix D (`index.tex:2016–2064`), Section 2.2 (`index.tex:414–443`), and Appendix E
 (`index.tex:2079–2161`).
 

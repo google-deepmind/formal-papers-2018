@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.NumberTheory.NumberField.Minpoly
 # Eisenstein Ramification, Irreducible Counts, and `p`-adic Hensel Criteria
 
 This module establishes the local ramification, finite-field polynomial counting, and $p$-adic
-Hensel lifting criteria used across `arXiv:1801.02231v1`:
+Hensel lifting criteria used across `arXiv:1801.02231v2`:
 
 1. **Eisenstein total ramification**: `ncard_primesOver_eq_one_of_eisenstein`.
 2. **Small irreducible counts over finite fields**: $N_2(2) = 1$, $N_2(3) \ge 2$, and
@@ -53,7 +53,7 @@ Hensel lifting criteria used across `arXiv:1801.02231v1`:
 ## Source correspondence
 
 - Local ramification, finite-field counting, and $p$-adic square/Hensel criteria for Theorems
-  1.1–1.6 and Corollary 1.1 in `main.tex` (`arXiv:1801.02231v1`, Section 1).
+  1.1–1.6 and Corollary 1.1 in `main.tex` (`arXiv:1801.02231v2`, Section 1).
 
 ## Formalization notes
 

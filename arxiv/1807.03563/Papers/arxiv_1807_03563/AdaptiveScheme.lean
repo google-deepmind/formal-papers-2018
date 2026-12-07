@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -11,21 +11,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1807_03563.Defs
+public import PaperLib.NumericalAnalysis.Approximation.HierarchicalSpline
+public import PaperLib.NumericalAnalysis.BoundaryElement.BoundarySobolev
+public import PaperLib.NumericalAnalysis.BoundaryElement.SingleLayerPotential
 
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Residual Error Estimator, Dörfler Marking, and Adaptive Mesh Refinement (`arXiv:1807.03563v1`)
+# Residual Error Estimator, Dörfler Marking, and Adaptive Mesh Refinement (`arXiv:1807.03563v2`)
 
 Formalization of Section 3.4 (`ErrorEstimator.tex:1–51`) of Falini, Giannelli, Kanduč, Sampoli, and
 Sestini, *An adaptive IGA-BEM with hierarchical B-splines based on quasi-interpolation quadrature
-schemes* (`arXiv:1807.03563v1`), proved under standard Lean axioms:
+schemes* (`arXiv:1807.03563v2`), proved under standard Lean axioms:
 
 1. **Symm Residual & Sobolev–Slobodeckij Partition Non-Locality (`ErrorEstimator.tex:3–24`)**:
    * Symm boundary integral residual $R_h = f - V\phi_h$ (`symmResidual`).
-   * Finite-partition Sobolev–Slobodeckij decomposition (`\eqref{DefSlobodeckij}`,
-     `\eqref{nonlocal}`) on pairwise a.e.-disjoint families
+   * Finite-partition Sobolev–Slobodeckij decomposition (Eq. (13),
+     Eq. (14)) on pairwise a.e.-disjoint families
      (`slobodeckijPartition_iUnion_eq_of_aeDisjoint`, `boundaryHHalfNormSq_partition_eq`),
      covering closed boundary arcs meeting at endpoints.
    * Carstensen's fractional Sobolev non-locality theorem
@@ -66,8 +68,8 @@ schemes* (`arXiv:1807.03563v1`), proved under standard Lean axioms:
 
 ## Source correspondence
 
-* `ErrorEstimator.tex` (`arXiv:1807.03563v1`, lines 1–51):
-  residual $R_h$, `\eqref{DefSlobodeckij}`, `\eqref{nonlocal}`, non-locality of $H^{1/2}(\Gamma)$,
+* `ErrorEstimator.tex` (`arXiv:1807.03563v2`, lines 1–51):
+  residual $R_h$, Eq. (13), Eq. (14), non-locality of $H^{1/2}(\Gamma)$,
   overlapping patches $\omega(Q)$, residual estimators $\eta_h(Q)$ and $\eta_h$, Dörfler marking,
   and dyadic hierarchical mesh update.
 -/
@@ -119,8 +121,8 @@ private lemma integral_biUnion_finset_aeDisjoint {X : Type*} [MeasurableSpace X]
         (integrableOn_finset_iUnion.mpr hg.2),
       Finset.sum_insert hi₀, ih hs.2 hd.1 hg.2]
 
-/-- **Finite-partition Sobolev–Slobodeckij decomposition** (`\eqref{DefSlobodeckij}`,
-`\eqref{nonlocal}`, `ErrorEstimator.tex:9–22`) over any finite family `ω : ι → Set ℝ` of
+/-- **Finite-partition Sobolev–Slobodeckij decomposition** (Eq. (13),
+Eq. (14), `ErrorEstimator.tex:9–22`) over any finite family `ω : ι → Set ℝ` of
 measurable sets that are pairwise a.e.-disjoint (covering both strictly disjoint subsets and
 closed curve arcs intersecting at endpoints). -/
 theorem slobodeckijPartition_iUnion_eq_of_aeDisjoint {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -196,7 +198,7 @@ theorem slobodeckijPartition_iUnion_eq_of_aeDisjoint {ι : Type*} [Fintype ι] [
 
 /-- Pairwise-disjoint specialization of `slobodeckijPartition_iUnion_eq_of_aeDisjoint` on a
 measurable partition of `Set.Ioc a b`, yielding `BoundaryElement.boundaryHHalfNormSq` on the left
-(`\eqref{nonlocal}`, `ErrorEstimator.tex:18–22`). -/
+(Eq. (14), `ErrorEstimator.tex:18–22`). -/
 theorem boundaryHHalfNormSq_partition_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) {a b : ℝ} (hab : a ≤ b)
     (ω : ι → Set ℝ) (u : ℝ → ℝ)
@@ -567,7 +569,7 @@ theorem cellPatch_def
             F '' BSpline.closedCell (BSpline.iteratedBisectKnot k₀ d m₀ q.1) d q.2).Nonempty),
           BSpline.closedCell (BSpline.iteratedBisectKnot k₀ d m₀ q'.1) d q'.2 := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_cellPatch_iff
     (F : ℝ → EuclideanSpace ℝ (Fin 2))
     (k₀ : ℕ → ℝ) (d m₀ M : ℕ) (Ω : ℕ → Set ℝ) (q : ℕ × ℕ) (s : ℝ) :

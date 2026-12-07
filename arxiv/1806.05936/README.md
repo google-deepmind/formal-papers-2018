@@ -1,13 +1,15 @@
-# Optimal Bounds for Single-Source Kolmogorov Extractors (`arXiv:1806.05936v1`)
+# Optimal Bounds for Single-Source Kolmogorov Extractors (`arXiv:1806.05936v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Laurent Bienvenu, Barbara F. Csima, and Matthew Harrison-Trainor**,
-*Optimal bounds for single-source Kolmogorov extractors* (`arXiv:1806.05936v1`, 2018-06-15), inside
+*Optimal bounds for single-source Kolmogorov extractors* (`arXiv:1806.05936v2`, 2018-06-15), inside
 `namespace Papers.arxiv_1806_05936` under `Papers/arxiv_1806_05936/` (with `MainResults.lean`
 assembling the main characterizations and constant-advice bounds).
 
 ## Scope
 
-- **Formalized version**: `arXiv:1806.05936v1` (`dimension_extractors_6.tex`).
+- **Formalized version**: `arXiv:1806.05936v2` (`dimension_extractors_6.tex`).
 - **Coverage**: Every definition, remark, fact, lemma, proposition, corollary, and theorem proved in
   Sections 1–5 of the compiled TeX — including the full $\mathsf{EXT}(k)$ and $\mathsf{EXT^p}(k)$
   characterizations (Theorems 1.7 and 1.10), the Kolmogorov complexity counting and c.e.-set bounds
@@ -21,13 +23,13 @@ assembling the main characterizations and constant-advice bounds).
   and Theorems 1.2–1.3 of Fortnow et al. at lines 98 and 106, whose computable finite-string
   existence statement is refined and proved without polynomial-time bounds by `cor_ext_of_lt` and
   `thm_vv_improved_tight`) are background context outside the paper's proved results.
-- **Boundary repairs**: Minor typographical and endpoint boundary conditions in `arXiv:1806.05936v1`
+- **Boundary repairs**: Minor typographical and endpoint boundary conditions in `arXiv:1806.05936v2`
   are documented with compiling counterexamples in `## Formalization Notes`.
 
 ## Formalization Notes
 
 The notes below record minor typographical and boundary-condition discrepancies observed in the compiled
-source `dimension_extractors_6.tex` (`arXiv:1806.05936v1`,
+source `dimension_extractors_6.tex` (`arXiv:1806.05936v2`,
 2018-06-15) of Laurent Bienvenu, Barbara F. Csima, and Matthew Harrison-Trainor, *Optimal bounds
 for single-source Kolmogorov extractors*, together with the repaired Lean 4 statements and
 compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_1806_05936`.
@@ -36,7 +38,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 1. Theorem 1.10 (`dimension_extractors_6.tex`, line 314) — Direction of Inequality at $k = 1$
 
-- **Source text (`arXiv:1806.05936v1`, line 314)**: The first bullet of Theorem 1.10 characterizes
+- **Source text (`arXiv:1806.05936v2`, line 314)**: The first bullet of Theorem 1.10 characterizes
   $(\alpha, \beta) \in \mathsf{EXT^p}(k)$ at $k = 1$ by "$k = 1$ and $\alpha \leq \beta$".
 - **Observation**: As proved in Section 4 (line 888, $\mathsf{EXT^p}(1) = \mathsf{EXT}(1)$) and
   stated in Theorem 1.7 (line 161), single-function extraction reduces
@@ -55,7 +57,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 2. Remark 1.6 (line 152) and Remark 1.9 (line 305) — Endpoint $\alpha = 1$
 
-- **Source text (`arXiv:1806.05936v1`, lines 152–154, 305–307)**: Assert that whenever $(d, f,
+- **Source text (`arXiv:1806.05936v2`, lines 152–154, 305–307)**: Assert that whenever $(d, f,
   (\Gamma_i))$ witnesses $(\alpha, \beta) \in \mathsf{EXT}(k)$ (respectively $\mathsf{EXT^p}(k)$),
   $f(n) \geq (\beta / \alpha) n - O(1)$ for all $n$.
 - **Observation**: In addition to $\alpha > 0$ (so that $\beta / \alpha$ is defined), the argument
@@ -75,7 +77,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 3. Theorem 3.5 (lines 435–436, 445) and Theorem 3.7 (line 485) — Small-$n$ Regime $2^n < k$
 
-- **Source text (`arXiv:1806.05936v1`, lines 435–436, 445, 485)**: Conditions (b) and (c) of
+- **Source text (`arXiv:1806.05936v2`, lines 435–436, 445, 485)**: Conditions (b) and (c) of
   Theorem 3.5 and the existential statement of Theorem 3.7 quantify "for all $n$" over
   $k$-hypergraphs $G_n$ on $2^n$ vertices having $2^{f(n)}$ (respectively $\geq 2^{\gamma n}$)
   hyperedges.
@@ -98,7 +100,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 4. Proposition 3.9 (lines 641–645) — Interior Assumptions $\alpha < 1$ and $\beta > 0$
 
-- **Source text (`arXiv:1806.05936v1`, lines 641–645)**: States the upper bound
+- **Source text (`arXiv:1806.05936v2`, lines 641–645)**: States the upper bound
   $f(n) \leq \frac{1 - \beta}{1 - \alpha} k n + O(1)$ for a Condition-(c) hypergraph witness
   $(d, f, (G_n))$ from Theorem 3.5 (line 427) without repeating the interior hypotheses
   $\alpha < 1$ and $\beta > 0$ from Section 3.3 (line 637).
@@ -119,7 +121,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 5. Lemma 4.1 (lines 902–907) — Nonemptiness of $D_n$
 
-- **Source text (`arXiv:1806.05936v1`, lines 902–907)**: Quantifies over any computable sequence
+- **Source text (`arXiv:1806.05936v2`, lines 902–907)**: Quantifies over any computable sequence
   $(D_n)$ of finite sets of strings and concludes that for every $n$ there exists $x \in D_n$
   satisfying the stated complexity bounds.
 - **Observation**: When $D_n = \emptyset$, the premise $\Gamma_i(D_n) \subseteq \{0, 1\}^n$ holds
@@ -137,7 +139,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 6. Theorem 4.2 (lines 949–952) — Endpoints $\alpha = 0$ and $\alpha = 1$
 
-- **Source text (`arXiv:1806.05936v1`, lines 949–952)**: For $k \geq 1$,
+- **Source text (`arXiv:1806.05936v2`, lines 949–952)**: For $k \geq 1$,
   $\beta \geq \frac{k\alpha}{1 + (k - 1)\alpha}$, and $(\alpha, \beta) \in \mathsf{EXT^p}(k)$
   witnessed by $f$, asserts $(\beta / \alpha) n - O(1) \leq f(n) \leq \frac{k}{1 + (k - 1)\alpha} n
   + \sqrt{n} + O(1)$ without restricting $\alpha$ to $(0, 1)$.
@@ -160,7 +162,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 
 ### 7. Theorem 5.2 (Zimand, lines 1099–1104) and Theorem 5.3 (lines 1108–1110) — Injectivity and $h(n) \to \infty$
 
-- **Source text (`arXiv:1806.05936v1`, lines 1099–1104, 1108–1110)**: Given computable $f, h:
+- **Source text (`arXiv:1806.05936v2`, lines 1099–1104, 1108–1110)**: Given computable $f, h:
   \mathbb{N} \to \mathbb{N}$ with $f(n) \geq n$, assert the existence of $E: \{0, 1\}^* \times
   \{0, 1\}^* \to \{0, 1\}^*$ such that for every $n$, $|x| = f(n)$ and $|a| = h(n)$ imply
   $|E(x, a)| = n$, and on lines 1100–1101 state Theorem 5.2 as
@@ -200,7 +202,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
 ## Source & Attribution
 
 - **Original work**: Laurent Bienvenu, Barbara F. Csima, and Matthew Harrison-Trainor, *"Optimal
-  bounds for single-source Kolmogorov extractors"*, `arXiv:1806.05936v1` (`arXiv math.LO`,
+  bounds for single-source Kolmogorov extractors"*, `arXiv:1806.05936v2` (`arXiv math.LO`,
   2018-06-15), https://arxiv.org/abs/1806.05936.
 - **Copyright**: Original paper copyright (c) 2018 Laurent Bienvenu, Barbara F. Csima, and Matthew
   Harrison-Trainor (retained under CC BY 4.0).
@@ -212,7 +214,7 @@ compiling counterexamples under standard Lean axioms in `namespace Papers.arxiv_
   4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_1806_05936/` and
   this companion `README.md` are an AI-generated Lean 4 formalization adapted from
-  `arXiv:1806.05936v1` (with minor boundary-condition repairs documented in
+  `arXiv:1806.05936v2` (with minor boundary-condition repairs documented in
   `## Formalization Notes`); no endorsement by or affiliation with the original authors or copyright
   holders is implied.
 

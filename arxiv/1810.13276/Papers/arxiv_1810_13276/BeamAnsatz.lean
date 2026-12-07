@@ -72,7 +72,7 @@ controlled by a bending moment at the free end.
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1810_13276
 
@@ -269,11 +269,13 @@ private lemma eq_const_on_Icc_of_deriv_eq_zero {g : ℝ → ℝ}
 
 /-! ### Normalized and Physical Euler-Bernoulli Beam Equations -/
 
-/-- A deflection field `w : ℝ → ℝ → ℝ` and bending-moment control input `u : ℝ → ℝ` solve the
-normalized Euler-Bernoulli beam system on `[0, 1] × [0, ∞)` if `w` is `C^∞` in `t ∈ [0, ∞)` and
-smooth around every `z ∈ [0, 1]`, satisfies `∂_t^2 w(z, t) = -∂_z^4 w(z, t)` for all
-`z ∈ [0, 1]` and `t ∈ [0, ∞)`, and obeys the clamped-free boundary conditions `w(0, t) = 0`,
-`∂_z w(0, t) = 0`, `∂_z^2 w(1, t) = u(t)`, and `∂_z^3 w(1, t) = 0` for all `t ∈ [0, ∞)`. -/
+/-- **Normalized Euler-Bernoulli beam equations** (Section 2, Equations (1a)–(1b),
+`ECC2019_Arxiv.tex:144-153`): a deflection field `w : ℝ → ℝ → ℝ` and bending-moment control
+input `u : ℝ → ℝ` solve the normalized Euler-Bernoulli beam system on `[0, 1] × [0, ∞)` if `w` is
+`C^∞` in `t ∈ [0, ∞)` and smooth around every `z ∈ [0, 1]`, satisfies `∂_t^2 w(z, t) =
+-∂_z^4 w(z, t)` for all `z ∈ [0, 1]` and `t ∈ [0, ∞)`, and obeys the clamped-free boundary
+conditions `w(0, t) = 0`, `∂_z w(0, t) = 0`, `∂_z^2 w(1, t) = u(t)`, and `∂_z^3 w(1, t) = 0` for
+all `t ∈ [0, ∞)`. -/
 def IsEulerBernoulliBeamSolution (w : ℝ → ℝ → ℝ) (u : ℝ → ℝ) : Prop :=
   (∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffOn ℝ ∞ (w z) (Set.Ici 0)) ∧
   (∀ t ∈ Set.Ici (0 : ℝ), ∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ ∞ (fun ξ ↦ w ξ t) z) ∧
@@ -296,10 +298,10 @@ theorem isEulerBernoulliBeamSolution_def (w : ℝ → ℝ → ℝ) (u : ℝ → 
           w 0 t = 0 ∧
           deriv (fun ξ ↦ w ξ t) 0 = 0 ∧
           iteratedDeriv 2 (fun ξ ↦ w ξ t) 1 = u t ∧
-          iteratedDeriv 3 (fun ξ ↦ w ξ t) 1 = 0)) := rfl
+          iteratedDeriv 3 (fun ξ ↦ w ξ t) 1 = 0)) := by rfl
 
 /-- Characterization of `IsEulerBernoulliBeamSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isEulerBernoulliBeamSolution_iff {w : ℝ → ℝ → ℝ} {u : ℝ → ℝ} :
     IsEulerBernoulliBeamSolution w u ↔
       (∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffOn ℝ ∞ (w z) (Set.Ici 0)) ∧
@@ -310,11 +312,13 @@ theorem isEulerBernoulliBeamSolution_iff {w : ℝ → ℝ → ℝ} {u : ℝ → 
         w 0 t = 0 ∧
         deriv (fun ξ ↦ w ξ t) 0 = 0 ∧
         iteratedDeriv 2 (fun ξ ↦ w ξ t) 1 = u t ∧
-        iteratedDeriv 3 (fun ξ ↦ w ξ t) 1 = 0) := Iff.rfl
+        iteratedDeriv 3 (fun ξ ↦ w ξ t) 1 = 0) := by exact Iff.rfl
 
-/-- Dimensional Euler-Bernoulli beam system on `[0, L] × [0, ∞)` with linear mass density `μ > 0`,
-flexural rigidity `EI > 0`, PDE `μ ∂_t^2 w(z, t) = -EI ∂_z^4 w(z, t)`, and boundary conditions
-`w(0, t) = 0`, `∂_z w(0, t) = 0`, `EI ∂_z^2 w(L, t) = u(t)`, and `∂_z^3 w(L, t) = 0`. -/
+/-- **Dimensional Euler-Bernoulli beam system** (Section 2, Footnote 1,
+`ECC2019_Arxiv.tex:156-163`; cf. Remark 7, `ECC2019_Arxiv.tex:653-659`): system on
+`[0, L] × [0, ∞)` with linear mass density `μ > 0`, flexural rigidity `EI > 0`, PDE
+`μ ∂_t^2 w(z, t) = -EI ∂_z^4 w(z, t)`, and boundary conditions `w(0, t) = 0`, `∂_z w(0, t) = 0`,
+`EI ∂_z^2 w(L, t) = u(t)`, and `∂_z^3 w(L, t) = 0`. -/
 def IsPhysicalEulerBernoulliBeamSolution (μ EI L : ℝ) (w : ℝ → ℝ → ℝ) (u : ℝ → ℝ) : Prop :=
   (∀ z ∈ Set.Icc (0 : ℝ) L, ContDiffOn ℝ ∞ (w z) (Set.Ici 0)) ∧
   (∀ t ∈ Set.Ici (0 : ℝ), ∀ z ∈ Set.Icc (0 : ℝ) L, ContDiffAt ℝ ∞ (fun ξ ↦ w ξ t) z) ∧
@@ -339,10 +343,10 @@ theorem isPhysicalEulerBernoulliBeamSolution_def (μ EI L : ℝ) (w : ℝ → �
           w 0 t = 0 ∧
           deriv (fun ξ ↦ w ξ t) 0 = 0 ∧
           EI * iteratedDeriv 2 (fun ξ ↦ w ξ t) L = u t ∧
-          iteratedDeriv 3 (fun ξ ↦ w ξ t) L = 0)) := rfl
+          iteratedDeriv 3 (fun ξ ↦ w ξ t) L = 0)) := by rfl
 
 /-- Characterization of `IsPhysicalEulerBernoulliBeamSolution`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPhysicalEulerBernoulliBeamSolution_iff {μ EI L : ℝ} {w : ℝ → ℝ → ℝ} {u : ℝ → ℝ} :
     IsPhysicalEulerBernoulliBeamSolution μ EI L w u ↔
       (∀ z ∈ Set.Icc (0 : ℝ) L, ContDiffOn ℝ ∞ (w z) (Set.Ici 0)) ∧
@@ -354,7 +358,7 @@ theorem isPhysicalEulerBernoulliBeamSolution_iff {μ EI L : ℝ} {w : ℝ → �
         w 0 t = 0 ∧
         deriv (fun ξ ↦ w ξ t) 0 = 0 ∧
         EI * iteratedDeriv 2 (fun ξ ↦ w ξ t) L = u t ∧
-        iteratedDeriv 3 (fun ξ ↦ w ξ t) L = 0) := Iff.rfl
+        iteratedDeriv 3 (fun ξ ↦ w ξ t) L = 0) := by exact Iff.rfl
 
 /-- Dimensionless rescaling equivalence: for `μ, EI, L > 0`, a pair `(w, u)` solves the physical
 Euler-Bernoulli beam system on `[0, L]` if and only if the rescaled deflection
@@ -478,8 +482,9 @@ theorem physical_scaling_iff {μ EI L : ℝ} (hμ : 0 < μ) (hEI : 0 < EI) (hL :
 
 /-! ### Gevrey Regularity on `[0, ∞)` and Gevrey-1 Analyticity Obstruction -/
 
-/-- A smooth function `y : ℝ → ℝ` on `[0, ∞)` belongs to the Gevrey class of order `γ` if `y` is
-`C^∞` on `[0, ∞)` and there exist constants `M, R > 0` such that
+/-- **Definition 1** (Section 2, Equation (3), `ECC2019_Arxiv.tex:187-193`): a smooth function
+`y : ℝ → ℝ` defined on `[0, ∞)` belongs to the Gevrey class of order `γ` if `y` is `C^∞` on
+`[0, ∞)` and there exist constants `M, R > 0` such that
 `|iteratedDeriv m y t| ≤ M * (m!) ^ γ / R ^ m` for all `m : ℕ` and all `t ∈ [0, ∞)`. -/
 def IsGevreyOnHalfLine (γ : ℝ) (y : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ ∞ y (Set.Ici 0) ∧
@@ -493,16 +498,16 @@ theorem isGevreyOnHalfLine_def (γ : ℝ) (y : ℝ → ℝ) :
       (ContDiffOn ℝ ∞ y (Set.Ici 0) ∧
         ∃ M R : ℝ, 0 < M ∧ 0 < R ∧
           ∀ (m : ℕ) (t : ℝ), t ∈ Set.Ici 0 →
-            |iteratedDeriv m y t| ≤ M * (m.factorial : ℝ) ^ γ / R ^ m) := rfl
+            |iteratedDeriv m y t| ≤ M * (m.factorial : ℝ) ^ γ / R ^ m) := by rfl
 
 /-- Characterization of `IsGevreyOnHalfLine`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGevreyOnHalfLine_iff {γ : ℝ} {y : ℝ → ℝ} :
     IsGevreyOnHalfLine γ y ↔
       ContDiffOn ℝ ∞ y (Set.Ici 0) ∧
         ∃ M R : ℝ, 0 < M ∧ 0 < R ∧
           ∀ (m : ℕ) (t : ℝ), t ∈ Set.Ici 0 →
-            |iteratedDeriv m y t| ≤ M * (m.factorial : ℝ) ^ γ / R ^ m := Iff.rfl
+            |iteratedDeriv m y t| ≤ M * (m.factorial : ℝ) ^ γ / R ^ m := by exact Iff.rfl
 
 /-- Bridge from global uniform Gevrey regularity `IsGevreyClass γ y` on `ℝ` to
 `IsGevreyOnHalfLine γ y` on `[0, ∞)`. -/
@@ -683,10 +688,11 @@ theorem isGevreyOnHalfLine_one_eq_const_of_eqOn_Ioo {y : ℝ → ℝ} (hy : IsGe
 
 /-! ### Formal Differential Parametrizations and Fourth-Order BVP Uniqueness -/
 
-/-- A pair `(α, β)` of spatial profile functions `α : ℕ → ℝ → ℝ` and input coefficients
-`β : ℕ → ℝ` forms a formal differential parametrization of the Euler-Bernoulli beam if each
-`α k` is smooth around every `z ∈ [0, 1]`, satisfies `α 0'''' = 0`, `α 1'''' = 0`, and
-`α k'''' = -α (k - 2)` for `k ≥ 2` on `[0, 1]`, together with the boundary conditions
+/-- **Formal differential parametrization** (Section 2, Equations (2a)–(2b) and (4a)–(4b),
+`ECC2019_Arxiv.tex:167-230`): a pair `(α, β)` of spatial profile functions `α : ℕ → ℝ → ℝ` and
+input coefficients `β : ℕ → ℝ` forms a formal differential parametrization of the Euler-Bernoulli
+beam if each `α k` is smooth around every `z ∈ [0, 1]`, satisfies `α 0'''' = 0`, `α 1'''' = 0`,
+and `α k'''' = -α (k - 2)` for `k ≥ 2` on `[0, 1]`, together with the boundary conditions
 `α k 0 = 0`, `(α k)' 0 = 0`, `(α k)'' 1 = β k`, and `(α k)''' 1 = 0` for all `k : ℕ`. -/
 def IsFormalDiffParam (α : ℕ → ℝ → ℝ) (β : ℕ → ℝ) : Prop :=
   (∀ k : ℕ, ∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ ∞ (α k) z) ∧
@@ -710,10 +716,10 @@ theorem isFormalDiffParam_def (α : ℕ → ℝ → ℝ) (β : ℕ → ℝ) :
           α k 0 = 0 ∧
           deriv (α k) 0 = 0 ∧
           iteratedDeriv 2 (α k) 1 = β k ∧
-          iteratedDeriv 3 (α k) 1 = 0)) := rfl
+          iteratedDeriv 3 (α k) 1 = 0)) := by rfl
 
 /-- Characterization of `IsFormalDiffParam`. -/
-@[simp, grind =]
+@[grind =]
 theorem isFormalDiffParam_iff {α : ℕ → ℝ → ℝ} {β : ℕ → ℝ} :
     IsFormalDiffParam α β ↔
       (∀ k : ℕ, ∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ ∞ (α k) z) ∧
@@ -724,7 +730,7 @@ theorem isFormalDiffParam_iff {α : ℕ → ℝ → ℝ} {β : ℕ → ℝ} :
         α k 0 = 0 ∧
         deriv (α k) 0 = 0 ∧
         iteratedDeriv 2 (α k) 1 = β k ∧
-        iteratedDeriv 3 (α k) 1 = 0) := Iff.rfl
+        iteratedDeriv 3 (α k) 1 = 0) := by exact Iff.rfl
 
 /-- Uniqueness for the homogeneous fourth-order clamped-free boundary value problem on `[0, 1]`:
 if `f` is smooth on `[0, 1]`, `f'''' = 0` on `[0, 1]`, and `f 0 = f' 0 = f'' 1 = f''' 1 = 0`,
@@ -950,11 +956,11 @@ theorem formal_series_satisfies_beam {α : ℕ → ℝ → ℝ} {β : ℕ → �
 
 /-! ### Even-Order Formal Differential Parametrizations and Polynomial Ansatz -/
 
-/-- Even-order formal differential parametrization `(αEven, βEven)` where `αEven k` represents
-`α_{2k}` and `βEven k` represents `β_{2k}`: each `αEven k` is smooth on `[0, 1]`, satisfies
-`(αEven 0)'''' = 0` and `(αEven (k + 1))'''' = -αEven k` on `[0, 1]`, and obeys the boundary
-conditions `αEven k 0 = 0`, `(αEven k)' 0 = 0`, `(αEven k)'' 1 = βEven k`, and
-`(αEven k)''' 1 = 0`. -/
+/-- **Even-order formal differential parametrization** (Section 2, Equations (5a)–(5b),
+`ECC2019_Arxiv.tex:246-254`): pair `(αEven, βEven)` where `αEven k` represents `α_{2k}` and
+`βEven k` represents `β_{2k}`: each `αEven k` is smooth on `[0, 1]`, satisfies `(αEven 0)'''' = 0`
+and `(αEven (k + 1))'''' = -αEven k` on `[0, 1]`, and obeys the boundary conditions
+`αEven k 0 = 0`, `(αEven k)' 0 = 0`, `(αEven k)'' 1 = βEven k`, and `(αEven k)''' 1 = 0`. -/
 def IsEvenFormalDiffParam (αEven : ℕ → ℝ → ℝ) (βEven : ℕ → ℝ) : Prop :=
   (∀ k : ℕ, ∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ ∞ (αEven k) z) ∧
   (∀ z ∈ Set.Icc (0 : ℝ) 1, iteratedDeriv 4 (αEven 0) z = 0) ∧
@@ -975,10 +981,10 @@ theorem isEvenFormalDiffParam_def (αEven : ℕ → ℝ → ℝ) (βEven : ℕ �
           αEven k 0 = 0 ∧
           deriv (αEven k) 0 = 0 ∧
           iteratedDeriv 2 (αEven k) 1 = βEven k ∧
-          iteratedDeriv 3 (αEven k) 1 = 0)) := rfl
+          iteratedDeriv 3 (αEven k) 1 = 0)) := by rfl
 
 /-- Characterization of `IsEvenFormalDiffParam`. -/
-@[simp, grind =]
+@[grind =]
 theorem isEvenFormalDiffParam_iff {αEven : ℕ → ℝ → ℝ} {βEven : ℕ → ℝ} :
     IsEvenFormalDiffParam αEven βEven ↔
       (∀ k : ℕ, ∀ z ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ ∞ (αEven k) z) ∧
@@ -988,7 +994,7 @@ theorem isEvenFormalDiffParam_iff {αEven : ℕ → ℝ → ℝ} {βEven : ℕ �
         αEven k 0 = 0 ∧
         deriv (αEven k) 0 = 0 ∧
         iteratedDeriv 2 (αEven k) 1 = βEven k ∧
-        iteratedDeriv 3 (αEven k) 1 = 0) := Iff.rfl
+        iteratedDeriv 3 (αEven k) 1 = 0) := by exact Iff.rfl
 
 /-- Zero-padded extension of an even-index profile sequence `αEven` to all `n : ℕ`. -/
 def evenExtendProfile (αEven : ℕ → ℝ → ℝ) (n : ℕ) (z : ℝ) : ℝ :=
@@ -1000,11 +1006,11 @@ def evenExtendCoeff (βEven : ℕ → ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding for `evenExtendProfile`. -/
 theorem evenExtendProfile_def (αEven : ℕ → ℝ → ℝ) (n : ℕ) (z : ℝ) :
-    evenExtendProfile αEven n z = if Even n then αEven (n / 2) z else 0 := rfl
+    evenExtendProfile αEven n z = if Even n then αEven (n / 2) z else 0 := by rfl
 
 /-- Definitional unfolding for `evenExtendCoeff`. -/
 theorem evenExtendCoeff_def (βEven : ℕ → ℝ) (n : ℕ) :
-    evenExtendCoeff βEven n = if Even n then βEven (n / 2) else 0 := rfl
+    evenExtendCoeff βEven n = if Even n then βEven (n / 2) else 0 := by rfl
 
 /-- Evaluation of `evenExtendProfile` at even indices `2 * k`. -/
 @[simp, grind =]
@@ -1236,7 +1242,7 @@ def alphaEvenPoly (c d : ℕ → ℕ → ℝ) (k : ℕ) (z : ℝ) : ℝ :=
 /-- Definitional unfolding for `alphaEvenPoly`. -/
 theorem alphaEvenPoly_def (c d : ℕ → ℕ → ℝ) (k : ℕ) (z : ℝ) :
     alphaEvenPoly c d k z =
-      ∑ i ∈ Finset.range (k + 1), (c k i * z ^ (4 * i + 2) + d k i * z ^ (4 * i + 3)) := rfl
+      ∑ i ∈ Finset.range (k + 1), (c k i * z ^ (4 * i + 2) + d k i * z ^ (4 * i + 3)) := by rfl
 
 /-- Every polynomial profile `alphaEvenPoly c d k` is `C^∞` on `ℝ`. -/
 theorem contDiff_alphaEvenPoly (c d : ℕ → ℕ → ℝ) (k : ℕ) :

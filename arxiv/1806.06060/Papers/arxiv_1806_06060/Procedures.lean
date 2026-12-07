@@ -10,42 +10,45 @@ import Mathlib.Topology.MetricSpace.Cauchy
 import TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank
 
 /-!
-# Nonlinear Operator Ideals and Hull / Dual Procedures
+# Linear and Nonlinear Operator Ideals and Hull / Dual Procedures
 
-General theory of linear and nonlinear operator ideals between pointed metric spaces and real
-Banach spaces, $p$-normed and Banach nonlinear ideals, and the closure (`clos`), dual (`dual`),
-and injective (`inj`) Lipschitz procedures.
+General theory of linear operator ideals over a scalar field $\mathbb{K}$ (Section 1) and
+nonlinear operator ideals between pointed metric spaces and real Banach spaces, $p$-normed and
+Banach nonlinear ideals, and the closure (`clos`), dual (`dual`), and injective (`inj`) Lipschitz
+procedures (Section 3).
 
 ## Main declarations
 
 - `OperatorIdeal`, `finiteRankLinearIdeal`,
-  `approximableLinearIdeal`, `OperatorIdeal.IsClosedIdeal`.
+  `approximableLinearIdeal`, `OperatorIdeal.IsClosedIdeal`: Section 1 linear operator ideals over
+  a generic scalar field `𝕜`.
 - `NonlinearIdeal`, `PNormedNonlinearIdeal`,
   `CompletePNormedNonlinearIdeal`, `NormedNonlinearIdeal`,
   `BanachNonlinearIdeal`: algebraic, $p$-normed, normed, and complete nonlinear
   operator ideals (Definition 1, Remark 2, Proposition 4,
-  and `norm_le_pnorm` for $\mathrm{Lip}(T) \le \mathbf{A}^L(T)$, Proposition 5).
+  and `norm_le_pnorm` for Proposition 5).
 - `LipProcedure`, `LipSemiProcedure`,
   `IsHullProcedure`: monotone, strongly monotone, idempotent, and hull Lipschitz
-  (semi-)procedures.
+  (semi-)procedures (Remark 3).
 - `NonlinearIdeal.clos`, `finiteRankNonlinearIdeal`,
   `approximableNonlinearIdeal`: closed nonlinear ideals and minimality of
   $\mathfrak{G}^L$ among closed nonlinear ideals (Propositions 6–8, Definition 2).
 - `OperatorIdeal.dual`: Lipschitz dual semi-procedure
   $\mathfrak{A}^L_{\mathrm{dual}}$ (Proposition 9, Proposition 10,
-  and Proposition 11 $\mathfrak{F}^L = (\mathfrak{F})^L_{\mathrm{dual}}$).
+  and Proposition 11).
 - `NonlinearIdeal.inj`, `PNormedNonlinearIdeal.inj`: injective hull
-  $\mathfrak{A}^L_{\mathrm{inj}}$ (Propositions 12–14, Lemma 3,
-  and Proposition 19 for the $p$-normed injective hull).
+  $\mathfrak{A}^L_{\mathrm{inj}}$ (Proposition 12, Proposition 13, Lemma 3,
+  Proposition 14, and Proposition 19).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1806.06060v1`), Section 1 (operator ideal
-  axioms $(OI_0)$–$(OI_2)$) and Section 3 (Definition 1, Remark 2, Propositions 4–14, Remark 3,
-  Definition 2, Lemma 3, and Proposition 19 at line 730).
+- `main.tex` (`arXiv:1806.06060v1`), Section 1 (operator ideal axioms `(OI_0)`–`(OI_2)`,
+  lines 88–99) and Section 3 (Definition 1 at line 312, Remark 2
+  at line 336, Propositions 4–14, Remark 3, Definition 2, Lemma 3
+  at line 636, and Proposition 19 at line 730).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -54,70 +57,80 @@ open scoped BigOperators ENNReal NNReal
 
 namespace Papers.arxiv_1806_06060
 
-/-! ### 1. Linear operator ideals between real Banach spaces -/
+/-! ### 1. Linear operator ideals over a scalar field `𝕜` -/
 
-/-- A Pietsch operator ideal $\mathfrak{A}$ assigning to every pair of real Banach spaces $(E, F)$
-a subset $\mathfrak{A}(E, F) \subseteq \mathfrak{L}(E, F)$ satisfying $(OI_0)$, $(OI_1)$, and
-$(OI_2)$. -/
+/-- A Pietsch operator ideal $\mathfrak{A}$ assigning to every pair of `𝕜`-Banach spaces $(E, F)$
+a subset $\mathfrak{A}(E, F) \subseteq \mathfrak{L}(E, F)$ satisfying `(OI_0)`, `(OI_1)`, and
+`(OI_2)` (`main.tex:88-96`). -/
 @[ext]
-structure OperatorIdeal where
+structure OperatorIdeal (𝕜 : Type) [NontriviallyNormedField 𝕜] where
   /-- Component subset $\mathfrak{A}(E, F) \subseteq \mathfrak{L}(E, F)$. -/
-  mem : ∀ {E F : RealBanachSpace}, (E →L[ℝ] F) → Prop
-  /-- $(OI_0)$: every rank-one operator $a^* \otimes e$ belongs to $\mathfrak{A}(E, F)$. -/
-  rankOne_mem : ∀ {E F : RealBanachSpace} (a : StrongDual ℝ E) (e : F), mem (a.smulRight e)
-  /-- $(OI_1)$: closure under addition. -/
-  add_mem : ∀ {E F : RealBanachSpace} {S T : E →L[ℝ] F}, mem S → mem T → mem (S + T)
-  /-- $(OI_2)$: two-sided ideal property $B \circ T \circ A \in \mathfrak{A}(E_0, F_0)$. -/
-  comp_mem : ∀ {E₀ E F F₀ : RealBanachSpace} (B : F →L[ℝ] F₀) {T : E →L[ℝ] F}
-    (A : E₀ →L[ℝ] E), mem T → mem (B.comp (T.comp A))
+  memSet : ∀ {E F : BanachSpace 𝕜}, Set (E →L[𝕜] F)
+  /-- `(OI_0)`: every rank-one operator $a^* \otimes e$ belongs to $\mathfrak{A}(E, F)$. -/
+  rankOne_mem : ∀ {E F : BanachSpace 𝕜} (a : StrongDual 𝕜 E) (e : F), a.smulRight e ∈ memSet
+  /-- `(OI_1)`: closure under addition. -/
+  add_mem : ∀ {E F : BanachSpace 𝕜} {S T : E →L[𝕜] F}, S ∈ memSet → T ∈ memSet → S + T ∈ memSet
+  /-- `(OI_2)`: two-sided ideal property $B \circ T \circ A \in \mathfrak{A}(E_0, F_0)$. -/
+  comp_mem : ∀ {E₀ E F F₀ : BanachSpace 𝕜} (B : F →L[𝕜] F₀) {T : E →L[𝕜] F}
+    (A : E₀ →L[𝕜] E), T ∈ memSet → B.comp (T.comp A) ∈ memSet
 
 namespace OperatorIdeal
 
-instance : PartialOrder OperatorIdeal where
-  le A B := ∀ {E F : RealBanachSpace} {T : E →L[ℝ] F}, A.mem T → B.mem T
+section Field
+
+variable {𝕜 : Type} [NontriviallyNormedField 𝕜]
+
+/-- Membership predicate for a linear operator ideal component $\mathfrak{A}(E, F)$. -/
+@[expose]
+def mem (A : OperatorIdeal 𝕜) {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) : Prop :=
+  T ∈ A.memSet
+
+instance : PartialOrder (OperatorIdeal 𝕜) where
+  le A B := ∀ {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}, A.mem T → B.mem T
   le_refl _ _ _ _ h := h
   le_trans _ _ _ h₁ h₂ _ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := OperatorIdeal.ext (funext fun _ ↦ funext fun _ ↦
-    funext fun _ ↦ propext ⟨h₁, h₂⟩)
+    Set.ext fun _ ↦ ⟨h₁, h₂⟩)
 
-theorem le_iff {A B : OperatorIdeal} :
-    A ≤ B ↔ ∀ {E F : RealBanachSpace} {T : E →L[ℝ] F}, A.mem T → B.mem T := Iff.rfl
+theorem le_iff {A B : OperatorIdeal 𝕜} :
+    A ≤ B ↔ ∀ {E F : BanachSpace 𝕜} {T : E →L[𝕜] F}, A.mem T → B.mem T := Iff.rfl
 
 /-- Scalar multiples belong to any operator ideal. -/
-theorem smul_mem (A : OperatorIdeal) {E F : RealBanachSpace} (c : ℝ) {T : E →L[ℝ] F}
+theorem smul_mem (A : OperatorIdeal 𝕜) {E F : BanachSpace 𝕜} (c : 𝕜) {T : E →L[𝕜] F}
     (hT : A.mem T) : A.mem (c • T) := by
-  have h := A.comp_mem (c • ContinuousLinearMap.id ℝ F) (ContinuousLinearMap.id ℝ E) hT
+  have h := A.comp_mem (c • ContinuousLinearMap.id 𝕜 F) (ContinuousLinearMap.id 𝕜 E) hT
   have heq :
-      (c • ContinuousLinearMap.id ℝ F).comp (T.comp (ContinuousLinearMap.id ℝ E)) = c • T := by
+      (c • ContinuousLinearMap.id 𝕜 F).comp (T.comp (ContinuousLinearMap.id 𝕜 E)) = c • T := by
     ext x; simp
   rwa [heq] at h
 
 /-- The zero operator belongs to every operator ideal. -/
-theorem zero_mem (A : OperatorIdeal) (E F : RealBanachSpace) : A.mem (0 : E →L[ℝ] F) := by
-  simpa using A.rankOne_mem (0 : StrongDual ℝ E) (0 : F)
+theorem zero_mem (A : OperatorIdeal 𝕜) (E F : BanachSpace 𝕜) : A.mem (0 : E →L[𝕜] F) := by
+  simpa [OperatorIdeal.mem] using A.rankOne_mem (0 : StrongDual 𝕜 E) (0 : F)
 
-/-- Every operator ideal contains a nonzero operator (`(OI_0)` consequence). -/
-theorem exists_ne_zero (A : OperatorIdeal) :
-    ∃ T : realBanach →L[ℝ] realBanach, A.mem T ∧ T ≠ 0 := by
-  refine ⟨(ContinuousLinearMap.id ℝ ℝ : StrongDual ℝ realBanach).smulRight (1 : realBanach),
+/-- Every operator ideal contains a nonzero operator (`(OI_0)` consequence, `main.tex:98`). -/
+theorem exists_ne_zero [CompleteSpace 𝕜] (A : OperatorIdeal 𝕜) :
+    ∃ T : scalarBanach 𝕜 →L[𝕜] scalarBanach 𝕜, A.mem T ∧ T ≠ 0 := by
+  refine ⟨(ContinuousLinearMap.id 𝕜 𝕜 : StrongDual 𝕜 (scalarBanach 𝕜)).smulRight
+      (1 : scalarBanach 𝕜),
     A.rankOne_mem _ _, fun h0 ↦ ?_⟩
-  have h1 := DFunLike.congr_fun h0 (1 : realBanach)
+  have h1 := DFunLike.congr_fun h0 (1 : scalarBanach 𝕜)
   simp at h1
 
 /-- Negation preserves membership in an operator ideal. -/
-theorem neg_mem (A : OperatorIdeal) {E F : RealBanachSpace} {T : E →L[ℝ] F} (hT : A.mem T) :
+theorem neg_mem (A : OperatorIdeal 𝕜) {E F : BanachSpace 𝕜} {T : E →L[𝕜] F} (hT : A.mem T) :
     A.mem (-T) := by
-  simpa using A.smul_mem (-1 : ℝ) hT
+  simpa using A.smul_mem (-1 : 𝕜) hT
 
 /-- Subtraction preserves membership in an operator ideal. -/
-theorem sub_mem (A : OperatorIdeal) {E F : RealBanachSpace} {S T : E →L[ℝ] F}
+theorem sub_mem (A : OperatorIdeal 𝕜) {E F : BanachSpace 𝕜} {S T : E →L[𝕜] F}
     (hS : A.mem S) (hT : A.mem T) : A.mem (S - T) := by
   rw [sub_eq_add_neg]
   exact A.add_mem hS (A.neg_mem hT)
 
 /-- Finite sums belong to an operator ideal. -/
-theorem sum_mem (A : OperatorIdeal) {E F : RealBanachSpace} {ι : Type*} (s : Finset ι)
-    {f : ι → E →L[ℝ] F} (hf : ∀ i ∈ s, A.mem (f i)) : A.mem (∑ i ∈ s, f i) := by
+theorem sum_mem (A : OperatorIdeal 𝕜) {E F : BanachSpace 𝕜} {ι : Type*} (s : Finset ι)
+    {f : ι → E →L[𝕜] F} (hf : ∀ i ∈ s, A.mem (f i)) : A.mem (∑ i ∈ s, f i) := by
   classical
   induction s using Finset.induction with
   | empty => simpa using A.zero_mem E F
@@ -126,48 +139,55 @@ theorem sum_mem (A : OperatorIdeal) {E F : RealBanachSpace} {ι : Type*} (s : Fi
     exact A.add_mem (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
-/-- Each component $\mathfrak{A}(E, F)$ as a real `Submodule` of `E →L[ℝ] F`. -/
-def submodule (A : OperatorIdeal) (E F : RealBanachSpace) : Submodule ℝ (E →L[ℝ] F) where
+/-- Each component $\mathfrak{A}(E, F)$ as a `𝕜`-`Submodule` of `E →L[𝕜] F`. -/
+@[expose]
+def submodule (A : OperatorIdeal 𝕜) (E F : BanachSpace 𝕜) : Submodule 𝕜 (E →L[𝕜] F) where
   carrier := {T | A.mem T}
   zero_mem' := A.zero_mem E F
   add_mem' hS hT := A.add_mem hS hT
   smul_mem' c _ hT := A.smul_mem c hT
 
 /-- An operator ideal is closed if every component $\mathfrak{A}(E, F)$ is norm-closed. -/
-def IsClosedIdeal (A : OperatorIdeal) : Prop :=
-  ∀ E F : RealBanachSpace, IsClosed {T : E →L[ℝ] F | A.mem T}
+@[expose]
+def IsClosedIdeal (A : OperatorIdeal 𝕜) : Prop :=
+  ∀ E F : BanachSpace 𝕜, IsClosed {T : E →L[𝕜] F | A.mem T}
+
+end Field
 
 end OperatorIdeal
 
 /-- Finite-rank linear operators represented as finite sums of rank-one tensors $a^* \otimes e$. -/
-def IsFiniteRankLinear {E F : RealBanachSpace} (T : E →L[ℝ] F) : Prop :=
-  ∃ (m : ℕ) (a : Fin m → StrongDual ℝ E) (e : Fin m → F),
+@[expose]
+def IsFiniteRankLinear {𝕜 : Type} [NontriviallyNormedField 𝕜] {E F : BanachSpace 𝕜}
+    (T : E →L[𝕜] F) : Prop :=
+  ∃ (m : ℕ) (a : Fin m → StrongDual 𝕜 E) (e : Fin m → F),
     T = ∑ j : Fin m, (a j).smulRight (e j)
 
 /-- Equivalence between finite-rank representation $\sum_{j=1}^m a_j^* \otimes e_j$ and
 `LinearMap.HasFiniteRange`. -/
-theorem isFiniteRankLinear_iff_hasFiniteRange {E F : RealBanachSpace} (T : E →L[ℝ] F) :
+theorem isFiniteRankLinear_iff_hasFiniteRange {𝕜 : Type} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜] {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
     IsFiniteRankLinear T ↔ T.toLinearMap.HasFiniteRange := by
   constructor
   · rintro ⟨m, a, e, rfl⟩
     have hsub : LinearMap.range (∑ j : Fin m, (a j).smulRight (e j)).toLinearMap ≤
-        Submodule.span ℝ (Set.range e) := by
+        Submodule.span 𝕜 (Set.range e) := by
       rintro _ ⟨x, rfl⟩
-      change (∑ j : Fin m, (a j).smulRight (e j)) x ∈ Submodule.span ℝ (Set.range e)
+      change (∑ j : Fin m, (a j).smulRight (e j)) x ∈ Submodule.span 𝕜 (Set.range e)
       rw [FunLike.coe_sum, Finset.sum_apply]
       refine Submodule.sum_mem _ fun j _ ↦ ?_
-      change a j x • e j ∈ Submodule.span ℝ (Set.range e)
+      change a j x • e j ∈ Submodule.span 𝕜 (Set.range e)
       exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-    have : FiniteDimensional ℝ (Submodule.span ℝ (Set.range e)) :=
-      FiniteDimensional.span_of_finite ℝ (Set.finite_range e)
-    have : Module.Finite ℝ (LinearMap.range (∑ j : Fin m, (a j).smulRight (e j)).toLinearMap) :=
+    have : FiniteDimensional 𝕜 (Submodule.span 𝕜 (Set.range e)) :=
+      FiniteDimensional.span_of_finite 𝕜 (Set.finite_range e)
+    have : Module.Finite 𝕜 (LinearMap.range (∑ j : Fin m, (a j).smulRight (e j)).toLinearMap) :=
       Module.Finite.of_injective (Submodule.inclusion hsub) (Submodule.inclusion_injective hsub)
     exact Module.Finite.iff_fg.mp inferInstance
   · intro hfin
-    have : Module.Finite ℝ T.toLinearMap.range := Module.Finite.iff_fg.mpr hfin
-    let n := Module.finrank ℝ T.toLinearMap.range
-    let b := Module.finBasis ℝ T.toLinearMap.range
-    let f : Fin n → StrongDual ℝ E :=
+    have : Module.Finite 𝕜 T.toLinearMap.range := Module.Finite.iff_fg.mpr hfin
+    let n := Module.finrank 𝕜 T.toLinearMap.range
+    let b := Module.finBasis 𝕜 T.toLinearMap.range
+    let f : Fin n → StrongDual 𝕜 E :=
       fun j ↦ (LinearMap.toContinuousLinearMap (b.coord j)).comp T.rangeRestrict
     refine ⟨n, f, fun j ↦ (b j).1, ?_⟩
     ext x
@@ -178,8 +198,9 @@ theorem isFiniteRankLinear_iff_hasFiniteRange {E F : RealBanachSpace} (T : E →
       using (congrArg Subtype.val (b.sum_repr (T.rangeRestrict x))).symm
 
 /-- The smallest linear operator ideal $\mathfrak{F}$ of finite-rank operators. -/
-def finiteRankLinearIdeal : OperatorIdeal where
-  mem T := IsFiniteRankLinear T
+@[expose]
+def finiteRankLinearIdeal (𝕜 : Type) [NontriviallyNormedField 𝕜] : OperatorIdeal 𝕜 where
+  memSet := {T | IsFiniteRankLinear T}
   rankOne_mem a e := ⟨1, fun _ ↦ a, fun _ ↦ e, by simp⟩
   add_mem := by
     rintro E F S T ⟨m, a, e, rfl⟩ ⟨n, b, f, rfl⟩
@@ -197,26 +218,29 @@ def finiteRankLinearIdeal : OperatorIdeal where
 
 /-- Membership in $\mathfrak{F}$ is characterized by `IsFiniteRankLinear`. -/
 @[simp]
-theorem mem_finiteRankLinearIdeal_iff {E F : RealBanachSpace} (T : E →L[ℝ] F) :
-    finiteRankLinearIdeal.mem T ↔ IsFiniteRankLinear T :=
+theorem mem_finiteRankLinearIdeal_iff {𝕜 : Type} [NontriviallyNormedField 𝕜]
+    {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
+    (finiteRankLinearIdeal 𝕜).mem T ↔ IsFiniteRankLinear T :=
   Iff.rfl
 
 /-- $\mathfrak{F}$ is contained in every linear operator ideal. -/
-theorem finiteRankLinearIdeal_le (A : OperatorIdeal) : finiteRankLinearIdeal ≤ A := by
+theorem finiteRankLinearIdeal_le {𝕜 : Type} [NontriviallyNormedField 𝕜] (A : OperatorIdeal 𝕜) :
+    finiteRankLinearIdeal 𝕜 ≤ A := by
   rintro E F T ⟨m, a, e, rfl⟩
   exact A.sum_mem Finset.univ fun j _ ↦ A.rankOne_mem (a j) (e j)
 
 /-- The closed operator ideal $\mathfrak{G}$ of approximable bounded linear operators. -/
-def approximableLinearIdeal : OperatorIdeal where
-  mem {E F} T := T ∈ closure {S : E →L[ℝ] F | finiteRankLinearIdeal.mem S}
-  rankOne_mem a e := subset_closure (finiteRankLinearIdeal.rankOne_mem a e)
+@[expose]
+def approximableLinearIdeal (𝕜 : Type) [NontriviallyNormedField 𝕜] : OperatorIdeal 𝕜 where
+  memSet {E F} := closure {S : E →L[𝕜] F | (finiteRankLinearIdeal 𝕜).mem S}
+  rankOne_mem a e := subset_closure ((finiteRankLinearIdeal 𝕜).rankOne_mem a e)
   add_mem {E F S T} hS hT := by
-    have hsub : {U : E →L[ℝ] F | finiteRankLinearIdeal.mem U} =
-        (finiteRankLinearIdeal.submodule E F : Set (E →L[ℝ] F)) := rfl
+    have hsub : {U : E →L[𝕜] F | (finiteRankLinearIdeal 𝕜).mem U} =
+        ((finiteRankLinearIdeal 𝕜).submodule E F : Set (E →L[𝕜] F)) := rfl
     rw [hsub, ← Submodule.topologicalClosure_coe] at hS hT ⊢
-    exact (finiteRankLinearIdeal.submodule E F).topologicalClosure.add_mem hS hT
+    exact ((finiteRankLinearIdeal 𝕜).submodule E F).topologicalClosure.add_mem hS hT
   comp_mem {E₀ E F F₀} B {T} A hT := by
-    let Φ : (E →L[ℝ] F) →L[ℝ] (E₀ →L[ℝ] F₀) :=
+    let Φ : (E →L[𝕜] F) →L[𝕜] (E₀ →L[𝕜] F₀) :=
       LinearMap.mkContinuous
         { toFun := fun S ↦ B.comp (S.comp A)
           map_add' := fun _ _ ↦ by ext x; simp
@@ -228,65 +252,77 @@ def approximableLinearIdeal : OperatorIdeal where
             _ ≤ ‖B‖ * (‖S‖ * ‖A‖) :=
               mul_le_mul_of_nonneg_left (ContinuousLinearMap.opNorm_comp_le S A) (norm_nonneg B)
             _ = ‖B‖ * ‖A‖ * ‖S‖ := by ring
-    have hmap : Φ '' closure {S : E →L[ℝ] F | finiteRankLinearIdeal.mem S} ⊆
-        closure {S : E₀ →L[ℝ] F₀ | finiteRankLinearIdeal.mem S} :=
+    have hmap : Φ '' closure {S : E →L[𝕜] F | (finiteRankLinearIdeal 𝕜).mem S} ⊆
+        closure {S : E₀ →L[𝕜] F₀ | (finiteRankLinearIdeal 𝕜).mem S} :=
       (image_closure_subset_closure_image Φ.continuous).trans <|
         closure_mono <| by
           rintro _ ⟨S, hS, rfl⟩
-          exact finiteRankLinearIdeal.comp_mem B A hS
+          exact (finiteRankLinearIdeal 𝕜).comp_mem B A hS
     exact hmap ⟨T, hT, rfl⟩
 
 /-- Sequential characterization of membership in $\mathfrak{G}(E, F)$. -/
-theorem mem_approximableLinearIdeal_iff_seq {E F : RealBanachSpace} (T : E →L[ℝ] F) :
-    approximableLinearIdeal.mem T ↔
-      ∃ u : ℕ → E →L[ℝ] F, (∀ n, finiteRankLinearIdeal.mem (u n)) ∧ Tendsto u atTop (𝓝 T) :=
+theorem mem_approximableLinearIdeal_iff_seq {𝕜 : Type} [NontriviallyNormedField 𝕜]
+    {E F : BanachSpace 𝕜} (T : E →L[𝕜] F) :
+    (approximableLinearIdeal 𝕜).mem T ↔
+      ∃ u : ℕ → E →L[𝕜] F,
+        (∀ n, (finiteRankLinearIdeal 𝕜).mem (u n)) ∧ Tendsto u atTop (𝓝 T) :=
   mem_closure_iff_seq_limit
 
 /-- $\mathfrak{G}$ is a closed linear operator ideal. -/
-theorem isClosedIdeal_approximableLinearIdeal : approximableLinearIdeal.IsClosedIdeal :=
+theorem isClosedIdeal_approximableLinearIdeal (𝕜 : Type) [NontriviallyNormedField 𝕜] :
+    (approximableLinearIdeal 𝕜).IsClosedIdeal :=
   fun _ _ ↦ isClosed_closure
 
 /-- Every closed linear operator ideal contains $\mathfrak{G}$. -/
-theorem approximableLinearIdeal_le_of_isClosed {A : OperatorIdeal} (hA : A.IsClosedIdeal) :
-    approximableLinearIdeal ≤ A :=
-  fun {E F _} hT ↦ closure_minimal (fun _ hS ↦ finiteRankLinearIdeal_le A hS) (hA E F) hT
+theorem approximableLinearIdeal_le_of_isClosed {𝕜 : Type} [NontriviallyNormedField 𝕜]
+    {A : OperatorIdeal 𝕜} (hA : A.IsClosedIdeal) :
+    approximableLinearIdeal 𝕜 ≤ A :=
+  fun {E F _} hT ↦
+    closure_minimal (fun _ hS ↦ finiteRankLinearIdeal_le A hS) (hA E F) hT
 
 /-! ### 2. Nonlinear operator ideals and $p$-normed / Banach nonlinear ideals -/
 
 /-- A nonlinear operator ideal $\mathfrak{A}^L$ between pointed metric spaces $X$ and real Banach
-spaces $F$ (Definition 1, algebraic axioms). -/
+spaces $F$ (Definition 1, `main.tex:312-332`, algebraic axioms). -/
 @[ext]
 structure NonlinearIdeal where
   /-- Component subset $\mathfrak{A}^L(X, F) \subseteq \mathrm{Lip}_0(X, F)$. -/
-  mem : ∀ {X : PointedMetricSpace} {F : RealBanachSpace}, LipOp X F → Prop
+  memSet : ∀ {X : PointedMetricSpace} {F : RealBanachSpace}, Set (LipOp X F)
   /-- $(\widetilde{PNOI_0})$: elementary rank-one operators $g \boxdot e$ belong to
   $\mathfrak{A}^L(X, F)$. -/
   rankOne_mem : ∀ {X : PointedMetricSpace} {F : RealBanachSpace} (g : LipDual X) (e : F),
-    mem (rankOne g e)
+    rankOne g e ∈ memSet
   /-- $(\widetilde{PNOI_1})$: closure under addition. -/
   add_mem : ∀ {X : PointedMetricSpace} {F : RealBanachSpace} {S T : LipOp X F},
-    mem S → mem T → mem (S + T)
+    S ∈ memSet → T ∈ memSet → S + T ∈ memSet
   /-- $(\widetilde{PNOI_2})$: nonlinear ideal composition $B \circ T \circ A \in
   \mathfrak{A}^L(X_0, F_0)$ for $A \in \mathrm{Lip}_0(X_0, X)$, $T \in \mathfrak{A}^L(X, F)$, and
   $B \in \mathfrak{L}(F, F_0)$. -/
   comp_mem : ∀ {X₀ X : PointedMetricSpace} {F F₀ : RealBanachSpace} (B : F →L[ℝ] F₀)
-    {T : LipOp X F} (A : LipMap X₀ X), mem T → mem (LipOp.comp B T A)
+    {T : LipOp X F} (A : LipMap X₀ X), T ∈ memSet → LipOp.comp B T A ∈ memSet
 
 namespace NonlinearIdeal
+
+/-- Membership predicate for a nonlinear ideal component $\mathfrak{A}^L(X, F)$. -/
+@[expose]
+def mem (A : NonlinearIdeal) {X : PointedMetricSpace} {F : RealBanachSpace}
+    (T : LipOp X F) : Prop :=
+  T ∈ A.memSet
 
 instance : PartialOrder NonlinearIdeal where
   le A B := ∀ {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F}, A.mem T → B.mem T
   le_refl _ _ _ _ h := h
   le_trans _ _ _ h₁ h₂ _ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := NonlinearIdeal.ext (funext fun _ ↦ funext fun _ ↦
-    funext fun _ ↦ propext ⟨h₁, h₂⟩)
+    Set.ext fun _ ↦ ⟨h₁, h₂⟩)
 
 theorem le_iff {A B : NonlinearIdeal} :
     A ≤ B ↔ ∀ {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F},
       A.mem T → B.mem T := Iff.rfl
 
-/-- Proposition 4 (scalar closure): if $T \in \mathfrak{A}^L(X, F)$ and
-$\lambda \in \mathbb{R}$, then $\lambda \cdot T \in \mathfrak{A}^L(X, F)$. -/
+/-- Proposition 4 (`main.tex:347-353`, scalar closure): if
+$T \in \mathfrak{A}^L(X, F)$ and $\lambda \in \mathbb{R}$, then
+$\lambda \cdot T \in \mathfrak{A}^L(X, F)$. -/
 theorem smul_mem (A : NonlinearIdeal) {X : PointedMetricSpace} {F : RealBanachSpace}
     (c : ℝ) {T : LipOp X F} (hT : A.mem T) : A.mem (c • T) := by
   rw [LipOp.smul_eq_comp_id c T]
@@ -336,8 +372,8 @@ theorem sum_mem (A : NonlinearIdeal) {X : PointedMetricSpace} {F : RealBanachSpa
     exact A.add_mem (hf a (Finset.mem_insert_self a s))
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
-/-- Proposition 4: every component $\mathfrak{A}^L(X, F)$ of a nonlinear ideal is a
-linear subspace (`Submodule ℝ`) of `LipOp X F`. -/
+/-- Proposition 4 (`main.tex:347-353`): every component $\mathfrak{A}^L(X, F)$ of
+a nonlinear ideal is a linear subspace (`Submodule ℝ`) of `LipOp X F`. -/
 def componentSubmodule (A : NonlinearIdeal) (X : PointedMetricSpace) (F : RealBanachSpace) :
     Submodule ℝ (LipOp X F) where
   carrier := {T | A.mem T}
@@ -348,10 +384,10 @@ def componentSubmodule (A : NonlinearIdeal) (X : PointedMetricSpace) (F : RealBa
 @[simp, grind =]
 theorem mem_componentSubmodule_iff (A : NonlinearIdeal) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) :
-    T ∈ A.componentSubmodule X F ↔ A.mem T := Iff.rfl
+    T ∈ A.componentSubmodule X F ↔ A.mem T := by rfl
 
-/-- Remark 2 (2), algebraic part: for every nonlinear ideal $\mathfrak{A}^L$,
-$\mathfrak{A}^L(X, \mathbb{R}) = X^\#$. -/
+/-- Remark 2 (2) (`main.tex:336-344`), algebraic part: for every nonlinear ideal
+$\mathfrak{A}^L$, $\mathfrak{A}^L(X, \mathbb{R}) = X^\#$. -/
 theorem mem_realBanach (A : NonlinearIdeal) {X : PointedMetricSpace} (g : LipDual X) :
     A.mem g := by
   have h := A.rankOne_mem g (1 : realBanach)
@@ -361,7 +397,8 @@ theorem mem_realBanach (A : NonlinearIdeal) {X : PointedMetricSpace} (g : LipDua
 end NonlinearIdeal
 
 /-- A $p$-normed nonlinear operator ideal $[\mathfrak{A}^L, \mathbf{A}^L]$ for $0 < p \le 1$
-(Definition 1, conditions $(\widetilde{PNOI_0})$–$(\widetilde{PNOI_2})$). -/
+(Definition 1, `main.tex:312-332`, conditions
+$(\widetilde{PNOI_0})$–$(\widetilde{PNOI_2})$). -/
 structure PNormedNonlinearIdeal (p : ℝ) extends NonlinearIdeal where
   /-- Exponent $p$ satisfies $0 < p$. -/
   hp_pos : 0 < p
@@ -391,7 +428,7 @@ namespace PNormedNonlinearIdeal
 
 variable {p : ℝ} (A : PNormedNonlinearIdeal p)
 
-/-- Remark 2 (2): on scalar-valued maps $g \in X^\#$,
+/-- Remark 2 (2) (`main.tex:336-344`): on scalar-valued maps $g \in X^\#$,
 $\mathbf{A}^L(g) = \mathrm{Lip}(g)$. -/
 theorem pnorm_realBanach {X : PointedMetricSpace} (g : LipDual X) :
     A.pnorm g = ‖g‖ := by
@@ -473,7 +510,7 @@ theorem pnorm_neg {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F}
     (hT : A.mem T) : A.pnorm (-T) = A.pnorm T := by
   simpa using A.pnorm_smul (-1 : ℝ) hT
 
-/-- Proposition (`main.tex`, line 358): for every $p$-normed (and in particular normed) nonlinear
+/-- Proposition 5 (`main.tex:358-369`): for every $p$-normed (and in particular normed) nonlinear
 ideal $[\mathfrak{A}^L, \mathbf{A}^L]$, $\mathrm{Lip}(T) \le \mathbf{A}^L(T)$ for all
 $T \in \mathfrak{A}^L(X, F)$. -/
 theorem norm_le_pnorm {X : PointedMetricSpace} {F : RealBanachSpace}
@@ -489,22 +526,24 @@ end PNormedNonlinearIdeal
 /-- Completeness predicate $(\widetilde{PNOI_3})$ for a $p$-normed nonlinear ideal: every Cauchy
 sequence in $(\mathfrak{A}^L(X, F), \mathbf{A}^L)$ converges in $\mathbf{A}^L$ to an element of
 $\mathfrak{A}^L(X, F)$. -/
+@[expose]
 def PNormedNonlinearIdeal.IsComplete {p : ℝ} (A : PNormedNonlinearIdeal p) : Prop :=
   ∀ (X : PointedMetricSpace) (F : RealBanachSpace) (u : ℕ → LipOp X F),
     (∀ n, A.mem (u n)) →
     (∀ ε > 0, ∃ N : ℕ, ∀ m ≥ N, ∀ n ≥ N, A.pnorm (u m - u n) < ε) →
     ∃ T : LipOp X F, A.mem T ∧ Tendsto (fun n ↦ A.pnorm (T - u n)) atTop (𝓝 0)
 
-/-- A complete $p$-normed nonlinear ideal (Definition 1). -/
+/-- A complete $p$-normed nonlinear ideal (Definition 1, `main.tex:312-332`). -/
 structure CompletePNormedNonlinearIdeal (p : ℝ) extends PNormedNonlinearIdeal p where
   /-- $(\widetilde{PNOI_3})$: completeness of every component $\mathfrak{A}^L(X, F)$. -/
   isComplete : toPNormedNonlinearIdeal.IsComplete
 
 /-- A normed nonlinear ideal ($p = 1$ specialization of `PNormedNonlinearIdeal`,
-Remark 2 (1)). -/
+Remark 2 (1), `main.tex:336-344`). -/
 abbrev NormedNonlinearIdeal := PNormedNonlinearIdeal 1
 
 /-- Construct a `NormedNonlinearIdeal` from `1`-triangle inequality hypotheses. -/
+@[expose]
 def NormedNonlinearIdeal.mkOfNorm (I : NonlinearIdeal)
     (inorm : ∀ {X : PointedMetricSpace} {F : RealBanachSpace}, LipOp X F → ℝ)
     (hnonneg : ∀ {X : PointedMetricSpace} {F : RealBanachSpace} {T : LipOp X F},
@@ -546,7 +585,8 @@ theorem NormedNonlinearIdeal.norm_sum_le (A : NormedNonlinearIdeal)
       (A.sum_mem s fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))).trans
       (add_le_add_right (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)) _)
 
-/-- A Banach nonlinear ideal (Remark 2 (1): complete `1`-normed nonlinear ideal). -/
+/-- A Banach nonlinear ideal (Remark 2 (1), `main.tex:336-344`: complete
+`1`-normed nonlinear ideal). -/
 abbrev BanachNonlinearIdeal := CompletePNormedNonlinearIdeal 1
 
 /-- Every component `A.Component X F` of a `NormedNonlinearIdeal` carries a genuine
@@ -710,25 +750,33 @@ theorem BanachNonlinearIdeal.exists_hasSum_of_summable (A : BanachNonlinearIdeal
 
 /-! ### 3. Lipschitz procedures and semi-procedures (Subsection 3.1) -/
 
-/-- A Lipschitz procedure mapping nonlinear ideals to nonlinear ideals. -/
+/-- A Lipschitz procedure mapping nonlinear ideals to nonlinear ideals (Remark 3,
+`main.tex:429-445`). -/
 abbrev LipProcedure := NonlinearIdeal → NonlinearIdeal
 
-/-- A Lipschitz semi-procedure mapping linear operator ideals to nonlinear ideals. -/
-abbrev LipSemiProcedure := OperatorIdeal → NonlinearIdeal
+/-- A Lipschitz semi-procedure mapping real linear operator ideals to nonlinear ideals
+(Remark 3, `main.tex:429-445`). -/
+abbrev LipSemiProcedure := OperatorIdeal ℝ → NonlinearIdeal
 
 /-- Strong monotony `(M')` of a Lipschitz procedure: $\mathfrak{A}^L \le \mathfrak{B}^L \implies
-\mathfrak{A}^L_{\mathrm{new}} \le \mathfrak{B}^L_{\mathrm{new}}$. -/
+\mathfrak{A}^L_{\mathrm{new}} \le \mathfrak{B}^L_{\mathrm{new}}$ (Remark 3,
+`main.tex:429-445`). -/
+@[expose]
 def IsStronglyMonotone (P : LipProcedure) : Prop := Monotone P
 
 /-- Monotony `(M'')` of a Lipschitz semi-procedure: $\mathfrak{A} \le \mathfrak{B} \implies
-\mathfrak{A}^L_{\mathrm{new}} \le \mathfrak{B}^L_{\mathrm{new}}$. -/
+\mathfrak{A}^L_{\mathrm{new}} \le \mathfrak{B}^L_{\mathrm{new}}$ (Remark 3,
+`main.tex:429-445`). -/
+@[expose]
 def IsMonotoneSemiProcedure (P : LipSemiProcedure) : Prop := Monotone P
 
-/-- Idempotence `(I)` of a Lipschitz procedure: $(P(A))_{\mathrm{new}} = P(A)$. -/
+/-- Idempotence `(I)` of a Lipschitz procedure: $(P(A))_{\mathrm{new}} = P(A)$ (Remark 3,
+`main.tex:429-445`). -/
+@[expose]
 def IsIdempotentProcedure (P : LipProcedure) : Prop := ∀ A : NonlinearIdeal, P (P A) = P A
 
 /-- A Lipschitz hull procedure: strongly monotone, idempotent, and extensive
-($\mathfrak{A}^L \subseteq \mathfrak{A}^L_{\mathrm{new}}$). -/
+($\mathfrak{A}^L \subseteq \mathfrak{A}^L_{\mathrm{new}}$, Remark 3, `main.tex:429-445`). -/
 structure IsHullProcedure (P : LipProcedure) : Prop where
   /-- Strong monotony `(M')`. -/
   monotone : Monotone P
@@ -740,9 +788,10 @@ structure IsHullProcedure (P : LipProcedure) : Prop where
 /-! ### 4. Closed nonlinear ideals (Subsubsection 3.1.2) and Lipschitz finite/approximable ideals -/
 
 /-- The closure $\mathfrak{A}^L_{\mathrm{clos}}$ of a nonlinear ideal in the Lipschitz norm
-topology (Subsubsection 3.1.2, Proposition 6 at line 451). -/
+topology (Proposition 6, `main.tex:451-453`). -/
+@[expose]
 def NonlinearIdeal.clos (A : NonlinearIdeal) : NonlinearIdeal where
-  mem {X F} T := T ∈ closure {S : LipOp X F | A.mem S}
+  memSet {X F} := closure {S : LipOp X F | A.mem S}
   rankOne_mem g e := subset_closure (A.rankOne_mem g e)
   add_mem {X F S T} hS hT := by
     have hsub : {U : LipOp X F | A.mem U} = (A.componentSubmodule X F : Set (LipOp X F)) := rfl
@@ -770,18 +819,19 @@ def NonlinearIdeal.clos (A : NonlinearIdeal) : NonlinearIdeal where
 theorem NonlinearIdeal.mem_clos_iff_seq (A : NonlinearIdeal) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) :
     A.clos.mem T ↔ ∃ u : ℕ → LipOp X F, (∀ n, A.mem (u n)) ∧ Tendsto u atTop (𝓝 T) :=
-  mem_closure_iff_seq_limit
+  mem_closure_iff_seq_limit (s := {S : LipOp X F | A.mem S})
 
-/-- Proposition (`main.tex`, line 459): `clos` is a hull Lipschitz procedure. -/
+/-- Proposition 7 (`main.tex:459-462`): `clos` is a hull Lipschitz procedure. -/
 theorem isHullProcedure_clos : IsHullProcedure NonlinearIdeal.clos where
   monotone _ _ hAB _ _ _ hT := closure_mono (fun _ hS ↦ hAB hS) hT
   idempotent A := by
     refine le_antisymm (fun {_ _ _} hT ↦ ?_) (fun {_ _ _} hT ↦ subset_closure hT)
-    simpa [NonlinearIdeal.clos] using hT
+    simpa [NonlinearIdeal.clos, NonlinearIdeal.mem] using hT
   le_self _ _ _ _ hT := subset_closure hT
 
-/-- Definition (`main.tex`, line 464): a nonlinear ideal $\mathfrak{A}^L$ is closed if
+/-- Definition 2 (`main.tex:464-466`): a nonlinear ideal $\mathfrak{A}^L$ is closed if
 $\mathfrak{A}^L = \mathfrak{A}^L_{\mathrm{clos}}$. -/
+@[expose]
 def NonlinearIdeal.IsClosed (A : NonlinearIdeal) : Prop :=
   A = A.clos
 
@@ -794,13 +844,15 @@ theorem NonlinearIdeal.isClosed_iff_clos_le (A : NonlinearIdeal) :
 
 /-- Lipschitz finite-rank operators $\mathfrak{F}^L(X, F)$: finite sums
 $\sum_{j=1}^m g_j \boxdot e_j$. -/
+@[expose]
 def IsFiniteRankLip {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) : Prop :=
   ∃ (m : ℕ) (g : Fin m → LipDual X) (e : Fin m → F),
     T = ∑ j : Fin m, rankOne (g j) (e j)
 
 /-- The smallest nonlinear operator ideal $\mathfrak{F}^L$ of Lipschitz finite-rank operators. -/
+@[expose]
 def finiteRankNonlinearIdeal : NonlinearIdeal where
-  mem T := IsFiniteRankLip T
+  memSet := {T | IsFiniteRankLip T}
   rankOne_mem g e := ⟨1, fun _ ↦ g, fun _ ↦ e, by simp⟩
   add_mem := by
     rintro X F S T ⟨m, g, e, rfl⟩ ⟨n, h, f, rfl⟩
@@ -827,6 +879,7 @@ theorem finiteRankNonlinearIdeal_le (A : NonlinearIdeal) : finiteRankNonlinearId
 
 /-- The Lipschitz approximable nonlinear ideal
 $\mathfrak{G}^L := \mathfrak{F}^L_{\mathrm{clos}}$. -/
+@[expose]
 def approximableNonlinearIdeal : NonlinearIdeal :=
   finiteRankNonlinearIdeal.clos
 
@@ -837,11 +890,12 @@ theorem mem_approximableNonlinearIdeal_iff_seq {X : PointedMetricSpace} {F : Rea
       ∃ u : ℕ → LipOp X F, (∀ n, finiteRankNonlinearIdeal.mem (u n)) ∧ Tendsto u atTop (𝓝 T) :=
   finiteRankNonlinearIdeal.mem_clos_iff_seq T
 
-/-- $\mathfrak{G}^L$ is closed. -/
+/-- Proposition 8 (`main.tex:468-477`): $\mathfrak{G}^L$ is closed. -/
 theorem isClosed_approximableNonlinearIdeal : approximableNonlinearIdeal.IsClosed :=
   (isHullProcedure_clos.idempotent finiteRankNonlinearIdeal).symm
 
-/-- $\mathfrak{G}^L$ is the smallest closed nonlinear ideal. -/
+/-- Proposition 8 (`main.tex:468-477`): $\mathfrak{G}^L$ is the smallest closed nonlinear
+ideal. -/
 theorem approximableNonlinearIdeal_le_of_isClosed {A : NonlinearIdeal} (hA : A.IsClosed) :
     approximableNonlinearIdeal ≤ A := by
   calc
@@ -850,6 +904,7 @@ theorem approximableNonlinearIdeal_le_of_isClosed {A : NonlinearIdeal} (hA : A.I
     _ = A := hA.symm
 
 /-- Every nonlinear ideal equipped with the ordinary Lipschitz norm is a normed nonlinear ideal. -/
+@[expose]
 def NonlinearIdeal.withLipNorm (A : NonlinearIdeal) : NormedNonlinearIdeal :=
   NormedNonlinearIdeal.mkOfNorm A
     (fun T ↦ ‖T‖)
@@ -862,8 +917,7 @@ def NonlinearIdeal.withLipNorm (A : NonlinearIdeal) : NormedNonlinearIdeal :=
 @[simp]
 theorem NonlinearIdeal.withLipNorm_mem_iff (A : NonlinearIdeal) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) :
-    A.withLipNorm.mem T ↔ A.mem T :=
-  Iff.rfl
+    A.withLipNorm.mem T ↔ A.mem T := by rfl
 
 /-- The norm of `A.withLipNorm` is the ordinary Lipschitz norm `‖T‖`. -/
 @[simp]
@@ -874,6 +928,7 @@ theorem NonlinearIdeal.withLipNorm_pnorm (A : NonlinearIdeal) {X : PointedMetric
 
 /-- Every closed nonlinear ideal equipped with the ordinary Lipschitz norm is a Banach nonlinear
 ideal. In particular, $[\mathfrak{G}^L, \mathrm{Lip}]$ is a Banach nonlinear ideal. -/
+@[expose]
 def NonlinearIdeal.toBanachOfIsClosed (A : NonlinearIdeal) (hA : A.IsClosed) :
     BanachNonlinearIdeal where
   toPNormedNonlinearIdeal := A.withLipNorm
@@ -898,32 +953,37 @@ def NonlinearIdeal.toBanachOfIsClosed (A : NonlinearIdeal) (hA : A.IsClosed) :
 
 /-! ### 5. Dual nonlinear ideals (Subsubsection 3.1.3) -/
 
-/-- Proposition 9: for any linear operator ideal $\mathfrak{A}$, the Lipschitz dual
-$\mathfrak{A}^L_{\mathrm{dual}}$ defined by $T^\#|_{F^*} \in \mathfrak{A}(F^*, X^\#)$ is a
-nonlinear operator ideal. -/
-def OperatorIdeal.dual (A : OperatorIdeal) : NonlinearIdeal where
-  mem {X F} T := A.mem (E := F.dual) (F := LipDualSpace X) (lipTranspose T)
+/-- Proposition 9 (`main.tex:517-523`): for any real linear operator ideal
+$\mathfrak{A}$, the Lipschitz dual $\mathfrak{A}^L_{\mathrm{dual}}$ defined by
+$T^\#|_{F^*} \in \mathfrak{A}(F^*, X^\#)$ is a nonlinear operator ideal. -/
+@[expose]
+def OperatorIdeal.dual (A : OperatorIdeal ℝ) : NonlinearIdeal where
+  memSet {X F} := {T | A.mem (E := F.dual) (F := LipDualSpace X) (lipTranspose T)}
   rankOne_mem {X F} g e := by
+    change A.mem (E := F.dual) (F := LipDualSpace X) (lipTranspose (rankOne g e))
     rw [lipTranspose_rankOne]
     exact A.rankOne_mem (E := F.dual) (F := LipDualSpace X)
       (NormedSpace.inclusionInDoubleDual ℝ F e) g
   add_mem {X F S T} hS hT := by
+    change A.mem (E := F.dual) (F := LipDualSpace X) (lipTranspose (S + T))
     rw [lipTranspose_add]
     exact A.add_mem hS hT
   comp_mem {X₀ X F F₀} B {T} C hT := by
+    change A.mem (E := F₀.dual) (F := LipDualSpace X₀) (lipTranspose (LipOp.comp B T C))
     rw [lipTranspose_comp]
     exact A.comp_mem (E₀ := F₀.dual) (E := F.dual) (F := LipDualSpace X) (F₀ := LipDualSpace X₀)
       (precompLipDual C) (dualAdj B) hT
 
-/-- Proposition 10: `OperatorIdeal.dual` is a monotone Lipschitz semi-procedure. -/
+/-- Proposition 10 (`main.tex:526-529`): `OperatorIdeal.dual` is a monotone
+Lipschitz semi-procedure. -/
 theorem isMonotoneSemiProcedure_dual : IsMonotoneSemiProcedure OperatorIdeal.dual :=
   fun _ _ hAB _ _ _ hT ↦ hAB hT
 
-/-- Proposition 11: the Lipschitz finite-rank nonlinear ideal $\mathfrak{F}^L$
-coincides with the Lipschitz dual $(\mathfrak{F})^L_{\mathrm{dual}}$ of the linear finite-rank
-operator ideal $\mathfrak{F}$. -/
+/-- Proposition 11 (`main.tex:535-548`): the Lipschitz finite-rank nonlinear
+ideal $\mathfrak{F}^L$ coincides with the Lipschitz dual $(\mathfrak{F})^L_{\mathrm{dual}}$ of
+the linear finite-rank operator ideal $\mathfrak{F}$. -/
 theorem finiteRankNonlinearIdeal_eq_dual :
-    finiteRankNonlinearIdeal = finiteRankLinearIdeal.dual := by
+    finiteRankNonlinearIdeal = (finiteRankLinearIdeal ℝ).dual := by
   refine le_antisymm ?_ ?_
   · rintro X F T ⟨m, g, e, rfl⟩
     refine ⟨m, fun j ↦ NormedSpace.inclusionInDoubleDual ℝ F (e j), g, ?_⟩
@@ -980,14 +1040,16 @@ theorem finiteRankNonlinearIdeal_eq_dual :
 
 /-! ### 6. Injective nonlinear ideals (Proposition 12, Lemma 3, Propositions 13–14) -/
 
-/-- Proposition 12: the injective hull $\mathfrak{A}^L_{\mathrm{inj}}$ of a nonlinear
-ideal $\mathfrak{A}^L$, defined by $J_F \circ T \in \mathfrak{A}^L(X, F^{\mathrm{inj}})$, is a
-nonlinear ideal. -/
+/-- Proposition 12 (`main.tex:609-623`): the injective hull
+$\mathfrak{A}^L_{\mathrm{inj}}$ of a nonlinear ideal $\mathfrak{A}^L$, defined by
+$J_F \circ T \in \mathfrak{A}^L(X, F^{\mathrm{inj}})$, is a nonlinear ideal. -/
+@[expose]
 def NonlinearIdeal.inj (A : NonlinearIdeal) : NonlinearIdeal where
-  mem {X F} T := A.mem (T.compLeft (F₀ := banachInj F) (injEmb F).toContinuousLinearMap)
+  memSet {X F} := {T | A.mem (T.compLeft (F₀ := banachInj F) (injEmb F).toContinuousLinearMap)}
   rankOne_mem {X F} g e :=
     A.compLeft_mem (F₀ := banachInj F) (injEmb F).toContinuousLinearMap (A.rankOne_mem g e)
   add_mem {X F S T} hS hT := by
+    change A.mem ((S + T).compLeft (F₀ := banachInj F) (injEmb F).toContinuousLinearMap)
     rw [LipOp.compLeft_add]
     exact A.add_mem hS hT
   comp_mem {X₀ X F F₀} B {T} C hT := by
@@ -997,6 +1059,8 @@ def NonlinearIdeal.inj (A : NonlinearIdeal) : NonlinearIdeal where
       apply LipOp.ext
       intro x
       exact (DFunLike.congr_fun hcomp (T (C x))).symm
+    change A.mem ((LipOp.comp B T C).compLeft (F₀ := banachInj F₀)
+      (injEmb F₀).toContinuousLinearMap)
     rw [heq]
     exact A.comp_mem Binj C hT
 
@@ -1004,11 +1068,11 @@ def NonlinearIdeal.inj (A : NonlinearIdeal) : NonlinearIdeal where
 @[simp]
 theorem NonlinearIdeal.mem_inj_iff (A : NonlinearIdeal) {X : PointedMetricSpace}
     {F : RealBanachSpace} (T : LipOp X F) :
-    A.inj.mem T ↔ A.mem (T.compLeft (F₀ := banachInj F) (injEmb F).toContinuousLinearMap) :=
-  Iff.rfl
+    A.inj.mem T ↔ A.mem (T.compLeft (F₀ := banachInj F) (injEmb F).toContinuousLinearMap) := by
+  exact (Iff.rfl : T ∈ A.inj.memSet ↔ _ ∈ A.memSet)
 
-/-- If a Banach space $F$ possesses the metric extension property, then
-$\mathfrak{A}^L(X, F) = \mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
+/-- Lemma 3 (`main.tex:636-642`): if a Banach space $F$ possesses the metric
+extension property, then $\mathfrak{A}^L(X, F) = \mathfrak{A}^L_{\mathrm{inj}}(X, F)$. -/
 theorem NonlinearIdeal.inj_mem_iff_of_hasExtensionProperty (A : NonlinearIdeal)
     {X : PointedMetricSpace} {F : RealBanachSpace} (hF : HasExtensionProperty F)
     (T : LipOp X F) :
@@ -1026,7 +1090,8 @@ theorem NonlinearIdeal.inj_mem_iff_of_hasExtensionProperty (A : NonlinearIdeal)
   · intro hT
     exact A.compLeft_mem (F₀ := banachInj F) (injEmb F).toContinuousLinearMap hT
 
-/-- `inj` is a hull Lipschitz procedure. -/
+/-- Proposition 13 (`main.tex:627-634`) and Proposition 14 (`main.tex:645-652`):
+`inj` is a hull Lipschitz procedure. -/
 theorem isHullProcedure_inj : IsHullProcedure NonlinearIdeal.inj where
   monotone _ _ hAB _ _ _ hT := hAB hT
   idempotent A := by
@@ -1040,12 +1105,14 @@ theorem isHullProcedure_inj : IsHullProcedure NonlinearIdeal.inj where
 
 /-- A nonlinear ideal $\mathfrak{A}^L$ is injective if
 $\mathfrak{A}^L = \mathfrak{A}^L_{\mathrm{inj}}$. -/
+@[expose]
 def NonlinearIdeal.IsInjective (A : NonlinearIdeal) : Prop :=
   A = A.inj
 
-/-- If $[\mathfrak{A}^L, \mathbf{A}^L]$ is a $p$-normed nonlinear ideal, then
-$[\mathfrak{A}^L_{\mathrm{inj}}, \mathbf{A}^L_{\mathrm{inj}}]$ with
+/-- Proposition 19 (`main.tex:730-748`): if $[\mathfrak{A}^L, \mathbf{A}^L]$ is a $p$-normed
+nonlinear ideal, then $[\mathfrak{A}^L_{\mathrm{inj}}, \mathbf{A}^L_{\mathrm{inj}}]$ with
 $\mathbf{A}^L_{\mathrm{inj}}(T) := \mathbf{A}^L(J_F \circ T)$ is a $p$-normed nonlinear ideal. -/
+@[expose]
 def PNormedNonlinearIdeal.inj {p : ℝ} (A : PNormedNonlinearIdeal p) :
     PNormedNonlinearIdeal p where
   toNonlinearIdeal := A.toNonlinearIdeal.inj
@@ -1080,7 +1147,7 @@ $\mathbf{A}^L_{\mathrm{inj}}(T) = \mathbf{A}^L(J_F \circ T)$. -/
 theorem PNormedNonlinearIdeal.inj_pnorm_eq {p : ℝ} (A : PNormedNonlinearIdeal p)
     {X : PointedMetricSpace} {F : RealBanachSpace} (T : LipOp X F) :
     A.inj.pnorm T = A.pnorm (T.compLeft (F₀ := banachInj F) (injEmb F).toContinuousLinearMap) :=
-  rfl
+  (rfl : A.inj.pnorm T = _)
 
 /-- If $F$ possesses the metric extension property, then $\mathbf{A}^L_{\mathrm{inj}}(T) =
 \mathbf{A}^L(T)$ on $\mathfrak{A}^L(X, F)$. -/

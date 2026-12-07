@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Lemire, "Fast Random Integer
-   Generation in an Interval", arXiv:1805.10941v1, https://arxiv.org/abs/1805.10941v1, DOI:
+   Generation in an Interval", arXiv:1805.10941v4, https://arxiv.org/abs/1805.10941v4, DOI:
    https://doi.org/10.1145/3230636. Original paper copyright (c) 2018 Daniel Lemire, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical

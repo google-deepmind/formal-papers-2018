@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Basic
 # Section 4.3 Cosine-Moment and Raikov–Kemperman Torus Claim
 
 This module formalizes the Section 4.3 sublevel measure claim (lines 1837–1842 and 1958–2029)
-from Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v2`,
+from Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.06510v4`,
 `CC BY 4.0`):
 
 1. **Continuous torus extension (`circleSinSum`)**: lifts
@@ -47,7 +47,7 @@ from Rao and Yehudayoff, *"Anti-concentration in most directions"* (`arXiv:1811.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Section 4.3 `Claim` and proof (lines 1837–1842, 1958–2029):
     `circleSinSum`, `integral_sub_two_mul_circleSinSum_pow_le`,
     `haarAddCircle_circleSinSum_le_quarter`, `haarAddCircle_circleSinSum_lt_le`.

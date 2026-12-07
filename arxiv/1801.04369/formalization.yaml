@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1801.04369"
-  description: "Lean 4 formalization of \"Is profile likelihood a true likelihood? An argument in favor\" (arXiv:1801.04369v1)."
+  description: "Lean 4 formalization of \"Is profile likelihood a true likelihood? An argument in favor\" (arXiv:1801.04369v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1801.04369"
     source_category: "arxiv"
     arxiv: "1801.04369"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2018-01-12"
 
 classification:

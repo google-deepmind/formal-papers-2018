@@ -1,20 +1,22 @@
-# On Non-Commutativity in Quantum Theory (II): Toy Models for Non-Commutative Kinematics (`arXiv:1803.04916v1`)
+# On Non-Commutativity in Quantum Theory (II): Toy Models for Non-Commutative Kinematics (`arXiv:1803.04916v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Luca Curcuraci, *"On non-commutativity in quantum theory (II): toy models
-for non-commutative kinematics"* (`arXiv:1803.04916v1`).
+for non-commutative kinematics"* (`arXiv:1803.04916v2`).
 
 ## Formalization Notes
 
 The notes below record statement discrepancies and clarifications identified during the Lean 4
 formalization of Luca Curcuraci, *"On non-commutativity in quantum theory (II): toy models for
-non-commutative kinematics"* (`arXiv:1803.04916v1`, `b2.tex`), together with the corresponding
+non-commutative kinematics"* (`arXiv:1803.04916v2`, `b2.tex`), together with the corresponding
 counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ---
 
 ### 1. Section 3.A, Equation (3) (`b2.tex` lines 312–330)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Section 3.A, lines 312–330)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Section 3.A, lines 312–330)**:
   From $d = (N - 2n) l$ (`b2.tex` line 310), where $n$ is the number of $-l$ steps (with probability
   $p$) and $N - n$ is the number of $+l$ steps (with probability $1 - p$), line 314 solves
   $$n = \frac{1}{2}\left(\frac{d}{l} + N\right)$$
@@ -58,7 +60,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 2. Section 3.A, Equation (6) (`b2.tex` lines 352–358)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Section 3.A, Equation (6), lines 352–358)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Section 3.A, Equation (6), lines 352–358)**:
   For a space process $\mathbb{S}^A$ consisting of $M$ independent random walks
   $\{S_N^{(i)}\}_{i=1}^M$, the two-time joint distribution at times $N$ and $T$ is written as a
   double product over all pairs $(i, j) \in \{1, \dots, M\}^2$:
@@ -92,7 +94,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 3. Section 3.D, Theorem 2, Equation (18) (`b2.tex` lines 631–656)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Section 3.D, Theorem 2 proof, lines 631–656)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Section 3.D, Theorem 2 proof, lines 631–656)**:
   To lower-bound the conditional velocity entropy
   $$H_{\mathbf{S}_N}(V_N \mid X_N = a) = -\sum_c \alpha_{\mathbf{S}_N}(c, a) \log \alpha_{\mathbf{S}_N}(c, a)$$
   for the convex mixture $\alpha_{\mathbf{S}_N}(c, a) = \sum_{i=1}^M \gamma(i) \sum_{j=1}^M
@@ -138,7 +140,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 4. Section 3.E, Equation (21) (`b2.tex` lines 793–800)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Section 3.E, Equation (21), lines 793–800)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Section 3.E, Equation (21), lines 793–800)**:
   From the entropic uncertainty relation $H_{\mathbf{S}_N}(X_N) + H_{\mathbf{S}_N}(V_N) \ge D > 0$,
   the text cites Maassen and Uffink (1988) to assert Equation (21):
   $$\max_{x_N, v_N} |\langle x_N \mid v_N \rangle| \le e^{-\frac{D}{2}} < 1,$$
@@ -182,7 +184,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 5. Appendix C, Proposition 4(iii) (`b2.tex` lines 1447–1455)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Appendix C, Proposition 4(iii), lines 1447–1455)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Appendix C, Proposition 4(iii), lines 1447–1455)**:
   For an integrable random variable $X \in L_1(\Omega, P)$ and sub-$\sigma$-algebras
   $\mathcal{F}, \mathcal{G} \subset \mathcal{E}$, item iii) states:
   $$\mathbb{E}[\mathbb{E}[X \mid \mathcal{F}] \mid \mathcal{G}] = \mathbb{E}[X \mid \mathcal{G}],
@@ -218,7 +220,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 6. Section 4.A, Wiener Process Covariance (`b2.tex` line 864)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Section 4.A, line 864)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Section 4.A, line 864)**:
   *"A Wiener process $W_t$ starting at $y$ is a Gaussian process with mean $\mathbb{E}[W_t] = y$,
   and covariance $\mathbb{E}[W_t W_s] = \min(t, s)$."*
 - **Note**:
@@ -244,7 +246,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 7. Appendix B, 1-D $0$-Simplex T-Distance Semimetricity (`b2.tex` lines 1329 and 1338)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Appendix B, lines 1329 and 1338)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Appendix B, lines 1329 and 1338)**:
   Line 1329 states that the T-distance $d_2(A, B)$ *"is automatically symmetric, hence it is a
   semi-metric."* The subsequent 1-D Remark on line 1338 states: *"The distances presented here can
   be applied in the 1-D case. The NNG-distance can be applied without problems while for the
@@ -274,7 +276,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
 
 ### 8. Appendix C, Propositions 2 and 3 (`b2.tex` lines 1352–1403)
 
-- **Compiled source statement (`arXiv:1803.04916v1`, Appendix C, Definition 16 and Propositions 2–3, lines 1352–1403)**:
+- **Compiled source statement (`arXiv:1803.04916v2`, Appendix C, Definition 16 and Propositions 2–3, lines 1352–1403)**:
   Given a probability space $(\Omega, \mathcal{E}, P)$ and a family of mutually disjoint sets
   $\{B_i\}_{i \in I} \subset \mathcal{E}$ with $P(B_i) > 0$, let $\mathcal{E}_0 =
   \sigma(\{B_i\}_{i \in I})$ and define $P(A \mid \mathcal{E}_0)(\omega) = P(A \mid B_i)$ for
@@ -314,7 +316,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
   Fisica Nucleare, Trieste Section)
 - **Copyright / Public Domain Dedication**: Dedicated to the public domain by the author (2018)
   under the CC0 1.0 Universal Public Domain Dedication
-- **Source**: https://arxiv.org/abs/1803.04916 (formalized version: `arXiv:1803.04916v1`,
+- **Source**: https://arxiv.org/abs/1803.04916 (formalized version: `arXiv:1803.04916v2`,
   `b2.tex`)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
   (https://creativecommons.org/publicdomain/zero/1.0/, legal code:
@@ -324,7 +326,7 @@ counterexamples and amended statements proved in `Papers/arxiv_1803_04916/`.
   (https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_1803_04916/*.lean`)
   and companion documentation (`README.md`) are an AI-generated formalization adapted from
-  `arXiv:1803.04916v1`. No endorsement by or affiliation with the original author is implied.
+  `arXiv:1803.04916v2`. No endorsement by or affiliation with the original author is implied.
 
 ## Mathematical Scope
 
@@ -348,14 +350,14 @@ Companion general topology infrastructure for W. A. Wilson's 1931 Condition II s
 metrization theorem is developed in `PaperLib.Topology.MetricSpace.WilsonSemimetric` and imported
 directly by `Papers.arxiv_1803_04916.PointDistances`.
 
-Statement discrepancies and clarifications in `arXiv:1803.04916v1` (Equations (3), (6), (18), (21),
+Statement discrepancies and clarifications in `arXiv:1803.04916v2` (Equations (3), (6), (18), (21),
 Section 4.A Wiener covariance for $y \neq 0$, Appendix B 1-D $0$-simplex T-distance semimetricity,
 and Appendix C Propositions 2, 3, and 4(iii)) are documented with compiling counterexamples and
 amended theorems in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:1803.04916v1`) | Lean 4 Module | Main Formalized Content |
+| Paper Section (`arXiv:1803.04916v2`) | Lean 4 Module | Main Formalized Content |
 |:--- |:--- |:--- |
 | Section 3.A: 1-D lattice $\mathbb{Z}_l$, random walk $S_N$, conditional binomial distribution (Eq. (3)), total walk probability (Eq. (4)), and space process $\mathbb{S}^A$ (Eqs. (5)–(6)) | `Papers/arxiv_1803_04916/RandomWalk.lean` | Lattice $\mathbb{Z}_l$, random walk `intRandomWalkPos`, binomial transition kernel `intBinomialWalkKernel`, inductive `Measure.pi` Bernoulli derivation (`prob_intRandomWalkPos_bernoulliPi_eq_intBinomialWalkKernel`), Eq. (3) discrepancy (`literalEq3Formula`, `_unshifted`, `_swapped`), Eq. (4) total probability over $\mathbb{Z}$ (`tsum_intRandomWalkTotalProb_eq_one`, `prob_intRandomWalkPos_total_eq_intRandomWalkTotalProb`), single- and two-time product laws for $\mathbb{S}^A$, and Eq. (6) double-product comparison (`exists_doubleProdEq6_ne_trueJoint`) |
 | Sections 3.B–3.C: Model A particle process $\mathscr{P}_N = (X_N, V_N)$, Proposition 1, removal of space, and Theorem 1 | `Papers/arxiv_1803_04916/DiscreteModel.lean` | Particle position $X_N$ and velocity $V_N = X_{N+1} - X_N$, non-independence of both $X_N$ and $V_N$ from $\mathbb{S}^A_N$ (`discretePosition_non_indep`, `discreteVelocity_non_indep`), Proposition 1 ($P[V_N = c \mid X_N = a] = \alpha(a + c, a)$), Eq. (10) `prob_discreteVelocity_eq_tsum_transitionProb`, conditioned measure `condSpaceMeasure`, conditional Bayes symmetry, Theorem 1 interference decomposition `condProb_discreteVelocity_eq_tsum_add_velocityInterference`, summability and zero-sum conservation (`summable_velocityInterference`, `tsum_velocityInterference_eq_zero`), $[-1, 1]$ bounds, and an explicit $M = 2$ product-space witness (`exists_modelA_velocityInterference_ne_zero_and_noBayes`) |

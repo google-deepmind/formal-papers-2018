@@ -610,9 +610,11 @@ theorem not_hasAlternatingHamiltonianCycle_digonMClosedGraph :
   · exact hvm1_ne2 hu2
   · exact hvm1_ne3 hu3
 
-/-- There exists a finite loopless connected `2`-edge-colored multigraph that is `2`-`M`-closed,
-color-connected, and admits an alternating cycle factor, yet has no alternating Hamiltonian
-cycle. -/
+/-- Counterexample to the multigraph statement of **Theorem 3**
+(label: `teo:M-closed-characterization`, `alternating-hamiltonian-cyclesR3-0-0-0.tex:96-99`): there
+exists a finite loopless connected `2`-edge-colored multigraph that is `2`-`M`-closed,
+color-connected, and admits an alternating cycle factor, yet has no alternating Hamiltonian cycle.
+-/
 theorem exists_loopless_twoMClosed_counterexample :
     ∃ (V E : Type) (G : Graph V E) (c : G.TwoEdgeColoring),
       G.Loopless ∧ Finite V(G) ∧ Finite E(G) ∧ G.Connected ∧

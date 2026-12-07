@@ -36,7 +36,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 Connects Section 2.2 $C^0$ MLHP bases with `TauCeti.PDE` Sobolev/Korn/trace APIs, stiffness
 coercivity, and curved cut-domain witnesses (Section 2.1 Eq. (1),
-Section 2.2, Remark 2 of `arXiv:1809.00828v1`).
+Section 2.2, Remark 2 of `arXiv:1809.00828v2`).
 -/
 
 public section

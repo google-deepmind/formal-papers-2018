@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Sobolev.DifferenceQuotient
 
 This module formalizes the 2D Doi–Onsager interaction kernels, Onsager's kernel, Lipschitz-to-`DoiY`
 Sobolev lifting, and the nonlinear integral operator $\Gamma : Y \to Y$ from Section 4 of
-Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v1`):
+Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v4`):
 
 * `DoiKernel` and `onsagerKernel`: interaction kernels
   $\hat{K}(\theta) = \sum_{n=0}^\infty k_{n+1} \cos(2(n+1)\theta)$ in $W^{1,\infty}([0, 2\pi])$
@@ -34,7 +34,7 @@ Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.034
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -46,7 +46,7 @@ local instance instIsFiniteMeasureIoo2piKer :
   ⟨by rw [Measure.restrict_apply_univ, Real.volume_Ioo]; exact ENNReal.ofReal_lt_top⟩
 
 local instance instIsFiniteMeasureI2piKer :
-    IsFiniteMeasure (volume.restrict (I_2pi : Set ℝ)) :=
+    IsFiniteMeasure (volume.restrict (I2pi : Set ℝ)) :=
   instIsFiniteMeasureIoo2piKer
 
 private lemma continuous_memLp_Ioo2pi {h : ℝ → ℝ} (hh : Continuous h) :
@@ -175,7 +175,7 @@ private lemma integral_cos_series_mul_cos_two_succ {a : ℕ → ℝ} (ha_neg : �
     rw [intervalIntegral.integral_const_mul]
     have hinner : ∫ θ in (0 : ℝ)..(2 * Real.pi), doiBasisFn m θ * doiBasisFn n θ =
         ⟪doiBasisX m, doiBasisX n⟫_ℝ := by
-      change _ = ⟪(doiBasisX m : L2_2pi), (doiBasisX n : L2_2pi)⟫_ℝ
+      change _ = ⟪(doiBasisX m : L2TwoPi), (doiBasisX n : L2TwoPi)⟫_ℝ
       rw [L2.inner_def, intervalIntegral.integral_of_le Real.two_pi_pos.le,
         integral_Ioc_eq_integral_Ioo]
       refine integral_congr_ae ?_
@@ -212,8 +212,13 @@ structure DoiKernel where
       (fun θ : ℝ ↦ ∑' n : ℕ, coeff n * Real.cos (2 * ((n : ℝ) + 1) * θ))
 
 /-- Pointwise evaluation $\hat{K}(\theta) = \sum_{n=0}^\infty k_{n+1} \cos(2(n+1)\theta)$. -/
+@[expose]
 noncomputable def DoiKernel.eval (K : DoiKernel) (θ : ℝ) : ℝ :=
   ∑' n : ℕ, K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * θ)
+
+/-- Public definitional formula for `DoiKernel.eval`. -/
+theorem DoiKernel.eval_eq (K : DoiKernel) (θ : ℝ) :
+    K.eval θ = ∑' n : ℕ, K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * θ) := rfl
 
 /-- Supremum norm $\|\hat{K}\|_\infty = \sup_{\theta \in [0, 2\pi]} |\hat{K}(\theta)|$. -/
 noncomputable def DoiKernel.supNorm (K : DoiKernel) : ℝ :=
@@ -223,7 +228,7 @@ theorem DoiKernel.continuous_eval (K : DoiKernel) : Continuous K.eval :=
   K.lipschitz_eval.continuous
 
 theorem DoiKernel.eval_neg (K : DoiKernel) (θ : ℝ) : K.eval (-θ) = K.eval θ := by
-  dsimp only [DoiKernel.eval]; refine tsum_congr fun n ↦ ?_
+  rw [K.eval_eq, K.eval_eq]; refine tsum_congr fun n ↦ ?_
   rw [show 2 * ((n : ℝ) + 1) * (-θ) = -(2 * ((n : ℝ) + 1) * θ) by ring, Real.cos_neg]
 
 theorem DoiKernel.eval_add_pi (K : DoiKernel) (θ : ℝ) : K.eval (θ + Real.pi) = K.eval θ := by
@@ -410,9 +415,9 @@ theorem onsagerSeries_eq_abs_sin_sub (θ : ℝ) :
     refine eq_zero_of_forall_mem_orthogonal_span doiBasisX dense_span_doiBasisX fun n ↦ ?_
     rw [inner_sub_right, sub_eq_zero]
     have hinner_s : ⟪doiBasisX n, us⟫_ℝ = Real.sqrt Real.pi * onsagerCoeff n := by
-      change ⟪(doiBasisX n : L2_2pi), us.1⟫_ℝ = _
+      change ⟪(doiBasisX n : L2TwoPi), us.1⟫_ℝ = _
       rw [L2.inner_def]
-      have hae : (fun t : ℝ ↦ inner ℝ ((doiBasisX n : L2_2pi) t) (us.1 t)) =ᵐ[
+      have hae : (fun t : ℝ ↦ inner ℝ ((doiBasisX n : L2TwoPi) t) (us.1 t)) =ᵐ[
           volume.restrict (Ioo 0 (2 * Real.pi))]
           fun t : ℝ ↦ (1 / Real.sqrt Real.pi) * (s t * Real.cos (2 * ((n : ℝ) + 1) * t)) := by
         filter_upwards [hs_mem.coeFn_toLp, coeFn_doiBasisX n] with t hs1 hn1
@@ -425,9 +430,9 @@ theorem onsagerSeries_eq_abs_sin_sub (θ : ℝ) :
         rw [one_div, inv_mul_eq_iff_eq_mul₀ (Real.sqrt_ne_zero'.mpr hpi), Real.mul_self_sqrt hpi.le]
       rw [← mul_assoc, hsqrt]
     have hinner_g : ⟪doiBasisX n, ug⟫_ℝ = Real.sqrt Real.pi * onsagerCoeff n := by
-      change ⟪(doiBasisX n : L2_2pi), ug.1⟫_ℝ = _
+      change ⟪(doiBasisX n : L2TwoPi), ug.1⟫_ℝ = _
       rw [L2.inner_def]
-      have hae : (fun t : ℝ ↦ inner ℝ ((doiBasisX n : L2_2pi) t) (ug.1 t)) =ᵐ[
+      have hae : (fun t : ℝ ↦ inner ℝ ((doiBasisX n : L2TwoPi) t) (ug.1 t)) =ᵐ[
           volume.restrict (Ioo 0 (2 * Real.pi))]
           fun t : ℝ ↦ (1 / Real.sqrt Real.pi) *
             (Real.cos (2 * ((n : ℝ) + 1) * t) * (|Real.sin t| - 2 / Real.pi)) := by
@@ -553,7 +558,7 @@ theorem exists_doiY_of_lipschitz {f : ℝ → ℝ} {L : ℝ} (hL_nonneg : 0 ≤ 
       ‖TauCeti.W1p.gradient v.1‖ ≤ L * Real.sqrt (2 * Real.pi) := by
   let C : ℝ := L * Real.sqrt (2 * Real.pi)
   have hC_nonneg : 0 ≤ C := by positivity
-  have hdiff_bound : ∀ K ⊆ (I_2pi : Set ℝ), IsCompact K → ∃ᶠ t in 𝓝[≠] (0 : ℝ),
+  have hdiff_bound : ∀ K ⊆ (I2pi : Set ℝ), IsCompact K → ∃ᶠ t in 𝓝[≠] (0 : ℝ),
       eLpNorm (fun x : ℝ ↦ t⁻¹ * (f (x + t • (1 : ℝ)) - f x)) 2 (volume.restrict K) ≤
         ENNReal.ofReal C := fun K hK _ ↦ by
     refine Eventually.frequently
@@ -591,10 +596,10 @@ theorem exists_doiY_of_lipschitz {f : ℝ → ℝ} {L : ℝ} (hL_nonneg : 0 ≤ 
   obtain ⟨g, hg_norm, hg_weak⟩ :=
     TauCeti.exists_norm_le_hasWeakLineDerivOn_of_frequently_eLpNorm_inv_mul_sub_le
       (hf_lip.continuous.locallyIntegrable.locallyIntegrableOn _) (1 : ℝ) hC_nonneg hdiff_bound
-  have hf_mem : MemLp f 2 (volume.restrict (I_2pi : Set ℝ)) :=
+  have hf_mem : MemLp f 2 (volume.restrict (I2pi : Set ℝ)) :=
     continuous_memLp_Ioo2pi hf_lip.continuous
   let D : ℝ → ℝ →L[ℝ] ℝ := fun x ↦ (ContinuousLinearMap.id ℝ ℝ).smulRight (g x)
-  have hD_mem : MemLp D 2 (volume.restrict (I_2pi : Set ℝ)) :=
+  have hD_mem : MemLp D 2 (volume.restrict (I2pi : Set ℝ)) :=
     (Lp.memLp g).of_le
       ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ
         (ContinuousLinearMap.id ℝ ℝ)).continuous.comp_aestronglyMeasurable
@@ -603,7 +608,7 @@ theorem exists_doiY_of_lipschitz {f : ℝ → ℝ} {L : ℝ} (hL_nonneg : 0 ≤ 
         dsimp only [D]
         exact ((ContinuousLinearMap.id ℝ ℝ).norm_smulRight_apply (g x)).trans_le
           (mul_le_of_le_one_left (norm_nonneg _) ContinuousLinearMap.norm_id_le))
-  have hweak_fderiv : TauCeti.HasWeakFDerivOn volume I_2pi f D := by
+  have hweak_fderiv : TauCeti.HasWeakFDerivOn volume I2pi f D := by
     rw [TauCeti.hasWeakFDerivOn_iff]; intro v
     rw [show v = v • (1 : ℝ) by simp]
     refine (hg_weak.smul_direction v).congr_ae_deriv (ae_of_all _ fun x ↦ ?_)
@@ -638,41 +643,43 @@ theorem exists_doiY_of_lipschitz {f : ℝ → ℝ} {L : ℝ} (hL_nonneg : 0 ≤ 
   · change ‖TauCeti.W1p.gradient w‖ ≤ C; rw [hw_grad_eq]; exact hg_norm
 
 /-- Partition function $Z(u) = \int_0^{2\pi} e^{-u(\theta)}\,d\theta$. -/
-noncomputable def doiDenom (u : L2_2pi) : ℝ :=
+noncomputable def doiDenom (u : L2TwoPi) : ℝ :=
   ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.exp (-u θ)
 
-theorem doiDenom_apply (u : L2_2pi) :
-    doiDenom u = ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.exp (-u θ) := rfl
+theorem doiDenom_apply (u : L2TwoPi) :
+    doiDenom u = ∫ θ in (0 : ℝ)..(2 * Real.pi), Real.exp (-u θ) := by
+  dsimp only [doiDenom]
 
 /-- Pointwise evaluation of the 2D Doi–Onsager integral operator
 $\Gamma[u](\theta) = Z(u)^{-1} \int_0^{2\pi} \hat{K}(\theta - \theta') e^{-u(\theta')}\,d\theta'$.
 -/
-noncomputable def doiRawEval (K : DoiKernel) (u : L2_2pi) (θ : ℝ) : ℝ :=
+@[expose]
+noncomputable def doiRawEval (K : DoiKernel) (u : L2TwoPi) (θ : ℝ) : ℝ :=
   (doiDenom u)⁻¹ * ∫ θ' in (0 : ℝ)..(2 * Real.pi), K.eval (θ - θ') * Real.exp (-u θ')
 
-theorem doiRawEval_apply (K : DoiKernel) (u : L2_2pi) (θ : ℝ) :
+theorem doiRawEval_apply (K : DoiKernel) (u : L2TwoPi) (θ : ℝ) :
     doiRawEval K u θ =
       (doiDenom u)⁻¹ * ∫ θ' in (0 : ℝ)..(2 * Real.pi), K.eval (θ - θ') * Real.exp (-u θ') := rfl
 
 theorem coe_doiEmbed_ae_doiRep (u : DoiY) :
-    (doiEmbed u : L2_2pi) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))]
+    (doiEmbed u : L2TwoPi) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))]
       fun θ : ℝ ↦ doiRep u (projIcc 0 (2 * Real.pi) Real.two_pi_pos.le θ) := by
   rw [coe_doiEmbed_apply]
   exact TauCeti.W1p.value_ae_eq_intervalRepresentativeL Real.two_pi_pos u.1
 
 theorem integrable_exp_neg_of_doiY (u : DoiY) :
-    Integrable (fun θ : ℝ ↦ Real.exp (-(doiEmbed u : L2_2pi) θ))
+    Integrable (fun θ : ℝ ↦ Real.exp (-(doiEmbed u : L2TwoPi) θ))
       (volume.restrict (Ioo 0 (2 * Real.pi))) := by
   refine Integrable.mono' (integrable_const (Real.exp ‖doiRep u‖))
     (Real.measurable_exp.comp_aemeasurable
-      (Lp.aestronglyMeasurable (doiEmbed u : L2_2pi)).neg.aemeasurable).aestronglyMeasurable ?_
+      (Lp.aestronglyMeasurable (doiEmbed u : L2TwoPi)).neg.aemeasurable).aestronglyMeasurable ?_
   filter_upwards [coe_doiEmbed_ae_doiRep u] with θ hθ
   rw [Real.norm_of_nonneg (Real.exp_nonneg _), Real.exp_le_exp, hθ]
   have hle := ContinuousMap.norm_coe_le_norm (doiRep u)
     (projIcc 0 (2 * Real.pi) Real.two_pi_pos.le θ)
   rw [Real.norm_eq_abs] at hle; linarith [(abs_le.mp hle).1]
 
-theorem doiDenom_pos {u : L2_2pi}
+theorem doiDenom_pos {u : L2TwoPi}
     (hint : Integrable (fun θ : ℝ ↦ Real.exp (-u θ)) (volume.restrict (Ioo 0 (2 * Real.pi)))) :
     0 < doiDenom u := by
   dsimp only [doiDenom]
@@ -683,7 +690,7 @@ theorem doiDenom_pos {u : L2_2pi}
     Measure.restrict_apply_univ, Real.volume_Ioo]
   exact ENNReal.ofReal_pos.mpr (by linarith [Real.two_pi_pos])
 
-theorem intervalIntegrable_kernel_mul_exp (K : DoiKernel) {u : L2_2pi}
+theorem intervalIntegrable_kernel_mul_exp (K : DoiKernel) {u : L2TwoPi}
     (hint : Integrable (fun θ : ℝ ↦ Real.exp (-u θ)) (volume.restrict (Ioo 0 (2 * Real.pi))))
     (θ : ℝ) :
     IntervalIntegrable (fun θ' : ℝ ↦ K.eval (θ - θ') * Real.exp (-u θ'))
@@ -694,7 +701,7 @@ theorem intervalIntegrable_kernel_mul_exp (K : DoiKernel) {u : L2_2pi}
     (K.continuous_eval.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
     (ae_of_all _ fun θ' ↦ by rw [Real.norm_eq_abs]; exact K.abs_eval_le_supNorm _)
 
-theorem abs_doiRawEval_le_supNorm (K : DoiKernel) {u : L2_2pi}
+theorem abs_doiRawEval_le_supNorm (K : DoiKernel) {u : L2TwoPi}
     (hint : Integrable (fun θ : ℝ ↦ Real.exp (-u θ)) (volume.restrict (Ioo 0 (2 * Real.pi))))
     (θ : ℝ) :
     |doiRawEval K u θ| ≤ K.supNorm := by
@@ -717,7 +724,7 @@ theorem abs_doiRawEval_le_supNorm (K : DoiKernel) {u : L2_2pi}
     _ = K.supNorm * doiDenom u := by rw [intervalIntegral.integral_const_mul]; rfl
     _ = doiDenom u * K.supNorm := mul_comm _ _
 
-theorem lipschitzWith_doiRawEval (K : DoiKernel) {u : L2_2pi}
+theorem lipschitzWith_doiRawEval (K : DoiKernel) {u : L2TwoPi}
     (hint : Integrable (fun θ : ℝ ↦ Real.exp (-u θ)) (volume.restrict (Ioo 0 (2 * Real.pi)))) :
     LipschitzWith (Real.toNNReal K.derivBound) (doiRawEval K u) := by
   rw [lipschitzWith_iff_dist_le_mul]; intro θ₁ θ₂
@@ -755,7 +762,7 @@ theorem lipschitzWith_doiRawEval (K : DoiKernel) {u : L2_2pi}
           change (doiDenom u)⁻¹ * ((K.derivBound * |θ₁ - θ₂|) * doiDenom u) = _
           field_simp [hden_pos.ne']
 
-theorem doiRawEval_add_pi (K : DoiKernel) (u : L2_2pi) (θ : ℝ) :
+theorem doiRawEval_add_pi (K : DoiKernel) (u : L2TwoPi) (θ : ℝ) :
     doiRawEval K u (θ + Real.pi) = doiRawEval K u θ := by
   dsimp only [doiRawEval]; congr 1
   exact intervalIntegral.integral_congr fun θ' _ ↦ by
@@ -774,7 +781,7 @@ theorem doiRawEval_two_pi_sub (K : DoiKernel) (u : DoiX) (θ : ℝ) :
   filter_upwards [DoiX.ae_two_pi_sub u] with θ' hθ'
   rw [hθ', show 2 * Real.pi - θ - (2 * Real.pi - θ') = -(θ - θ') by ring, K.eval_neg]
 
-theorem integral_doiRawEval_eq_zero (K : DoiKernel) {u : L2_2pi}
+theorem integral_doiRawEval_eq_zero (K : DoiKernel) {u : L2TwoPi}
     (hint : Integrable (fun θ : ℝ ↦ Real.exp (-u θ)) (volume.restrict (Ioo 0 (2 * Real.pi)))) :
     ∫ θ in (0 : ℝ)..(2 * Real.pi), doiRawEval K u θ = 0 := by
   dsimp only [doiRawEval]
@@ -833,27 +840,27 @@ theorem integral_doiRawEval_eq_zero (K : DoiKernel) {u : L2_2pi}
 
 theorem exists_doiGammaY (K : DoiKernel) (u : DoiY) :
     ∃ v : DoiY,
-      (∀ t : Icc 0 (2 * Real.pi), doiRep v t = doiRawEval K (doiEmbed u : L2_2pi) t.1) ∧
+      (∀ t : Icc 0 (2 * Real.pi), doiRep v t = doiRawEval K (doiEmbed u : L2TwoPi) t.1) ∧
       (TauCeti.W1p.value v.1 : ℝ → ℝ) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))]
-        doiRawEval K (doiEmbed u : L2_2pi) ∧
+        doiRawEval K (doiEmbed u : L2TwoPi) ∧
       ‖TauCeti.W1p.gradient v.1‖ ≤ K.derivBound * Real.sqrt (2 * Real.pi) :=
   exists_doiY_of_lipschitz K.derivBound_nonneg
     (lipschitzWith_doiRawEval K (integrable_exp_neg_of_doiY u))
-    (doiRawEval_add_pi K (doiEmbed u : L2_2pi))
+    (doiRawEval_add_pi K (doiEmbed u : L2TwoPi))
     (doiRawEval_two_pi_sub K (doiEmbed u))
     (integral_doiRawEval_eq_zero K (integrable_exp_neg_of_doiY u))
 
-/-- The 2D Doi–Onsager integral operator $\Gamma : Y \to Y$. -/
+/-- The 2D Doi–Onsager integral operator $\Gamma : Y \to Y$ (`main.tex:392–394`). -/
 noncomputable def doiGammaY (K : DoiKernel) (u : DoiY) : DoiY :=
   (exists_doiGammaY K u).choose
 
 theorem doiRep_doiGammaY (K : DoiKernel) (u : DoiY) (t : Set.Icc 0 (2 * Real.pi)) :
-    doiRep (doiGammaY K u) t = doiRawEval K (doiEmbed u : L2_2pi) t.1 :=
+    doiRep (doiGammaY K u) t = doiRawEval K (doiEmbed u : L2TwoPi) t.1 :=
   (exists_doiGammaY K u).choose_spec.1 t
 
 theorem value_doiGammaY_ae (K : DoiKernel) (u : DoiY) :
     (TauCeti.W1p.value (doiGammaY K u).1 : ℝ → ℝ) =ᵐ[volume.restrict (Set.Ioo 0 (2 * Real.pi))]
-      doiRawEval K (doiEmbed u : L2_2pi) :=
+      doiRawEval K (doiEmbed u : L2TwoPi) :=
   (exists_doiGammaY K u).choose_spec.2.1
 
 theorem norm_doiRep_doiGammaY_le (K : DoiKernel) (u : DoiY) :
@@ -862,7 +869,7 @@ theorem norm_doiRep_doiGammaY_le (K : DoiKernel) (u : DoiY) :
   intro t; rw [doiRep_doiGammaY, Real.norm_eq_abs]
   exact abs_doiRawEval_le_supNorm K (integrable_exp_neg_of_doiY u) t.1
 
-theorem norm_value_le_of_ae_bound {w : W12_2pi} {f : ℝ → ℝ} {B : ℝ} (hB : 0 ≤ B)
+theorem norm_value_le_of_ae_bound {w : W12TwoPi} {f : ℝ → ℝ} {B : ℝ} (hB : 0 ≤ B)
     (hf_meas : AEStronglyMeasurable f (volume.restrict (Ioo 0 (2 * Real.pi))))
     (hae : (TauCeti.W1p.value w : ℝ → ℝ) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))] f)
     (hbound : ∀ θ : ℝ, |f θ| ≤ B) :

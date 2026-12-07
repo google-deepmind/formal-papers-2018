@@ -19,7 +19,7 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 
 This module develops the terminal-branch partition pieces `partPiece` and distance separation
 lemmas together with the $k = 1$ case of the improved upper bound on $\mathrm{pd}_k(T)$ from
-Section 4.1 of `arXiv:1805.04966v1`.
+Section 4.1 of `arXiv:1805.04966v2`.
 
 ## Main declarations
 
@@ -35,7 +35,7 @@ Section 4.1 of `arXiv:1805.04966v1`.
 
 ## Source correspondence
 
-Supports `main.tex` (`arXiv:1805.04966v1`, Section 4.1,
+Supports `main.tex` (`arXiv:1805.04966v2`, Section 4.1,
 Theorem 26 at `main.tex:554-617`).
 -/
 

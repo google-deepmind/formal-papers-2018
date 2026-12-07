@@ -1,10 +1,12 @@
-# Algebraic Machine Learning (`arXiv:1803.05252v1`)
+# Algebraic Machine Learning (`arXiv:1803.05252v2`)
 
-Lean 4 formalization of *Algebraic Machine Learning* by Fernando Martin-Maroto and Gonzalo G. de Polavieja (`arXiv:1803.05252v1`, pinned to `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Algebraic Machine Learning* by Fernando Martin-Maroto and Gonzalo G. de Polavieja (`arXiv:1803.05252v2`, pinned to `main.tex`).
 
 ## Formalization Notes
 
-During formalization of `arXiv:1803.05252v1`, one informal uniqueness remark in Section 3.4 was formally refuted, four theorem/algorithm statements required explicit hypotheses or scope clarifications matching the source proofs, and six minor typographical or rounding details were noted. All core algebraic theorems, algorithms, concrete toy models, compression-error bounds, voting bounds, and $N$-Queens completion results are proved in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
+During formalization of `arXiv:1803.05252v2`, one informal uniqueness remark in Section 3.4 was formally refuted, four theorem/algorithm statements required explicit hypotheses or scope clarifications matching the source proofs, and six minor typographical or rounding details were noted. All core algebraic theorems, algorithms, concrete toy models, compression-error bounds, voting bounds, and $N$-Queens completion results are proved in Lean 4 using only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ### Formal Refutation
 
@@ -54,14 +56,14 @@ During formalization of `arXiv:1803.05252v1`, one informal uniqueness remark in 
 - **Title**: *Algebraic Machine Learning*
 - **Author(s)**: Fernando Martin-Maroto, Gonzalo G. de Polavieja
 - **Copyright**: Copyright © 2018 Fernando Martin-Maroto, Gonzalo G. de Polavieja (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1803.05252 (`arXiv:1803.05252v1`); arXiv cs.LG (2018)
+- **Source**: https://arxiv.org/abs/1803.05252 (`arXiv:1803.05252v2`); arXiv cs.LG (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and README documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Complete formalization of the deductive content of `arXiv:1803.05252v1` (with formal refutation for the Section 3.4 global least-free remark, explicit hypotheses for Theorems 4–5 and Algorithm 1, all downstream claims proved, and zero `sorry`s):
+- Complete formalization of the deductive content of `arXiv:1803.05252v2` (with formal refutation for the Section 3.4 global least-free remark, explicit hypotheses for Theorems 4–5 and Algorithm 1, all downstream claims proved, and zero `sorry`s):
   - Core algebraic foundations (Sections 2.2–2.6, 2.9, 3.4, Appendix A): positive/negative order relations on the free join-semilattice `FreeSemilatSup C`, `AtomizedModel`, `FinAtomizedModel`, Stone-type `idealAtomSet` / `idealAtomizedModel`, `AlgebraGraphSystem`, traces, trace constraints, algebraic freedom, and pinning structures.
   - All 7 named theorems (Appendix B): Theorem 1 (`main.tex:6751-6798`, `crossingTheorem`), Theorem 2 (`main.tex:6802-6821`, `termInversion`), Theorem 3 (`main.tex:6825-6840`, `pinningFree_pos`, `pinningFree_neg`, `pinningFree_atomLarger`, `pinningFree_isFreer`, `finPinningFree`), Theorem 4 (`main.tex:6845-6849`, `positiveEntail_repair` + `positiveEntail_literal_counterexample`), Theorem 5 (`main.tex:6855-6863`, `redundantAtom_iff`, `redundantAtom_nonempty_iff` + `literallyRedundant_elim_counterexample`), Theorem 6 (`main.tex:6867-6891`, `crossingFree_strictlyLessFree`, `sparseCrossingFree_strictlyLessFree`, `crossingFree_models_iff_entailsPos`), and Theorem 7 (`main.tex:6895-6910`, `traceConsistence_of_consistent`), together with the positive-only Horn corollary (`entailsPos_posOnly_of_consistent`, Section 2.9, `main.tex:5686`).
   - All 6 algorithms (Appendix C): step/preservation invariants and constructions for Algorithms 1–2 (`negTrace_step_resolves`, `posTrace_step_shrinks_deficit`, `posTrace_step_shrinks_deficit_dualEdge`), Sparse Crossing (`sparseCrossingModel`, `sparseCrossingSystem`, `sparseCrossingGreedyList`, Algorithm 3), trace-invariant reduction (`traceReduction`, Algorithm 4), dual reduction (`dualReduction`, Algorithm 5), and pinning generation (`finPinningRelSet`, Algorithm 6), plus the iterative Full Crossing freest model (`freestPosModel`) and dual-inversion memorizing model (`dualMemorizingModel`).

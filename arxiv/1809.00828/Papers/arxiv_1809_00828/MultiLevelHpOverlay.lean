@@ -35,7 +35,7 @@ independence (`continuous_overlayBasis`, `linearIndependent_overlayBasis`) in ar
 ## Source correspondence
 
 - `problemformulation/problemformulation.tex` (Section 2.2, Figure 2(b)/(c)) and
-  `preconditioning/preconditioning.tex` (Section 3.2, Table 3) of `arXiv:1809.00828v1`.
+  `preconditioning/preconditioning.tex` (Section 3.2, Table 3) of `arXiv:1809.00828v2`.
 -/
 
 public section

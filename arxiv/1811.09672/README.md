@@ -1,5 +1,7 @@
 # Energy-Based In-Domain Control of a Piezo-Actuated Euler-Bernoulli Beam (`arXiv:1811.09672v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tobias Malzer, Hubert Rams, and Markus Schöberl, *Energy-Based In-Domain Control of a Piezo-Actuated Euler-Bernoulli Beam* (`arXiv:1811.09672v1`, submitted `2018-11-21`; 3rd IFAC Workshop on Control of Systems Governed by Partial Differential Equations (CPDE), 2019, DOI `10.1016/j.ifacol.2019.08.025`).
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import PaperLib.CategoryTheory.Monoidal.CopyDiscardUniform.FreeCDUUniquen
 public import Papers.arxiv_1811_08338.Defs
 
 /-!
-# Equivalence Between Finite Bayesian Networks and CDU Functors (`arXiv:1811.08338v1`, Section 3)
+# Equivalence Between Finite Bayesian Networks and CDU Functors (`arXiv:1811.08338v2`, Section 3)
 
 Formalization of Proposition 3.1 and the category `BN G` of Bayesian networks from Section 3 of
-*Causal Inference by String Diagram Surgery* (`arXiv:1811.08338v1`), under standard Lean axioms.
+*Causal Inference by String Diagram Surgery* (`arXiv:1811.08338v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,7 +37,7 @@ Formalization of Proposition 3.1 and the category `BN G` of Bayesian networks fr
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 3, Proposition 3.1 (`lines 694-721`): `ofCDUFunctor`, `ofCDUFunctor_toCDUFunctorCat`,
   `toCDUFunctorCat_ofCDUFunctor_iso`, `toCDUFunctorCat_ofCDUFunctor_eq_of_strict`, `strictBNEquiv`.
 - Section 3, category `BN G` (`lines 723-726`): `BN`, `BN.hom_ext_of`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import PaperLib.Probability.Kernel.FiniteStoch.Basic
 # Comb Factorisation and Disintegration in Finite Stochastic Matrices
 
 Formalization of Section 2 (disintegration in `Stoch`) and Section 6 (comb factorisation) of
-*Causal Inference by String Diagram Surgery* (`arXiv:1811.08338v1`).
+*Causal Inference by String Diagram Surgery* (`arXiv:1811.08338v2`).
 
 We work on the canonical categories `ProbabilityTheory.FinStoch` (finite nonempty sets and
 column-stochastic matrices) and `ProbabilityTheory.MatNNReal` (finite nonempty sets and all
@@ -47,7 +47,7 @@ nonnegative real matrices, with self-dual compact closed structure).
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 2, Eq. (3) (`figures/causality.tikz`): `discarding_final`.
 - Section 2, Proposition 2.3 (Eq. (4), `figures/disint.tikz`, `figures/marginalA.tikz`):
   `disint_stoch_existsUnique`, `disint_stoch_marginal`, `disint_stoch_components`.

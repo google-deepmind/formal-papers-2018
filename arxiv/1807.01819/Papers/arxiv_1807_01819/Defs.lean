@@ -50,6 +50,7 @@ of the Kolmogorov forward equation for residual times"* (`arXiv:1807.01819v3`):
 
 * `Papers.arxiv_1807_01819.ClassicalDensitySpace`
 * `Papers.arxiv_1807_01819.ContinuousDensitySpace`
+* `Papers.arxiv_1807_01819.L1DensitySpace`
 * `Papers.arxiv_1807_01819.densityMeasure`
 * `Papers.arxiv_1807_01819.IsStrongSolution`
 * `Papers.arxiv_1807_01819.renewalDensity`
@@ -60,6 +61,8 @@ of the Kolmogorov forward equation for residual times"* (`arXiv:1807.01819v3`):
 * `Papers.arxiv_1807_01819.generalizedInverse`
 * `Papers.arxiv_1807_01819.renewalTimeScale`
 * `Papers.arxiv_1807_01819.renewalScaledLaplace`
+* `Papers.arxiv_1807_01819.complexLaplaceTransform`
+* `Papers.arxiv_1807_01819.complexRenewalScaledLaplace`
 * `Papers.arxiv_1807_01819.renewalScaledMeasure`
 * `Papers.arxiv_1807_01819.IsRenewalScaledSolution`
 * `Papers.arxiv_1807_01819.asymptotic_prob_interval`
@@ -94,7 +97,6 @@ theorem ClassicalDensitySpace_def :
         (∫ x in Ici (0 : ℝ), u x) = 1 ∧
         Tendsto u atTop (𝓝 0)} := by rfl
 
-@[simp]
 theorem mem_ClassicalDensitySpace_iff {u : ℝ → ℝ} :
     u ∈ ClassicalDensitySpace ↔
       ContDiffOn ℝ 1 u (Ici 0) ∧
@@ -118,13 +120,34 @@ theorem ContinuousDensitySpace_def :
         (∀ x ≥ 0, 0 ≤ p x) ∧
         (∫ x in Ici (0 : ℝ), p x) = 1} := by rfl
 
-@[simp]
 theorem mem_ContinuousDensitySpace_iff {p : ℝ → ℝ} :
     p ∈ ContinuousDensitySpace ↔
       ContinuousOn p (Ici 0) ∧
       IntegrableOn p (Ici 0) volume ∧
       (∀ x ≥ 0, 0 ≤ p x) ∧
       (∫ x in Ici (0 : ℝ), p x) = 1 := by rfl
+
+/-- Space of `L¹` probability densities on `ℝ⁺ = [0, ∞)` (`intro.tex:23`). -/
+def L1DensitySpace : Set (ℝ → ℝ) :=
+  {p | IntegrableOn p (Ici 0) volume ∧
+    (∀ᵐ x ∂(volume.restrict (Ici 0)), 0 ≤ p x) ∧
+    (∫ x in Ici (0 : ℝ), p x) = 1}
+
+theorem L1DensitySpace_def :
+    L1DensitySpace =
+      {p : ℝ → ℝ | IntegrableOn p (Ici 0) volume ∧
+        (∀ᵐ x ∂(volume.restrict (Ici 0)), 0 ≤ p x) ∧
+        (∫ x in Ici (0 : ℝ), p x) = 1} := by rfl
+
+theorem mem_L1DensitySpace_iff {p : ℝ → ℝ} :
+    p ∈ L1DensitySpace ↔
+      IntegrableOn p (Ici 0) volume ∧
+      (∀ᵐ x ∂(volume.restrict (Ici 0)), 0 ≤ p x) ∧
+      (∫ x in Ici (0 : ℝ), p x) = 1 := by rfl
+
+theorem ContinuousDensitySpace.l1DensitySpace {p : ℝ → ℝ}
+    (hp : p ∈ ContinuousDensitySpace) : p ∈ L1DensitySpace :=
+  ⟨hp.2.1, ae_restrict_of_forall_mem measurableSet_Ici fun x hx ↦ hp.2.2.1 x hx, hp.2.2.2⟩
 
 theorem ClassicalDensitySpace.continuousDensitySpace {u : ℝ → ℝ}
     (hu : u ∈ ClassicalDensitySpace) : u ∈ ContinuousDensitySpace :=
@@ -184,7 +207,6 @@ theorem IsStrongSolution_def (p u₀ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) :
       (∀ x ≥ 0, u x 0 = u₀ x) ∧
       (∀ x ≥ 0, ∀ τ ≥ 0, partialTau u x τ - partialX u x τ = p x * u 0 τ)) := by rfl
 
-@[simp]
 theorem isStrongSolution_iff {p u₀ : ℝ → ℝ} {u : ℝ → ℝ → ℝ} :
     IsStrongSolution p u₀ u ↔
       u₀ ∈ ClassicalDensitySpace ∧
@@ -381,7 +403,6 @@ theorem IsRenewalScaledSolution_def (P F₀ : Measure ℝ≥0) (F : ℝ → Meas
           ∫ s in Ici t, Real.exp (q * (renewalTimeScale P F₀ t - renewalTimeScale P F₀ s)))) := by
   rfl
 
-@[simp]
 theorem isRenewalScaledSolution_iff {P F₀ : Measure ℝ≥0} {F : ℝ → Measure ℝ≥0} :
     IsRenewalScaledSolution P F₀ F ↔
       IsProbabilityMeasure P ∧
@@ -390,6 +411,66 @@ theorem isRenewalScaledSolution_iff {P F₀ : Measure ℝ≥0} {F : ℝ → Meas
       (∀ t ≥ 0, ∀ q > 0, laplaceTransform (F t) q =
         (1 - laplaceTransform P q) *
           ∫ s in Ici t, Real.exp (q * (renewalTimeScale P F₀ t - renewalTimeScale P F₀ s))) := by
+  rfl
+
+/-- Complex Laplace transform `Ḡ(q) = ∫₀^∞ e^{-qx} G(dx)` for `q ∈ ℂ`
+(`solutions.tex:83, 127`, Eq. `(3.1)`). -/
+noncomputable def complexLaplaceTransform (μ : Measure ℝ≥0) (q : ℂ) : ℂ :=
+  ∫ x : ℝ≥0, Complex.exp (-q * (x : ℂ)) ∂μ
+
+theorem complexLaplaceTransform_def (μ : Measure ℝ≥0) (q : ℂ) :
+    complexLaplaceTransform μ q = ∫ x : ℝ≥0, Complex.exp (-q * (x : ℂ)) ∂μ := by rfl
+
+theorem complexLaplaceTransform_ofReal (μ : Measure ℝ≥0) (q : ℝ) :
+    complexLaplaceTransform μ (q : ℂ) = (laplaceTransform μ q : ℂ) := by
+  rw [complexLaplaceTransform_def, laplaceTransform_apply]
+  have hrew : (fun x : ℝ≥0 ↦ Complex.exp (-(q : ℂ) * (x : ℂ))) =
+      fun x : ℝ≥0 ↦ (Real.exp (-(q * (x : ℝ))) : ℂ) := by
+    ext x
+    rw [show -(q : ℂ) * (x : ℂ) = ((-(q * (x : ℝ)) : ℝ) : ℂ) by push_cast; ring,
+      ← Complex.ofReal_exp]
+  rw [hrew, integral_complex_ofReal]
+
+/-- Complex renewal-scaled Laplace transform formula `(3.6)` for `q ∈ ℂ` with `Re(q) > 0`
+(`solutions.tex:127, 155`):
+`F̄_t(q) = (1 - P̄(q)) ∫_t^∞ e^{q(τ(t) - τ(s))} ds`. -/
+noncomputable def complexRenewalScaledLaplace (P F₀ : Measure ℝ≥0) (t : ℝ) (q : ℂ) : ℂ :=
+  if 0 < q.re then
+    (1 - complexLaplaceTransform P q) *
+      ∫ s in Ici t,
+        Complex.exp (q * ((renewalTimeScale P F₀ t - renewalTimeScale P F₀ s : ℝ) : ℂ))
+  else 1
+
+theorem complexRenewalScaledLaplace_def (P F₀ : Measure ℝ≥0) (t : ℝ) (q : ℂ) :
+    complexRenewalScaledLaplace P F₀ t q =
+      if 0 < q.re then
+        (1 - complexLaplaceTransform P q) *
+          ∫ s in Ici t,
+            Complex.exp (q * ((renewalTimeScale P F₀ t - renewalTimeScale P F₀ s : ℝ) : ℂ))
+      else 1 := by rfl
+
+theorem complexRenewalScaledLaplace_ofReal (P F₀ : Measure ℝ≥0) (t : ℝ) {q : ℝ} (hq : 0 < q) :
+    complexRenewalScaledLaplace P F₀ t (q : ℂ) = (renewalScaledLaplace P F₀ t q : ℂ) := by
+  rw [complexRenewalScaledLaplace_def, renewalScaledLaplace_of_pos P F₀ t hq]
+  rw [show (if 0 < (q : ℂ).re then
+      (1 - complexLaplaceTransform P ↑q) *
+        ∫ (s : ℝ) in Ici t,
+          Complex.exp (↑q * ↑(renewalTimeScale P F₀ t - renewalTimeScale P F₀ s))
+    else 1) =
+      (1 - complexLaplaceTransform P ↑q) *
+        ∫ (s : ℝ) in Ici t,
+          Complex.exp (↑q * ↑(renewalTimeScale P F₀ t - renewalTimeScale P F₀ s)) by simp [hq],
+    complexLaplaceTransform_ofReal]
+  have hrew : (fun s : ℝ ↦
+        Complex.exp ((q : ℂ) * ((renewalTimeScale P F₀ t - renewalTimeScale P F₀ s : ℝ) : ℂ))) =
+      fun s : ℝ ↦
+        (Real.exp (q * (renewalTimeScale P F₀ t - renewalTimeScale P F₀ s)) : ℂ) := by
+    ext s
+    rw [show (q : ℂ) * ((renewalTimeScale P F₀ t - renewalTimeScale P F₀ s : ℝ) : ℂ) =
+      ((q * (renewalTimeScale P F₀ t - renewalTimeScale P F₀ s) : ℝ) : ℂ) by push_cast; rfl,
+      ← Complex.ofReal_exp]
+  rw [hrew, integral_complex_ofReal]
+  push_cast
   rfl
 
 /-! ## Section 2.1: Dynamical System Representation of Residual Times (Figure 2.1) -/

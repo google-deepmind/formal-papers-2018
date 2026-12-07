@@ -22,7 +22,8 @@ sources:
     year: 2018
     url: "https://arxiv.org/abs/1805.10941"
     source_category: "arxiv"
-    arxiv: "1805.10941v1"
+    arxiv: "1805.10941"
+    arxiv_version: "v4"
     doi: "10.1145/3230636"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

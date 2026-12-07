@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -14,20 +14,20 @@ module
 public import Papers.arxiv_1807_03563.QuadratureLocalSpace
 
 /-!
-# Quadrature Accuracy Bounds: Proposition 1 (`arXiv:1807.03563v1`)
+# Quadrature Accuracy Bounds: Proposition 1 (`arXiv:1807.03563v2`)
 
-Formalization of Proposition 1 (`\label{prn1}`, `Quadrature.tex:264–347`) of Falini, Giannelli,
+Formalization of Proposition 1 (`Quadrature.tex:264–347`) of Falini, Giannelli,
 Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM with hierarchical B-splines based on
-quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`), proved under standard Lean axioms:
+quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`), proved under standard Lean axioms:
 
 1. **Index-Independent Constants (`Quadrature.tex:278–285, 309, 321, 336`)**:
    * Positive constants `prop1RegularConst` ($C_1 = L_0 (d + 1)^{p + 1} n^{-p - 1}$) and
      `prop1SingularConst` ($C_2$), independent of the basis index $i = (\ell, j)$, integrand
      $g \in C^{p+1}[a, b]$, and source parameter $s \in [a, b]$.
-2. **Regular Quadrature Error Bound (`\label{prn1}`, `Quadrature.tex:280, 299–309`)**:
+2. **Regular Quadrature Error Bound (Proposition 1, `Quadrature.tex:280, 299–309`)**:
    * $|e(h_{\ell_i})| \le C_1 h_{\ell_i}^{p+2} \|D^{p+1} g\|_{L^\infty(\overline{D}_i)}$
      (`abs_regularQuadError_le`, `prop1_regularQuadError_le`).
-3. **Singular Quadrature Error Bound (`\label{prn1}`, `Quadrature.tex:282, 311–345`)**:
+3. **Singular Quadrature Error Bound (Proposition 1, `Quadrature.tex:282, 311–345`)**:
    * Logarithmic integral estimate `intervalIntegral_abs_singularSplitKernel_le` for both open
      and closed curves and the resulting error bound
      $|E(h_{\ell_i}, s)| \le C_2 h_{\ell_i}^{p+2} |\log h_{\ell_i}|
@@ -47,8 +47,8 @@ quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`), proved under sta
 
 ## Source correspondence
 
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 264–347):
-  Section 4.5, `\eqref{errquad}`, Proposition 1 (`\label{prn1}`), and its proof.
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 264–347):
+  Section 4.5, Eq. (28), Proposition 1, and its proof.
 -/
 
 public section
@@ -61,7 +61,7 @@ namespace Papers.arxiv_1807_03563
 /-! ### 1. Proposition 1 Constants and Regular Quadrature Estimate -/
 
 /-- Explicit positive constant $C_1 := L_0 (d + 1)^{p + 1} n^{-p - 1}$ for the regular error
-bound in Proposition 1 (`\label{prn1}`, `Quadrature.tex:309`). -/
+bound in Proposition 1 (`Quadrature.tex:309`). -/
 noncomputable def prop1RegularConst (d n p : ℕ) : ℝ :=
   Quadrature.splineQuasiInterpErrorConst n p * ((d + 1 : ℝ) / (n : ℝ)) ^ (p + 1)
 
@@ -89,7 +89,7 @@ theorem prop1LogFactor_pos (d : ℕ) (σ M : ℝ) : 0 < prop1LogFactor d σ M :=
   positivity
 
 /-- Explicit positive constant $C_2$ for the singular quadrature error bound in Proposition 1
-(`\label{prn1}`, `Quadrature.tex:282, 321, 336`), independent of the index $i = (\ell, j)$, the
+(Proposition 1, `Quadrature.tex:282, 321, 336`), independent of the index $i = (\ell, j)$, the
 integrand $g$, and the source parameter $s \in [a, b]$. -/
 noncomputable def prop1SingularConst (d n p : ℕ) (a b : ℝ) : ℝ :=
   prop1RegularConst d n p *
@@ -107,7 +107,7 @@ theorem prop1SingularConst_pos (d : ℕ) {n : ℕ} (hn : 1 ≤ n) (p : ℕ) (a b
       (mul_pos two_pos (prop1LogFactor_pos d (b - a) (2 * (b - a)))))
 
 /-- General upper-bound form of the regular quadrature error estimate in Proposition 1
-(`\label{prn1}`, `Quadrature.tex:280, 299–309`). -/
+(Proposition 1, `Quadrature.tex:280, 299–309`). -/
 theorem abs_regularQuadError_le {k₀ : ℕ → ℝ} {d m₀ n p : ℕ} (hn : 1 ≤ n) (hpn : p ≤ n)
     {a b h₀ : ℝ} (hk₀ : BSpline.IsSimpleOpenKnot k₀ d m₀ a b) (hh₀ : 0 < h₀)
     (hunif : ∀ c ≤ BSpline.numSpans d m₀, k₀ (d + c) = a + (c : ℝ) * h₀)
@@ -192,7 +192,7 @@ theorem abs_regularQuadError_le {k₀ : ℕ → ℝ} {d m₀ n p : ℕ} (hn : 1 
     _ = prop1RegularConst d n p * h ^ (p + 2) * B_g := by
         rw [show p + 2 = (p + 1) + 1 by omega, pow_succ]; ring
 
-/-- **Proposition 1 (`\label{prn1}`, part 1, `Quadrature.tex:280`)**: regular B-spline quadrature
+/-- **Proposition 1 (part 1, `Quadrature.tex:280`)**: regular B-spline quadrature
 error bound $|e(h_{\ell_i})| \le C_1 h_{\ell_i}^{p+2} \|D^{p+1} g\|_{L^\infty(\overline{D}_i)}$
 for $g \in C^{p+1}[a, b]$, where $C_1 = \mathrm{prop1RegularConst}\,d\,n\,p > 0$ is independent of
 $(\ell, j)$ and $g$. -/
@@ -490,27 +490,25 @@ theorem intervalIntegral_abs_singularSplitKernel_le (isClosed : Bool) {d : ℕ}
         have hta := hdist0 t ht
         rw [show (s - (b - a)) - t = (s - t) - (b - a) by ring]
         exact (abs_sub _ _).trans (by rw [abs_of_pos hγ]; linarith)
-    have hsplit_int : ∀ t ∈ Set.Icc c₁ c₂,
+    have hsplit_ae : ∀ᵐ t ∂volume,
         |singularSplitKernel true a b s t| ≤
           |Real.log (|s - t|)| + |Real.log (|(s + (b - a)) - t| / (b - a))| +
-            |Real.log (|(s - (b - a)) - t| / (b - a))| := fun t _ ↦ by
-      by_cases hst : s = t
-      · subst hst; simp only [singularSplitKernel_apply, distSplit_true, closedDistSplit_def,
-          sub_self, abs_zero, zero_mul, zero_div, Real.log_zero, abs_zero]
-        positivity
-      · by_cases hper : |s - t| = b - a
-        · have hcl0 : closedDistSplit a b s t = 0 := by
-            rw [closedDistSplit_def, show (s - t) ^ 2 - (b - a) ^ 2 = 0 by
-              rw [← sq_abs (s - t), hper, sub_self], abs_zero, mul_zero, zero_div]
-          simp only [singularSplitKernel_apply, distSplit_true, hcl0, Real.log_zero, abs_zero]
-          positivity
-        · rw [singularSplitKernel_apply, distSplit_true, log_closedDistSplit (hab rfl) hst hper]
-          have heq1 : (s + (b - a)) - t = (s - t) + (b - a) := by ring
-          have heq2 : (s - (b - a)) - t = (s - t) - (b - a) := by ring
-          rw [heq1, heq2]
-          linarith [abs_add_le (Real.log |s - t| + Real.log (|(s - t) + (b - a)| / (b - a)))
-            (Real.log (|(s - t) - (b - a)| / (b - a))),
-            abs_add_le (Real.log |s - t|) (Real.log (|(s - t) + (b - a)| / (b - a)))]
+            |Real.log (|(s - (b - a)) - t| / (b - a))| := by
+      let E : Finset ℝ := {s, s - (b - a), s + (b - a)}
+      have hnull : volume (E : Set ℝ) = 0 := E.finite_toSet.measure_zero volume
+      filter_upwards [compl_mem_ae_iff.mpr hnull] with t ht
+      have hst : s ≠ t := fun h ↦ ht (by simp [E, h.symm])
+      have hper : |s - t| ≠ b - a := fun hper ↦ by
+        rcases eq_or_eq_neg_of_abs_eq hper with h1 | h2
+        · exact ht (by simp [E, show t = s - (b - a) by linarith])
+        · exact ht (by simp [E, show t = s + (b - a) by linarith])
+      rw [singularSplitKernel_apply, distSplit_true, log_closedDistSplit (hab rfl) hst hper]
+      have heq1 : (s + (b - a)) - t = (s - t) + (b - a) := by ring
+      have heq2 : (s - (b - a)) - t = (s - t) - (b - a) := by ring
+      rw [heq1, heq2]
+      linarith [abs_add_le (Real.log |s - t| + Real.log (|(s - t) + (b - a)| / (b - a)))
+        (Real.log (|(s - t) - (b - a)| / (b - a))),
+        abs_add_le (Real.log |s - t|) (Real.log (|(s - t) + (b - a)| / (b - a)))]
     have hintK : IntervalIntegrable (fun t ↦ |singularSplitKernel true a b s t|) volume c₁ c₂ :=
       (intervalIntegrable_singularSplitKernel true hab s c₁ c₂).norm.congr fun t _ ↦
         Real.norm_eq_abs _
@@ -532,8 +530,8 @@ theorem intervalIntegral_abs_singularSplitKernel_le (isClosed : Bool) {d : ℕ}
     have hi0 := hint_f s 1 one_ne_zero
     have hip := hint_f (s + (b - a)) (b - a) hγ.ne'
     have him := hint_f (s - (b - a)) (b - a) hγ.ne'
-    have hmono := intervalIntegral.integral_mono_on hc.le hintK ((hi0.add hip).add him)
-      fun t ht ↦ by simpa only [div_one] using hsplit_int t ht
+    have hmono := intervalIntegral.integral_mono_ae hc.le hintK ((hi0.add hip).add him)
+      (hsplit_ae.mono fun t ht ↦ by simpa only [div_one] using ht)
     rw [intervalIntegral.integral_add (hi0.add hip) him, intervalIntegral.integral_add hi0 hip]
       at hmono
     calc ∫ t in c₁..c₂, |singularSplitKernel true a b s t|
@@ -548,7 +546,7 @@ theorem intervalIntegral_abs_singularSplitKernel_le (isClosed : Bool) {d : ℕ}
       _ = _ := by ring
 
 /-- General upper-bound form of the singular quadrature error estimate in Proposition 1
-(`\label{prn1}`, `Quadrature.tex:282, 311–345`). -/
+(Proposition 1, `Quadrature.tex:282, 311–345`). -/
 theorem abs_singularQuadError_le (isClosed : Bool) {k₀ : ℕ → ℝ} {d m₀ n p : ℕ}
     (hn : 1 ≤ n) (hpn : p ≤ n) {a b h₀ : ℝ} (hab : isClosed = true → a < b)
     (hk₀ : BSpline.IsSimpleOpenKnot k₀ d m₀ a b) (hh₀ : 0 < h₀)
@@ -649,7 +647,7 @@ theorem abs_singularQuadError_le (isClosed : Bool) {k₀ : ℕ → ℝ} {d m₀ 
     _ = prop1SingularConst d n p a b * h ^ (p + 2) * |Real.log h| * B_g := by
         rw [prop1SingularConst_def, show p + 2 = (p + 1) + 1 by omega, pow_succ]; ring
 
-/-- **Proposition 1 (`\label{prn1}`, part 2, `Quadrature.tex:282`)**: singular B-spline quadrature
+/-- **Proposition 1 (part 2, `Quadrature.tex:282`)**: singular B-spline quadrature
 error bound
 $|E(h_{\ell_i}, s)| \le C_2 h_{\ell_i}^{p+2} |\log h_{\ell_i}|$ times
 $\|D^{p+1} g\|_{L^\infty(\overline{D}_i)}$
@@ -682,7 +680,7 @@ theorem prop1_singularQuadError_le (isClosed : Bool) {k₀ : ℕ → ℝ} {d m�
   rw [← singularBsplineIntegral_localHierarchicalSpline isClosed hk₀ hh₀ hunif hj g s]
   simpa only [singularQuadError_apply] using hbd
 
-/-- **Proposition 1 (`\label{prn1}`, existential quantifier form, `Quadrature.tex:276–286`)**:
+/-- **Proposition 1 (existential quantifier form, `Quadrature.tex:276–286`)**:
 for fixed `(d, n, p)` with `1 ≤ n` and `p ≤ n` on a uniform hierarchical B-spline space over
 `[a, b]`, there exist index-independent positive constants `C₁, C₂ > 0` yielding both error
 estimates across all refinement levels `ℓ`, basis indices `j`, integrands `g ∈ C^{p+1}[a, b]`, and

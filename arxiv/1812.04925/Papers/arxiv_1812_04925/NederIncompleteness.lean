@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Ingo Schoolmann, "On Bohr's theorem for general Dirichlet series", arXiv:1812.04925 (v1),
+Ingo Schoolmann, "On Bohr's theorem for general Dirichlet series", arXiv:1812.04925 (v2),
 https://arxiv.org/abs/1812.04925. Original paper copyright (c) 2018 the author(s), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -12,7 +12,7 @@ public import Papers.arxiv_1812_04925.MontelCompleteness
 public import Papers.arxiv_1812_04925.FejerPolynomial
 
 /-!
-# Neder's Incompleteness Theorem for $\mathcal{D}_\infty(\lambda)$ (`arXiv:1812.04925v1`)
+# Neder's Incompleteness Theorem for $\mathcal{D}_\infty(\lambda)$ (`arXiv:1812.04925v2`)
 
 Formalizes Theorem 5.2 (`main.tex:755–788`): for every frequency $\lambda$, there exists
 a strictly increasing sequence $(s_n)$ of natural numbers such that the space
@@ -35,7 +35,7 @@ by the uniform boundedness of the Fejér polynomials (`norm_fejerPoly_le_of_norm
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 5 (Theorem 5.2, Eq. (29), lines 754–788).
+- `main.tex` (`arXiv:1812.04925v2`), Section 5 (Theorem 5.2, Eq. (29), lines 754–788).
 
 ## Formalization notes
 

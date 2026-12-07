@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.L2Space
 
 Formalization of Section 5.2 (and lines 4621–4629 concluding Section 5.1) of Anar Dosi,
 *Separable morphisms of operator Hilbert systems, Pietsch factorizations and entanglement breaking
-maps* (`arXiv:1811.01170v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+maps* (`arXiv:1811.01170v2`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -45,7 +45,7 @@ maps* (`arXiv:1811.01170v1`), under standard Lean axioms (`propext`, `Classical.
 
 ## Formalization notes
 
-* In `arXiv:1811.01170v1`, Remark `\label{remUTM1}` (`main.tex`, lines 4961–4968), `ι*(η) = s ∈ X`
+* In `arXiv:1811.01170v2`, Remark `\label{remUTM1}` (`main.tex`, lines 4961–4968), `ι*(η) = s ∈ X`
   for `η ∈ L²(X, μ)_h` implies `P η = η₀ + u` (`η = η₀ + u + (1 - P) η`, cf. lines 4994–5000) with
   `η₀ ∈ im(P)_h^u` and `ι*(η₀) = s₀` (`remUTM1`), and `η = η₀ + u` holds verbatim on `η ∈ ι(H)⁻`
   (`remUTM1_of_mem_rangeClosure`), whereas adding `0 ≠ ξ ∈ ι(H)_h^⊥` breaks unprojected `η = η₀ + u`
@@ -1279,7 +1279,7 @@ end StateSpaceL2Operators
 section RemUTM1Counterexample
 
 /-- Concrete counterexample on a two-dimensional unital Hilbert `*`-space `(H, e)` showing that in
-Remark `\label{remUTM1}` (`arXiv:1811.01170v1`, lines 4961–4968), `η ∈ L²(X, μ)_h` with
+Remark `\label{remUTM1}` (`arXiv:1811.01170v2`, lines 4961–4968), `η ∈ L²(X, μ)_h` with
 `ι^*(η) = s ∈ X` and `‖η‖₂ ≤ √2` need not satisfy `η = η₀ + u` for any `η₀ ∈ im(P)_h^u` when
 `η ∉ ι(H)⁻`. -/
 theorem remUTM1_counterexample :

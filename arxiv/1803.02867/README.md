@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1803.02867v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Golibjon Botirov and Benedikt Jahnel, *"Phase transitions for a model with uncountable spin space on the Cayley tree: the general case"* (`arXiv:1803.02867v1`, submitted 2018-03-07).
 
 All definitions, intermediate lemmas, propositions, and theorems are formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.

@@ -1,10 +1,12 @@
-# Formalization of *The relationship between graphs and Nichols braided Lie algebras* (`arXiv:1810.05951v1`)
+# Formalization of *The relationship between graphs and Nichols braided Lie algebras* (`arXiv:1810.05951v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Parenthetical characterization of disconnected monomials in Proposition `7.5`(i) (`main.tex` line 177)
 
-- **Source location**: `main.tex` (`arXiv:1810.05951v1`), Section 2, Proposition `7.5`(i) (, line 177).
+- **Source location**: `main.tex` (`arXiv:1810.05951v2`), Section 2, Proposition `7.5`(i) (, line 177).
 - **Note**:
   In the Preliminaries (line 125 and line 135), the augmented Dynkin graph $\Gamma_a(V)$ is defined as an undirected simple graph with edge set
   $$\{ \{i, j\} \mid p_{ij} \neq 1 \text{ or } p_{ji} \neq 1,\; i \neq j \},$$
@@ -26,7 +28,7 @@
 - **Title**: *The relationship between graphs and Nichols braided Lie algebras*
 - **Author(s)**: Weicai Wu, Shouchuan Zhang, Zhengtang Tan
 - **Copyright**: Copyright © 2018 Weicai Wu, Shouchuan Zhang, Zhengtang Tan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1810.05951 (`arXiv:1810.05951v1`); arXiv math.CO (2018)
+- **Source**: https://arxiv.org/abs/1810.05951 (`arXiv:1810.05951v2`); arXiv math.CO (2018)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -35,7 +37,7 @@
 
 This directory provides a complete, `sorry`-free formalization under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) of the compiled mathematical content of Wu, Zhang,
-and Tan (`arXiv:1810.05951v1`), using the diagonal Nichols algebra `NicholsAlgebra q` and
+and Tan (`arXiv:1810.05951v2`), using the diagonal Nichols algebra `NicholsAlgebra q` and
 coordinate-free Nichols algebra `BraidedNicholsAlgebra F V`. Every formalized result is unconditional
 under standard Lean axioms and introduces zero custom axioms.
 

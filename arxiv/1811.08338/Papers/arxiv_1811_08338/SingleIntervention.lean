@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,9 +14,9 @@ public import Papers.arxiv_1811_08338.Surgery
 public import Papers.arxiv_1811_08338.CombDisintegration
 
 /-!
-# General Single-Intervention Identifiability and Semi-Markovian Models (`arXiv:1811.08338v1`, §8)
+# General Single-Intervention Identifiability and Semi-Markovian Models (`arXiv:1811.08338v2`, §8)
 
-Formalization of Section 8 of *Causal Inference by String Diagram Surgery* (`arXiv:1811.08338v1`),
+Formalization of Section 8 of *Causal Inference by String Diagram Surgery* (`arXiv:1811.08338v2`),
 establishing the general single-intervention comb-disintegration theorem (Theorem 8.1) and comparing
 it with Tian–Pearl's confounding-path criterion on semi-Markovian models, under standard Lean
 axioms.
@@ -38,7 +38,7 @@ axioms.
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 8, Theorem 8.1 and Eq. (15) (`lines 1251-1276`, `figures/syn-x.tikz`,
   `figures/sem-x.tikz`, `figures/sem-x-cut.tikz`); see `SemiMarkovian.lean` for `lines 1277-1307`.
 

@@ -1,7 +1,0 @@
-Build completed successfully (8854 jobs).
-duplicate-declarations: checked 15 local modules and 6827 dependency modules; no duplicate declarations.
-axioms: audited 1601 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound"]
-OK   /work/paper/formalization.yaml
-eligible for public
-{"paper_id": "formal-papers-2018/arxiv/1809.00828", "status": "fixed_ready", "resolved_issues": ["polish-lean-code", "polish-only"], "summary": "Repaired PaperLib@9207e598ef4a compatibility (updated moved SphereMax import/namespace, Matrix PCG namespace opens, and locally defined canonical 1D hat1D and its elementary lemmas in MultiLevelHpDefs.lean) and fixed README.md directory link. Verified full lake build with zero warnings/errors, zero linter errors in Papers, and 1601 declarations under pure standard Lean axioms [propext, Classical.choice, Quot.sound] (0 megatheorems), stamped status.axioms in formalization.yaml, and cleared google-status.yaml for public release."}

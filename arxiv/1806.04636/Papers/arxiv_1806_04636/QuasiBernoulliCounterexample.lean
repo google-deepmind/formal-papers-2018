@@ -16,7 +16,7 @@ public import Papers.arxiv_1806_04636.QuasiBernoulliDimension
 # Example 3.2, Eq. (3.2) Counterexample and Sharp Quasi-Bernoulli Repair
 
 Formalization of the Eq. (3.2) statement discrepancy in Example 3.2 of Bilel Selmi, *Multifractal
-dimensions for projections of measures* (`arXiv:1806.04636v1`,
+dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 995–1005), proved under standard Lean axioms.
 
 The source preprint claims that whenever `μ` is quasi-Bernoulli and `ν ≪ μ`, `τ_ν'(1) = τ_μ'(1)`
@@ -678,7 +678,7 @@ theorem not_differentiableAt_tau_telescopingSpikeMeasure :
       (h1'.derivWithin (uniqueDiffWithinAt_Iic 1))
   linarith
 
-/-- **Counterexample to Literal Eq. (3.2) and `main.tex:1004`**:
+/-- **Counterexample to Literal Eq. (3.2)** (`main.tex:995-1005`):
 under only `ν ≪ μ` and `μ` quasi-Bernoulli, `(fairCoinMeasure, telescopingSpikeMeasure)` satisfies
 every hypothesis of `main.tex:985-1005`, yet `τ_ν'(1)` fails to exist (and `deriv (tau ν) 1 ≠
 deriv (tau μ) 1`), refuting `-τ_ν'(1) = -τ_μ'(1)` and `(q - 1) τ_ν'(1) = (q - 1) τ_μ'(1)` for
@@ -705,9 +705,9 @@ theorem counterexample_example3_2_literal_e2 :
   intro heq
   exact hq (by linarith)
 
-/-- **Sharp Repair of Eq. (3.2) (`main.tex:995-999`)**: when `ν ≪ μ` and BOTH `μ` and `ν` are
-quasi-Bernoulli probability measures, `τ_ν'(1)` exists, equals `τ_μ'(1)`, and the full Eq. (3.2)
-chain holds `ν`-almost everywhere. -/
+/-- **Sharp Repair of Eq. (3.2)** (`main.tex:995-999`): when `ν ≪ μ` and BOTH `μ` and
+`ν` are quasi-Bernoulli probability measures, `τ_ν'(1)` exists, equals `τ_μ'(1)`, and the full
+Eq. (3.2) chain holds `ν`-almost everywhere. -/
 theorem example3_2_e2_sharp_repair {μ ν : Measure CantorSeq} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (hνμ : ν ≪ μ) {Cμ Cν : ℝ} (hQBμ : IsQuasiBernoulliMeasure μ Cμ)
     (hQBν : IsQuasiBernoulliMeasure ν Cν) :

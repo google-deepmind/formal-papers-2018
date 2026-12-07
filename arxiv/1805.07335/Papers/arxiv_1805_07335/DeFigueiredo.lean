@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -17,14 +17,14 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # De Figueiredo's Theorem for Maximal Monotone Operators
 
-Section 3 of Mohammad Niksirat (`arXiv:1805.07335v1`, lines 488–528):
+Section 3 of Mohammad Niksirat (`arXiv:1805.07335v2`, lines 488–528):
 De Figueiredo's 1971 fixed-point / zero-inclusion theorem
 (`exists_mem_closedBall_zero_mem_of_notMem_perturbDuality_sphere`), proved via the maximal monotone
 topological degree and the affine duality homotopy $h(t, x) = (1 - t) T(x) + t \{J(x)\}$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 3:
 - Theorem 3.1 (De Figueiredo, lines 488–528)
 -/
 

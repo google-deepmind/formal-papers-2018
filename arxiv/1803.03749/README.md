@@ -1,5 +1,7 @@
 # Counting Trees in a Graph (`arXiv:1803.03749v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anton Petrunin's expository and research note *Counting trees in a graph* (*Сколько деревьев в графе*, `arXiv:1803.03749v1`, *Kvant*, 2018, no. 9, pp. 9--13).
 
 ## Source & Attribution

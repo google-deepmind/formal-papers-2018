@@ -19,6 +19,8 @@ public import Papers.arxiv_1810_13276.GevreyTransition
 public import Papers.arxiv_1810_13276.ParametrizationClassification
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecificLimits.Basic
 
@@ -44,7 +46,7 @@ Euler-Bernoulli beam developed in Section 4 of Kolar, Gehring, and Schöberl (20
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1810_13276
 
@@ -61,24 +63,13 @@ private lemma abs_iteratedDeriv_pow_le (j n : ℕ) {z : ℝ} (hz : |z| ≤ 2) :
     exact pow_le_pow_left₀ (abs_nonneg z) hz n
   | succ j ih =>
     cases n with
-    | zero =>
-      have hconst : (fun ξ : ℝ ↦ ξ ^ 0) = fun _ : ℝ ↦ (1 : ℝ) := by
-        ext ξ
-        simp
-      rw [hconst, iteratedDeriv_succ', deriv_const']
-      simp
+    | zero => simp [iteratedDeriv_succ']
     | succ m =>
-      have hderiv : deriv (fun ξ : ℝ ↦ ξ ^ (m + 1)) =
-          fun ξ : ℝ ↦ ((m + 1 : ℕ) : ℝ) * ξ ^ m := by
-        ext ξ
-        simp
-      rw [iteratedDeriv_succ', hderiv, iteratedDeriv_const_mul_field, abs_mul,
-        Nat.abs_cast]
-      have hm_le : (m : ℝ) ^ j ≤ ((m + 1 : ℕ) : ℝ) ^ j := by
-        gcongr
-        omega
-      have hpow2 : (2 : ℝ) ^ m ≤ 2 ^ (m + 1) :=
-        pow_le_pow_right₀ (by norm_num) (Nat.le_succ m)
+      have hderiv : deriv (fun ξ : ℝ ↦ ξ ^ (m + 1)) = fun ξ : ℝ ↦ ((m + 1 : ℕ) : ℝ) * ξ ^ m := by
+        ext ξ; simp
+      rw [iteratedDeriv_succ', hderiv, iteratedDeriv_const_mul_field, abs_mul, Nat.abs_cast]
+      have hm_le : (m : ℝ) ^ j ≤ ((m + 1 : ℕ) : ℝ) ^ j := by gcongr; omega
+      have hpow2 : (2 : ℝ) ^ m ≤ 2 ^ (m + 1) := pow_le_pow_right₀ (by norm_num) (Nat.le_succ m)
       calc ((m + 1 : ℕ) : ℝ) * |iteratedDeriv j (fun ξ : ℝ ↦ ξ ^ m) z|
           ≤ ((m + 1 : ℕ) : ℝ) * ((m : ℝ) ^ j * 2 ^ m) := by gcongr; exact ih m
         _ ≤ ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) ^ j * 2 ^ (m + 1)) := by gcongr
@@ -86,18 +77,13 @@ private lemma abs_iteratedDeriv_pow_le (j n : ℕ) {z : ℝ} (hz : |z| ≤ 2) :
 
 private lemma two_pow_le_two_mul_factorial (r : ℕ) :
     (2 : ℝ) ^ r ≤ ((2 * r).factorial : ℝ) := by
-  have hnat : ∀ n : ℕ, 2 ^ n ≤ (2 * n).factorial := by
-    intro n
+  have hnat : ∀ n : ℕ, 2 ^ n ≤ (2 * n).factorial := fun n ↦ by
     induction n with
     | zero => simp
     | succ m ih =>
-      have h2 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
-      rw [h2, Nat.factorial_succ, Nat.factorial_succ, pow_succ', ← mul_assoc]
-      have hpos : 2 ≤ (2 * m + 1 + 1) * (2 * m + 1) := by
-        calc 2 ≤ 2 * m + 1 + 1 := by omega
-          _ = (2 * m + 1 + 1) * 1 := (mul_one _).symm
-          _ ≤ (2 * m + 1 + 1) * (2 * m + 1) := Nat.mul_le_mul_left _ (by omega)
-      exact Nat.mul_le_mul hpos ih
+      rw [show 2 * (m + 1) = (2 * m + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ,
+        pow_succ', ← mul_assoc]
+      exact Nat.mul_le_mul (by nlinarith) ih
   exact_mod_cast hnat r
 
 private lemma nat_add_one_le_two_pow (k : ℕ) : (k + 1 : ℝ) ≤ (2 : ℝ) ^ (k + 1) := by
@@ -108,22 +94,19 @@ private lemma factorial_add_le_two_pow_mul (a b : ℕ) :
   have hch : (((a + b).choose a : ℕ) : ℝ) * (a.factorial : ℝ) * (b.factorial : ℝ) =
       ((a + b).factorial : ℝ) := by
     have hnat := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right a b)
-    rw [Nat.add_sub_cancel_left] at hnat
-    exact_mod_cast hnat
+    rw [Nat.add_sub_cancel_left] at hnat; exact_mod_cast hnat
   have hle : (((a + b).choose a : ℕ) : ℝ) ≤ (2 : ℝ) ^ (a + b) := by
     exact_mod_cast Nat.choose_le_two_pow (a + b) a
-  rw [← hch]
-  gcongr
+  rw [← hch]; gcongr
 
 private lemma sq_two_mul_factorial_le_four_mul_factorial (k : ℕ) :
     ((2 * k).factorial : ℝ) ^ 2 ≤ ((4 * k).factorial : ℝ) := by
   have hnat := Nat.choose_mul_factorial_mul_factorial (by omega : 2 * k ≤ 4 * k)
   rw [show 4 * k - 2 * k = 2 * k by omega] at hnat
   have hpos : 1 ≤ (4 * k).choose (2 * k) := Nat.choose_pos (by omega)
-  have hle : (2 * k).factorial * (2 * k).factorial ≤ (4 * k).factorial := by
-    nlinarith [Nat.factorial_pos (2 * k)]
   have hreal : (((2 * k).factorial : ℝ) * ((2 * k).factorial : ℝ)) ≤ ((4 * k).factorial : ℝ) := by
-    exact_mod_cast hle
+    exact_mod_cast (by nlinarith [Nat.factorial_pos (2 * k)] :
+      (2 * k).factorial * (2 * k).factorial ≤ (4 * k).factorial)
   rwa [← sq] at hreal
 
 private lemma summable_pow_div_rpow_two_mul_factorial {B δ : ℝ} (hB : 0 ≤ B) (hδ : 0 < δ) :
@@ -202,13 +185,14 @@ private lemma summable_pow_div_rpow_two_mul_factorial {B δ : ℝ} (hB : 0 ≤ B
 /-! ### Section 4.1: The Flat Differential Parametrization -/
 
 /-- Design sequence `c_{k,0} = ((-1)^k / (4k)!) c_0` generating the flat differential
-parametrization of the Euler-Bernoulli beam. -/
+parametrization of the Euler-Bernoulli beam (Section 4.1, Equation (22),
+`ECC2019_Arxiv.tex:496-498`). -/
 noncomputable def rudolphSeq (c₀ : ℝ) (k : ℕ) : ℝ :=
   ((-1 : ℝ) ^ k / ((4 * k).factorial : ℝ)) * c₀
 
 /-- Definitional unfolding for `rudolphSeq`. -/
 theorem rudolphSeq_def (c₀ : ℝ) (k : ℕ) :
-    rudolphSeq c₀ k = ((-1 : ℝ) ^ k / ((4 * k).factorial : ℝ)) * c₀ := rfl
+    rudolphSeq c₀ k = ((-1 : ℝ) ^ k / ((4 * k).factorial : ℝ)) * c₀ := by rfl
 
 /-- Zeroth element `rudolphSeq c₀ 0 = c₀`. -/
 @[simp, grind =]
@@ -221,19 +205,22 @@ noncomputable def rudolphParam (c₀ : ℝ) : EvenFormalDiffParam :=
 
 /-- Definitional unfolding for `rudolphParam`. -/
 theorem rudolphParam_def (c₀ : ℝ) :
-    rudolphParam c₀ = EvenFormalDiffParam.ofSeq (rudolphSeq c₀) := rfl
+    rudolphParam c₀ = EvenFormalDiffParam.ofSeq (rudolphSeq c₀) := by rfl
 
 /-- Spatial profile component of `rudolphParam c₀`. -/
 @[simp, grind =]
 theorem rudolphParam_α (c₀ : ℝ) (k : ℕ) (z : Set.Icc (0 : ℝ) 1) :
-    (rudolphParam c₀).α k z = alphaEvenOfC0 (rudolphSeq c₀) k z := rfl
+    (rudolphParam c₀).α k z = alphaEvenOfC0 (rudolphSeq c₀) k z := by
+  simp [rudolphParam_def]
 
 /-- Control-input coefficient component of `rudolphParam c₀`. -/
 @[simp, grind =]
 theorem rudolphParam_β (c₀ : ℝ) :
-    (rudolphParam c₀).β = coeffBetaEven (rudolphSeq c₀) := rfl
+    (rudolphParam c₀).β = coeffBetaEven (rudolphSeq c₀) := by
+  simp [rudolphParam_def]
 
-/-- Closed-form evaluation `d_{k,0} = -(4k (-1)^k / (3 (4k)!)) c_0` for `rudolphSeq c₀`. -/
+/-- Closed-form evaluation `d_{k,0} = -(4k (-1)^k / (3 (4k)!)) c_0` for `rudolphSeq c₀`
+(Section 4.1, Equations (21) and (23), `ECC2019_Arxiv.tex:492-509`). -/
 theorem coeffD0_rudolphSeq (c₀ : ℝ) (k : ℕ) :
     coeffD0 (rudolphSeq c₀) k =
       -(4 * (k : ℝ)) * (-1 : ℝ) ^ k / (3 * ((4 * k).factorial : ℝ)) * c₀ := by
@@ -241,14 +228,15 @@ theorem coeffD0_rudolphSeq (c₀ : ℝ) (k : ℕ) :
   exact beamEta_conv_alt_inv_factorial c₀ k
 
 /-- Closed-form evaluation `\beta_0 = 2 c_0` and `\beta_{2k} = (4^k / (4k)!) c_0` (`k \ge 1`)
-for `rudolphSeq c₀`. -/
+for `rudolphSeq c₀` (Section 4.1, Equations (24)–(25), `ECC2019_Arxiv.tex:513-529`). -/
 theorem coeffBetaEven_rudolphSeq (c₀ : ℝ) (k : ℕ) :
     coeffBetaEven (rudolphSeq c₀) k =
       if k = 0 then 2 * c₀ else ((4 : ℝ) ^ k / ((4 * k).factorial : ℝ)) * c₀ := by
   rw [coeffBetaEven_def]
   exact beamMu_conv_alt_inv_factorial c₀ k
 
-/-- Closed-form even polynomial coefficients `c_{k,i}` for `rudolphSeq c₀` when `i \le k`. -/
+/-- Closed-form even polynomial coefficients `c_{k,i}` for `rudolphSeq c₀` when `i \le k`
+(Section 4.1, repaired Equation (26), `ECC2019_Arxiv.tex:532-535`). -/
 theorem coeffC_rudolphSeq (c₀ : ℝ) {k i : ℕ} (hik : i ≤ k) :
     coeffC (rudolphSeq c₀) k i =
       (2 * (-1 : ℝ) ^ k / (((4 * i + 2).factorial : ℝ) * ((4 * (k - i)).factorial : ℝ))) * c₀ := by
@@ -266,7 +254,8 @@ theorem coeffC_rudolphSeq (c₀ : ℝ) {k i : ℕ} (hik : i ≤ k) :
           (((4 * i + 2).factorial : ℝ) * ((4 * (k - i)).factorial : ℝ))) * c₀ := by
           rw [hsign]
 
-/-- Closed-form odd polynomial coefficients `d_{k,i}` for `rudolphSeq c₀` when `i \le k`. -/
+/-- Closed-form odd polynomial coefficients `d_{k,i}` for `rudolphSeq c₀` when `i \le k`
+(Section 4.1, repaired Equation (27), `ECC2019_Arxiv.tex:532-535`). -/
 theorem coeffD_rudolphSeq (c₀ : ℝ) {k i : ℕ} (hik : i ≤ k) :
     coeffD (rudolphSeq c₀) k i =
       -(8 * (-1 : ℝ) ^ k * ((k - i : ℕ) : ℝ) /
@@ -287,9 +276,9 @@ theorem coeffD_rudolphSeq (c₀ : ℝ) {k i : ℕ} (hik : i ≤ k) :
           (((4 * i + 3).factorial : ℝ) * ((4 * (k - i)).factorial : ℝ))) * c₀ := by
           rw [hsign]
 
-/-- Counterexample showing that the printed prefactors `4` and `-16` in
-Equations (26) and (27) already incorporate `c_{0,0} = 2` and do
-not match `coeffC (rudolphSeq c₀)` and `coeffD (rudolphSeq c₀)` when `c₀ = 1`. -/
+/-- Counterexample showing that the printed prefactors `4` and `-16` in Equations (26) and (27)
+(`ECC2019_Arxiv.tex:532-537`) already incorporate `c_{0,0} = 2` and do not match
+`coeffC (rudolphSeq c₀)` and `coeffD (rudolphSeq c₀)` when `c₀ = 1`. -/
 theorem erratum_rudolph_coeff_scaling_counterexample :
     coeffC (rudolphSeq 1) 0 0 = 1 ∧
     (4 * (-1 : ℝ) ^ (0 : ℕ) /
@@ -315,7 +304,8 @@ theorem alphaEvenOfC0_rudolphSeq (c₀ : ℝ) (k : ℕ) (z : ℝ) :
   rw [coeffC_rudolphSeq c₀ hik, coeffD_rudolphSeq c₀ hik]
   ring
 
-/-- Normalized flat deflection series (`c_0 = 2`) in explicit double-sum form. -/
+/-- Normalized flat deflection series (`c_0 = 2`) in explicit double-sum form (Section 4.1,
+Equation (28a), `ECC2019_Arxiv.tex:539-540`). -/
 noncomputable def rudolphSeriesDeflection (y : ℝ → ℝ) (z t : ℝ) : ℝ :=
   ∑' k : ℕ, 4 * (-1 : ℝ) ^ k *
     (∑ i ∈ Finset.range (k + 1),
@@ -332,9 +322,10 @@ theorem rudolphSeriesDeflection_def (y : ℝ → ℝ) (z t : ℝ) :
           (z ^ (4 * i + 2) / (((4 * i + 2).factorial : ℝ) * ((4 * (k - i)).factorial : ℝ)) -
             4 * ((k - i : ℕ) : ℝ) * z ^ (4 * i + 3) /
               (((4 * i + 3).factorial : ℝ) * ((4 * (k - i)).factorial : ℝ)))) *
-        iteratedDeriv (2 * k) y t := rfl
+        iteratedDeriv (2 * k) y t := by rfl
 
-/-- Normalized flat bending-moment control input series (`c_0 = 2`). -/
+/-- Normalized flat bending-moment control input series (`c_0 = 2`, Section 4.1, Equation (28b),
+`ECC2019_Arxiv.tex:539-541`). -/
 noncomputable def rudolphSeriesInput (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   4 * y t + ∑' k : ℕ, 2 * ((4 : ℝ) ^ (k + 1) / ((4 * (k + 1)).factorial : ℝ)) *
     iteratedDeriv (2 * (k + 1)) y t
@@ -343,7 +334,7 @@ noncomputable def rudolphSeriesInput (y : ℝ → ℝ) (t : ℝ) : ℝ :=
 theorem rudolphSeriesInput_def (y : ℝ → ℝ) (t : ℝ) :
     rudolphSeriesInput y t =
       4 * y t + ∑' k : ℕ, 2 * ((4 : ℝ) ^ (k + 1) / ((4 * (k + 1)).factorial : ℝ)) *
-        iteratedDeriv (2 * (k + 1)) y t := rfl
+        iteratedDeriv (2 * (k + 1)) y t := by rfl
 
 /-- Equivalence between `rudolphSeriesDeflection` and the full formal series generated by
 `rudolphSeq 2`. -/
@@ -776,10 +767,11 @@ private lemma rudolph_weierstrass_bounds_on_domain {γ : ℝ} (hγ : γ < 2) {y 
     · have hodd : ¬ Even (2 * k + 1) := Nat.not_even_iff_odd.mpr ⟨k, rfl⟩
       simp [Mu, hodd, evenExtendCoeff_two_mul_add_one]
 
-/-- **Gevrey `γ < 2` uniform convergence**: for every `γ < 2` and every trajectory `y` in
-`IsGevreyOnHalfLine γ y`, the flat deflection and control-input series (and all their termwise
-spatial and temporal derivatives) admit uniform Weierstrass M-test bounds on `[0, 1] × [0, ∞)` and
-are summable at every `(z, t) ∈ [0, 1] × [0, ∞)`. -/
+/-- **Gevrey `γ < 2` uniform convergence** (Section 4.1, Equations (28a)–(28b),
+`ECC2019_Arxiv.tex:548-551`; cf. Definition 1, `ECC2019_Arxiv.tex:187-193`): for every `γ < 2`
+and every trajectory `y` in `IsGevreyOnHalfLine γ y`, the flat deflection and control-input series
+(and all their termwise spatial and temporal derivatives) admit uniform Weierstrass M-test bounds on
+`[0, 1] × [0, ∞)` and are summable at every `(z, t) ∈ [0, 1] × [0, ∞)`. -/
 theorem rudolph_summable_of_isGevreyOnHalfLine {γ : ℝ} (hγ : γ < 2) {y : ℝ → ℝ}
     (hy : IsGevreyOnHalfLine γ y) :
     (∃ Mw : ℕ → ℕ → ℕ → ℝ,
@@ -821,76 +813,319 @@ theorem rudolph_summable_of_isGevreyOnHalfLine {γ : ℝ} (hγ : γ < 2) {y : �
     rw [evenExtendCoeff_two_mul] at hb
     simpa [Real.norm_eq_abs] using hb
 
-/-- **Classical beam solution for the flat parametrization**: for every `γ < 2` and every
-smooth trajectory `y` satisfying Gevrey-`γ` derivative bounds on `(-1, ∞)`,
+private lemma hasDerivWithinAt_tsum_Ici {g g' : ℕ → ℝ → ℝ} {M : ℕ → ℝ} (hM : Summable M)
+    (hg : ∀ k : ℕ, ∀ t ∈ Set.Ici (0 : ℝ), HasDerivWithinAt (g k) (g' k t) (Set.Ici 0) t)
+    (hb : ∀ (k : ℕ) (t : ℝ), t ∈ Set.Ici (0 : ℝ) → |g' k t| ≤ M k)
+    (hsumm : ∀ t ∈ Set.Ici (0 : ℝ), Summable (fun k ↦ g k t))
+    {t : ℝ} (ht : t ∈ Set.Ici (0 : ℝ)) :
+    HasDerivWithinAt (fun s ↦ ∑' k : ℕ, g k s) (∑' k : ℕ, g' k t) (Set.Ici 0) t := by
+  rw [hasDerivWithinAt_iff_tendsto, Metric.tendsto_nhdsWithin_nhds]
+  have hsg' : ∀ s ∈ Set.Ici (0 : ℝ), Summable (fun k ↦ g' k s) := fun s hs ↦
+    Summable.of_norm_bounded hM fun k ↦ by simpa [Real.norm_eq_abs] using hb k s hs
+  intro ε hε
+  have htail_tendsto : Tendsto (fun N : ℕ ↦ ∑' k : ℕ, M (k + N)) atTop (𝓝 0) := by
+    simp_rw [fun N ↦ show ∑' k, M (k + N) = (∑' k, M k) - ∑ k ∈ Finset.range N, M k by
+      linarith [hM.sum_add_tsum_nat_add N]]
+    simpa using (tendsto_const_nhds (x := ∑' k, M k)).sub hM.hasSum.tendsto_sum_nat
+  obtain ⟨N, hN⟩ :=
+    (htail_tendsto.eventually (gt_mem_nhds (by positivity : (0 : ℝ) < ε / 3))).exists
+  have hfin := HasDerivWithinAt.fun_sum (u := Finset.range N) fun k _ ↦ hg k t ht
+  simp only [← Finset.sum_fn, hasDerivWithinAt_iff_tendsto, Metric.tendsto_nhdsWithin_nhds] at hfin
+  obtain ⟨δ, hδ, hfin_bound⟩ := hfin (ε / 3) (by positivity)
+  refine ⟨δ, hδ, fun {s} hs hdist ↦ ?_⟩
+  by_cases hst : s = t
+  · subst hst; simpa using hε
+  have hpos : 0 < |s - t| := abs_pos.mpr (sub_ne_zero.mpr hst)
+  have hfin_le : |s - t|⁻¹ * |((∑ k ∈ Finset.range N, g k s) - (∑ k ∈ Finset.range N, g k t)) -
+      (s - t) * (∑ k ∈ Finset.range N, g' k t)| < ε / 3 := by
+    simpa [Real.dist_eq, smul_eq_mul, abs_mul, abs_inv] using hfin_bound hs hdist
+  have hM_tail := hM.comp_injective (add_left_injective N)
+  have htail_g := ((hsumm s hs).comp_injective (add_left_injective N)).sub
+    ((hsumm t ht).comp_injective (add_left_injective N))
+  have htail_g_le : ∀ k : ℕ, |g (k + N) s - g (k + N) t| ≤ M (k + N) * |s - t| := fun k ↦ by
+    simpa [Real.norm_eq_abs] using (convex_Ici (0 : ℝ)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun x hx ↦ hg (k + N) x hx)
+      (fun x hx ↦ by simpa [Real.norm_eq_abs] using hb (k + N) x hx) ht hs
+  have htail_g_sum : |∑' k : ℕ, (g (k + N) s - g (k + N) t)| ≤ (∑' k : ℕ, M (k + N)) * |s - t| := by
+    have hgn : Summable fun k : ℕ ↦ ‖g (k + N) s - g (k + N) t‖ := by
+      simpa [Real.norm_eq_abs] using htail_g.abs
+    have hnorm : |∑' k : ℕ, (g (k + N) s - g (k + N) t)| ≤
+        ∑' k : ℕ, |g (k + N) s - g (k + N) t| := by
+      simpa [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hgn
+    exact hnorm.trans
+      ((Summable.tsum_le_tsum htail_g_le htail_g.abs (hM_tail.mul_right _)).trans_eq tsum_mul_right)
+  have hst' := (hsg' t ht).comp_injective (add_left_injective N)
+  have htail_g'_sum : |∑' k : ℕ, g' (k + N) t| ≤ ∑' k : ℕ, M (k + N) := by
+    have hsn : Summable fun k : ℕ ↦ ‖g' (k + N) t‖ := by simpa [Real.norm_eq_abs] using hst'.abs
+    have hnorm : |∑' k : ℕ, g' (k + N) t| ≤ ∑' k : ℕ, |g' (k + N) t| := by
+      simpa [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hsn
+    exact hnorm.trans (Summable.tsum_le_tsum (fun k ↦ hb (k + N) t ht) hst'.abs hM_tail)
+  have heq : ((∑' k, g k s) - ∑' k, g k t) - (s - t) * (∑' k, g' k t) =
+      (((∑ k ∈ Finset.range N, g k s) - ∑ k ∈ Finset.range N, g k t) -
+        (s - t) * (∑ k ∈ Finset.range N, g' k t)) +
+      (∑' k, (g (k + N) s - g (k + N) t)) - (s - t) * (∑' k, g' (k + N) t) := by
+    have hts : (∑' k, (g (k + N) s - g (k + N) t)) = (∑' k, g (k + N) s) - ∑' k, g (k + N) t := by
+      simpa [Function.comp_apply] using
+        ((hsumm s hs).comp_injective (add_left_injective N)).tsum_sub
+          ((hsumm t ht).comp_injective (add_left_injective N))
+    rw [← (hsumm s hs).sum_add_tsum_nat_add N, ← (hsumm t ht).sum_add_tsum_nat_add N,
+      ← (hsg' t ht).sum_add_tsum_nat_add N, hts]
+    ring
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity), Real.norm_eq_abs,
+    Real.norm_eq_abs, smul_eq_mul, heq]
+  have htri : |(((∑ k ∈ Finset.range N, g k s) - ∑ k ∈ Finset.range N, g k t) -
+        (s - t) * (∑ k ∈ Finset.range N, g' k t)) +
+      (∑' k, (g (k + N) s - g (k + N) t)) - (s - t) * (∑' k, g' (k + N) t)| ≤
+      |((∑ k ∈ Finset.range N, g k s) - ∑ k ∈ Finset.range N, g k t) -
+        (s - t) * (∑ k ∈ Finset.range N, g' k t)| +
+      |∑' k, (g (k + N) s - g (k + N) t)| + |s - t| * |∑' k, g' (k + N) t| :=
+    (abs_sub _ _).trans (by rw [abs_mul]; gcongr; exact abs_add_le _ _)
+  have h1 : |s - t|⁻¹ * |∑' k, (g (k + N) s - g (k + N) t)| ≤ ∑' k, M (k + N) :=
+    (mul_le_mul_of_nonneg_left htail_g_sum (by positivity)).trans_eq (by
+      rw [mul_comm (∑' k, M (k + N)), ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul])
+  calc |s - t|⁻¹ * |(((∑ k ∈ Finset.range N, g k s) - ∑ k ∈ Finset.range N, g k t) -
+          (s - t) * (∑ k ∈ Finset.range N, g' k t)) +
+        (∑' k, (g (k + N) s - g (k + N) t)) - (s - t) * (∑' k, g' (k + N) t)|
+      ≤ |s - t|⁻¹ * (|((∑ k ∈ Finset.range N, g k s) - ∑ k ∈ Finset.range N, g k t) -
+          (s - t) * (∑ k ∈ Finset.range N, g' k t)| +
+        |∑' k, (g (k + N) s - g (k + N) t)| + |s - t| * |∑' k, g' (k + N) t|) := by gcongr
+    _ = |s - t|⁻¹ * |((∑ k ∈ Finset.range N, g k s) - ∑ k ∈ Finset.range N, g k t) -
+          (s - t) * (∑ k ∈ Finset.range N, g' k t)| +
+        |s - t|⁻¹ * |∑' k, (g (k + N) s - g (k + N) t)| + |∑' k, g' (k + N) t| := by
+          rw [mul_add, mul_add, ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
+    _ < ε := by linarith
+
+private lemma contDiffOn_and_iteratedDerivWithin_tsum_Ici {g : ℕ → ℝ → ℝ}
+    (hg : ∀ k : ℕ, ContDiffOn ℝ ∞ (g k) (Set.Ici 0)) {M : ℕ → ℕ → ℝ}
+    (hM : ∀ j : ℕ, Summable (M j))
+    (hbound : ∀ (j k : ℕ) (t : ℝ), t ∈ Set.Ici (0 : ℝ) →
+      |iteratedDerivWithin j (g k) (Set.Ici 0) t| ≤ M j k) :
+    ContDiffOn ℝ ∞ (fun s ↦ ∑' k, g k s) (Set.Ici 0) ∧
+      (∀ (j : ℕ) (t : ℝ), t ∈ Set.Ici (0 : ℝ) →
+        iteratedDerivWithin j (fun s ↦ ∑' k, g k s) (Set.Ici 0) t =
+          ∑' k, iteratedDerivWithin j (g k) (Set.Ici 0) t) := by
+  have hg_iter : ∀ k j, ContDiffOn ℝ ∞ (iteratedDerivWithin j (g k) (Set.Ici 0)) (Set.Ici 0) :=
+    fun k j ↦ by
+      induction j with
+      | zero => simpa [iteratedDerivWithin_zero] using hg k
+      | succ j ih =>
+        rw [iteratedDerivWithin_succ]; exact ih.derivWithin (uniqueDiffOn_Ici 0) (m := ∞) (by simp)
+  have hderiv : ∀ j t, t ∈ Set.Ici (0 : ℝ) →
+      HasDerivWithinAt (fun s ↦ ∑' k, iteratedDerivWithin j (g k) (Set.Ici 0) s)
+        (∑' k, iteratedDerivWithin (j + 1) (g k) (Set.Ici 0) t) (Set.Ici 0) t := fun j t ht ↦
+    hasDerivWithinAt_tsum_Ici (hM (j + 1))
+      (fun k s hs ↦ by
+        rw [iteratedDerivWithin_succ]
+        exact ((hg_iter k j).differentiableOn (by simp) s hs).hasDerivWithinAt)
+      (hbound (j + 1))
+      (fun s hs ↦ Summable.of_norm_bounded (hM j) fun k ↦ by
+        simpa [Real.norm_eq_abs] using hbound j k s hs) ht
+  have hiter : ∀ j t, t ∈ Set.Ici (0 : ℝ) →
+      iteratedDerivWithin j (fun s ↦ ∑' k, g k s) (Set.Ici 0) t =
+        ∑' k, iteratedDerivWithin j (g k) (Set.Ici 0) t := fun j ↦ by
+    induction j with
+    | zero => intro t _; simp [iteratedDerivWithin_zero]
+    | succ j ih =>
+      intro t ht; rw [iteratedDerivWithin_succ]
+      rw [derivWithin_congr (fun s hs ↦ ih s hs) (ih t ht),
+        (hderiv j t ht).derivWithin ((uniqueDiffOn_Ici 0) t ht)]
+  have hsmooth : ∀ (n j : ℕ),
+      ContDiffOn ℝ n (fun s ↦ ∑' k, iteratedDerivWithin j (g k) (Set.Ici 0) s) (Set.Ici 0) := by
+    intro n; induction n with
+    | zero =>
+      intro j; rw [Nat.cast_zero, contDiffOn_zero]
+      exact fun s hs ↦ (hderiv j s hs).continuousWithinAt
+    | succ n ih =>
+      intro j; rw [Nat.cast_add, Nat.cast_one, contDiffOn_succ_iff_hasFDerivWithinAt (by simp)]
+      let L : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1
+      have hclm : ∀ c : ℝ, ContinuousLinearMap.toSpanSingleton ℝ c = L c := fun c ↦ by ext; simp [L]
+      intro s hs
+      refine ⟨Set.Ici 0, by rw [insert_eq_self.mpr hs]; exact self_mem_nhdsWithin,
+        fun h ↦ absurd h (by simp),
+        ⟨fun x ↦ L (∑' k, iteratedDerivWithin (j + 1) (g k) (Set.Ici 0) x), fun x hx ↦ ?_, ?_⟩⟩
+      · dsimp only; rw [← hclm]; exact (hderiv j x hx).hasFDerivWithinAt
+      · exact L.contDiff.contDiffOn.comp (ih (j + 1)) (Set.mapsTo_univ _ _)
+  exact ⟨contDiffOn_infty.mpr fun n ↦ by simpa [iteratedDerivWithin_zero] using hsmooth n 0, hiter⟩
+
+private lemma contDiffAt_and_iteratedDeriv_tsum_Ioo {g : ℕ → ℝ → ℝ}
+    (hg : ∀ k : ℕ, ContDiffOn ℝ ∞ (g k) (Set.Ioo (-1) 2)) {M : ℕ → ℕ → ℝ}
+    (hM : ∀ j : ℕ, Summable (M j))
+    (hbound : ∀ (j k : ℕ) (x : ℝ), x ∈ Set.Ioo (-1 : ℝ) 2 → |iteratedDeriv j (g k) x| ≤ M j k) :
+    (∀ x ∈ Set.Ioo (-1 : ℝ) 2, ContDiffAt ℝ ∞ (fun ξ ↦ ∑' k, g k ξ) x) ∧
+      (∀ (j : ℕ) (x : ℝ), x ∈ Set.Ioo (-1 : ℝ) 2 →
+        iteratedDeriv j (fun ξ ↦ ∑' k, g k ξ) x = ∑' k, iteratedDeriv j (g k) x) := by
+  have hderiv : ∀ j x, x ∈ Set.Ioo (-1 : ℝ) 2 →
+      HasDerivAt (fun ξ ↦ ∑' k, iteratedDeriv j (g k) ξ) (∑' k, iteratedDeriv (j + 1) (g k) x) x :=
+    fun j x hx ↦ hasDerivAt_tsum_of_isPreconnected (hM (j + 1)) isOpen_Ioo isPreconnected_Ioo
+      (fun k y hy ↦ by
+        have hcd := ((hg k).contDiffAt (isOpen_Ioo.mem_nhds hy)).iteratedFDeriv_right
+          (m := ∞) (i := j) (by simp)
+        rw [iteratedDeriv_succ]
+        exact (((ContinuousMultilinearMap.apply ℝ (fun _ : Fin j ↦ ℝ) ℝ
+          (fun _ ↦ (1 : ℝ))).differentiableAt.comp y (hcd.differentiableAt (by simp)))).hasDerivAt)
+      (fun k y hy ↦ by simpa [Real.norm_eq_abs] using hbound (j + 1) k y hy)
+      (y₀ := 0) ⟨by norm_num, by norm_num⟩
+      (Summable.of_norm_bounded (hM j) fun k ↦ by
+        simpa [Real.norm_eq_abs] using hbound j k 0 ⟨by norm_num, by norm_num⟩) hx
+  have hiter : ∀ j x, x ∈ Set.Ioo (-1 : ℝ) 2 →
+      iteratedDeriv j (fun ξ ↦ ∑' k, g k ξ) x = ∑' k, iteratedDeriv j (g k) x := fun j ↦ by
+    induction j with
+    | zero => intro x _; simp [iteratedDeriv_zero]
+    | succ j ih =>
+      intro x hx; rw [iteratedDeriv_succ]
+      have hev : iteratedDeriv j (fun ξ ↦ ∑' k, g k ξ) =ᶠ[𝓝 x]
+          fun ξ ↦ ∑' k, iteratedDeriv j (g k) ξ := by
+        filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy; exact ih y hy
+      rw [hev.deriv_eq, (hderiv j x hx).deriv]
+  have hsmooth : ∀ (n j : ℕ) (x : ℝ), x ∈ Set.Ioo (-1 : ℝ) 2 →
+      ContDiffAt ℝ n (fun ξ ↦ ∑' k, iteratedDeriv j (g k) ξ) x := by
+    intro n; induction n with
+    | zero =>
+      intro j x hx; rw [Nat.cast_zero, contDiffAt_zero]
+      exact ⟨Set.Ioo (-1) 2, isOpen_Ioo.mem_nhds hx,
+        fun y hy ↦ (hderiv j y hy).continuousAt.continuousWithinAt⟩
+    | succ n ih =>
+      intro j x hx; rw [Nat.cast_add, Nat.cast_one, contDiffAt_succ_iff_hasFDerivAt]
+      let L : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1
+      have hclm : ∀ c : ℝ, ContinuousLinearMap.toSpanSingleton ℝ c = L c := fun c ↦ by ext; simp [L]
+      refine ⟨fun y ↦ L (∑' k, iteratedDeriv (j + 1) (g k) y),
+        ⟨Set.Ioo (-1) 2, isOpen_Ioo.mem_nhds hx, fun y hy ↦ by
+          dsimp only; rw [← hclm]; exact (hderiv j y hy).hasFDerivAt⟩,
+        L.contDiff.contDiffAt.comp x (ih (j + 1) x hx)⟩
+  exact ⟨fun x hx ↦ contDiffAt_infty.mpr fun n ↦ by
+    simpa [iteratedDeriv_zero] using hsmooth n 0 x hx, hiter⟩
+
+/-- **Classical beam solution for the flat parametrization** (Section 4.1, Equations (28a)–(28b),
+`ECC2019_Arxiv.tex:539-551`; cf. Definition 1, `ECC2019_Arxiv.tex:187-193`): for every `γ < 2`
+and every trajectory `y` in `IsGevreyOnHalfLine γ y` that is `C^∞` at `t = 0` (`ContDiffAt ℝ ∞ y 0`,
+matching Mathlib's unrestricted `iteratedDeriv` at `0` with the half-line derivative on `[0, ∞)`),
 `(rudolphSeriesDeflection y, rudolphSeriesInput y)` is a classical `C^∞` solution of the
 normalized Euler-Bernoulli beam system on `[0, 1] × [0, ∞)`. -/
 theorem rudolph_isEulerBernoulliBeamSolution {γ : ℝ} (hγ : γ < 2) {y : ℝ → ℝ}
-    (hy_cd : ContDiffOn ℝ ∞ y (Set.Ioi (-1)))
-    (hy_gev : ∃ M R : ℝ, 0 < M ∧ 0 < R ∧
-      ∀ (m : ℕ) (t : ℝ), t ∈ Set.Ioi (-1) →
-        |iteratedDeriv m y t| ≤ M * (m.factorial : ℝ) ^ γ / R ^ m) :
+    (hy : IsGevreyOnHalfLine γ y) (hy0 : ContDiffAt ℝ ∞ y 0) :
     IsEulerBernoulliBeamSolution (rudolphSeriesDeflection y) (rudolphSeriesInput y) := by
-  obtain ⟨M, R, hM, hR, hgev⟩ := hy_gev
+  obtain ⟨hy_cd, M, R, hM, hR, hgev⟩ := isGevreyOnHalfLine_iff.mp hy
   obtain ⟨⟨Mw, hMw_summ, hMw_bound⟩, ⟨Mu, hMu_summ, hMu_bound⟩⟩ :=
     rudolph_weierstrass_bounds_on_domain hγ hM hR hgev
-  have hparam : IsFormalDiffParam
-      (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)))
+  have hy_iter_at : ∀ (k : ℕ) (t : ℝ), t ∈ Set.Ici (0 : ℝ) →
+      ContDiffAt ℝ ∞ (iteratedDeriv k y) t := fun k t ht ↦ by
+    have hy_at : ContDiffAt ℝ ∞ y t := by
+      rcases eq_or_lt_of_le ht with rfl | hpos
+      · exact hy0
+      · exact hy_cd.contDiffAt (Ici_mem_nhds hpos)
+    change ContDiffAt ℝ ∞ (fun s ↦ iteratedFDeriv ℝ k y s (fun _ ↦ 1)) t
+    exact (ContinuousMultilinearMap.apply ℝ (fun _ : Fin k ↦ ℝ) ℝ
+      (fun _ ↦ (1 : ℝ))).contDiff.contDiffAt.comp t (hy_at.iteratedFDeriv_right (by simp))
+  have hparam : IsFormalDiffParam (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)))
       (evenExtendCoeff (coeffBetaEven (rudolphSeq 2))) :=
     (isEvenFormalDiffParam_iff_isFormalDiffParam _ _).mp
       (isEvenFormalDiffParam_alphaEvenOfC0 (rudolphSeq 2))
+  obtain ⟨_, hα0, hα1, hαk, hbc⟩ := isFormalDiffParam_iff.mp hparam
   have hα_cd : ∀ n : ℕ, ContDiffOn ℝ ∞
-      (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n) (Set.Ioo (-1) 2) := by
-    intro n
+      (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n) (Set.Ioo (-1) 2) := fun n ↦ by
     rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
     · have heq : evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) (k + k) =
           alphaEvenOfC0 (rudolphSeq 2) k := by
-        ext ξ
-        simpa [two_mul] using evenExtendProfile_two_mul (alphaEvenOfC0 (rudolphSeq 2)) k ξ
-      rw [heq, alphaEvenOfC0_def]
-      exact (contDiff_alphaEvenPoly _ _ k).contDiffOn
+        ext ξ; simpa [two_mul] using evenExtendProfile_two_mul (alphaEvenOfC0 (rudolphSeq 2)) k ξ
+      rw [heq, alphaEvenOfC0_def]; exact (contDiff_alphaEvenPoly _ _ k).contDiffOn
     · have heq : evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) (2 * k + 1) = fun _ ↦ 0 := by
-        ext ξ
-        exact evenExtendProfile_two_mul_add_one (alphaEvenOfC0 (rudolphSeq 2)) k ξ
-      rw [heq]
-      exact contDiffOn_const
-  have hIoo_sub : ∀ {z : ℝ}, z ∈ Set.Ioo (-1 : ℝ) 2 → z ∈ Set.Ioo (-2 : ℝ) 2 := fun hz ↦
-    ⟨by linarith [hz.1], hz.2⟩
-  have hsol := formal_series_satisfies_beam hparam hα_cd hy_cd
-    (fun z hz ↦ ⟨fun m k ↦ Mw 0 m k, fun m ↦ hMw_summ 0 m, fun m k t ht ↦ by
-      simpa [iteratedDeriv_zero] using
-        hMw_bound 0 m k z t ⟨by linarith [hz.1], by linarith [hz.2]⟩ ht⟩)
-    (fun t ht ↦ ⟨fun j k ↦ Mw j 0 k, fun j ↦ hMw_summ j 0, fun j k z hz ↦ by
-      have ht' : t ∈ Set.Ioi (-1 : ℝ) := by
-        change (-1 : ℝ) < t
-        linarith [show (0 : ℝ) ≤ t from ht]
-      simpa using hMw_bound j 0 k z t (hIoo_sub hz) ht'⟩)
+        ext ξ; exact evenExtendProfile_two_mul_add_one (alphaEvenOfC0 (rudolphSeq 2)) k ξ
+      rw [heq]; exact contDiffOn_const
+  have ht_prop : ∀ z ∈ Set.Icc (0 : ℝ) 1,
+      ContDiffOn ℝ ∞ (fun s ↦ ∑' n : ℕ,
+        evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z * iteratedDeriv n y s) (Set.Ici 0) ∧
+      ∀ (m : ℕ) (t : ℝ), t ∈ Set.Ici (0 : ℝ) →
+        iteratedDerivWithin m (fun s ↦ ∑' n : ℕ,
+          evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z * iteratedDeriv n y s)
+          (Set.Ici 0) t =
+          ∑' n : ℕ, evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z *
+            iteratedDeriv (n + m) y t := by
+    intro z hz
+    have hdw_eq : ∀ (m n : ℕ) (t : ℝ), t ∈ Set.Ici (0 : ℝ) →
+        iteratedDerivWithin m (fun s ↦
+          evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z * iteratedDeriv n y s)
+          (Set.Ici 0) t =
+          evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z * iteratedDeriv (n + m) y t := by
+      intro m n t ht
+      have hcd : ContDiffAt ℝ ∞ (fun s ↦
+          evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z * iteratedDeriv n y s) t :=
+        contDiffAt_const.mul (hy_iter_at n t ht)
+      rw [iteratedDerivWithin_eq_iteratedDeriv (uniqueDiffOn_Ici 0)
+        (hcd.of_le (WithTop.coe_le_coe.mpr le_top)) ht, iteratedDeriv_const_mul_field]
+      have hadd : ∀ a b, iteratedDeriv (a + b) y = iteratedDeriv a (iteratedDeriv b y) := by
+        intro a b
+        induction a with | zero => simp | succ a ih =>
+          rw [Nat.succ_add, iteratedDeriv_succ, iteratedDeriv_succ, ih]
+      rw [← hadd m n, Nat.add_comm m n]
+    have hmain := contDiffOn_and_iteratedDerivWithin_tsum_Ici
+      (fun n s hs ↦ (contDiffAt_const.mul (hy_iter_at n s hs)).contDiffWithinAt) (hMw_summ 0)
+      (fun m n t ht ↦ by
+        rw [hdw_eq m n t ht]
+        simpa [iteratedDeriv_zero] using
+          hMw_bound 0 m n z t ⟨by linarith [hz.1], by linarith [hz.2]⟩ ht)
+    exact ⟨hmain.1, fun m t ht ↦ (hmain.2 m t ht).trans (tsum_congr fun n ↦ hdw_eq m n t ht)⟩
+  have hz_prop : ∀ t ∈ Set.Ici (0 : ℝ),
+      (∀ z ∈ Set.Ioo (-1 : ℝ) 2, ContDiffAt ℝ ∞ (fun ξ ↦ ∑' n : ℕ,
+        evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n ξ * iteratedDeriv n y t) z) ∧
+      ∀ (j : ℕ) (z : ℝ), z ∈ Set.Ioo (-1 : ℝ) 2 →
+        iteratedDeriv j (fun ξ ↦ ∑' n : ℕ,
+          evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n ξ * iteratedDeriv n y t) z =
+          ∑' n : ℕ, iteratedDeriv j
+            (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n) z * iteratedDeriv n y t := by
+    intro t ht
+    have hmain := contDiffAt_and_iteratedDeriv_tsum_Ioo
+      (g := fun n ξ ↦ evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n ξ * iteratedDeriv n y t)
+      (fun n ↦ (hα_cd n).mul contDiffOn_const) (fun j ↦ hMw_summ j 0)
+      (fun j n z hz ↦ by
+        rw [iteratedDeriv_mul_const_field]
+        simpa using hMw_bound j 0 n z t ⟨by linarith [hz.1], hz.2⟩ ht)
+    exact ⟨hmain.1, fun j z hz ↦ (hmain.2 j z hz).trans
+      (tsum_congr fun n ↦ iteratedDeriv_mul_const_field _ _)⟩
   have hw_eq : (fun z t ↦ ∑' n : ℕ,
       evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z * iteratedDeriv n y t) =
-      rudolphSeriesDeflection y := by
-    ext z t
-    exact (rudolphSeriesDeflection_eq_series y z t).symm
-  rw [hw_eq] at hsol
-  rw [isEulerBernoulliBeamSolution_iff] at hsol ⊢
-  refine ⟨hsol.1, hsol.2.1, hsol.2.2.1, fun t ht ↦ ?_⟩
-  obtain ⟨hbc1, hbc2, hbc3, hbc4⟩ := hsol.2.2.2 t ht
-  have hinj : Function.Injective (fun k : ℕ ↦ 2 * k) := mul_right_injective₀ (by omega)
-  have hsumm_t : Summable fun k : ℕ ↦
-      coeffBetaEven (rudolphSeq 2) k * iteratedDeriv (2 * k) y t := by
-    refine Summable.of_norm_bounded ((hMu_summ 0).comp_injective hinj) fun k ↦ ?_
-    have ht' : t ∈ Set.Ioi (-1 : ℝ) := by
-      change (-1 : ℝ) < t
-      linarith [show (0 : ℝ) ≤ t from ht]
-    have hb := hMu_bound 0 (2 * k) t ht'
-    rw [evenExtendCoeff_two_mul] at hb
-    simpa [Real.norm_eq_abs] using hb
-  refine ⟨hbc1, hbc2, ?_, hbc4⟩
-  rwa [← rudolphSeriesInput_eq_series y t hsumm_t] at hbc3
+      rudolphSeriesDeflection y := by ext z t; exact (rudolphSeriesDeflection_eq_series y z t).symm
+  have hIcc_sub : Set.Icc (0 : ℝ) 1 ⊆ Set.Ioo (-1 : ℝ) 2 :=
+    fun z hz ↦ ⟨by linarith [hz.1], by linarith [hz.2]⟩
+  rw [isEulerBernoulliBeamSolution_iff, ← hw_eq]
+  refine ⟨fun z hz ↦ (ht_prop z hz).1, fun t ht z hz ↦ (hz_prop t ht).1 z (hIcc_sub hz), ?_, ?_⟩
+  · intro z hz t ht
+    rw [(ht_prop z hz).2 2 t ht, (hz_prop t ht).2 4 z (hIcc_sub hz)]
+    have hsumm4 : Summable fun n : ℕ ↦
+        iteratedDeriv 4 (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n) z *
+          iteratedDeriv n y t := Summable.of_norm_bounded (hMw_summ 4 0) fun n ↦ by
+      simpa [Real.norm_eq_abs] using hMw_bound 4 0 n z t ⟨by linarith [hz.1], by linarith [hz.2]⟩ ht
+    have h4_shift := (hsumm4.comp_injective (add_left_injective 1)).tsum_eq_zero_add
+    dsimp only [Function.comp_apply] at h4_shift
+    rw [hsumm4.tsum_eq_zero_add, h4_shift]
+    simp only [hα0 z hz, zero_mul, zero_add, hα1 z hz]
+    have htail : (∑' n : ℕ,
+        iteratedDeriv 4 (evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) (n + 1 + 1)) z *
+          iteratedDeriv (n + 1 + 1) y t) =
+        -(∑' n : ℕ, evenExtendProfile (alphaEvenOfC0 (rudolphSeq 2)) n z *
+          iteratedDeriv (n + 2) y t) := by
+      rw [← tsum_neg]; refine tsum_congr fun n ↦ ?_
+      rw [hαk (n + 1 + 1) (by omega) z hz, show n + 1 + 1 - 2 = n by omega,
+        show n + 1 + 1 = n + 2 by omega]; ring
+    rw [htail, neg_neg]
+  · intro t ht
+    have hinj : Function.Injective (fun k : ℕ ↦ 2 * k) := mul_right_injective₀ (by omega)
+    have hsumm_t : Summable fun k : ℕ ↦
+        coeffBetaEven (rudolphSeq 2) k * iteratedDeriv (2 * k) y t :=
+      Summable.of_norm_bounded ((hMu_summ 0).comp_injective hinj) fun k ↦ by
+        have hb := hMu_bound 0 (2 * k) t ht
+        rw [evenExtendCoeff_two_mul] at hb; simpa [Real.norm_eq_abs] using hb
+    refine ⟨by simp [(hbc _).1], ?_, ?_, ?_⟩
+    · rw [← iteratedDeriv_one, (hz_prop t ht).2 1 0 ⟨by norm_num, by norm_num⟩]
+      simp [iteratedDeriv_one, (hbc _).2.1]
+    · rw [(hz_prop t ht).2 2 1 ⟨by norm_num, by norm_num⟩, rudolphSeriesInput_eq_series y t hsumm_t]
+      exact tsum_congr fun n ↦ by rw [(hbc n).2.2.1]
+    · rw [(hz_prop t ht).2 3 1 ⟨by norm_num, by norm_num⟩]; simp [(hbc _).2.2.2]
 
-/-- **Finite-time flat equilibrium transition**: for every `σ > 1` and `T > 0`, the reference
-trajectory `y = referenceTrajectory σ T` yields a smooth Euler-Bernoulli beam solution
-transitioning from `w(z, 0) = 0, u(0) = 0` at `t = 0` to `w(z, T) = 2 z^2, u(T) = 4` at
-`t = T`. -/
+/-- **Finite-time flat equilibrium transition** (Section 4.1, Equations (28a)–(28b),
+`ECC2019_Arxiv.tex:539-551`; cf. Section 4.2, `ECC2019_Arxiv.tex:642-652`): for every `σ > 1` and
+`T > 0`, the reference trajectory `y = referenceTrajectory σ T` yields a smooth Euler-Bernoulli
+beam solution transitioning from `w(z, 0) = 0, u(0) = 0` at `t = 0` to `w(z, T) = 2 z^2,
+u(T) = 4` at `t = T`. -/
 theorem rudolph_flat_transition {σ T : ℝ} (hσ : 1 < σ) (hT : 0 < T) :
     let y := referenceTrajectory σ T
     IsEulerBernoulliBeamSolution (rudolphSeriesDeflection y) (rudolphSeriesInput y) ∧
@@ -900,103 +1135,64 @@ theorem rudolph_flat_transition {σ T : ℝ} (hσ : 1 < σ) (hT : 0 < T) :
     rudolphSeriesInput y T = 4 := by
   intro y
   have hσ_pos : 0 < σ := zero_lt_one.trans hσ
-  have hγ : 1 + 1 / σ < 2 := by
-    have : 1 / σ < 1 := (div_lt_one hσ_pos).mpr hσ
-    linarith
+  have hγ : 1 + 1 / σ < 2 := by linarith [(div_lt_one hσ_pos).mpr hσ]
   have hy_gev_class : IsGevreyClass (1 + 1 / σ) y := isGevreyClass_referenceTrajectory hσ_pos
-  have hy_half := isGevreyOnHalfLine_of_isGevreyClass hy_gev_class
-  rw [isGevreyOnHalfLine_def] at hy_half
-  obtain ⟨_, M, R, hM, hR, _⟩ := hy_half
-  have hsol : IsEulerBernoulliBeamSolution (rudolphSeriesDeflection y) (rudolphSeriesInput y) := by
-    refine rudolph_isEulerBernoulliBeamSolution hγ hy_gev_class.1.contDiffOn ?_
-    obtain ⟨C, hC, hb⟩ := hy_gev_class.2
-    refine ⟨C, C⁻¹, hC, inv_pos.mpr hC, fun m t _ ↦ ?_⟩
-    calc |iteratedDeriv m y t|
-        ≤ C ^ (m + 1) * (m.factorial : ℝ) ^ (1 + 1 / σ) := hb m t
-      _ = C * (m.factorial : ℝ) ^ (1 + 1 / σ) / (C⁻¹) ^ m := by
-          rw [pow_succ', inv_pow, div_inv_eq_mul]
-          ring
-  have hy_cd : ContDiff ℝ ∞ y := contDiff_referenceTrajectory hσ_pos
-  have hiter_cd : ∀ m : ℕ, ContDiff ℝ ∞ (iteratedDeriv m y) := by
-    intro m
-    induction m with
-    | zero => simpa only [iteratedDeriv_zero] using hy_cd
-    | succ k ih =>
-      rw [iteratedDeriv_succ]
-      exact (contDiff_infty_iff_deriv.mp ih).2
-  have hiter_cont : ∀ m : ℕ, Continuous (iteratedDeriv m y) := fun m ↦ (hiter_cd m).continuous
-  have hderiv_zero_0 : ∀ m : ℕ, iteratedDeriv m y 0 = 0 := by
-    intro m
-    have hleft : ∀ t : ℝ, t < 0 → iteratedDeriv m y t = 0 := by
-      intro t ht
+  have hsol := rudolph_isEulerBernoulliBeamSolution hγ
+    (isGevreyOnHalfLine_of_isGevreyClass hy_gev_class) hy_gev_class.1.contDiffAt
+  have hiter_cont : ∀ m : ℕ, Continuous (iteratedDeriv m y) := fun m ↦
+    (contDiff_referenceTrajectory hσ_pos).continuous_iteratedDeriv m (by simp)
+  have hderiv_zero_0 : ∀ m : ℕ, iteratedDeriv m y 0 = 0 := fun m ↦ by
+    have hleft : ∀ t : ℝ, t < 0 → iteratedDeriv m y t = 0 := fun t ht ↦ by
       have hev : y =ᶠ[𝓝 t] fun _ : ℝ ↦ (0 : ℝ) := by
         filter_upwards [Iio_mem_nhds ht] with s hs
         exact referenceTrajectory_eq_zero_of_nonpos hT hs.le
       rw [hev.iteratedDeriv_eq m]
-      cases m with
-      | zero => simp
-      | succ k => rw [iteratedDeriv_succ', deriv_const']; simp
+      cases m with | zero => simp | succ k => rw [iteratedDeriv_succ', deriv_const']; simp
     have hlim1 : Tendsto (iteratedDeriv m y) (𝓝[<] (0 : ℝ)) (𝓝 (iteratedDeriv m y 0)) :=
       (hiter_cont m).continuousAt.tendsto.mono_left inf_le_left
-    have hlim2 : Tendsto (iteratedDeriv m y) (𝓝[<] (0 : ℝ)) (𝓝 0) :=
-      tendsto_const_nhds.congr'
-        (Filter.eventuallyEq_of_mem self_mem_nhdsWithin fun t ht ↦ (hleft t ht).symm)
-    exact tendsto_nhds_unique hlim1 hlim2
-  have hderiv_T : ∀ m : ℕ, 1 ≤ m → iteratedDeriv m y T = 0 := by
-    intro m hm
-    have hright : ∀ t : ℝ, T < t → iteratedDeriv m y t = 0 := by
-      intro t ht
+    exact tendsto_nhds_unique hlim1 (tendsto_const_nhds.congr'
+      (eventuallyEq_of_mem self_mem_nhdsWithin fun t ht ↦ (hleft t ht).symm))
+  have hderiv_T : ∀ m : ℕ, 1 ≤ m → iteratedDeriv m y T = 0 := fun m hm ↦ by
+    have hright : ∀ t : ℝ, T < t → iteratedDeriv m y t = 0 := fun t ht ↦ by
       have hev : y =ᶠ[𝓝 t] fun _ : ℝ ↦ (1 : ℝ) := by
         filter_upwards [Ioi_mem_nhds ht] with s hs
         exact referenceTrajectory_eq_one_of_le hσ_pos hT hs.le
-      rw [hev.iteratedDeriv_eq m]
       obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
-      rw [iteratedDeriv_succ', deriv_const']
-      simp
+      rw [hev.iteratedDeriv_eq (k + 1), iteratedDeriv_succ', deriv_const']; simp
     have hlim1 : Tendsto (iteratedDeriv m y) (𝓝[>] T) (𝓝 (iteratedDeriv m y T)) :=
       (hiter_cont m).continuousAt.tendsto.mono_left inf_le_left
-    have hlim2 : Tendsto (iteratedDeriv m y) (𝓝[>] T) (𝓝 0) :=
-      tendsto_const_nhds.congr'
-        (Filter.eventuallyEq_of_mem self_mem_nhdsWithin fun t ht ↦ (hright t ht).symm)
-    exact tendsto_nhds_unique hlim1 hlim2
+    exact tendsto_nhds_unique hlim1 (tendsto_const_nhds.congr'
+      (eventuallyEq_of_mem self_mem_nhdsWithin fun t ht ↦ (hright t ht).symm))
+  have hyT : y T = 1 := referenceTrajectory_eq_one_of_le hσ_pos hT le_rfl
   refine ⟨hsol, fun z _ ↦ ?_, ?_, fun z _ ↦ ?_, ?_⟩
-  · rw [rudolphSeriesDeflection_def]
-    simp [hderiv_zero_0]
-  · rw [rudolphSeriesInput_def]
-    have hy0 : y 0 = 0 := by simpa [iteratedDeriv_zero] using hderiv_zero_0 0
-    simp [hy0, hderiv_zero_0]
+  · simp [rudolphSeriesDeflection_def, hderiv_zero_0]
+  · simp [rudolphSeriesInput_def, show y 0 = 0 by simpa [iteratedDeriv_zero] using hderiv_zero_0 0,
+      hderiv_zero_0]
   · rw [rudolphSeriesDeflection_def, tsum_eq_single 0]
-    · have hyT : y T = 1 := referenceTrajectory_eq_one_of_le hσ_pos hT le_rfl
-      simp [iteratedDeriv_zero, hyT, Nat.factorial]
-      ring
-    · intro k hk
-      rw [hderiv_T (2 * k) (by omega), mul_zero]
-  · rw [rudolphSeriesInput_def]
-    have hyT : y T = 1 := referenceTrajectory_eq_one_of_le hσ_pos hT le_rfl
-    have hsum0 : (∑' k : ℕ, 2 * ((4 : ℝ) ^ (k + 1) / ((4 * (k + 1)).factorial : ℝ)) *
-        iteratedDeriv (2 * (k + 1)) y T) = 0 := by
-      simp [hderiv_T (2 * (_ + 1)) (by omega)]
-    rw [hyT, hsum0]
-    ring
+    · simp [iteratedDeriv_zero, hyT, Nat.factorial]; ring
+    · intro k hk; rw [hderiv_T (2 * k) (by omega), mul_zero]
+  · rw [rudolphSeriesInput_def, hyT]
+    simp [hderiv_T (2 * (_ + 1)) (by omega)]
 
 /-! ### Section 4.2: Clamped Bending-Moment Parametrization and Least-Term Summation -/
 
 /-- Impulse design sequence `(1/2, 0, 0, ...)` yielding the physical interpretation
-`y(t) = \partial_z^2 w(0, t)` as the bending moment at the clamped end. -/
+`y(t) = \partial_z^2 w(0, t)` as the bending moment at the clamped end (Section 4.2,
+Equation (30), `ECC2019_Arxiv.tex:580-582`). -/
 noncomputable def bendingMomentSeq (k : ℕ) : ℝ :=
   if k = 0 then 1 / 2 else 0
 
 /-- Definitional unfolding for `bendingMomentSeq`. -/
 theorem bendingMomentSeq_def (k : ℕ) :
-    bendingMomentSeq k = if k = 0 then 1 / 2 else 0 := rfl
+    bendingMomentSeq k = if k = 0 then 1 / 2 else 0 := by rfl
 
 /-- Zeroth element `bendingMomentSeq 0 = 1 / 2`. -/
 @[simp, grind =]
-theorem bendingMomentSeq_zero : bendingMomentSeq 0 = 1 / 2 := rfl
+theorem bendingMomentSeq_zero : bendingMomentSeq 0 = 1 / 2 := by rfl
 
 /-- Positive-index vanishing `bendingMomentSeq (k + 1) = 0`. -/
 @[simp, grind =]
-theorem bendingMomentSeq_succ (k : ℕ) : bendingMomentSeq (k + 1) = 0 := rfl
+theorem bendingMomentSeq_succ (k : ℕ) : bendingMomentSeq (k + 1) = 0 := by rfl
 
 /-- Even formal differential parametrization generated by `bendingMomentSeq`. -/
 noncomputable def bendingMomentParam : EvenFormalDiffParam :=
@@ -1004,25 +1200,29 @@ noncomputable def bendingMomentParam : EvenFormalDiffParam :=
 
 /-- Definitional unfolding for `bendingMomentParam`. -/
 theorem bendingMomentParam_def :
-    bendingMomentParam = EvenFormalDiffParam.ofSeq bendingMomentSeq := rfl
+    bendingMomentParam = EvenFormalDiffParam.ofSeq bendingMomentSeq := by rfl
 
 /-- Spatial profile component of `bendingMomentParam`. -/
 @[simp, grind =]
 theorem bendingMomentParam_α (k : ℕ) (z : Set.Icc (0 : ℝ) 1) :
-    bendingMomentParam.α k z = alphaEvenOfC0 bendingMomentSeq k z := rfl
+    bendingMomentParam.α k z = alphaEvenOfC0 bendingMomentSeq k z := by
+  simp [bendingMomentParam_def]
 
 /-- Control-input coefficient component of `bendingMomentParam`. -/
 @[simp, grind =]
 theorem bendingMomentParam_β :
-    bendingMomentParam.β = coeffBetaEven bendingMomentSeq := rfl
+    bendingMomentParam.β = coeffBetaEven bendingMomentSeq := by
+  simp [bendingMomentParam_def]
 
-/-- Closed-form evaluation `d_{k,0} = (1 / 2) \eta_k` for `bendingMomentSeq`. -/
+/-- Closed-form evaluation `d_{k,0} = (1 / 2) \eta_k` for `bendingMomentSeq` (Section 4.2,
+`ECC2019_Arxiv.tex:590-591`). -/
 theorem coeffD0_bendingMomentSeq (k : ℕ) :
     coeffD0 bendingMomentSeq k = (1 / 2) * beamEta k := by
   rw [coeffD0_def, Finset.sum_range_succ']
   simp [bendingMomentSeq_zero, bendingMomentSeq_succ, mul_comm]
 
-/-- Closed-form evaluation `\beta_{2k} = (1 / 2) \mu_k` for `bendingMomentSeq`. -/
+/-- Closed-form evaluation `\beta_{2k} = (1 / 2) \mu_k` for `bendingMomentSeq` (Section 4.2,
+`ECC2019_Arxiv.tex:590-591`). -/
 theorem coeffBetaEven_bendingMomentSeq (k : ℕ) :
     coeffBetaEven bendingMomentSeq k = (1 / 2) * beamMu k := by
   rw [coeffBetaEven_def, Finset.sum_range_succ']
@@ -1066,7 +1266,7 @@ theorem alphaEvenOfC0_bendingMomentSeq (k : ℕ) (z : ℝ) :
       zero_mul, zero_add, coeffD_bendingMomentSeq]
 
 /-- Second spatial derivative at the clamped boundary `z = 0` for any generated profile family:
-`(\alpha_{2k})''(0) = 2 c_{k,0}`. -/
+`(\alpha_{2k})''(0) = 2 c_{k,0}` (Section 4.2, Equation (29), `ECC2019_Arxiv.tex:575-577`). -/
 theorem iteratedDeriv_two_alphaEvenOfC0_zero (c0 : ℕ → ℝ) (k : ℕ) :
     iteratedDeriv 2 (alphaEvenOfC0 c0 k) 0 = 2 * c0 k := by
   rw [alphaEvenOfC0_def, iteratedDeriv_two_alphaEvenPoly, Finset.sum_range_succ']
@@ -1084,40 +1284,43 @@ theorem iteratedDeriv_two_alphaEvenOfC0_zero (c0 : ℕ → ℝ) (k : ℕ) :
 
 /-- Clamped boundary curvature evaluation for `bendingMomentSeq`:
 `(\alpha_{2k})''(0) = 1` for `k = 0` and `0` for `k \ge 1`, giving the physical interpretation
-`y(t) = \partial_z^2 w(0, t)`. -/
+`y(t) = \partial_z^2 w(0, t)` (Section 4.2, Equation (31), `ECC2019_Arxiv.tex:585-587`). -/
 theorem iteratedDeriv_two_alphaEvenOfC0_bendingMomentSeq_zero (k : ℕ) :
     iteratedDeriv 2 (alphaEvenOfC0 bendingMomentSeq k) 0 = if k = 0 then 1 else 0 := by
   rw [iteratedDeriv_two_alphaEvenOfC0_zero, bendingMomentSeq_def]
   split_ifs <;> ring
 
-/-- Formal deflection series for the clamped bending-moment parametrization. -/
+/-- Formal deflection series for the clamped bending-moment parametrization (Section 4.2,
+Equation (32a), `ECC2019_Arxiv.tex:594-595`). -/
 noncomputable def bendingMomentSeriesDeflection (y : ℝ → ℝ) (z t : ℝ) : ℝ :=
   ∑' k : ℕ, alphaEvenOfC0 bendingMomentSeq k z * iteratedDeriv (2 * k) y t
 
 /-- Definitional unfolding for `bendingMomentSeriesDeflection`. -/
 theorem bendingMomentSeriesDeflection_def (y : ℝ → ℝ) (z t : ℝ) :
     bendingMomentSeriesDeflection y z t =
-      ∑' k : ℕ, alphaEvenOfC0 bendingMomentSeq k z * iteratedDeriv (2 * k) y t := rfl
+      ∑' k : ℕ, alphaEvenOfC0 bendingMomentSeq k z * iteratedDeriv (2 * k) y t := by rfl
 
 /-- Repaired formal control-input series `(1 / 2) \sum_{k=0}^\infty \mu_k y^{(2k)}(t)` matching
-`\beta_{2k} = (1 / 2) \mu_k`. -/
+`\beta_{2k} = (1 / 2) \mu_k` (Section 4.2, repaired Equation (32b),
+`ECC2019_Arxiv.tex:590-597`). -/
 noncomputable def bendingMomentSeriesInputRepaired (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2) * ∑' k : ℕ, beamMu k * iteratedDeriv (2 * k) y t
 
 /-- Definitional unfolding for `bendingMomentSeriesInputRepaired`. -/
 theorem bendingMomentSeriesInputRepaired_def (y : ℝ → ℝ) (t : ℝ) :
     bendingMomentSeriesInputRepaired y t =
-      (1 / 2) * ∑' k : ℕ, beamMu k * iteratedDeriv (2 * k) y t := rfl
+      (1 / 2) * ∑' k : ℕ, beamMu k * iteratedDeriv (2 * k) y t := by rfl
 
 /-- Unscaled formal control-input series `\sum_{k=0}^\infty \mu_k y^{(2k)}(t)` as printed in
-the source without the factor `1 / 2`. -/
+the source without the factor `1 / 2` (Section 4.2, printed Equation (32b),
+`ECC2019_Arxiv.tex:596`). -/
 noncomputable def bendingMomentSeriesInputPaper (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑' k : ℕ, beamMu k * iteratedDeriv (2 * k) y t
 
 /-- Definitional unfolding for `bendingMomentSeriesInputPaper`. -/
 theorem bendingMomentSeriesInputPaper_def (y : ℝ → ℝ) (t : ℝ) :
     bendingMomentSeriesInputPaper y t =
-      ∑' k : ℕ, beamMu k * iteratedDeriv (2 * k) y t := rfl
+      ∑' k : ℕ, beamMu k * iteratedDeriv (2 * k) y t := by rfl
 
 /-- Equivalence between `bendingMomentSeriesInputRepaired` and the full formal input series
 generated by `bendingMomentSeq`. -/
@@ -1142,7 +1345,8 @@ theorem bendingMomentSeriesInputRepaired_eq_series (y : ℝ → ℝ) (t : ℝ) :
 /-- Counterexample showing that the unscaled input formula `bendingMomentSeriesInputPaper`
 violates the free-end bending-moment boundary condition `\partial_z^2 w(1, t) = u(t)` at the
 constant equilibrium `y(t) \equiv 1`, `t = 0` (`\partial_z^2 w(1, 0) = 1 \neq 2`), whereas
-`bendingMomentSeriesInputRepaired` gives `1`. -/
+`bendingMomentSeriesInputRepaired` gives `1` (Section 4.2, Equations (32a)–(32b),
+`ECC2019_Arxiv.tex:594-597`). -/
 theorem erratum_bendingMoment_paper_bc_counterexample :
     iteratedDeriv 2 (fun ξ ↦ bendingMomentSeriesDeflection (fun _ ↦ 1) ξ 0) 1 = 1 ∧
     bendingMomentSeriesInputRepaired (fun _ ↦ 1) 0 = 1 ∧
@@ -1182,7 +1386,8 @@ theorem erratum_bendingMoment_paper_bc_counterexample :
   rw [hw_fn, hd2, hrep, hpap]
   exact ⟨rfl, rfl, rfl, by norm_num⟩
 
-/-- **Non-flatness of the clamped bending-moment parametrization**: for every `\sigma > 0` and
+/-- **Non-flatness of the clamped bending-moment parametrization** (Section 4.2, Equations
+(32a)–(32b) and (34), `ECC2019_Arxiv.tex:598-607, 649-652`): for every `\sigma > 0` and
 `T > 0`, the input series `\sum_{k=0}^\infty \beta_{2k} y^{(2k)}(t)` for
 `y = referenceTrajectory \sigma T` fails to be summable at every `t \in (0, \infty)`. -/
 theorem bendingMoment_not_flat {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
@@ -1201,7 +1406,7 @@ theorem bendingMoment_not_flat {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
 
 /-- Least-term truncation index `n_t`, defined as the smallest integer `n \ge 2` where the
 magnitudes of consecutive terms satisfy `|\mu_n y^{(2n)}(t)| < |\mu_{n+1} y^{(2(n+1))}(t)|`
-(defaulting to `0` if the set is empty). -/
+(defaulting to `0` if the set is empty; Section 4.2, `ECC2019_Arxiv.tex:624-628`). -/
 noncomputable def leastTermIndex (y : ℝ → ℝ) (t : ℝ) : ℕ :=
   sInf {n : ℕ | 2 ≤ n ∧
     |beamMu n * iteratedDeriv (2 * n) y t| <
@@ -1212,11 +1417,11 @@ theorem leastTermIndex_def (y : ℝ → ℝ) (t : ℝ) :
     leastTermIndex y t =
       sInf {n : ℕ | 2 ≤ n ∧
         |beamMu n * iteratedDeriv (2 * n) y t| <
-          |beamMu (n + 1) * iteratedDeriv (2 * (n + 1)) y t|} := rfl
+          |beamMu (n + 1) * iteratedDeriv (2 * (n + 1)) y t|} := by rfl
 
 /-- Least-term summation feedforward control input
-`u(t) = (1 / 2) \sum_{k=0}^{n_t} \mu_k y^{(2k)}(t)` (repaired Equation (33), incorporating
-the factor `1 / 2` from `\beta_{2k} = (1 / 2) \mu_k`). -/
+`u(t) = (1 / 2) \sum_{k=0}^{n_t} \mu_k y^{(2k)}(t)` (Section 4.2, repaired Equation (33),
+`ECC2019_Arxiv.tex:621-623`, incorporating `1 / 2` from `\beta_{2k} = (1 / 2) \mu_k`). -/
 noncomputable def leastTermControl (y : ℝ → ℝ) (t : ℝ) : ℝ :=
   (1 / 2) * ∑ k ∈ Finset.range (leastTermIndex y t + 1),
     beamMu k * iteratedDeriv (2 * k) y t
@@ -1225,7 +1430,7 @@ noncomputable def leastTermControl (y : ℝ → ℝ) (t : ℝ) : ℝ :=
 theorem leastTermControl_def (y : ℝ → ℝ) (t : ℝ) :
     leastTermControl y t =
       (1 / 2) * ∑ k ∈ Finset.range (leastTermIndex y t + 1),
-        beamMu k * iteratedDeriv (2 * k) y t := rfl
+        beamMu k * iteratedDeriv (2 * k) y t := by rfl
 
 /-- For any constant trajectory `y(t) \equiv c`, the truncation index set is empty and
 `leastTermIndex (fun _ ↦ c) t = 0`. -/

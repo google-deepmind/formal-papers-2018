@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Element Volume Fractions, `Q_p` Cut-Cell Conditioning, and Remark 1 Jacobi Failure
 
 Section 3.1 (Eq. (4)–(5)) and Remark 1 of Jomo et al.
-(`arXiv:1809.00828v1`; `preconditioning/preconditioning.tex`, lines 25–43):
+(`arXiv:1809.00828v2`; `preconditioning/preconditioning.tex`, lines 25–43):
 
 - **Volume fraction**: `elemVolumeFraction`, `meshMinVolumeFraction` + API.
 - **`Q_p` scaling**: `cutBox`, `qpMonomial`, `integral_qpMonomial_grad_sq_cutBox`,
@@ -1074,13 +1074,19 @@ theorem spectralCond_cutCellJacobiScaled_ge {η : ℝ} (hη0 : 0 < η) :
 /-- **Remark 1 (element-block Schwarz optimality)**: a single element block achieves `S * A = 1`
 and condition number `1` on `cutCellStiffness2x2 η`. -/
 theorem cutCell_singleBlock_schwarz_eq_one {η : ℝ} (hη : 0 < η) :
-    let A := cutCellStiffness2x2 η
-    let ℬ : Fin 1 → Finset (Fin 2) := fun _ ↦ Finset.univ
-    have hA : A.PosDef := posDef_cutCellStiffness2x2 hη
-    have hcov : ∀ i : Fin 2, ∃ b : Fin 1, i ∈ ℬ b := fun _ ↦ ⟨0, Finset.mem_univ _⟩
-    blockSchwarzPrecond A ℬ * A = 1 ∧ (posDef_pcgPrecondMatrix hA
-      (posDef_blockSchwarzPrecond hA hcov)).spectralCond = 1 := by
-  intro A ℬ hA hcov; have hA_det : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
+    blockSchwarzPrecond (cutCellStiffness2x2 η) (fun _ : Fin 1 ↦ (Finset.univ : Finset (Fin 2))) *
+        cutCellStiffness2x2 η = 1 ∧
+      (posDef_pcgPrecondMatrix (posDef_cutCellStiffness2x2 hη)
+        (posDef_blockSchwarzPrecond (posDef_cutCellStiffness2x2 hη)
+          (ℬ := fun _ : Fin 1 ↦ (Finset.univ : Finset (Fin 2)))
+          (fun _ ↦ ⟨0, Finset.mem_univ _⟩))).spectralCond = 1 := by
+  let A := cutCellStiffness2x2 η
+  let ℬ : Fin 1 → Finset (Fin 2) := fun _ ↦ Finset.univ
+  have hA : A.PosDef := posDef_cutCellStiffness2x2 hη
+  have hcov : ∀ i : Fin 2, ∃ b : Fin 1, i ∈ ℬ b := fun _ ↦ ⟨0, Finset.mem_univ _⟩
+  change blockSchwarzPrecond A ℬ * A = 1 ∧ (posDef_pcgPrecondMatrix hA
+    (posDef_blockSchwarzPrecond hA hcov)).spectralCond = 1
+  have hA_det : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
   have hS : blockSchwarzPrecond A ℬ = A⁻¹ := by
     rw [show blockSchwarzPrecond A ℬ =
       blockSchwarzPrecond A (fun _ : Unit ↦ (Finset.univ : Finset (Fin 2))) by

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabian Pedregosa, Kilian Fatras, and
-   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v1),
-   https://arxiv.org/abs/1806.07294v1 (AISTATS 2019, PMLR Vol. 89).
+   Mattia Casotto, "Proximal Splitting Meets Variance Reduction", arXiv:1806.07294 (v2),
+   https://arxiv.org/abs/1806.07294v2 (AISTATS 2019, PMLR Vol. 89).
    Original paper copyright (c) 2018-2019 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/,
    https://creativecommons.org/licenses/by/4.0/legalcode), provided without warranties
@@ -22,7 +22,7 @@ import Mathlib.Algebra.Order.Star.Real
 # Sublinear Convergence of Sparse VR-TOS
 
 Formalizes Theorem 2 (`index.tex:613–622`) and Appendix C.4 (`index.tex:1939–2008`) of
-Pedregosa–Fatras–Casotto (`arXiv:1806.07294v1`), establishing `O(1 / √t)` convergence in
+Pedregosa–Fatras–Casotto (`arXiv:1806.07294v2`), establishing `O(1 / √t)` convergence in
 expectation of the Three-Operator Splitting residual `‖y_k - G_γ(y_k)‖` for Sparse VR-TOS
 (Algorithm 2) under general convexity and smoothness without strong convexity.
 
@@ -39,7 +39,7 @@ expectation of the Three-Operator Splitting residual `‖y_k - G_γ(y_k)‖` for
 
 ## Source correspondence
 
-Read against `index.tex` (`arXiv:1806.07294v1`):
+Read against `index.tex` (`arXiv:1806.07294v2`):
 Theorem 2 (`index.tex:613–622`) and Appendix C.4 (`index.tex:1939–2008`). See
 `SparseSublinearExamples.lean` for the counterexample refuting the doubly-divided radical in
 Theorem 2 (Eq. (9), `index.tex:616`) and a non-vacuous 2D witness.

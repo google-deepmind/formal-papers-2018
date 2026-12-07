@@ -1,6 +1,8 @@
-# Mining Maximal Induced Bicliques using Odd Cycle Transversals (`arXiv:1810.11421v1`)
+# Mining Maximal Induced Bicliques using Odd Cycle Transversals (`arXiv:1810.11421v2`)
 
-Lean 4 (`v4.36.0`) formalization of **Kyle Kloster, Blair D. Sullivan, and Andrew van der Poel**, *"Mining Maximal Induced Bicliques using Odd Cycle Transversals"* (`arXiv:1810.11421v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`) formalization of **Kyle Kloster, Blair D. Sullivan, and Andrew van der Poel**, *"Mining Maximal Induced Bicliques using Odd Cycle Transversals"* (`arXiv:1810.11421v2`).
 
 All definitions, algorithms (instrumented with `Cslib.Algorithms.Lean.TimeM`), theorems, counterexamples, and repairs live in `namespace Papers.arxiv_1810_11421` (under `Papers/arxiv_1810_11421/`) and are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -11,16 +13,16 @@ In addition to proving every valid compiled result of the paper — including `L
 - **Title**: *Mining Maximal Induced Bicliques using Odd Cycle Transversals*
 - **Author(s)**: Kyle Kloster, Blair D. Sullivan, Andrew van der Poel
 - **Copyright**: Copyright © 2018 Kyle Kloster, Blair D. Sullivan, Andrew van der Poel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1810.11421v1 (`arXiv:1810.11421v1`)
+- **Source**: https://arxiv.org/abs/1810.11421v2 (`arXiv:1810.11421v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-### Completeness of Literal `OCT-MIB` on $O$-Internal Bicliques (Theorem 5.1, `arXiv:1810.11421v1`)
+### Completeness of Literal `OCT-MIB` on $O$-Internal Bicliques (Theorem 5.1, `arXiv:1810.11421v2`)
 
-In `arXiv:1810.11421v1`, Theorem 5.1 states that `OCT-MIB` (Algorithm 2 / Appendix B.1) enumerates all maximal induced bicliques of $G$. In the proof (Appendix B.2), when expanding a blueprint $P^*$ with a vertex $a_{k-1}^O \in A \cap O$ produces a vertex in $IF_O'$ or $CC_O'$ that blocks near-maximality, the argument replaces $P^*$ by an assumed sibling blueprint $Q^+$ in the same bag obtained by moving vertices from $IF_O'$ into $IF_I'$ and from $CC_O'$ into $CC_I'$.
+In `arXiv:1810.11421v2`, Theorem 5.1 states that `OCT-MIB` (Algorithm 2 / Appendix B.1) enumerates all maximal induced bicliques of $G$. In the proof (Appendix B.2), when expanding a blueprint $P^*$ with a vertex $a_{k-1}^O \in A \cap O$ produces a vertex in $IF_O'$ or $CC_O'$ that blocks near-maximality, the argument replaces $P^*$ by an assumed sibling blueprint $Q^+$ in the same bag obtained by moving vertices from $IF_O'$ into $IF_I'$ and from $CC_O'$ into $CC_I'$.
 
 While this transfer holds whenever at least one side of the biclique intersects $L \cup R$, it can fail when **both** sides lie entirely inside the odd cycle transversal $O$ ($A \subseteq O$ and $B \subseteq O$). Specifically:
 
@@ -32,13 +34,13 @@ While this transfer holds whenever at least one side of the biclique intersects 
    - Unchanged asymptotic time bound $\le 26 M m n (n_O + 1)^2 I_O$ with $I_O \le 3^{n_O / 3}$ ($O(M m n n_O^2 I_O)$ time): `Papers.arxiv_1810_11421.octmibRepaired_time_bound`.
    - Joint non-vacuity on `octCex24Graph` simultaneously exhibiting all standing hypotheses, omission by `octmib`, and recovery by `octmibRepaired`: `Papers.arxiv_1810_11421.octmibRepaired_nonvacuity_witness`.
 
-### Isolate-Free Hypothesis for `OCT-MIB` Complexity (Theorem 5.2, `arXiv:1810.11421v1`)
+### Isolate-Free Hypothesis for `OCT-MIB` Complexity (Theorem 5.2, `arXiv:1810.11421v2`)
 
 In the proof of Theorem 5.2 (Appendix B.2), the paper explicitly notes that $G$ has no isolated vertices so that $n_L, n_R = O(m)$, although this hypothesis is left implicit in the theorem statement itself. In the Lean formalization, `Papers.arxiv_1810_11421.octmib_time_bound` and `Papers.arxiv_1810_11421.octmibRepaired_time_bound` state this assumption explicitly via `HasNoIsolates G`, and write $(n_O + 1)^2$ in place of $n_O^2$ so that the bound also holds uniformly when $n_O = 0$ (bipartite graphs).
 
 ## Source-to-Lean Correspondence
 
-| Source item (`arXiv:1810.11421v1`) | Lean declaration(s) (`Papers.arxiv_1810_11421.*`) | Module | Notes |
+| Source item (`arXiv:1810.11421v2`) | Lean declaration(s) (`Papers.arxiv_1810_11421.*`) | Module | Notes |
 | :--- | :--- | :--- | :--- |
 | §2.2 Neighborhoods $\mathcal{I}(S)$, $\mathcal{C}(S)$ | `indepFrom`, `commonNeigh`, `commonNeigh_eq_commonNeighborhood` | `Defs.lean` | Bridged to `CslibFrontier`'s `SimpleGraph.commonNeighborhood` |
 | §2.2 MIS, MIB, MCB & Problems `MIBE`, `MCBE` | `IsMaximalIndepIn`, `IsInducedBiclique`, `IsMaximalInducedBiclique`, `mibSet`, `mibCount`, `IsCrossingBiclique`, `IsMaximalCrossingBiclique`, `mcbFinset`, `mcbCount` | `Defs.lean` | Includes exact characterizations `isMaximalInducedBiclique_iff`, `isMaximalCrossingBiclique_iff` |

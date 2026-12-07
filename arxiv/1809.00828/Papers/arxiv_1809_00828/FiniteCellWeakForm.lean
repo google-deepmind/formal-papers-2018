@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 # Finite Cell Linear Elasticity Weak Form and Range Compatibility
 
 Section 2.1 (Eq. (1)) and Section 3.2 Remark 2
-of Jomo et al. (`arXiv:1809.00828v1`):
+of Jomo et al. (`arXiv:1809.00828v2`):
 
 ## Main declarations
 
@@ -51,9 +51,9 @@ of Jomo et al. (`arXiv:1809.00828v1`):
 
 ## Source correspondence
 
-- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v1`):
+- `problemformulation/problemformulation.tex` (`arXiv:1809.00828v2`):
   Section 2.1, Eq. (1) (lines 35–39).
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2, Remark 2 (lines 84–86).
 -/
 

@@ -87,8 +87,9 @@ universe u v
 
 /-! ### 1. Closed-alternating sufficient condition -/
 
-/-- Every connected closed-alternating `2`-edge-colored loopless multigraph admitting an
-alternating cycle factor possesses an alternating Hamiltonian cycle. -/
+/-- **Theorem 1** (label: `ConGalGol2017`, `alternating-hamiltonian-cyclesR3-0-0-0.tex:78-81`):
+every connected closed-alternating `2`-edge-colored loopless multigraph admitting an alternating
+cycle factor possesses an alternating Hamiltonian cycle. -/
 theorem exists_alternatingHamiltonianCycle_of_closedAlternating
     {α : Type u} {β : Type v} {G : Graph α β} [G.Loopless] {c : G.TwoEdgeColoring}
     (hconn : G.Connected) (hclosed : G.IsClosedAlternating c)
@@ -98,8 +99,9 @@ theorem exists_alternatingHamiltonianCycle_of_closedAlternating
 
 /-! ### 2. Main characterization for `2`-`M`-closed simple graphs -/
 
-/-- Every `2`-edge-colored multigraph possessing an alternating Hamiltonian cycle is
-color-connected and admits an alternating cycle factor. -/
+/-- Necessity direction of **Theorem 9** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:291-293`):
+every `2`-edge-colored multigraph possessing an alternating Hamiltonian cycle is color-connected and
+admits an alternating cycle factor. -/
 theorem isColorConnected_and_hasAlternatingCycleFactor_of_hasAlternatingHamiltonianCycle
     {α : Type u} {β : Type v} {G : Graph α β} {c : G.TwoEdgeColoring}
     (h : G.HasAlternatingHamiltonianCycle c) :
@@ -112,8 +114,9 @@ theorem isColorConnected_and_hasAlternatingCycleFactor_of_hasAlternatingHamilton
   refine ⟨⟨z, hz_mem⟩, fun u hu v hv huv ↦ ?_⟩
   exact exists_alternatingPaths_of_mem_cycle hC (hV.symm ▸ hu) (hV.symm ▸ hv) huv
 
-/-- Every simple `2`-`M`-closed `2`-edge-colored graph that is color-connected and admits an
-alternating cycle factor possesses an alternating Hamiltonian cycle. -/
+/-- Sufficiency direction of **Theorem 9** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:291-293`):
+every simple `2`-`M`-closed `2`-edge-colored graph that is color-connected and admits an alternating
+cycle factor possesses an alternating Hamiltonian cycle. -/
 theorem hasAlternatingHamiltonianCycle_of_isColorConnected_of_hasAlternatingCycleFactor
     {α : Type u} {β : Type v} {G : Graph α β} [G.Simple] {c : G.TwoEdgeColoring}
     (hclosed : IsTwoMClosed G c) (hcc : IsColorConnected G c)
@@ -157,8 +160,10 @@ theorem hasAlternatingHamiltonianCycle_of_isColorConnected_of_hasAlternatingCycl
       omega
     · exact hdom
 
-/-- Main characterization: a simple `2`-`M`-closed `2`-edge-colored graph possesses an alternating
-Hamiltonian cycle if and only if it is color-connected and admits an alternating cycle factor. -/
+/-- **Theorem 9** (`alternating-hamiltonian-cyclesR3-0-0-0.tex:291-293`, main characterization;
+simple-graph counterpart of Theorem 3): a simple `2`-`M`-closed `2`-edge-colored graph possesses an
+alternating Hamiltonian cycle if and only if it is color-connected and admits an alternating cycle
+factor. -/
 theorem hasAlternatingHamiltonianCycle_iff_isColorConnected_and_hasAlternatingCycleFactor
     {α : Type u} {β : Type v} {G : Graph α β} [G.Simple] {c : G.TwoEdgeColoring}
     (hclosed : IsTwoMClosed G c) :

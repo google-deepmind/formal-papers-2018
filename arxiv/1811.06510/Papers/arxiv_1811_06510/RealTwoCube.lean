@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.RingTheory.Finiteness.Basic
 # Three-Regime Anti-Concentration for Real Two-Cubes (Section 1 Remark)
 
 This module formalizes the Section 1 remark (lines 423–426) of Rao and Yehudayoff,
-*"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+*"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Real weak Sidon sets (`IsRealWeakSidon`, `isRealWeakSidon_of_isAddSidon`)**:
    real-valued analogue of `IsWeakSidon`, showing every finite real additive Sidon set
@@ -51,7 +51,7 @@ This module formalizes the Section 1 remark (lines 423–426) of Rao and Yehuday
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Section 1 `Remark` (lines 423–426): `real_twoCube_remark`.
 -/
 

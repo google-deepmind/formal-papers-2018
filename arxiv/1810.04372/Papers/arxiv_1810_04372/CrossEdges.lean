@@ -554,10 +554,11 @@ private lemma adj_step_zero_of_no_merge (hclosed : IsTwoMClosed G c) {x₁ x₂ 
   exact (hno_merge (exists_merge_case1 hC₁ hC₂ hdisj hn4 hm4 hc₁0 hc₂0
     he₀₂ hce₀₂ he₂₀ hce₂₀ hec₁ hcec₁ hec₂ hcec₂)).elim
 
-/-- If `C₁` and `C₂` are vertex-disjoint alternating cycles appropriately labelled at their base
-vertices in a `2`-`M`-closed multigraph, then either there exists an alternating cycle with vertex
-set `C₁.vertexSet ∪ C₂.vertexSet`, or the cross edges `[x₀, y₁]`, `[y₀, x₁]`, and `[x₁, y₁]` exist
-with `c[x₁, y₁] ≠ c[x₀, x₁]`. -/
+/-- **Lemma 6** (label: `2`, `alternating-hamiltonian-cyclesR3-0-0-0.tex:125-128`,
+appropriately-labelled base-vertex form): if `C₁` and `C₂` are vertex-disjoint alternating cycles
+appropriately labelled at their base vertices in a `2`-`M`-closed multigraph, then either there
+exists an alternating cycle with vertex set `C₁.vertexSet ∪ C₂.vertexSet`, or the cross edges
+`[x₀, y₁]`, `[y₀, x₁]`, and `[x₁, y₁]` exist with `c[x₁, y₁] ≠ c[x₀, x₁]`. -/
 theorem parallel_edges_or_merge_of_isAppropriatelyLabelled {α : Type u} {β : Type v}
     {G : Graph α β} {c : G.TwoEdgeColoring} (hclosed : IsTwoMClosed G c) {x₁ x₂ : α}
     {C₁ : G.Walk x₁ x₁} {C₂ : G.Walk x₂ x₂} (hlab : IsAppropriatelyLabelled G c C₁ C₂) :
@@ -614,10 +615,11 @@ theorem parallel_step_of_no_merge {α : Type u} {β : Type v} {G : Graph α β} 
     no_good_pair_same hC₁ hC₂ hdisj hno_merge hc₁ hc₂ he he''.symm hce h
   exact ⟨h01, h10, ⟨e₁, he₁, hall e₁ he₁⟩, hall⟩
 
-/-- Indexed form of parallel cross-edge existence: for any cyclic indices `i, j` on vertex-disjoint
-alternating cycles `C₁` and `C₂` in a `2`-`M`-closed multigraph with `c[xᵢ, xᵢ₊₁] = c[yⱼ, yⱼ₊₁] =
-c[xᵢ, yⱼ]`, either a merged alternating cycle on `C₁.vertexSet ∪ C₂.vertexSet` exists or the edges
-`[xᵢ, yⱼ₊₁]`, `[yⱼ, xᵢ₊₁]`, and `[xᵢ₊₁, yⱼ₊₁]` exist with `c[xᵢ₊₁, yⱼ₊₁] ≠ c[xᵢ, yⱼ]`. -/
+/-- **Lemma 6** (label: `2`, `alternating-hamiltonian-cyclesR3-0-0-0.tex:125-128`, indexed form):
+for any cyclic indices `i, j` on vertex-disjoint alternating cycles `C₁` and `C₂` in a
+`2`-`M`-closed multigraph with `c[xᵢ, xᵢ₊₁] = c[yⱼ, yⱼ₊₁] = c[xᵢ, yⱼ]`, either a merged
+alternating cycle on `C₁.vertexSet ∪ C₂.vertexSet` exists or the edges `[xᵢ, yⱼ₊₁]`, `[yⱼ, xᵢ₊₁]`,
+and `[xᵢ₊₁, yⱼ₊₁]` exist with `c[xᵢ₊₁, yⱼ₊₁] ≠ c[xᵢ, yⱼ]`. -/
 theorem parallel_edges_or_merge {α : Type u} {β : Type v} {G : Graph α β} {c : G.TwoEdgeColoring}
     (hclosed : IsTwoMClosed G c) {x₁ x₂ : α} {C₁ : G.Walk x₁ x₁} {C₂ : G.Walk x₂ x₂}
     (hC₁ : C₁.IsAlternatingCycle c) (hC₂ : C₂.IsAlternatingCycle c)
@@ -753,8 +755,9 @@ private lemma adj_cycVert_succ_right_of_no_merge (hclosed : IsTwoMClosed G c) {x
         show -(-j - 1) = j + 1 by omega] using hC₂_m (-j - 1)
     rw [hD_end, hC₂_end] at hadj_step; exact hadj_step.symm
 
-/-- If two vertex-disjoint alternating cycles `C₁` and `C₂` in a `2`-`M`-closed multigraph have at
-least one edge between them, then either there exists an alternating cycle with vertex set
+/-- **Corollary 7** (label: `3`, `alternating-hamiltonian-cyclesR3-0-0-0.tex:243-249`): if two
+vertex-disjoint alternating cycles `C₁` and `C₂` in a `2`-`M`-closed multigraph have at least one
+edge between them, then either there exists an alternating cycle with vertex set
 `C₁.vertexSet ∪ C₂.vertexSet`, or every vertex of `C₁` is adjacent to every vertex of `C₂`. -/
 theorem merge_or_complete_cross_edges {α : Type u} {β : Type v} {G : Graph α β}
     {c : G.TwoEdgeColoring} (hclosed : IsTwoMClosed G c) {x₁ x₂ : α}

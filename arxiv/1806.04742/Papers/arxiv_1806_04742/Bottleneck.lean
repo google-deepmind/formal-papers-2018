@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_1806_04742.Defs
+public import Cslib.Algorithms.Lean.MergeSort.MergeSort
 public import Mathlib.Data.Nat.Log
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
@@ -21,13 +22,13 @@ import Mathlib.Tactic.Linarith
 /-!
 # Minimum Bottleneck Shared-Power Edge Cut
 
-This module formalizes Section 4 (`sec:bottleneck`) of Sergio Cabello, Kshitij Jain, Anna Lubiw,
-and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
+This module formalizes Section 4 (`main.tex:309–348`) of Sergio Cabello, Kshitij Jain,
+Anna Lubiw, and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`):
 
-* **Claim 1 (`claim:tight`)**: when `s` and `t` are connected in `G`, there exists a removed edge
-  `e ∈ M*` that is tight for the optimal bottleneck power `p*` (`w_{u,v} = 2 p*` for internal
+* **Claim 1 (`main.tex:323–326`)**: when `s` and `t` are connected in `G`, there exists a removed
+  edge `e ∈ M*` that is tight for the optimal bottleneck power `p*` (`w_{u,v} = 2 p*` for internal
   edges, or `w_{u,v} = p*` for edges incident to `{s, t}`).
-* **Theorem 1 (`theorem:bottleneck`)**: Minimum Bottleneck Shared-Power Edge Cut is solved
+* **Theorem 1 (`main.tex:332–348`)**: Minimum Bottleneck Shared-Power Edge Cut is solved
   optimally by sorting the `m` edge power requirements and binary searching with `s`–`t`
   connectivity probes, using at most `Nat.clog 2 (m + 1)` probes and `O((n + m) log m)` total
   work.
@@ -39,15 +40,15 @@ and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
   both the minimum index satisfying a monotone Boolean test and the exact number of probes.
 * `Papers.arxiv_1806_04742.bfsReachable`: work-counted breadth-first search checking `s`–`t`
   reachability on an adjacency-list graph on `Fin n`.
-* `Papers.arxiv_1806_04742.bottleneckSolve`: sort + binary-search + BFS solver returning the
-  optimal bottleneck power and its exact step count.
+* `Papers.arxiv_1806_04742.bottleneckProbe`: filtered-adjacency + BFS connectivity probe returning
+  disconnected status and exact step count.
 
 ## Main results
 
 * `Papers.arxiv_1806_04742.exists_isBottleneckOptimal`: existence and attainment of
   `bottleneckOpt` inside `bottleneckCandidates`.
-* `Papers.arxiv_1806_04742.claim_tight`: Claim 1 (`claim:tight`) of the paper.
-* `Papers.arxiv_1806_04742.theorem_bottleneck`: Theorem 1 (`theorem:bottleneck`) of the paper
+* `Papers.arxiv_1806_04742.claim_tight`: Claim 1 (`main.tex:323–326`) of the paper.
+* `Papers.arxiv_1806_04742.theorem_bottleneck`: Theorem 1 (`main.tex:332–348`) of the paper
   (exact optimality and `O((n + m) log m)` work bound).
 -/
 
@@ -165,10 +166,10 @@ theorem bottleneckOpt_eq_zero_of_not_reachable {G : SimpleGraph α} {w : Sym2 α
         fun _ hc => hc.nonneg⟩
   exact hopt.eq_bottleneckOpt.symm
 
-/-- **Claim 1 (`claim:tight`, Section 4)**: when `s` and `t` are connected in `G` (and
-`¬ G.Adj s t`), there exists an edge `e = {u, v}` removed by the optimal bottleneck power
-`p* = bottleneckOpt G w s t` that is *tight* for `p*`: `w_{u,v} = 2 p*` if `u, v ∈ V`, and
-`w_{u,v} = p*` if one endpoint lies in `{s, t}`. -/
+/-- **Claim 1 (Section 4, `main.tex:323–326`)**: when `s` and `t` are
+connected in `G` (and `¬ G.Adj s t`), there exists an edge `e = {u, v}` removed by the optimal
+bottleneck power `p* = bottleneckOpt G w s t` that is *tight* for `p*`: `w_{u,v} = 2 p*` if
+`u, v ∈ V`, and `w_{u,v} = p*` if one endpoint lies in `{s, t}`. -/
 theorem claim_tight [Finite α] {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
     (hst : s ≠ t) (hnadj : ¬ G.Adj s t) (hw : ∀ e, 0 ≤ w e) (hconn : G.Reachable s t) :
     let pStar := bottleneckOpt G w s t
@@ -309,6 +310,12 @@ section BFSConnectivity
 /-- Adjacency-list validity for a simple graph on `Fin n` (with no duplicate neighbors). -/
 def AdjListValid {n : ℕ} (G : SimpleGraph (Fin n)) (adj : Fin n → List (Fin n)) : Prop :=
   (∀ u v : Fin n, v ∈ adj u ↔ G.Adj u v) ∧ ∀ u : Fin n, (adj u).Nodup
+
+/-- Characterization of `AdjListValid`. -/
+theorem adjListValid_iff {n : ℕ} {G : SimpleGraph (Fin n)} {adj : Fin n → List (Fin n)} :
+    AdjListValid G adj ↔
+      (∀ u v : Fin n, v ∈ adj u ↔ G.Adj u v) ∧ ∀ u : Fin n, (adj u).Nodup :=
+  Iff.rfl
 
 /-- Scan one vertex's adjacency list, marking unvisited neighbors and enqueueing them, returning
 `(visited', queue', edgeSteps)`. -/
@@ -701,40 +708,48 @@ noncomputable def bottleneckProbe {n : ℕ} (adj : Fin n → List (Fin n)) (w : 
   let res := bfsReachable adj' s t
   (!res.1, res.2 + ∑ u : Fin n, (adj u).length)
 
-/-- **Theorem 1 (`theorem:bottleneck`, Section 4)**: Minimum Bottleneck Shared-Power Edge Cut can
-be solved optimally via sorting the `m` edge power requirements and binary searching with `s`–`t`
-connectivity probes, using at most `Nat.clog 2 (m + 1)` probes and `O((n + m) log m)` total work
-(specifically, at most `5 * (n + m + 1) * (Nat.clog 2 (m + 1) + 1)` elementary operations,
-counting sorting comparisons, adjacency filtering, and BFS steps). -/
+/-- **Theorem 1 (Section 4, `main.tex:332–348`)**: Minimum Bottleneck
+Shared-Power Edge Cut can be solved optimally via step-counted merge sort
+(`Cslib.Algorithms.Lean.TimeM.mergeSort`) on the `m` edge power requirements and binary search with
+`s`–`t` connectivity probes, using at most `Nat.clog 2 (m + 1)` probes, at most `m * Nat.clog 2 m`
+sorting comparisons, and `O((n + m) log m)` total work (specifically, at most
+`5 * (n + m + 1) * (Nat.clog 2 (m + 1) + 1)` elementary operations, counting `TimeM.mergeSort`
+comparisons, adjacency filtering, and BFS steps). -/
 theorem theorem_bottleneck {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (adj : Fin n → List (Fin n)) (hadj : AdjListValid G adj)
     (w : Sym2 (Fin n) → ℝ) (s t : Fin n)
     (hst : s ≠ t) (hnadj : ¬ G.Adj s t) (hw : ∀ e, 0 ≤ w e) :
     let m := G.edgeFinset.card
     let rawReqs : List ℝ := G.edgeFinset.toList.map (edgePowerReq s t w)
-    let sortedReqs : List ℝ := 0 :: rawReqs.mergeSort (· ≤ ·)
+    let sortRes := Cslib.Algorithms.Lean.TimeM.mergeSort rawReqs
+    let sortedReqs : List ℝ := 0 :: sortRes.ret
     let arr : Array ℝ := sortedReqs.toArray
     let test : ℝ → Bool := fun p => (bottleneckProbe adj w s t p).1
     let res := binSearchMin arr test 0 m
     arr[res.1]! = bottleneckOpt G w s t ∧
     IsBottleneckOptimal G w s t arr[res.1]! ∧
     res.2 ≤ Nat.clog 2 (m + 1) ∧
+    sortRes.time ≤ m * Nat.clog 2 m ∧
     (∀ p, (bottleneckProbe adj w s t p).2 ≤ 4 * m + n + 1) ∧
-    m * Nat.clog 2 (m + 1) + res.2 * (4 * m + n + 1) ≤
+    sortRes.time + res.2 * (4 * m + n + 1) ≤
       5 * (n + m + 1) * (Nat.clog 2 (m + 1) + 1) := by
   classical
-  intro m rawReqs sortedReqs arr test res
+  intro m rawReqs sortRes sortedReqs arr test res
+  have hsort_ret : sortRes.ret = rawReqs.mergeSort (fun a b => decide (a ≤ b)) :=
+    Cslib.Algorithms.Lean.TimeM.ret_mergeSortM rawReqs _
   have hraw_len : rawReqs.length = m := by
     simp [rawReqs, m]
   have hsorted_len : sortedReqs.length = m + 1 := by
-    simp [sortedReqs, hraw_len]
+    simp [sortedReqs, hsort_ret, hraw_len]
   have harr_size : arr.size = m + 1 := by
     simp [arr, hsorted_len]
-  have hsorted_pair : (rawReqs.mergeSort (· ≤ ·)).Pairwise (· ≤ ·) :=
-    List.pairwise_mergeSort' (· ≤ ·) rawReqs
+  have hsorted_pair : sortRes.ret.Pairwise (· ≤ ·) := by
+    simpa [sortRes] using Cslib.Algorithms.Lean.TimeM.mergeSort_sorted rawReqs
   have hsorted_all : sortedReqs.Pairwise (· ≤ ·) := by
     refine List.pairwise_cons.mpr ⟨fun x hx => ?_, hsorted_pair⟩
-    have hx_raw : x ∈ rawReqs := (List.mem_mergeSort (le := fun a b => decide (a ≤ b))).mp hx
+    have hx_raw : x ∈ rawReqs := by
+      rw [hsort_ret] at hx
+      exact (List.mem_mergeSort (le := fun a b => decide (a ≤ b))).mp hx
     obtain ⟨e, _, rfl⟩ := List.mem_map.mp hx_raw
     exact edgePowerReq_nonneg hw e
   have harr_mono : ∀ i j, i ≤ j → j < arr.size → arr[i]! ≤ arr[j]! := by
@@ -773,9 +788,10 @@ theorem theorem_bottleneck {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
       rcases Finset.mem_insert.mp hr with rfl | himg
       · exact List.mem_cons_self
       · obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp himg
-        refine List.mem_cons_of_mem 0
-          ((List.mem_mergeSort (le := fun a b => decide (a ≤ b))).mpr ?_)
-        exact List.mem_map.mpr ⟨e, Finset.mem_toList.mpr he, rfl⟩
+        refine List.mem_cons_of_mem 0 ?_
+        rw [hsort_ret]
+        exact (List.mem_mergeSort (le := fun a b => decide (a ≤ b))).mpr
+          (List.mem_map.mpr ⟨e, Finset.mem_toList.mpr he, rfl⟩)
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hr_list
     exact ⟨i, by simpa [arr] using hi, by simp [arr, hi]⟩
   obtain ⟨pStar, hpStar_cand, hpStar_opt, hpStar_eq⟩ := exists_isBottleneckOptimal hst hnadj
@@ -823,13 +839,18 @@ theorem theorem_bottleneck {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.A
     omega
   have hprobes_le : res.2 ≤ Nat.clog 2 (m + 1) := by
     simpa [res] using hbs.2.2.2.2
-  have htotal_work : m * Nat.clog 2 (m + 1) + res.2 * (4 * m + n + 1) ≤
+  have hsort_time : sortRes.time ≤ m * Nat.clog 2 m := by
+    simpa [sortRes, hraw_len] using Cslib.Algorithms.Lean.TimeM.mergeSort_time rawReqs
+  have hclog_mono : Nat.clog 2 m ≤ Nat.clog 2 (m + 1) := Nat.clog_mono_right 2 (Nat.le_succ m)
+  have hsort_time_le : sortRes.time ≤ m * Nat.clog 2 (m + 1) :=
+    le_trans hsort_time (Nat.mul_le_mul_left m hclog_mono)
+  have htotal_work : sortRes.time + res.2 * (4 * m + n + 1) ≤
       5 * (n + m + 1) * (Nat.clog 2 (m + 1) + 1) := by
     have h1 : res.2 * (4 * m + n + 1) ≤ Nat.clog 2 (m + 1) * (4 * m + n + 1) :=
       Nat.mul_le_mul_right _ hprobes_le
     nlinarith
-  exact ⟨hres_eq_pStar.trans hpStar_eq, hres_eq_pStar ▸ hpStar_opt, hprobes_le, hprobe_work,
-    htotal_work⟩
+  exact ⟨hres_eq_pStar.trans hpStar_eq, hres_eq_pStar ▸ hpStar_opt, hprobes_le, hsort_time,
+    hprobe_work, htotal_work⟩
 
 end TheoremBottleneck
 

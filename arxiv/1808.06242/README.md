@@ -1,5 +1,7 @@
 # Non-isomorphism of categories of algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Walter D. Neumann's paper *Non-isomorphism of categories of algebras* (`arXiv:1808.06242v1`, `math.RA`), proving that two categories $\mathfrak{A}(\Delta)$ and $\mathfrak{A}(\Delta')$ of algebras of arbitrary (possibly infinitary) similarity types $\Delta = (K_i)_{i \in I}$ and $\Delta' = (L_j)_{j \in J}$ are isomorphic (or equivalent) as categories if and only if $\Delta$ and $\Delta'$ are equivalent types.
 
 ## Formalization Notes

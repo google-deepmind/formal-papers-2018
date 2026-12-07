@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ingo Schoolmann, "On Bohr's theorem for
-   general Dirichlet series", arXiv:1812.04925 (v1), https://arxiv.org/abs/1812.04925. Original
+   general Dirichlet series", arXiv:1812.04925 (v2), https://arxiv.org/abs/1812.04925. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,7 +47,7 @@ Formalization of:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 3 (Theorem 3.2, Remark 3.3, Proposition 3.4 /
+- `main.tex` (`arXiv:1812.04925v2`), Section 3 (Theorem 3.2, Remark 3.3, Proposition 3.4 /
   Eq. (10), lines 324–368).
 
 ## Formalization notes

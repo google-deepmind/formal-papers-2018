@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Analysis.Matrix.HilbertCholesky
 /-!
 # Observability and State Estimation for Triangular Control Systems (Proposition 3.1 & Example 3.1)
 
-Completion of Section III of Tsinias–Kitsos (`arXiv:1803.08386v1`):
+Completion of Section III of Tsinias–Kitsos (`arXiv:1803.08386v3`):
 
 * Hypothesis **H2** (`HasNonvanishingSuperdiagH2`, equation (3.3) with right-Lebesgue-point
   nonvanishing (3.5)–(3.6)).
@@ -45,7 +45,7 @@ Completion of Section III of Tsinias–Kitsos (`arXiv:1803.08386v1`):
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section III, equations (3.3), (3.8)–(3.14), Proposition 3.1 (line 342), and Example 3.1
   (lines 421–444).
 
@@ -1295,6 +1295,18 @@ theorem example31System_hasNonvanishingSuperdiagH2
   have hu_bm : IsBoundedMeasurableOn u t₀ τ := hU.2.1 t₀ τ u (hI0 ht₀) hτ.1 hu
   refine ⟨fun _ _ ↦ hu0, fun _ ↦ u t₀ 0, fun _ _ ↦ hu0, fun _ _ ↦ ?_⟩
   simp only [isRightLebesguePointAt_def, example31System_a_apply]
+  obtain ⟨Mu, _, hMu⟩ := hu_bm.exists_nonneg_norm_le
+  have hIcc_meas : AEStronglyMeasurable (fun s ↦ u s 0) (volume.restrict (Icc t₀ τ)) :=
+    (PiLp.continuous_apply 2 (fun _ : Fin 1 ↦ ℝ) 0).comp_aestronglyMeasurable hu_bm.1
+  have hu0_int : IntegrableOn (fun s ↦ u s 0) (Icc t₀ τ) := by
+    refine (integrableOn_const (C := Mu) (hs := measure_Icc_lt_top.ne)).mono' hIcc_meas ?_
+    filter_upwards [hMu] with s hs
+    rw [Real.norm_eq_abs]
+    exact (PiLp.norm_apply_le (u s) 0).trans hs
+  have hu_ii : ∀ᶠ t in 𝓝[>] t₀, IntervalIntegrable (fun s ↦ u s 0) volume t₀ t := by
+    filter_upwards [Ioo_mem_nhdsGT hτ.1] with t ht
+    exact (intervalIntegrable_iff_integrableOn_Icc_of_le (le_of_lt ht.1)).mpr
+      (hu0_int.mono_set (Icc_subset_Icc_right (le_of_lt ht.2)))
   have hu_meas : ∀ᶠ t in 𝓝[>] t₀,
       AEStronglyMeasurable (fun s ↦ |u s 0 - u t₀ 0|) (volume.restrict (Ioc t₀ t)) := by
     filter_upwards [Ioo_mem_nhdsGT hτ.1] with t ht
@@ -1303,7 +1315,7 @@ theorem example31System_hasNonvanishingSuperdiagH2
     exact hcont_eval.comp_aestronglyMeasurable
       (hu_bm.1.mono_measure (Measure.restrict_mono
         (Ioc_subset_Icc_self.trans (Icc_subset_Icc_right (le_of_lt ht.2))) le_rfl))
-  refine tendsto_right_average_of_tendsto_nhdsGT (fun _ ↦ abs_nonneg _) ?_ hu_meas
+  refine ⟨hu_ii, tendsto_right_average_of_tendsto_nhdsGT (fun _ ↦ abs_nonneg _) ?_ hu_meas⟩
   have hlim : Tendsto (fun s ↦ u s 0 - u t₀ 0) (𝓝[>] t₀) (𝓝 0) := by
     have h1 : Tendsto (fun s ↦ u s 0) (𝓝[>] t₀) (𝓝 (u t₀ 0)) :=
       hu_cont.tendsto.mono_left (nhdsWithin_mono t₀ Ioi_subset_Ici_self)

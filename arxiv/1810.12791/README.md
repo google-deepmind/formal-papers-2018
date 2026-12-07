@@ -1,5 +1,7 @@
 # Logarithmic Bounds for Roth's Theorem via Almost-Periodicity (`arXiv:1810.12791`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Thomas F. Bloom and Olof Sisask, *"Logarithmic bounds for Roth's theorem via almost-periodicity"* (`arXiv:1810.12791`, Discrete Analysis 2019:4, 20 pp.), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -43,7 +45,7 @@ Formalization notes for Thomas F. Bloom and Olof Sisask, *"Logarithmic bounds fo
 - **Title**: *Logarithmic bounds for Roth's theorem via almost-periodicity*
 - **Author(s)**: Thomas F. Bloom, Olof Sisask
 - **Copyright**: Copyright © 2019 Thomas F. Bloom, Olof Sisask (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1810.12791 (`arXiv:1810.12791`, received 30 October 2018; published 10 May 2019); DOI: https://doi.org/10.19086/da.7884; Discrete Analysis, 2019:4, 20 pp.
+- **Source**: https://arxiv.org/abs/1810.12791 (`arXiv:1810.12791v2`, received 30 October 2018; published 10 May 2019); DOI: https://doi.org/10.19086/da.7884; Discrete Analysis, 2019:4, 20 pp.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying formalization notes are an AI-generated mathematical formalization adapted from the published source article. No endorsement by or affiliation with the original authors or copyright holders is implied.

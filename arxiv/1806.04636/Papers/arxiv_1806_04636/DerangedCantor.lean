@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Example 3.1: Deranged Cantor Sets and Multifractal Dimensions
 
 Formalization of Example 3.1 from Bilel Selmi, *Multifractal dimensions for projections of
-measures* (`arXiv:1806.04636v1`, `main.tex`, lines 682–757), proved
+measures* (`arXiv:1806.04636v2`, `main.tex`, lines 682–757), proved
 directly under standard Lean axioms without external axioms.
 
 ## Source correspondence
@@ -61,7 +61,9 @@ section DerangedCantorConstruction
 
 /-- Configuration data for a deranged Cantor set construction on `[0, 1]`, specifying left
 (`false`) and right (`true`) contraction ratios `ratios w b` with uniform lower contraction bound
-`cMin > 0` and uniform relative middle gap bound `gMin > 0`. -/
+`cMin > 0` and uniform relative middle gap bound `gMin > 0`. These uniform regularity hypotheses
+match the standing assumptions in `[B11, B1, B12, BB]` (`main.tex:683-684, 728`), without which
+`|I_n(x)| → 0` and Baek's lemma (`[BB, Lemma 1]`) need not hold. -/
 structure DerangedCantorConfig where
   /-- Left (`false`) and right (`true`) contraction ratios at word `w`. -/
   ratios : List Bool → Bool → ℝ
@@ -111,7 +113,7 @@ theorem cantorIntervalBounds_def (cfg : DerangedCantorConfig) (w : List Bool) :
     cantorIntervalBounds cfg w = (w.foldl (fun (st : List Bool × ℝ × ℝ) b ↦ (st.1 ++ [b],
       if b then (st.2.2 - cfg.ratios st.1 true * (st.2.2 - st.2.1), st.2.2)
       else (st.2.1, st.2.1 + cfg.ratios st.1 false * (st.2.2 - st.2.1)))) ([], (0, 1))).2 := by
-  rfl
+  have _ := cfg.hcMin; rfl
 
 @[simp]
 theorem cantorIntervalBounds_nil (cfg : DerangedCantorConfig) :
@@ -131,13 +133,13 @@ theorem cantorIntervalBounds_append_false (cfg : DerangedCantorConfig) (w : List
     cantorIntervalBounds cfg (w ++ [false]) = ((cantorIntervalBounds cfg w).1,
       (cantorIntervalBounds cfg w).1 + cfg.ratios w false *
         ((cantorIntervalBounds cfg w).2 - (cantorIntervalBounds cfg w).1)) := by
-  simp [cantorIntervalBounds_append]
+  simp [cantorIntervalBounds_append cfg]
 
 theorem cantorIntervalBounds_append_true (cfg : DerangedCantorConfig) (w : List Bool) :
     cantorIntervalBounds cfg (w ++ [true]) = ((cantorIntervalBounds cfg w).2 -
       cfg.ratios w true * ((cantorIntervalBounds cfg w).2 - (cantorIntervalBounds cfg w).1),
       (cantorIntervalBounds cfg w).2) := by
-  simp [cantorIntervalBounds_append]
+  simp [cantorIntervalBounds_append cfg]
 
 /-- Length `|I_w| = b_w - a_w` of the basic interval `I_w`. -/
 noncomputable def cantorIntervalLength (cfg : DerangedCantorConfig) (w : List Bool) : ℝ :=
@@ -150,12 +152,12 @@ theorem cantorIntervalLength_def (cfg : DerangedCantorConfig) (w : List Bool) :
 
 @[simp]
 theorem cantorIntervalLength_nil (cfg : DerangedCantorConfig) :
-    cantorIntervalLength cfg [] = 1 := by simp [cantorIntervalLength_def]
+    cantorIntervalLength cfg [] = 1 := by simp [cantorIntervalLength_def cfg]
 
 theorem cantorIntervalLength_append (cfg : DerangedCantorConfig) (w : List Bool) (b : Bool) :
     cantorIntervalLength cfg (w ++ [b]) = cfg.ratios w b * cantorIntervalLength cfg w := by
-  cases b <;> simp [cantorIntervalLength_def, cantorIntervalBounds_append_false,
-    cantorIntervalBounds_append_true]
+  cases b <;> simp [cantorIntervalLength_def cfg, cantorIntervalBounds_append_false cfg,
+    cantorIntervalBounds_append_true cfg]
 
 theorem cantorIntervalLength_pos (cfg : DerangedCantorConfig) (w : List Bool) :
     0 < cantorIntervalLength cfg w := by
@@ -199,11 +201,11 @@ theorem cantorInterval_def (cfg : DerangedCantorConfig) (w : List Bool) :
 theorem mem_cantorInterval_iff (cfg : DerangedCantorConfig) (w : List Bool) (x : ℝ) :
     x ∈ cantorInterval cfg w ↔
       (cantorIntervalBounds cfg w).1 ≤ x ∧ x ≤ (cantorIntervalBounds cfg w).2 := by
-  rw [cantorInterval_def, Set.mem_Icc]
+  rw [cantorInterval_def cfg, Set.mem_Icc]
 
 @[simp]
 theorem cantorInterval_nil (cfg : DerangedCantorConfig) :
-    cantorInterval cfg [] = Set.Icc (0 : ℝ) 1 := by simp [cantorInterval_def]
+    cantorInterval cfg [] = Set.Icc (0 : ℝ) 1 := by simp [cantorInterval_def cfg]
 
 theorem cantorInterval_append_subset (cfg : DerangedCantorConfig) (w : List Bool) (b : Bool) :
     cantorInterval cfg (w ++ [b]) ⊆ cantorInterval cfg w := by
@@ -298,7 +300,7 @@ theorem derangedCantorLevel_def (cfg : DerangedCantorConfig) (n : ℕ) :
 theorem mem_derangedCantorLevel_iff (cfg : DerangedCantorConfig) (n : ℕ) (x : ℝ) :
     x ∈ derangedCantorLevel cfg n ↔
       ∃ w : List Bool, w.length = n ∧ x ∈ cantorInterval cfg w := by
-  rw [derangedCantorLevel_def, Set.mem_iUnion₂]; simp only [exists_prop]
+  rw [derangedCantorLevel_def cfg, Set.mem_iUnion₂]; simp only [exists_prop]
 
 theorem derangedCantorLevel_antitone (cfg : DerangedCantorConfig) :
     Antitone (derangedCantorLevel cfg) :=
@@ -331,7 +333,7 @@ theorem derangedCantorSet_def (cfg : DerangedCantorConfig) :
 theorem mem_derangedCantorSet_iff (cfg : DerangedCantorConfig) (x : ℝ) :
     x ∈ derangedCantorSet cfg ↔
       ∀ n : ℕ, ∃ w : List Bool, w.length = n ∧ x ∈ cantorInterval cfg w := by
-  simp [derangedCantorSet_def, mem_derangedCantorLevel_iff]
+  simp [derangedCantorSet_def cfg, mem_derangedCantorLevel_iff]
 
 theorem derangedCantorSet_subset_Icc (cfg : DerangedCantorConfig) :
     derangedCantorSet cfg ⊆ Set.Icc (0 : ℝ) 1 := fun _ hx ↦ by
@@ -432,11 +434,11 @@ theorem cantorCylinder_def (cfg : DerangedCantorConfig) (x : ℝ) (n : ℕ) :
 
 @[simp]
 theorem cantorCylinder_zero (cfg : DerangedCantorConfig) (x : ℝ) :
-    cantorCylinder cfg x 0 = Set.Icc (0 : ℝ) 1 := by simp [cantorCylinder_def]
+    cantorCylinder cfg x 0 = Set.Icc (0 : ℝ) 1 := by simp [cantorCylinder_def cfg]
 
 theorem measurableSet_cantorCylinder (cfg : DerangedCantorConfig) (x : ℝ) (n : ℕ) :
     MeasurableSet (cantorCylinder cfg x n) := by
-  rw [cantorCylinder_def, cantorInterval_def]; exact measurableSet_Icc
+  rw [cantorCylinder_def cfg, cantorInterval_def cfg]; exact measurableSet_Icc
 
 theorem cantorIntervalLength_cantorWord_antitone {cfg : DerangedCantorConfig} {x : ℝ}
     (hx : x ∈ derangedCantorSet cfg) :
@@ -768,10 +770,10 @@ private lemma baek_ball_dim_bounds {cfg : DerangedCantorConfig} (μ : Measure �
   rw [Filter.liminf_congr hg_eq, Filter.limsup_congr hg_eq]
   exact ⟨le_antisymm h1 h3, le_antisymm h4 h2⟩
 
-/-- **Baek's Lemma (`[BB, Lemma 1]`) — lower index**: for a Borel probability measure `ν`
-supported on `derangedCantorSet cfg`, any reference measure `μ`, and any `x ∈ derangedCantorSet cfg`
-with positive cylinder measures, the lower cylinder scaling exponent equals
-`lowerLocalMultifractalDim μ ν 0 x`. -/
+/-- **Example 3.1, Baek's Lemma (`[BB, Lemma 1]`) — lower index** (`main.tex:728-737`): for a
+Borel probability measure `ν` supported on `derangedCantorSet cfg`, any reference measure `μ`,
+and any `x ∈ derangedCantorSet cfg` with positive cylinder measures, the lower cylinder scaling
+exponent equals `lowerLocalMultifractalDim μ ν 0 x`. -/
 theorem lower_ball_dim_eq_cylinder_derangedCantor (cfg : DerangedCantorConfig) (μ ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hνC : ν (derangedCantorSet cfg)ᶜ = 0)
     {x : ℝ} (hx : x ∈ derangedCantorSet cfg)
@@ -779,12 +781,13 @@ theorem lower_ball_dim_eq_cylinder_derangedCantor (cfg : DerangedCantorConfig) (
     Filter.liminf (fun n ↦ ((Real.log (ν.real (cantorCylinder cfg x n)) /
       Real.log (cantorIntervalLength cfg (cantorWord cfg x n)) : ℝ) : EReal)) atTop =
       lowerLocalMultifractalDim μ ν 0 x := by
-  rw [lowerLocalMultifractalDim_def]; exact (baek_ball_dim_bounds μ hνC hx hνpos).1.symm
+  rw [lowerLocalMultifractalDim_def]
+  exact (baek_ball_dim_bounds (cfg := cfg) μ hνC hx hνpos).1.symm
 
-/-- **Baek's Lemma (`[BB, Lemma 1]`) — upper index**: for a Borel probability measure `ν`
-supported on `derangedCantorSet cfg`, any reference measure `μ`, and any `x ∈ derangedCantorSet cfg`
-with positive cylinder measures, the upper cylinder scaling exponent equals
-`upperLocalMultifractalDim μ ν 0 x`. -/
+/-- **Example 3.1, Baek's Lemma (`[BB, Lemma 1]`) — upper index** (`main.tex:728-737`): for a
+Borel probability measure `ν` supported on `derangedCantorSet cfg`, any reference measure `μ`,
+and any `x ∈ derangedCantorSet cfg` with positive cylinder measures, the upper cylinder scaling
+exponent equals `upperLocalMultifractalDim μ ν 0 x`. -/
 theorem upper_ball_dim_eq_cylinder_derangedCantor (cfg : DerangedCantorConfig) (μ ν : Measure ℝ)
     [IsProbabilityMeasure ν] (hνC : ν (derangedCantorSet cfg)ᶜ = 0)
     {x : ℝ} (hx : x ∈ derangedCantorSet cfg)
@@ -792,7 +795,8 @@ theorem upper_ball_dim_eq_cylinder_derangedCantor (cfg : DerangedCantorConfig) (
     Filter.limsup (fun n ↦ ((Real.log (ν.real (cantorCylinder cfg x n)) /
       Real.log (cantorIntervalLength cfg (cantorWord cfg x n)) : ℝ) : EReal)) atTop =
       upperLocalMultifractalDim μ ν 0 x := by
-  rw [upperLocalMultifractalDim_def]; exact (baek_ball_dim_bounds μ hνC hx hνpos).2.symm
+  rw [upperLocalMultifractalDim_def]
+  exact (baek_ball_dim_bounds (cfg := cfg) μ hνC hx hνpos).2.symm
 
 end BaeksLemma
 
@@ -1007,9 +1011,9 @@ private lemma ae_mem_support_inter_derangedCantorSet {cfg : DerangedCantorConfig
   filter_upwards [Measure.support_mem_ae (μ := ν), ae_iff.mpr hνC] with x hx1 hx2
   exact ⟨hx1, hx2⟩
 
-/-- Lower $q$-multifractal Hausdorff dimension of a probability measure supported on a deranged
-Cantor set relative to Lebesgue measure `volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`
-(`main.tex:742-749`). -/
+/-- **Example 3.1** (`main.tex:742-749`): lower $q$-multifractal Hausdorff dimension of a
+probability measure supported on a deranged Cantor set relative to Lebesgue measure
+`volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`. -/
 theorem lowerMultifractalHausdorffDim_derangedCantor (cfg : DerangedCantorConfig)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] (hνC : ν (derangedCantorSet cfg)ᶜ = 0) (q : ℝ) :
     lowerMultifractalHausdorffDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1020,9 +1024,9 @@ theorem lowerMultifractalHausdorffDim_derangedCantor (cfg : DerangedCantorConfig
   exact essInf_congr_ae ((ae_mem_support_inter_derangedCantorSet hνC).mono fun x hx ↦
     lowerLocalMultifractalDim_derangedCantor cfg ν hνC q hx)
 
-/-- Upper $q$-multifractal Hausdorff dimension of a probability measure supported on a deranged
-Cantor set relative to Lebesgue measure `volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`
-(`main.tex:742-749`). -/
+/-- **Example 3.1** (`main.tex:742-749`): upper $q$-multifractal Hausdorff dimension of a
+probability measure supported on a deranged Cantor set relative to Lebesgue measure
+`volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`. -/
 theorem upperMultifractalHausdorffDim_derangedCantor (cfg : DerangedCantorConfig)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] (hνC : ν (derangedCantorSet cfg)ᶜ = 0) (q : ℝ) :
     upperMultifractalHausdorffDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1033,9 +1037,9 @@ theorem upperMultifractalHausdorffDim_derangedCantor (cfg : DerangedCantorConfig
   exact essSup_congr_ae ((ae_mem_support_inter_derangedCantorSet hνC).mono fun x hx ↦
     lowerLocalMultifractalDim_derangedCantor cfg ν hνC q hx)
 
-/-- Lower $q$-multifractal packing dimension of a probability measure supported on a deranged
-Cantor set relative to Lebesgue measure `volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`
-(`main.tex:750-756`). -/
+/-- **Example 3.1** (`main.tex:750-756`): lower $q$-multifractal packing dimension of a
+probability measure supported on a deranged Cantor set relative to Lebesgue measure
+`volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`. -/
 theorem lowerMultifractalPackingDim_derangedCantor (cfg : DerangedCantorConfig)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] (hνC : ν (derangedCantorSet cfg)ᶜ = 0) (q : ℝ) :
     lowerMultifractalPackingDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1046,9 +1050,9 @@ theorem lowerMultifractalPackingDim_derangedCantor (cfg : DerangedCantorConfig)
   exact essInf_congr_ae ((ae_mem_support_inter_derangedCantorSet hνC).mono fun x hx ↦
     upperLocalMultifractalDim_derangedCantor cfg ν hνC q hx)
 
-/-- Upper $q$-multifractal packing dimension of a probability measure supported on a deranged
-Cantor set relative to Lebesgue measure `volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`
-(`main.tex:750-756`). -/
+/-- **Example 3.1** (`main.tex:750-756`): upper $q$-multifractal packing dimension of a
+probability measure supported on a deranged Cantor set relative to Lebesgue measure
+`volume.restrict (Set.Icc (0 : ℝ) 1)` on `I_∅ = [0, 1]`. -/
 theorem upperMultifractalPackingDim_derangedCantor (cfg : DerangedCantorConfig)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] (hνC : ν (derangedCantorSet cfg)ᶜ = 0) (q : ℝ) :
     upperMultifractalPackingDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1146,7 +1150,7 @@ noncomputable def cantorIncrement (cfg : DerangedCantorConfig) (ν : Measure ℝ
 theorem cantorIncrement_def (cfg : DerangedCantorConfig) (ν : Measure ℝ) (x : ℝ) (k : ℕ) :
     cantorIncrement cfg ν x k =
       -Real.logb 3 (ν.real (cantorCylinder cfg x (k + 1)) / ν.real (cantorCylinder cfg x k)) := by
-  rfl
+  have _ := cfg.hcMin; rfl
 
 /-- Cesàro average `S_n(x) / n = (X_1(x) + ... + X_n(x)) / n` (`main.tex:725`). -/
 noncomputable def cantorAverage (cfg : DerangedCantorConfig) (ν : Measure ℝ) (x : ℝ) (n : ℕ) :
@@ -1199,8 +1203,8 @@ private lemma middleThird_ae_log_eq_average (ν : Measure ℝ) [IsProbabilityMea
   have hνpos := (mem_support_iff_forall_cantorCylinder_pos hνC hx.2).mp hx.1
   rw [cantorAverage_def, cantorAverage_middleThird_eq_log_div_log ν hνC x n (fun k _ ↦ hνpos k)]
 
-/-- Specialized lower $q$-multifractal Hausdorff dimension formula in terms of `S_n / n`
-relative to `volume.restrict (Set.Icc (0 : ℝ) 1)` (`main.tex:742-749`). -/
+/-- **Example 3.1** (`main.tex:742-749`): specialized lower $q$-multifractal Hausdorff dimension
+formula in terms of `S_n / n` relative to `volume.restrict (Set.Icc (0 : ℝ) 1)`. -/
 theorem lowerMultifractalHausdorffDim_middleThird (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hνC : ν (derangedCantorSet middleThirdConfig)ᶜ = 0) (q : ℝ) :
     lowerMultifractalHausdorffDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1210,8 +1214,8 @@ theorem lowerMultifractalHausdorffDim_middleThird (ν : Measure ℝ) [IsProbabil
   exact essInf_congr_ae ((middleThird_ae_log_eq_average ν hνC).mono fun x hx ↦
     congrArg (· - (q : EReal)) (Filter.liminf_congr (Filter.Eventually.of_forall hx)))
 
-/-- Specialized upper $q$-multifractal Hausdorff dimension formula in terms of `S_n / n`
-relative to `volume.restrict (Set.Icc (0 : ℝ) 1)` (`main.tex:742-749`). -/
+/-- **Example 3.1** (`main.tex:742-749`): specialized upper $q$-multifractal Hausdorff dimension
+formula in terms of `S_n / n` relative to `volume.restrict (Set.Icc (0 : ℝ) 1)`. -/
 theorem upperMultifractalHausdorffDim_middleThird (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hνC : ν (derangedCantorSet middleThirdConfig)ᶜ = 0) (q : ℝ) :
     upperMultifractalHausdorffDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1221,8 +1225,8 @@ theorem upperMultifractalHausdorffDim_middleThird (ν : Measure ℝ) [IsProbabil
   exact essSup_congr_ae ((middleThird_ae_log_eq_average ν hνC).mono fun x hx ↦
     congrArg (· - (q : EReal)) (Filter.liminf_congr (Filter.Eventually.of_forall hx)))
 
-/-- Specialized lower $q$-multifractal packing dimension formula in terms of `S_n / n`
-relative to `volume.restrict (Set.Icc (0 : ℝ) 1)` (`main.tex:750-756`). -/
+/-- **Example 3.1** (`main.tex:750-756`): specialized lower $q$-multifractal packing dimension
+formula in terms of `S_n / n` relative to `volume.restrict (Set.Icc (0 : ℝ) 1)`. -/
 theorem lowerMultifractalPackingDim_middleThird (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hνC : ν (derangedCantorSet middleThirdConfig)ᶜ = 0) (q : ℝ) :
     lowerMultifractalPackingDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1232,8 +1236,8 @@ theorem lowerMultifractalPackingDim_middleThird (ν : Measure ℝ) [IsProbabilit
   exact essInf_congr_ae ((middleThird_ae_log_eq_average ν hνC).mono fun x hx ↦
     congrArg (· - (q : EReal)) (Filter.limsup_congr (Filter.Eventually.of_forall hx)))
 
-/-- Specialized upper $q$-multifractal packing dimension formula in terms of `S_n / n`
-relative to `volume.restrict (Set.Icc (0 : ℝ) 1)` (`main.tex:750-756`). -/
+/-- **Example 3.1** (`main.tex:750-756`): specialized upper $q$-multifractal packing dimension
+formula in terms of `S_n / n` relative to `volume.restrict (Set.Icc (0 : ℝ) 1)`. -/
 theorem upperMultifractalPackingDim_middleThird (ν : Measure ℝ) [IsProbabilityMeasure ν]
     (hνC : ν (derangedCantorSet middleThirdConfig)ᶜ = 0) (q : ℝ) :
     upperMultifractalPackingDim (volume.restrict (Set.Icc (0 : ℝ) 1)) ν q =
@@ -1284,6 +1288,170 @@ theorem upperMultifractalPackingDim_middleThird_volume (ν : Measure ℝ) [IsPro
     congrArg (· - (q : EReal)) (Filter.limsup_congr (Filter.Eventually.of_forall hx)))
 
 end MiddleThirdSpecialization
+
+/-! ### 5. Non-`c = 1 / 3` Divergence of `S_n / n` and Joint Non-Vacuity Witness -/
+
+section WitnessesAndCounterexamples
+
+private lemma cantorIntervalBounds_replicate_false_fst (cfg : DerangedCantorConfig) (n : ℕ) :
+    (cantorIntervalBounds cfg (List.replicate n false)).fst = 0 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [List.replicate_succ', cantorIntervalBounds_append_false]
+      exact ih
+
+private lemma cantorIntervalBounds_replicate_true_snd (cfg : DerangedCantorConfig) (n : ℕ) :
+    (cantorIntervalBounds cfg (List.replicate n true)).snd = 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+      rw [List.replicate_succ', cantorIntervalBounds_append_true]
+      exact ih
+
+private lemma zero_mem_derangedCantorSet (cfg : DerangedCantorConfig) :
+    (0 : ℝ) ∈ derangedCantorSet cfg := by
+  rw [mem_derangedCantorSet_iff]
+  refine fun n ↦ ⟨List.replicate n false, List.length_replicate, ?_⟩
+  rw [mem_cantorInterval_iff]
+  have hfst := cantorIntervalBounds_replicate_false_fst cfg n
+  have hlen := cantorIntervalLength_pos cfg (List.replicate n false)
+  rw [cantorIntervalLength_def] at hlen
+  exact ⟨hfst.le, by linarith⟩
+
+private lemma one_mem_derangedCantorSet (cfg : DerangedCantorConfig) :
+    (1 : ℝ) ∈ derangedCantorSet cfg := by
+  rw [mem_derangedCantorSet_iff]
+  refine fun n ↦ ⟨List.replicate n true, List.length_replicate, ?_⟩
+  rw [mem_cantorInterval_iff]
+  have hsnd := cantorIntervalBounds_replicate_true_snd cfg n
+  have hlen := cantorIntervalLength_pos cfg (List.replicate n true)
+  rw [cantorIntervalLength_def] at hlen
+  exact ⟨by linarith, hsnd.ge⟩
+
+/-- Symmetric two-point probability measure `((1/2) δ_0 + (1/2) δ_1)` supported on `{0, 1} ⊆ C`. -/
+noncomputable def twoPointCantorMeasure : Measure ℝ :=
+  (1 / 2 : ℝ≥0∞) • Measure.dirac (0 : ℝ) + (1 / 2 : ℝ≥0∞) • Measure.dirac 1
+
+private lemma twoPointCantorMeasure_def :
+    twoPointCantorMeasure =
+      (1 / 2 : ℝ≥0∞) • Measure.dirac (0 : ℝ) + (1 / 2 : ℝ≥0∞) • Measure.dirac 1 := rfl
+
+private lemma isProbabilityMeasure_twoPointCantorMeasure :
+    IsProbabilityMeasure twoPointCantorMeasure := by
+  refine ⟨?_⟩
+  simp [twoPointCantorMeasure_def, ENNReal.inv_two_add_inv_two]
+
+private lemma twoPointCantorMeasure_compl_derangedCantorSet_eq_zero (cfg : DerangedCantorConfig) :
+    twoPointCantorMeasure (derangedCantorSet cfg)ᶜ = 0 := by
+  have h0 : (0 : ℝ) ∉ (derangedCantorSet cfg)ᶜ := by simp [zero_mem_derangedCantorSet cfg]
+  have h1 : (1 : ℝ) ∉ (derangedCantorSet cfg)ᶜ := by simp [one_mem_derangedCantorSet cfg]
+  simp [twoPointCantorMeasure_def, h0, h1]
+
+/-- Uniform quarter-contraction Cantor configuration (`c_{w,0} = c_{w,1} = 1 / 4`, `gMin = 1 / 2`)
+witnessing that the `-log_3` average `S_n / n` does not equal `log ν(I_n) / log |I_n|` when
+`c ≠ 1 / 3`. -/
+noncomputable def quarterConfig : DerangedCantorConfig where
+  ratios _ _ := 1 / 4
+  cMin := 1 / 4
+  gMin := 1 / 2
+  hcMin := by norm_num
+  hgMin := by norm_num
+  hratio_ge _ _ := le_rfl
+  hsum_le _ := by norm_num
+
+private lemma quarterConfig_ratios (w : List Bool) (b : Bool) : quarterConfig.ratios w b = 1 / 4 :=
+  rfl
+
+/-- When `c ≠ 1 / 3` (specifically `quarterConfig` with `c = 1 / 4` and `twoPointCantorMeasure`),
+the `-log_3` Cesàro average `S_1(0) / 1` differs from `log ν(I_1(0)) / log |I_1(0)|`, explaining
+why Example 3.1 separates general `cfg` from the `c = 1 / 3` `middleThirdConfig` specialization. -/
+theorem example3_1_cantorAverage_ne_of_quarterConfig :
+    cantorAverage quarterConfig twoPointCantorMeasure 0 1 ≠
+      Real.log (twoPointCantorMeasure.real (cantorCylinder quarterConfig 0 1)) /
+        Real.log (cantorIntervalLength quarterConfig (cantorWord quarterConfig 0 1)) := by
+  have hw1 : cantorWord quarterConfig 0 1 = [false] := by
+    refine (eq_cantorWord_of_mem (zero_mem_derangedCantorSet quarterConfig)
+      List.length_singleton ?_).symm
+    rw [mem_cantorInterval_iff]
+    have hb : cantorIntervalBounds quarterConfig [false] = (0, 1 / 4) := by
+      simpa [quarterConfig_ratios] using cantorIntervalBounds_append_false quarterConfig []
+    rw [hb]; norm_num
+  have hcyl1 : cantorCylinder quarterConfig 0 1 = Set.Icc (0 : ℝ) (1 / 4) := by
+    rw [cantorCylinder_def, hw1, cantorInterval_def]
+    have hb : cantorIntervalBounds quarterConfig [false] = (0, 1 / 4) := by
+      simpa [quarterConfig_ratios] using cantorIntervalBounds_append_false quarterConfig []
+    rw [hb]
+  have hm0 : twoPointCantorMeasure.real (cantorCylinder quarterConfig 0 0) = 1 := by
+    rw [cantorCylinder_zero, measureReal_def, twoPointCantorMeasure_def]
+    simp [ENNReal.inv_two_add_inv_two]
+  have hm1 : twoPointCantorMeasure.real (cantorCylinder quarterConfig 0 1) = 1 / 2 := by
+    rw [hcyl1, measureReal_def, twoPointCantorMeasure_def]
+    simp only [add_apply, smul_apply, smul_eq_mul, Measure.dirac_apply' _ measurableSet_Icc]
+    rw [Set.indicator_of_mem (by norm_num), Set.indicator_of_notMem (by norm_num)]
+    norm_num
+  have hlen1 : cantorIntervalLength quarterConfig (cantorWord quarterConfig 0 1) = 1 / 4 := by
+    rw [hw1, show ([false] : List Bool) = [] ++ [false] from rfl, cantorIntervalLength_append,
+      cantorIntervalLength_nil, quarterConfig_ratios, mul_one]
+  have havg : cantorAverage quarterConfig twoPointCantorMeasure 0 1 = Real.log 2 / Real.log 3 := by
+    rw [cantorAverage_def, Finset.sum_range_one, cantorIncrement_def, hm0, hm1, div_one,
+      Nat.cast_one, div_one, Real.logb, show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.log_inv, neg_div,
+      neg_neg]
+  have hrhs : Real.log (twoPointCantorMeasure.real (cantorCylinder quarterConfig 0 1)) /
+      Real.log (cantorIntervalLength quarterConfig (cantorWord quarterConfig 0 1)) = 1 / 2 := by
+    rw [hm1, hlen1, show (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ 2 by norm_num, Real.log_pow, Nat.cast_ofNat]
+    have hlog2 : Real.log (1 / 2 : ℝ) ≠ 0 := (Real.log_neg (by norm_num) (by norm_num)).ne
+    field_simp [hlog2]
+  rw [havg, hrhs]
+  intro h
+  have hlog3 : Real.log (3 : ℝ) ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  have hmul : (2 : ℝ) * Real.log 2 = Real.log 3 := by
+    have hmul_eq := congrArg (· * (2 * Real.log 3)) h
+    field_simp [hlog3] at hmul_eq
+    linarith
+  rw [← Nat.cast_ofNat (n := 2), ← Real.log_pow] at hmul
+  have hinj : ((2 : ℝ) ^ 2) = (3 : ℝ) := Real.log_injOn_pos (by norm_num) (by norm_num) hmul
+  norm_num at hinj
+
+/-- Joint non-vacuity witness for Example 3.1 (`middleThirdConfig` and `quarterConfig`), verifying
+simultaneously that `twoPointCantorMeasure` satisfies all hypotheses of
+`lowerMultifractalHausdorffDim_middleThird`, `upperMultifractalPackingDim_middleThird`,
+`lowerMultifractalHausdorffDim_derangedCantor`, and `upperMultifractalPackingDim_derangedCantor`
+for every `q : ℝ`. -/
+theorem example3_1_joint_nonvacuity_witness (q : ℝ) :
+    IsProbabilityMeasure twoPointCantorMeasure ∧
+      twoPointCantorMeasure (derangedCantorSet middleThirdConfig)ᶜ = 0 ∧
+      twoPointCantorMeasure (derangedCantorSet quarterConfig)ᶜ = 0 ∧
+      lowerMultifractalHausdorffDim (volume.restrict (Set.Icc (0 : ℝ) 1))
+        twoPointCantorMeasure q =
+        essInf (fun x ↦ Filter.liminf (fun n ↦
+          (cantorAverage middleThirdConfig twoPointCantorMeasure x n : EReal)) atTop -
+          (q : EReal)) twoPointCantorMeasure ∧
+      upperMultifractalPackingDim (volume.restrict (Set.Icc (0 : ℝ) 1))
+        twoPointCantorMeasure q =
+        essSup (fun x ↦ Filter.limsup (fun n ↦
+          (cantorAverage middleThirdConfig twoPointCantorMeasure x n : EReal)) atTop -
+          (q : EReal)) twoPointCantorMeasure ∧
+      lowerMultifractalHausdorffDim (volume.restrict (Set.Icc (0 : ℝ) 1))
+        twoPointCantorMeasure q =
+        essInf (fun x ↦ Filter.liminf (fun n ↦
+          ((Real.log (twoPointCantorMeasure.real (cantorCylinder quarterConfig x n)) /
+            Real.log (cantorIntervalLength quarterConfig
+              (cantorWord quarterConfig x n)) : ℝ) : EReal)) atTop -
+          (q : EReal)) twoPointCantorMeasure := by
+  have hprob : IsProbabilityMeasure twoPointCantorMeasure :=
+    isProbabilityMeasure_twoPointCantorMeasure
+  exact ⟨hprob,
+    twoPointCantorMeasure_compl_derangedCantorSet_eq_zero middleThirdConfig,
+    twoPointCantorMeasure_compl_derangedCantorSet_eq_zero quarterConfig,
+    lowerMultifractalHausdorffDim_middleThird twoPointCantorMeasure
+      (twoPointCantorMeasure_compl_derangedCantorSet_eq_zero middleThirdConfig) q,
+    upperMultifractalPackingDim_middleThird twoPointCantorMeasure
+      (twoPointCantorMeasure_compl_derangedCantorSet_eq_zero middleThirdConfig) q,
+    lowerMultifractalHausdorffDim_derangedCantor quarterConfig twoPointCantorMeasure
+      (twoPointCantorMeasure_compl_derangedCantorSet_eq_zero quarterConfig) q⟩
+
+end WitnessesAndCounterexamples
 
 end Papers.arxiv_1806_04636
 

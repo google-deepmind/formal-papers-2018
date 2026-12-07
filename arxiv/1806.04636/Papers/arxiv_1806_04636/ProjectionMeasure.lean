@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Measure.Support
 
 Formalization of the Section 4 projection subspaces, pushforward measures, Grassmannian and radial
 convolution kernels, Fubini projection identity, and spherical layer-cake formula from Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 1032–1088), proved under standard Lean axioms.
 
 ## Source correspondence
@@ -323,7 +323,7 @@ theorem radialConv_mono {n : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin n)))
   exact integral_mono (integrable_radialKernel_sub μ m hr₁ x)
     (integrable_radialKernel_sub μ m (hr₁.trans h) x) fun y ↦ radialKernel_mono m hr₁ h (x - y)
 
-/-- **Fubini projection average**:
+/-- **Fubini projection average** (Section 4, `main.tex:1076-1078`):
 `μ * \overline{\phi}_r^m(x) = ∫_{G_{n,m}} \mu_V(B(\pi_V(x), r))\,d\gamma_{n,m}(V)`. -/
 theorem grassmannConv_eq_integral_projectedMeasure {n : ℕ}
     (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsFiniteMeasure μ]

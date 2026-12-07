@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    "Some results on $\eta$-Ricci Soliton and gradient $\rho$-Einstein soliton in a complete
-   Riemannian manifold", arXiv:1808.04789v1, https://arxiv.org/abs/1808.04789. Original paper
+   Riemannian manifold", arXiv:1808.04789v2, https://arxiv.org/abs/1808.04789. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.Geometry.Sphere.Connected
 /-!
 # Non-Vacuity Witnesses for Section 4 (`RhoEinstein`)
 
-Concrete intended-domain non-vacuity witnesses for the Section 4 theorems of `arXiv:1808.04789v1`
+Concrete intended-domain non-vacuity witnesses for the Section 4 theorems of `arXiv:1808.04789v2`
 formalized in `Papers.arxiv_1808_04789.RhoEinstein`:
 
 1. `unitTwoSphere_yano_conformal_witness` (`S²`): coordinate height `h(x) = x 0`,
@@ -48,7 +48,7 @@ formalized in `Papers.arxiv_1808_04789.RhoEinstein`:
 
 ## Source correspondence
 
-* `arXiv:1808.04789v1`, Section 4 (Theorems 3 and 5, Propositions 8 and 9).
+* `arXiv:1808.04789v2`, Section 4 (Theorems 3 and 5, Propositions 8 and 9).
 -/
 
 public noncomputable section

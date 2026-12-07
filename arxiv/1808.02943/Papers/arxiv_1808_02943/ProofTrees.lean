@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Data.Set.Card
 
 This module formalizes Section 4.2, the proof-theoretic part of Section 4.3, and the
 proof-theoretic remarks in Section 7 from Francesco Dagnino's paper *Coaxioms: flexible
-coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
+coinductive definitions by inference systems* (`arXiv:1808.02943v5`, DOI
 `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
 
 ## Source correspondence
 
-- `proof-trees.tex` (`arXiv:1808.02943v4`, §4.2–§4.3):
+- `proof-trees.tex` (`arXiv:1808.02943v5`, §4.2–§4.3):
   - Definition 4.4 and rule stacking: `CITree.IsProofTree`, `AlphabetTree.IsProofTree`,
     `CITree.ruleStack`.
   - Lemma 4.5: `exists_proofTree_of_isConsistent`.
@@ -61,7 +61,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
   - Definition 4.16, Theorem 4.17, Proposition 4.18, and Corollary 4.19: `IsApproxSeq`,
     `IsStrongApproxSeq`, `mem_gen_tfae_approxSeq`, `InferenceSystem.IsBounded`,
     `IsApproxSeq.limSeq_isProofTree_of_isBounded`, `mem_gen_tfae_approxSeq_of_isBounded`.
-- `corules.tex` (`arXiv:1808.02943v4`, §7):
+- `corules.tex` (`arXiv:1808.02943v5`, §7):
   - `mem_genCorules_iff_exists_proofTree_wf`, `IsApproxProofTreeCorules`,
     `mem_iterate_op_ind_union_iff_exists_approxProofTreeCorules`,
     `mem_genCorules_iff_exists_proofTree_forall_approxProofTreeCorules`.

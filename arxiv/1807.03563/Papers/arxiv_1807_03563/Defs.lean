@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,26 +21,26 @@ import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Core Definitions for Adaptive Hierarchical IgA-BEM (`arXiv:1807.03563v1`)
+# Core Definitions for Adaptive Hierarchical IgA-BEM (`arXiv:1807.03563v2`)
 
 Foundational definitions and canonical bridges for Sections 2 and 3.1–3.2 of Falini, Giannelli,
 Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM with hierarchical B-splines based on
-quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`):
+quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`):
 
 1. **Section 2 (`BIE.tex`)**:
    * Exterior open-arc and interior bounded-domain Dirichlet Laplace boundary value problems
-     (`IsExteriorArcDirichletSolution`, `IsInteriorDirichletSolution`, `\eqref{BVPsegment}`,
-     `\eqref{BVP_esse}`) on `InnerProductSpace.HarmonicOnNhd`.
+     (`IsExteriorArcDirichletSolution`, `IsInteriorDirichletSolution`, Eq. (1),
+     Eq. (2)) on `InnerProductSpace.HarmonicOnNhd`.
    * Planar logarithmic kernel $U(x, y) = \log\|x - y\|_2$ (`logKernel`), its outward normal
      derivative $\frac{\partial U}{\partial n_y}(x, y) = \frac{\langle y - x, n_y \rangle}
      {\|x - y\|_2^2}$ (`normalDerivLogKernel`), and exact bridges to
      `BoundaryElement.singleLayerKernel` and `BoundaryElement.doubleLayerKernel`.
-   * Interior Green representation potential (`greenRepresentationParam`, `\eqref{repformula}`),
+   * Interior Green representation potential (`greenRepresentationParam`, Eq. (3)),
      double-layer boundary operator (`doubleLayerPotentialParam`), indirect and direct Symm
      boundary integral equation right-hand sides (`symmRhsIndirect`, `symmRhsDirect`,
-     `\eqref{prima_BIE}`, `\eqref{seconda_BIE}`, `\eqref{Symmeq}`), and the weak variational
+     Eq. (4), Eq. (5), Eq. (6)), and the weak variational
      bilinear form $\mathcal{A}$ and linear functional $\mathcal{F}$ (`symmBilinearForm`,
-     `symmLinearForm`, `\eqref{weakpb}`).
+     `symmLinearForm`, Eq. (7)).
 2. **Sections 3.1–3.2 (`Cagd.tex`, `Hierarchical.tex`)**:
    * Spline dimension identity $N = d + 1 + \sum_{i=2}^{L-1} m_i$ on open knot vectors
      (`numBasis_eq_degree_add_one_add_sum_interior`), parametric planar B-spline curves in B-form
@@ -76,13 +76,13 @@ quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`):
 
 ## Source correspondence
 
-* `BIE.tex` (`arXiv:1807.03563v1`, lines 14–90):
-  `\eqref{BVPsegment}`, `\eqref{BVP_esse}`, `\eqref{repformula}`, `\eqref{prima_BIE}`,
-  `\eqref{seconda_BIE}`, `\eqref{Symmeq}`, `\eqref{weakpb}`.
-* `Cagd.tex` (`arXiv:1807.03563v1`, lines 5–62):
-  `\eqref{thetadef}`, B-spline recursion, B-form curve, affine invariance, strong convex hull,
+* `BIE.tex` (`arXiv:1807.03563v2`, lines 14–90):
+  Eq. (1), Eq. (2), Eq. (3), Eq. (4),
+  Eq. (5), Eq. (6), Eq. (7).
+* `Cagd.tex` (`arXiv:1807.03563v2`, lines 5–62):
+  Eq. (8), B-spline recursion, B-form curve, affine invariance, strong convex hull,
   open and periodic knot vectors.
-* `Hierarchical.tex` (`arXiv:1807.03563v1`, lines 20–76):
+* `Hierarchical.tex` (`arXiv:1807.03563v2`, lines 20–76):
   nested subdomains $\hat{\Gamma}^\ell$, active hierarchical mesh $\hat{\mathcal{Q}}$,
   hierarchical basis $\mathcal{H}$, cardinal scaling, and dyadic cell spacing $h_\ell$.
 -/
@@ -97,7 +97,7 @@ namespace Papers.arxiv_1807_03563
 /-! ### 1. Planar Logarithmic Kernel and Boundary Integral Formulation (`BIE.tex`) -/
 
 /-- Classical solution of the exterior open-arc Dirichlet Laplace boundary value problem
-`\eqref{BVPsegment}` (`BIE.tex:16–23`; adopting global continuity and exterior harmonicity
+Eq. (1) (`BIE.tex:16–23`; adopting global continuity and exterior harmonicity
 rather than $L^2(\mathbb{R}^2)$ membership so logarithmic crack potentials qualify):
 $\Delta u = 0$ in $\Omega = \mathbb{R}^2 \setminus \Gamma$, continuous on $\mathbb{R}^2$, with
 $u = u_D$ on $\Gamma$. -/
@@ -112,14 +112,14 @@ theorem isExteriorArcDirichletSolution_def
     IsExteriorArcDirichletSolution Γ u uD =
       (InnerProductSpace.HarmonicOnNhd u Γᶜ ∧ Continuous u ∧ Set.EqOn u uD Γ) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isExteriorArcDirichletSolution_iff
     (Γ : Set (EuclideanSpace ℝ (Fin 2)))
     (u uD : EuclideanSpace ℝ (Fin 2) → ℝ) :
     IsExteriorArcDirichletSolution Γ u uD ↔
       InnerProductSpace.HarmonicOnNhd u Γᶜ ∧ Continuous u ∧ Set.EqOn u uD Γ := Iff.rfl
 
-/-- Classical solution of the interior Dirichlet Laplace boundary value problem `\eqref{BVP_esse}`
+/-- Classical solution of the interior Dirichlet Laplace boundary value problem Eq. (2)
 (`BIE.tex:28–33`): $\Delta u = 0$ in $\Omega$, continuous on $\Omega \cup \Gamma$, with $u = u_D$
 on $\Gamma$. -/
 def IsInteriorDirichletSolution
@@ -133,7 +133,7 @@ theorem isInteriorDirichletSolution_def
     IsInteriorDirichletSolution Ω Γ u uD =
       (InnerProductSpace.HarmonicOnNhd u Ω ∧ ContinuousOn u (Ω ∪ Γ) ∧ Set.EqOn u uD Γ) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isInteriorDirichletSolution_iff
     (Ω Γ : Set (EuclideanSpace ℝ (Fin 2)))
     (u uD : EuclideanSpace ℝ (Fin 2) → ℝ) :
@@ -239,7 +239,7 @@ theorem hasFDerivAt_logKernel_right_apply {x y : EuclideanSpace ℝ (Fin 2)}
 
 /-- Parametrized double-layer boundary integral operator
 $(W u_D)(x) := \frac{1}{2\pi}\int_a^b \frac{\partial U}{\partial n_y}(x, F(t)) u_D(t) \|F'(t)\|\,dt$
-appearing in `\eqref{repformula}` and `\eqref{seconda_BIE}` (`BIE.tex:40–42, 63–65`). -/
+appearing in Eq. (3) and Eq. (5) (`BIE.tex:40–42, 63–65`). -/
 noncomputable def doubleLayerPotentialParam
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (uD : ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -267,7 +267,7 @@ theorem doubleLayerPotentialParam_apply
           normalDerivLogKernel x (F t) (BoundaryElement.outerUnitNormalParam FDeriv t) *
             uD t * BoundaryElement.curveSpeed FDeriv t := by rfl
 
-/-- Interior Green representation formula `\eqref{repformula}` (`BIE.tex:38–43`):
+/-- Interior Green representation formula Eq. (3) (`BIE.tex:38–43`):
 $u(x) = (V\phi)(x) + (W u_D)(x)$ for $x \in \Omega$. -/
 noncomputable def greenRepresentationParam
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (φ uD : ℝ → ℝ)
@@ -290,8 +290,8 @@ theorem greenRepresentationParam_apply
       BoundaryElement.singleLayerPotentialParam F FDeriv a b φ x +
         doubleLayerPotentialParam F FDeriv a b uD x := by rfl
 
-/-- Right-hand side $f(s) = u_D(s)$ of Symm's equation `\eqref{Symmeq}` in the indirect exterior
-formulation `\eqref{prima_BIE}` (`BIE.tex:53–56, 76`), expressed in parametric coordinates
+/-- Right-hand side $f(s) = u_D(s)$ of Symm's equation Eq. (6) in the indirect exterior
+formulation Eq. (4) (`BIE.tex:53–56, 76`), expressed in parametric coordinates
 $u_D = u_{D,\mathrm{phys}} \circ F$. -/
 def symmRhsIndirect (uD : ℝ → ℝ) (s : ℝ) : ℝ := uD s
 
@@ -300,8 +300,8 @@ theorem symmRhsIndirect_def (uD : ℝ → ℝ) (s : ℝ) : symmRhsIndirect uD s 
 @[simp, grind =]
 theorem symmRhsIndirect_apply (uD : ℝ → ℝ) (s : ℝ) : symmRhsIndirect uD s = uD s := by rfl
 
-/-- Right-hand side $f(s) = \frac{1}{2} u_D(s) - (W u_D)(F(s))$ of Symm's equation `\eqref{Symmeq}`
-in the direct interior formulation `\eqref{seconda_BIE}` (`BIE.tex:60–66, 76`). -/
+/-- Right-hand side $f(s) = \frac{1}{2} u_D(s) - (W u_D)(F(s))$ of Symm's equation Eq. (6)
+in the direct interior formulation Eq. (5) (`BIE.tex:60–66, 76`). -/
 noncomputable def symmRhsDirect
     (F FDeriv : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) (uD : ℝ → ℝ) (s : ℝ) : ℝ :=
   (1 / 2 : ℝ) * uD s - doubleLayerPotentialParam F FDeriv a b uD (F s)

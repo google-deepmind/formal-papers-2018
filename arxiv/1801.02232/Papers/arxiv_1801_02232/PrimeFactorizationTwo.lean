@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Index, Prime Ideal
-   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v1
+   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v2
    (2018-01-07), https://arxiv.org/abs/1801.02232. Original paper copyright (c) 2018 Mohammed
    Seddik, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import TauCeti.NumberTheory.NumberField.Ideal.KummerDedekind
 
 This module proves Theorem 2.1, Part 3 (Cases 1–4) of Mohammed Seddik, *Index, Prime
 Ideal Factorization in simplest Quartic Fields and counting their discriminants*
-(`arXiv:1801.02232v1`), giving the explicit prime ideal factorization of
+(`arXiv:1801.02232v2`), giving the explicit prime ideal factorization of
 $2\mathcal{O}_{\mathbb{K}_m}$ when $m$ is even, together with compiling non-integrality
 counterexamples and repaired factorizations for $v_2(m) = 3$ and $v_2(m) \ge 4$.
 
@@ -56,7 +56,7 @@ counterexamples and repaired factorizations for $v_2(m) = 3$ and $v_2(m) \ge 4$.
 
 ## Formalization notes
 
-In `arXiv:1801.02232v1`, Theorem 2.1, Part 3:
+In `arXiv:1801.02232v2`, Theorem 2.1, Part 3:
 - Case 3 ($v_2(m) = 3$) writes the generator
   $((m^3 + 25m + 4)\theta^3 + (5m^2 + 168)\theta^2 - (m^3 + 21m - 56)\theta - m^2 + 8)/16$, which
   is not an algebraic integer in $\mathbb{K}_m$ and whose $\mathcal{O}_{\mathbb{K}_m}$-fractional

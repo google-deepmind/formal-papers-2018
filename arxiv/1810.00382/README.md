@@ -1,10 +1,12 @@
-# The Hlawka Zeta Function as a Respectable Object (`arXiv:1810.00382v1`)
+# The Hlawka Zeta Function as a Respectable Object (`arXiv:1810.00382v2`)
 
-Lean 4 formalization of Michael Montoro's preprint *The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v1`, 2018-09-30; written under the advisement of Joseph Hundley as an undergraduate honors thesis at SUNY Buffalo).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Michael Montoro's preprint *The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v2`, 2018-09-30; written under the advisement of Joseph Hundley as an undergraduate honors thesis at SUNY Buffalo).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies and formalization conventions found while formalizing the compiled manuscript `HlawkaZetaFunction.tex` (`arXiv:1810.00382v1`, 2018-09-30) by Michael Montoro. Every discrepancy below is verified by a compiling Lean counterexample theorem under the paper's standing assumptions, alongside the corresponding amended statement proved under standard Lean axioms.
+The notes below record statement discrepancies and formalization conventions found while formalizing the compiled manuscript `HlawkaZetaFunction.tex` (`arXiv:1810.00382v2`, 2018-09-30) by Michael Montoro. Every discrepancy below is verified by a compiling Lean counterexample theorem under the paper's standing assumptions, alongside the corresponding amended statement proved under standard Lean axioms.
 
 ### 1. Point-Count Formula Contour Orientation and Abscissa (Section 2, Corollary 11)
 
@@ -106,17 +108,17 @@ The notes below record statement discrepancies and formalization conventions fou
 - **Title**: *The Hlawka Zeta Function as a Respectable Object*
 - **Author(s)**: Michael Montoro (advised by Joseph Hundley)
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1810.00382v1 (`arXiv:1810.00382v1`, 2018-09-30); arXiv math.NT (2018)
+- **Source**: https://arxiv.org/abs/1810.00382v2 (`arXiv:1810.00382v2`, 2018-09-30); arXiv math.NT (2018)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalizable definitions, constructions, lemmas, propositions, theorems, and corollaries in the compiled manuscript `HlawkaZetaFunction.tex` (`arXiv:1810.00382v1`, Sections 1–7) are formalized and proved in Lean 4 strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
+All formalizable definitions, constructions, lemmas, propositions, theorems, and corollaries in the compiled manuscript `HlawkaZetaFunction.tex` (`arXiv:1810.00382v2`, Sections 1–7) are formalized and proved in Lean 4 strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 - **Open conjectures**: The preprint poses two open conjectures — Conjecture 30 (Section 4, characterization of the $\mathrm{GL}(2, \mathbb{R})$ stabilizer of $Z_r(s)$) and Conjecture 41 (Section 7, $\mathrm{GL}(2, \mathbb{R})$-orbit rigidity for $C^1$ radial profiles). Both are formalized as named `Prop` definitions (`Papers.arxiv_1810_00382.gl2StabilizerConjecture` and `Papers.arxiv_1810_00382.c1OrbitConjecture`) rather than claimed or assumed as theorems.
-- **Source discrepancies**: Nine statement discrepancies in `arXiv:1810.00382v1` (contour orientation/abscissa in Corollary 11, cosine normalization in Section 3, $q = 0$ lower index in Corollary 23 / Eq. (6), rotation sign and action in Section 4, general-dimension Epstein functional equation exponent, Eq. (8) determinant factor, ellipse polar prefactor, binomial-to-Gamma/Eq. (9)/Theorem 35 (Eq. (10)) factors in Section 5, and the literal domain inequality on segment $L_6$ of the odd polygon in Section 6) are documented in `## Formalization Notes`, each backed by a compiling Lean counterexample theorem and a repaired proved theorem. (Note also that line 136 of `HlawkaZetaFunction.tex` contains the title typo *"Objecct"*, standardized to *"Object"* in the arXiv metadata.)
+- **Source discrepancies**: Nine statement discrepancies in `arXiv:1810.00382v2` (contour orientation/abscissa in Corollary 11, cosine normalization in Section 3, $q = 0$ lower index in Corollary 23 / Eq. (6), rotation sign and action in Section 4, general-dimension Epstein functional equation exponent, Eq. (8) determinant factor, ellipse polar prefactor, binomial-to-Gamma/Eq. (9)/Theorem 35 (Eq. (10)) factors in Section 5, and the literal domain inequality on segment $L_6$ of the odd polygon in Section 6) are documented in `## Formalization Notes`, each backed by a compiling Lean counterexample theorem and a repaired proved theorem. (Note also that line 136 of `HlawkaZetaFunction.tex` contains the title typo *"Objecct"*, standardized to *"Object"* in the arXiv metadata.)
 
 ## Module Map
 

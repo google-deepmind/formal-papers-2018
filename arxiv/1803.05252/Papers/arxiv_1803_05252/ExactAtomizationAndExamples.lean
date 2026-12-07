@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Gonzalo G. de
-   Polavieja, "Algebraic Machine Learning", arXiv:1803.05252 (v1),
+   Polavieja, "Algebraic Machine Learning", arXiv:1803.05252 (v2),
    https://arxiv.org/abs/1803.05252. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 Formalization of the running $2 \times 2$ vertical-bar embedding, general $M \times N$ exact
 atomization, $15 \times 15$ approximate atom-count threshold, and Appendix D first-order CNF map
-index and inverse-atom intersection theorem from `arXiv:1803.05252v1` (*Algebraic Machine Learning*
+index and inverse-atom intersection theorem from `arXiv:1803.05252v2` (*Algebraic Machine Learning*
 by Fernando Martin-Maroto and Gonzalo G. de Polavieja; pinned to
 `main.tex`).
 

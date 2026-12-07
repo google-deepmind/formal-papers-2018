@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import PaperLib.Computability.Primrec.NormalForm
 /-!
 # Computable Threshold Partial Extractors (Theorem 4.4)
 
-This module formalizes Theorem 4.4 of `arXiv:1806.05936v1`, showing that for every `k ≥ 1` and
+This module formalizes Theorem 4.4 of `arXiv:1806.05936v2`, showing that for every `k ≥ 1` and
 computable `α, β ∈ (0, 1)` on the critical curve `β = thresholdRatio k α`, there exist `k` partial
 computable dimension extractors on input length `⌊(β / α) * n⌋`:
 
@@ -33,7 +33,7 @@ computable dimension extractors on input length `⌊(β / α) * n⌋`:
 ## Source correspondence
 
 - `dimension_extractors_6.tex`, Section 4, Theorem 4.4 (L1041–1071).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

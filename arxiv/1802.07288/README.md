@@ -1,5 +1,7 @@
 # A Note on a Problem Involving a Square in a Curvilinear Triangle (`arXiv:1802.07288v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical discrepancies were found in the compiled text of Hiroshi Okumura, *A note on a problem invoving a square in a curvilinear triangle* (`arXiv:1802.07288v1`, `arxiv_square.tex`).

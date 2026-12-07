@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.InformationTheory.Hamming
 
 This module formalizes the combinatorial, algebraic, and Fourier-analytic primitives shared by
 both the hypercube and general two-cube sections of Rao and Yehudayoff,
-*"Anti-concentration in most directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+*"Anti-concentration in most directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Base-2 binary entropy counting (`sum_range_choose_le`, `card_finset_card_le`)**: bounds the
    number of subsets of `[n]` of cardinality at most `p * n` (`0 < p ≤ 1 / 2`) by
@@ -65,7 +65,7 @@ both the hypercube and general two-cube sections of Rao and Yehudayoff,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Two-cube definition (lines 226–230) and real two-cube remark (lines 423–426): `twoCube`,
     `twoCubeFinset`, `twoCubeDiff`, `realTwoCube`, `realTwoCubeFinset`, `realTwoCubeDiff`.
   * Additive combinatorics Hamming identity (lines 549–557):

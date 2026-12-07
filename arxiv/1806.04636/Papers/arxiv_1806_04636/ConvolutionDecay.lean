@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Covering.PackingNumber
 # Convolution Decay Estimate (O'Neil Lemma 5.8)
 
 Formalization of Lemma 4.2 (2) (O'Neil Lemma 5.8) from Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 1120–1133), proved under standard Lean axioms.
 
 ## Source correspondence

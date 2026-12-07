@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Regular
 Formalization of the auxiliary shift-invariant probability measures $\mu_p$ on
 $\{0, 1\}^{\mathbb{N}}$ associated with a non-degenerate quasi-Bernoulli measure $\mu$, their
 two-sided cylinder estimates, and the ergodicity of the left shift with respect to $\mu_1$ from
-Bilel Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+Bilel Selmi, *Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 985–987), proved under standard Lean axioms.
 
 ## Source correspondence

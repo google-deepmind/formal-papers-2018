@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Dagnino, "Coaxioms: flexible
-   coinductive definitions by inference systems", arXiv:1808.02943v4,
-   https://arxiv.org/abs/1808.02943v4, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
+   coinductive definitions by inference systems", arXiv:1808.02943v5,
+   https://arxiv.org/abs/1808.02943v5, DOI: https://doi.org/10.23638/LMCS-15(1:26)2019. Original
    paper copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_1808_02943.ProofTrees
 
 This module formalizes Section 6.4 (call-by-value big-step operational semantics of the untyped
 $\lambda$-calculus with divergence) from Francesco Dagnino's paper *Coaxioms: flexible
-coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
+coinductive definitions by inference systems* (`arXiv:1808.02943v5`, DOI
 `10.23638/LMCS-15(1:26)2019`), under standard Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ coinductive definitions by inference systems* (`arXiv:1808.02943v4`, DOI
 
 ## Source correspondence
 
-- `examples.tex` (`arXiv:1808.02943v4`, §6.4):
+- `examples.tex` (`arXiv:1808.02943v5`, §6.4):
   - Syntax, values, and rules (`examples.tex:498-537`, Figure 4): `LambdaTerm`,
     `LambdaOutcome`, `EvalJudgement`, `evalRules`, `evalCoaxioms`.
   - Infinite derivation and coinductive non-determinism for $e_\Delta$ (`examples.tex:554-587`):

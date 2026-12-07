@@ -1,5 +1,7 @@
 # Compressed Sensing with Deep Image Prior and Learned Regularization (`arXiv:1806.06438v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dave Van Veen, Ajil Jalal, Mahdi Soltanolkotabi, Eric Price, Sriram
 Vishwanath, and Alexandros G. Dimakis, *Compressed Sensing with Deep Image Prior and Learned
 Regularization* (`arXiv:1806.06438v4`, 2018, updated October 2020).

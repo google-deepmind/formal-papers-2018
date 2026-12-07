@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Index, Prime Ideal
-   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v1
+   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v2
    (2018-01-07), https://arxiv.org/abs/1801.02232. Original paper copyright (c) 2018 Mohammed
    Seddik, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 Foundational definitions and basic API for the formalization of Mohammed Seddik,
 *Index, Prime Ideal Factorization in simplest Quartic Fields and counting their discriminants*
-(`arXiv:1801.02232v1`, `main.tex`), inside `namespace Papers.arxiv_1801_02232`.
+(`arXiv:1801.02232v2`, `main.tex`), inside `namespace Papers.arxiv_1801_02232`.
 
 ## Main declarations
 
@@ -72,7 +72,7 @@ Foundational definitions and basic API for the formalization of Mohammed Seddik,
 
 ## Formalization notes
 
-In `arXiv:1801.02232v1`, Theorem 2.2 and its Corollary state constants `paperC2`,
+In `arXiv:1801.02232v2`, Theorem 2.2 and its Corollary state constants `paperC2`,
 `paperC1`, and `paperTotalConst` that undercount the $m \equiv 1 \pmod 2$ and $v_2(m) = 1$
 contributions by a factor of $2$; the corrected constants are `trueC2`, `trueC1`, and
 `trueTotalConst`, which satisfy `paperC2 < trueC2`, `paperC1 < trueC1`, and

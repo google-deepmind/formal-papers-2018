@@ -10,17 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1806_04742.Defs
 public import Papers.arxiv_1806_04742.Bottleneck
 public import Papers.arxiv_1806_04742.Discretization
+public import CslibFrontier.Algorithms.Lean.MaxFlow.Dinitz
 public import CslibFrontier.Algorithms.Lean.MaxFlow.LevelGraph
 public import CslibFrontier.Algorithms.Lean.MaxFlow.VertexSeparator
 public import Mathlib.Algebra.Order.Floor.Defs
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Papers.arxiv_1806_04742.Defs
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -28,17 +30,17 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Dinitz Unit-Vertex-Capacity Bound and Theorem 6 (FPTAS for MSPEC)
+# Dinitz Unit-Vertex-Capacity Bound and Theorem 5 (FPTAS for MSPEC)
 
-This module completes Section 5 (`sec:FPTAS`) of Sergio Cabello, Kshitij Jain, Anna Lubiw, and
-Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
+This module completes Section 5 (`main.tex:353–527`) of Sergio Cabello, Kshitij Jain, Anna Lubiw,
+and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`):
 
 * **Dinitz Unit-Vertex-Capacity Phase Bound (`dinitz_unit_vertex_cap_phases_le`)**: proves the
   `O(√N)` phase bound (Even–Tarjan 1975; Schrijver Corollary 9.7a, cited at `main.tex:523`)
   directly on `Cslib.Algorithms.Lean.MaxFlow.vertexSplitNetwork`.
-* **Theorem 6 (`theorem_fptas`)**: `(1 + ε)`-approximation guarantee for MSPEC via the repaired
-  copy count `c = ⌈n² / ε⌉₊ + n`, graph size bounds `|V'| = n * c + 2`, `|E'| ≤ m * c²`, and the
-  `O(n^{5.5} m ε^{-2.5})` runtime bound.
+* **Theorem 5 (`theorem_fptas`, `main.tex:499–527`)**: `(1 + ε)`-approximation guarantee for MSPEC
+  via the repaired copy count `c = ⌈n² / ε⌉₊ + n`, graph size bounds `|V'| = n * c + 2`,
+  `|E'| ≤ m * c²`, and the `O(n^{5.5} m ε^{-2.5})` runtime bound.
 -/
 
 public section
@@ -361,6 +363,346 @@ theorem dinitz_unit_vertex_cap_phases_le {n : ℕ} (G : SimpleGraph (Fin n)) [De
   have hTk_lt : T - k < k := by nlinarith
   omega
 
+private theorem resCap_ofReindex {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    {N : Network V} (g : (N.reindex e).Flow) (u v : V) :
+    (g.ofReindex e).resCap u v = g.resCap (e u) (e v) := by
+  simp [Network.Flow.resCap, Network.reindex, Network.Flow.ofReindex]
+
+private theorem hasResWalkOfLen_reindex_iff {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    {N : Network V} (g : (N.reindex e).Flow) :
+    ∀ {k : ℕ} {v : V},
+      (g.ofReindex e).HasResWalkOfLen v k ↔ g.HasResWalkOfLen (e v) k := by
+  have hfwd : ∀ {k : ℕ} {v : V},
+      (g.ofReindex e).HasResWalkOfLen v k → g.HasResWalkOfLen (e v) k := by
+    intro k v h
+    induction h with
+    | zero => exact Network.Flow.HasResWalkOfLen.zero
+    | @succ u' v' k' _ hpos ih =>
+      refine Network.Flow.HasResWalkOfLen.succ ih ?_
+      rwa [← resCap_ofReindex e g u' v']
+  have hbwd : ∀ {k : ℕ} {w : W},
+      g.HasResWalkOfLen w k → (g.ofReindex e).HasResWalkOfLen (e.symm w) k := by
+    intro k w h
+    induction h with
+    | zero =>
+      have hs : e.symm (N.reindex e).s = N.s := by simp [Network.reindex]
+      rw [hs]
+      exact Network.Flow.HasResWalkOfLen.zero
+    | @succ u' v' k' _ hpos ih =>
+      refine Network.Flow.HasResWalkOfLen.succ ih ?_
+      rw [resCap_ofReindex e g (e.symm u') (e.symm v'), e.apply_symm_apply, e.apply_symm_apply]
+      exact hpos
+  intro k v
+  exact ⟨hfwd, fun h => by simpa using hbwd h⟩
+
+private theorem resDist_ofReindex {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    {N : Network V} (g : (N.reindex e).Flow) (v : V) :
+    (g.ofReindex e).resDist v = g.resDist (e v) := by
+  have hcard : Fintype.card V = Fintype.card W := Fintype.card_congr e
+  apply le_antisymm
+  · by_cases hlt : g.resDist (e v) < Fintype.card W
+    · exact Network.Flow.resDist_le_of_hasResWalkOfLen _
+        ((hasResWalkOfLen_reindex_iff e g).mpr (g.hasResWalkOfLen_resDist hlt))
+    · have hle : Fintype.card W ≤ g.resDist (e v) := Nat.le_of_not_lt hlt
+      exact (Network.Flow.resDist_le_card _ v).trans (hcard.symm ▸ hle)
+  · by_cases hlt : (g.ofReindex e).resDist v < Fintype.card V
+    · exact Network.Flow.resDist_le_of_hasResWalkOfLen _
+        ((hasResWalkOfLen_reindex_iff e g).mp ((g.ofReindex e).hasResWalkOfLen_resDist hlt))
+    · have hle : Fintype.card V ≤ (g.ofReindex e).resDist v := Nat.le_of_not_lt hlt
+      exact (Network.Flow.resDist_le_card _ (e v)).trans (hcard ▸ hle)
+
+private theorem pathArcs_map {V W : Type*} (e : V → W) :
+    ∀ p : List V, pathArcs (p.map e) = (pathArcs p).map (Prod.map e e)
+  | [] => rfl
+  | [_] => rfl
+  | u :: v :: rest => by
+    simp only [List.map_cons, pathArcs_cons_cons, Prod.map]
+    congr 1
+    exact pathArcs_map e (v :: rest)
+
+private theorem isDinitzStep_ofReindex {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    {N : Network V} {g g' : (N.reindex e).Flow} (hstep : (N.reindex e).IsDinitzStep g g') :
+    N.IsDinitzStep (g.ofReindex e) (g'.ofReindex e) := by
+  classical
+  obtain ⟨hreach, b, hb_block, rfl⟩ := hstep
+  have hcard : Fintype.card V = Fintype.card W := Fintype.card_congr e
+  have hreach' : (g.ofReindex e).ResReachable N.s N.t := by
+    rw [← Network.Flow.resDist_lt_card_iff_resReachable, resDist_ofReindex, hcard]
+    exact (Network.Flow.resDist_lt_card_iff_resReachable _ _).mpr hreach
+  have hcap_eq (u v : V) :
+      ((g.ofReindex e).levelNet (g.ofReindex e).resDist).cap u v =
+        (g.levelNet g.resDist).cap (e u) (e v) := by
+    simp [Network.Flow.levelNet, resDist_ofReindex, resCap_ofReindex]
+  let b' : ((g.ofReindex e).levelNet (g.ofReindex e).resDist).Flow :=
+    { toFun := fun u v => b (e u) (e v)
+      le_cap := fun u v => (hcap_eq u v).symm ▸ b.le_cap (e u) (e v)
+      conserve := fun v hvs hvt => by
+        have hvs' : e v ≠ (g.levelNet g.resDist).s := fun h => hvs (e.injective h)
+        have hvt' : e v ≠ (g.levelNet g.resDist).t := fun h => hvt (e.injective h)
+        rw [e.sum_comp (fun y => b (e v) y), e.sum_comp (fun x => b x (e v))]
+        exact b.conserve (e v) hvs' hvt' }
+  have hb'_block : b'.IsBlocking := by
+    intro p hnd hs hlast harcs
+    have hnd_e : (p.map e).Nodup := hnd.map e.injective
+    have hs_e : (p.map e).head? = some (g.levelNet g.resDist).s := by
+      rw [List.head?_map, hs]; rfl
+    have hlast_e : (p.map e).getLast? = some (g.levelNet g.resDist).t := by
+      rw [List.getLast?_map, hlast]; rfl
+    obtain ⟨arc, harc, hsat⟩ := hb_block (p.map e) hnd_e hs_e hlast_e (by
+      intro arc harc
+      rw [pathArcs_map] at harc
+      obtain ⟨arc₀, harc₀, rfl⟩ := List.mem_map.mp harc
+      dsimp only [Prod.map]
+      rw [← hcap_eq arc₀.1 arc₀.2]
+      exact harcs arc₀ harc₀)
+    rw [pathArcs_map] at harc
+    obtain ⟨arc₀, harc₀, rfl⟩ := List.mem_map.mp harc
+    dsimp only [Prod.map] at hsat
+    exact ⟨arc₀, harc₀, by change b (e arc₀.1) (e arc₀.2) = _; rw [hsat, hcap_eq]⟩
+  refine ⟨hreach', b', hb'_block, ?_⟩
+  ext u v
+  simp only [Network.Flow.ofReindex, Network.Flow.augmentLevel]
+  rfl
+
+private theorem isDinitzRun_ofReindex {V W : Type*} [Fintype V] [Fintype W] (e : V ≃ W)
+    {N : Network V} {T : ℕ} {flows : ℕ → (N.reindex e).Flow}
+    (hrun : (N.reindex e).IsDinitzRun T flows) :
+    N.IsDinitzRun T (fun i => (flows i).ofReindex e) :=
+  fun i hi => isDinitzStep_ofReindex e (hrun i hi)
+
+private theorem dinitzLoop_augmentations_le {m : ℕ} {N : Network (Fin m)}
+    {adj : Fin m → List (Fin m)} (hadj : AdjValid N adj) (hst : N.s ≠ N.t) :
+    ∀ (fuel : ℕ) (M : FlowMatrix N) (ph k : ℕ),
+      k ≤ ph * N.posArcs.card →
+      (dinitzLoop N adj fuel M ph k).augmentations ≤
+        (dinitzLoop N adj fuel M ph k).phases * N.posArcs.card
+  | 0, M, ph, k, hk => by simpa [dinitzLoop] using hk
+  | fuel + 1, M, ph, k, hk => by
+    simp only [dinitzLoop]
+    split_ifs with hge
+    · exact hk
+    · let lv := vget (bfsDistVec M.toFlow)
+      have hadjL : AdjValid (M.toFlow.levelNet lv) adj := fun u v huv hpos => hadj u v huv (by
+        have h1 := M.toFlow.levelNet_cap_le_resCap lv u v
+        have h2 := M.toFlow.levelNet_cap_le_resCap lv v u
+        have h3 := M.toFlow.resCap_le_cap_add_cap u v
+        have h4 := M.toFlow.resCap_le_cap_add_cap v u
+        omega)
+      have hcardL := Network.Flow.card_unsatArcs_zero_levelNet_le M.toFlow lv
+      have hcard_univ : N.posArcs.card ≤ m * m := by
+        simpa [Fintype.card_fin] using
+          (Finset.card_le_univ N.posArcs).trans_eq (Fintype.card_prod _ _)
+      have hfuelL :
+          (FlowMatrix.ofFlow (Network.Flow.zero (M.toFlow.levelNet lv))).toFlow.unsatArcs.card <
+            m * m + 1 := by
+        rw [FlowMatrix.toFlow_ofFlow]
+        omega
+      obtain ⟨_, hpush⟩ := greedyBlockingFlow_spec hadjL
+        (fun u v h => M.toFlow.levelNet_cap_eq_zero_of_pos _ h) hst (m * m + 1)
+        (FlowMatrix.ofFlow (Network.Flow.zero _)) 0 hfuelL
+      rw [FlowMatrix.toFlow_ofFlow, zero_add] at hpush
+      set B := greedyBlockingFlow (M.toFlow.levelNet lv) adj (m * m + 1)
+        (FlowMatrix.ofFlow (Network.Flow.zero _)) 0
+      refine dinitzLoop_augmentations_le hadj hst fuel
+        (FlowMatrix.ofFlow (M.toFlow.augmentLevel B.flow.toFlow)) (ph + 1) (k + B.pushes) ?_
+      have : B.pushes ≤ N.posArcs.card := hpush.trans hcardL
+      rw [Nat.succ_mul]
+      omega
+
+/-- The total length of all candidate neighbor lists in `sparseNetAdj net` is at most
+`2 * net.posArcs.card`. -/
+theorem sum_length_sparseNetAdj_le {N : ℕ} (net : Network (Fin N)) :
+    (∑ u : Fin N, (sparseNetAdj net u).length) ≤ 2 * net.posArcs.card := by
+  have h1 : (∑ u : Fin N, (sparseNetAdj net u).length) = net.symArcs.card := by
+    have hlen : ∀ u : Fin N, (sparseNetAdj net u).length =
+        ((Finset.univ : Finset (Fin N)).filter
+          fun v => u ≠ v ∧ 0 < net.cap u v + net.cap v u).card := by
+      intro u
+      have hnd : (sparseNetAdj net u).Nodup := by
+        rw [sparseNetAdj_def]
+        exact (List.nodup_finRange N).filter _
+      rw [← List.toFinset_card_of_nodup hnd]
+      congr 1
+      ext v
+      simp [sparseNetAdj_def]
+    simp_rw [hlen]
+    rw [← Finset.card_sigma]
+    refine Finset.card_bij (fun p _ => (p.1, p.2)) ?_ ?_ ?_
+    · intro p hp
+      simp only [Finset.mem_sigma, Finset.mem_univ, Finset.mem_filter, true_and] at hp
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩
+    · intro a _ b _ heq
+      cases a; cases b; cases heq; rfl
+    · intro q hq
+      have hq' := (Finset.mem_filter.mp hq).2
+      exact ⟨⟨q.1, q.2⟩, Finset.mem_sigma.mpr ⟨Finset.mem_univ _,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq'⟩⟩, rfl⟩
+  exact h1.symm ▸ net.card_symArcs_le_two_mul_posArcs
+
+/-- Sparse arc bound on the reindexed vertex-split network of a graph `H` on `β`:
+`net.posArcs.card ≤ 2 * H.edgeFinset.card + 3 * Fintype.card β`. -/
+theorem vertexSplitNetwork_posArcs_card_le {β : Type*} [Fintype β] [DecidableEq β]
+    (H : SimpleGraph β) [DecidableRel H.Adj] (s t : β) :
+    let n := Fintype.card β
+    let e : β ≃ Fin n := Fintype.equivFin β
+    let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
+    let A : Vector Bool n := Vector.ofFn fun i => decide (H.Adj s (e.symm i))
+    let B : Vector Bool n := Vector.ofFn fun i => decide (H.Adj t (e.symm i))
+    let net := (vertexSplitNetwork (SimpleGraph.comap e.symm H) Z A B).reindex
+      (SplitNode.equivFin n)
+    net.posArcs.card ≤ 2 * H.edgeFinset.card + 3 * n := by
+  classical
+  intro n e Z A B net
+  let Hfin := SimpleGraph.comap e.symm H
+  let eqv := SplitNode.equivFin n
+  let baseNet := vertexSplitNetwork Hfin Z A B
+  have hbij : net.posArcs.card = baseNet.posArcs.card := by
+    refine Finset.card_bij (fun p _ => (eqv.symm p.1, eqv.symm p.2)) ?_ ?_ ?_
+    · intro p hp
+      simp only [Network.posArcs, Finset.mem_filter, Finset.mem_univ, true_and, net,
+        Network.reindex] at hp ⊢
+      exact ⟨fun h => hp.1 (eqv.symm.injective h), hp.2⟩
+    · intro a _ b _ heq
+      cases a; cases b
+      have h1 := eqv.symm.injective (Prod.mk.inj heq).1
+      have h2 := eqv.symm.injective (Prod.mk.inj heq).2
+      subst h1; subst h2; rfl
+    · intro q hq
+      simp only [Network.posArcs, Finset.mem_filter, Finset.mem_univ, true_and] at hq
+      refine ⟨(eqv q.1, eqv q.2), ?_, by simp⟩
+      simp only [Network.posArcs, Finset.mem_filter, Finset.mem_univ, true_and, net,
+        Network.reindex]
+      exact ⟨fun h => hq.1 (eqv.injective h), by simpa [eqv] using hq.2⟩
+  rw [hbij]
+  let Ssrc : Finset (SplitNode n × SplitNode n) :=
+    (Finset.univ : Finset (Fin n)).image fun v => (.src, .inV v)
+  let Ssnk : Finset (SplitNode n × SplitNode n) :=
+    (Finset.univ : Finset (Fin n)).image fun u => (.outV u, .snk)
+  let Sio : Finset (SplitNode n × SplitNode n) :=
+    (Finset.univ : Finset (Fin n)).image fun u => (.inV u, .outV u)
+  let Soi : Finset (SplitNode n × SplitNode n) :=
+    ((Finset.univ : Finset (Fin n × Fin n)).filter fun uv => Hfin.Adj uv.1 uv.2).image
+      fun uv => (.outV uv.1, .inV uv.2)
+  have hsub : baseNet.posArcs ⊆ Ssrc ∪ (Ssnk ∪ (Sio ∪ Soi)) := by
+    intro q hq
+    simp only [Network.posArcs, Finset.mem_filter, Finset.mem_univ, true_and, baseNet,
+      vertexSplitNetwork] at hq
+    rcases q with ⟨x, y⟩
+    cases x with
+    | src =>
+      cases y with
+      | inV v => exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨v, Finset.mem_univ _, rfl⟩)
+      | src | snk | outV _ => simp [vertexSplitCap] at hq
+    | snk => simp [vertexSplitCap] at hq
+    | inV u =>
+      cases y with
+      | outV v =>
+        have hu : u = v := by
+          by_contra hne
+          simp [vertexSplitCap, hne] at hq
+        subst hu
+        exact Finset.mem_union_right _ (Finset.mem_union_right _
+          (Finset.mem_union_left _ (Finset.mem_image.mpr ⟨u, Finset.mem_univ _, rfl⟩)))
+      | src | snk | inV _ => simp [vertexSplitCap] at hq
+    | outV u =>
+      cases y with
+      | snk =>
+        exact Finset.mem_union_right _ (Finset.mem_union_left _
+          (Finset.mem_image.mpr ⟨u, Finset.mem_univ _, rfl⟩))
+      | inV v =>
+        have hadj : Hfin.Adj u v := by
+          by_contra hn
+          simp [vertexSplitCap, hn] at hq
+        exact Finset.mem_union_right _ (Finset.mem_union_right _
+          (Finset.mem_union_right _ (Finset.mem_image.mpr
+            ⟨(u, v), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hadj⟩, rfl⟩)))
+      | src | outV _ => simp [vertexSplitCap] at hq
+  have hSsrc : Ssrc.card ≤ n := (Finset.card_image_le).trans_eq (Finset.card_fin n)
+  have hSsnk : Ssnk.card ≤ n := (Finset.card_image_le).trans_eq (Finset.card_fin n)
+  have hSio : Sio.card ≤ n := (Finset.card_image_le).trans_eq (Finset.card_fin n)
+  have hSoi_edge : Soi.card ≤ 2 * H.edgeFinset.card := by
+    have h1 : Soi.card ≤
+        ((Finset.univ : Finset (Fin n × Fin n)).filter fun uv => Hfin.Adj uv.1 uv.2).card :=
+      Finset.card_image_le
+    have h2 : ((Finset.univ : Finset (Fin n × Fin n)).filter fun uv => Hfin.Adj uv.1 uv.2).card =
+        ∑ u : Fin n, Hfin.degree u := by
+      have hs : ((Finset.univ : Finset (Fin n × Fin n)).filter
+          fun uv => Hfin.Adj uv.1 uv.2).card =
+          ((Finset.univ : Finset (Fin n)).sigma fun u => Hfin.neighborFinset u).card := by
+        refine Finset.card_bij (fun uv _ => ⟨uv.1, uv.2⟩) ?_ ?_ ?_
+        · intro uv huv
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and] at huv
+          exact Finset.mem_sigma.mpr ⟨Finset.mem_univ _,
+            (SimpleGraph.mem_neighborFinset _ _ _).mpr huv⟩
+        · intro a _ b _ heq
+          cases a; cases b; cases heq; rfl
+        · intro q hq
+          simp only [Finset.mem_sigma, Finset.mem_univ, SimpleGraph.mem_neighborFinset,
+            true_and] at hq
+          exact ⟨(q.1, q.2), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hq⟩, rfl⟩
+      rw [hs, Finset.card_sigma]
+      rfl
+    have h3 : ∑ u : Fin n, Hfin.degree u = 2 * Hfin.edgeFinset.card :=
+      Hfin.sum_degrees_eq_twice_card_edges
+    have h4 : Hfin.edgeFinset.card = H.edgeFinset.card := by
+      refine Finset.card_bij (fun a _ => a.map e.symm) ?_ ?_ ?_
+      · intro a ha
+        induction a using Sym2.ind with
+        | _ u v =>
+          simp only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at ha ⊢
+          exact ha
+      · intro a₁ _ a₂ _ heq
+        exact Sym2.map.injective e.symm.injective heq
+      · intro a ha
+        induction a using Sym2.ind with
+        | _ x y =>
+          simp only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at ha
+          refine ⟨s(e x, e y), ?_, by simp⟩
+          simp only [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, Hfin,
+            SimpleGraph.comap_adj, Equiv.symm_apply_apply]
+          exact ha
+    omega
+  have hu1 := Finset.card_le_card hsub
+  have hu2 := Finset.card_union_le Ssrc (Ssnk ∪ (Sio ∪ Soi))
+  have hu3 := Finset.card_union_le Ssnk (Sio ∪ Soi)
+  have hu4 := Finset.card_union_le Sio Soi
+  omega
+
+/-- Concrete execution bounds for `computeMinVertexSepDinitzOut H s t`: Dinitz executes in at
+most `4 * √|β| + 3` phases (`O(√|V'|)`), at most `out.phases * net.posArcs.card` augmentations,
+`net.posArcs.card ≤ 2 * |E(H)| + 3 * |β|`, and sparse adjacency scan cost
+`∑ u, (sparseNetAdj net u).length ≤ 2 * net.posArcs.card`. -/
+theorem computeMinVertexSepDinitzOut_spec {β : Type*} [Fintype β] [DecidableEq β]
+    (H : SimpleGraph β) [DecidableRel H.Adj] (s t : β) :
+    let n := Fintype.card β
+    let e : β ≃ Fin n := Fintype.equivFin β
+    let Z : Vector Bool n := Vector.ofFn fun i => decide (e.symm i = s ∨ e.symm i = t)
+    let A : Vector Bool n := Vector.ofFn fun i => decide (H.Adj s (e.symm i))
+    let B : Vector Bool n := Vector.ofFn fun i => decide (H.Adj t (e.symm i))
+    let net := (vertexSplitNetwork (SimpleGraph.comap e.symm H) Z A B).reindex
+      (SplitNode.equivFin n)
+    let out := computeMinVertexSepDinitzOut H s t
+    out.phases ≤ 4 * Nat.sqrt n + 3 ∧
+    out.augmentations ≤ out.phases * net.posArcs.card ∧
+    net.posArcs.card ≤ 2 * H.edgeFinset.card + 3 * n ∧
+    (∑ u, (sparseNetAdj net u).length) ≤ 2 * net.posArcs.card := by
+  intro n e Z A B net out
+  have hadj : AdjValid net (sparseNetAdj net) := adjValid_sparseNetAdj net
+  have hst : net.s ≠ net.t :=
+    (SplitNode.equivFin n).injective.ne (by simp [vertexSplitNetwork])
+  obtain ⟨flows, hrun, _, _⟩ := dinitz_isDinitzRun hadj
+  have hphases : out.phases ≤ 4 * Nat.sqrt n + 3 := by
+    rw [show out = dinitz net (sparseNetAdj net) from computeMinVertexSepDinitzOut_def H s t]
+    exact dinitz_unit_vertex_cap_phases_le (SimpleGraph.comap e.symm H) Z A B
+      (isDinitzRun_ofReindex (SplitNode.equivFin n) hrun)
+  have haug : out.augmentations ≤ out.phases * net.posArcs.card := by
+    rw [show out = dinitz net (sparseNetAdj net) from computeMinVertexSepDinitzOut_def H s t]
+    dsimp only [dinitz]
+    simp only [hst, ↓reduceIte]
+    exact dinitzLoop_augmentations_le hadj hst (n + n + 2 - 1)
+      (FlowMatrix.ofFlow (Network.Flow.zero net)) 0 0 (by simp)
+  exact ⟨hphases, haug, vertexSplitNetwork_posArcs_card_le H s t, sum_length_sparseNetAdj_le net⟩
+
 end DinitzUnitVertexCap
 
 section TheoremFPTAS
@@ -391,13 +733,14 @@ noncomputable def mspecFPTAS (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : �
       let K := computeMinVertexSep G' .src .snk
       approxPowerOfCut s t αStep c K
 
-/-- **Theorem 6 (Section 5, lines 499–527)**: for every finite MSPEC instance with `s ≠ t`,
+/-- **Theorem 5 (Section 5, `main.tex:499–527`)**: for every finite MSPEC instance with `s ≠ t`,
 `¬ G.Adj s t`, and accuracy `ε > 0`, the repaired Algorithm 2 (`mspecFPTAS` with
 `c = ⌈n² / ε⌉₊ + n` copies per internal vertex):
 1. returns a feasible MSPEC power assignment `p` with `totalPower p ≤ (1 + ε) * mspecOpt G w s t`;
 2. builds `G'` with `|V'| = n * c + 2` vertices and `|E'| ≤ m * c²` edges;
 3. for `0 < ε ≤ 1` and `1 ≤ n`, satisfies the asymptotic Dinitz complexity bound
-   `√|V'| * |E'| ≤ 21 * n ^ 5 * √n * m / (ε ^ 2 * √ε)` (i.e. `O(n^{5.5} m ε^{-2.5})`). -/
+   `√|V'| * |E'| ≤ 21 * n ^ 5 * √n * m / (ε ^ 2 * √ε)` (i.e. `O(n^{5.5} m ε^{-2.5})`),
+   alongside the concrete Dinitz phase/augmentation bounds on `computeMinVertexSepDinitzOut`. -/
 theorem theorem_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 α → ℝ) (s t : α)
     (hst : s ≠ t) (hnadj : ¬ G.Adj s t) {ε : ℝ} (hε : 0 < ε) :
     let p := mspecFPTAS G w s t ε
@@ -411,9 +754,14 @@ theorem theorem_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 α →
       (discretizedGraph G w s t (ε * bottleneckOpt G w s t / n) c).edgeSet.ncard ≤ m * c ^ 2) ∧
     (ε ≤ 1 → 1 ≤ n →
       Real.sqrt ((n * c + 2 : ℕ) : ℝ) * ((m * c ^ 2 : ℕ) : ℝ) ≤
-        21 * (n : ℝ) ^ 5 * Real.sqrt (n : ℝ) * (m : ℝ) / (ε ^ 2 * Real.sqrt ε)) := by
-  classical
+        21 * (n : ℝ) ^ 5 * Real.sqrt (n : ℝ) * (m : ℝ) / (ε ^ 2 * Real.sqrt ε)) ∧
+    (1 ≤ n →
+      let G' := discretizedGraph G w s t (ε * bottleneckOpt G w s t / n) c
+      let out := @computeMinVertexSepDinitzOut _ _ _ G' (Classical.decRel _) .src .snk
+      out.phases ≤ 4 * Nat.sqrt (n * c + 2) + 3 ∧
+      out.augmentations ≤ out.phases * (2 * m * c ^ 2 + 3 * (n * c + 2))) := by
   intro p n m c
+  classical
   set pBot := bottleneckOpt G w s t
   have hcardV : Fintype.card (DiscretizedVert α s t c) = n * c + 2 := card_discretizedVert s t c
   have hcardE : 1 ≤ n →
@@ -421,6 +769,30 @@ theorem theorem_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 α →
     intro hn1
     have hc1 : 1 ≤ c := by dsimp [c, fptasCopies]; omega
     exact ncard_edgeSet_discretizedGraph_le G w hst (ε * pBot / n) hc1
+  have hdinitz : 1 ≤ n →
+      let G' := discretizedGraph G w s t (ε * pBot / n) c
+      let out := @computeMinVertexSepDinitzOut _ _ _ G' (Classical.decRel _) .src .snk
+      out.phases ≤ 4 * Nat.sqrt (n * c + 2) + 3 ∧
+      out.augmentations ≤ out.phases * (2 * m * c ^ 2 + 3 * (n * c + 2)) := by
+    intro hn1 G' out
+    obtain ⟨hph, haug, harcs, _⟩ := @computeMinVertexSepDinitzOut_spec _ _ _ G'
+      (Classical.decRel _) .src .snk
+    have hsqrt_eq : Nat.sqrt (Fintype.card (DiscretizedVert α s t c)) = Nat.sqrt (n * c + 2) :=
+      congrArg Nat.sqrt hcardV
+    have hE' : G'.edgeFinset.card ≤ m * c ^ 2 := by
+      rw [← Set.ncard_coe_finset, SimpleGraph.coe_edgeFinset]
+      exact hcardE hn1
+    have hph' : out.phases ≤ 4 * Nat.sqrt (n * c + 2) + 3 := by
+      dsimp only [out, G']
+      rw [← hsqrt_eq]
+      exact hph
+    have hmul : 2 * G'.edgeFinset.card + 3 * Fintype.card (DiscretizedVert α s t c) ≤
+        2 * m * c ^ 2 + 3 * (n * c + 2) := by
+      rw [hcardV]
+      have h2 := Nat.mul_le_mul_left 2 hE'
+      rw [← mul_assoc] at h2
+      omega
+    exact ⟨hph', haug.trans (Nat.mul_le_mul_left _ (harcs.trans hmul))⟩
   have hruntime : ε ≤ 1 → 1 ≤ n →
       Real.sqrt ((n * c + 2 : ℕ) : ℝ) * ((m * c ^ 2 : ℕ) : ℝ) ≤
         21 * (n : ℝ) ^ 5 * Real.sqrt (n : ℝ) * (m : ℝ) / (ε ^ 2 * Real.sqrt ε) := by
@@ -534,7 +906,10 @@ theorem theorem_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 α →
       set G' := discretizedGraph G w s t αStep c
       set K := computeMinVertexSep G' .src .snk
       have hp_eq : p = approxPowerOfCut s t αStep c K := by
-        simp [p, mspecFPTAS, pBot, n, not_le.mpr hpBot_pos, hn_ne, αStep, c, G', K]
+        dsimp only [p, mspecFPTAS, pBot, n, αStep, c, G', K]
+        split_ifs with hbad
+        · exact (not_or.mpr ⟨not_le.mpr hpBot_pos, hn_ne⟩ hbad).elim
+        · rfl
       rw [hp_eq]
       have hK_spec := computeMinVertexSep_spec G' (fun h => by cases h)
         (discretizedGraph_not_adj_terminals G w s t αStep c)
@@ -617,7 +992,7 @@ theorem theorem_fptas (G : SimpleGraph α) [DecidableRel G.Adj] (w : Sym2 α →
       have hε_bound : ε * pBot ≤ ε * mspecOpt G w s t :=
         mul_le_mul_of_nonneg_left hbot_le_opt hε.le
       linarith
-  exact ⟨hmain.1, hmain.2, hcardV, hcardE, hruntime⟩
+  exact ⟨hmain.1, hmain.2, hcardV, hcardE, hruntime, hdinitz⟩
 
 end TheoremFPTAS
 

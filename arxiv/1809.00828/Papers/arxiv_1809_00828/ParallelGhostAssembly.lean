@@ -41,7 +41,7 @@ ghost layers match `S` exactly, proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `algorithm/algorithm.tex` (`arXiv:1809.00828v1`):
+- `algorithm/algorithm.tex` (`arXiv:1809.00828v2`):
   Section 4.1 (lines 10–12: `stabilizedBlockSum_eq_sum_colors_conflictFree`,
   `stabilizedBlockSum_color_apply_eq_of_mem`, `stabilizedBlockSum_color_apply_eq_zero`),
   Section 4.2 & Figure 4 (lines 13–31: `firstGhostLayer`,
@@ -50,7 +50,7 @@ ghost layers match `S` exactly, proved under standard Lean axioms.
   `fig4ElemDOFs`, `fig4ElemStiffness`, `fig4GlobalStiffness`, `fig4GhostSharpness_one_layer_ne`,
   `fig4GhostSharpness_one_layer_ne_paper_eps`),
   Algorithm 1 (lines 33–58).
-- `numericalresults/numericalresults.tex` (`arXiv:1809.00828v1`):
+- `numericalresults/numericalresults.tex` (`arXiv:1809.00828v2`):
   Section 5.2 (lines 211–219: `stabilizedBlockSum_eq_sum_colors_conflictFree`).
 -/
 

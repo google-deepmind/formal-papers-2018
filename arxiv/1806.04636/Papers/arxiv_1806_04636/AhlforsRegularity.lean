@@ -21,7 +21,7 @@ import PaperLib.MeasureTheory.Geometric.SubspaceBall
 Formalization of Lemma 4.1, Definition 4.1 (`IsAhlforsRegularSet`), bridges to
 `MeasureTheory.IsUnifLocAhlforsRegularOn` and `MeasureTheory.IsAhlforsDavidRegularSet`, concrete
 witnesses (`Set.univ`, unit segment, singleton), and Lemma 4.2 (1) from Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 1094–1119), proved under standard Lean axioms.
 
 ## Source correspondence
@@ -47,7 +47,8 @@ namespace Papers.arxiv_1806_04636
 
 section AhlforsRegularity
 
-/-- Lower bound on the radial convolution at small radii (explicit radius interval). -/
+/-- **Lemma 4.1** (`main.tex:1094-1101`, explicit radius interval): lower bound on
+the radial convolution at small radii. -/
 theorem exists_pos_mul_rpow_le_radialConv_Ioo {n m : ℕ} (_hm1 : 1 ≤ m) (_hm : m ≤ n)
     (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ]
     (hK : IsCompact (Measure.support μ)) (x : EuclideanSpace ℝ (Fin n)) :
@@ -82,7 +83,8 @@ theorem exists_pos_mul_rpow_le_radialConv_Ioo {n m : ℕ} (_hm1 : 1 ≤ m) (_hm 
         exact integral_mono ((integrable_const _).indicator measurableSet_closedBall)
           (integrable_radialKernel_sub μ m hr.1.le x) hle
 
-/-- Lower bound on the radial convolution near zero (`𝓝[>] 0` filter form). -/
+/-- **Lemma 4.1** (`main.tex:1094-1101`, `𝓝[>] 0` filter form): lower bound on the
+radial convolution near zero. -/
 theorem exists_pos_mul_rpow_le_radialConv {n m : ℕ} (hm1 : 1 ≤ m) (hm : m ≤ n)
     (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ]
     (hK : IsCompact (Measure.support μ)) (x : EuclideanSpace ℝ (Fin n)) :
@@ -90,9 +92,9 @@ theorem exists_pos_mul_rpow_le_radialConv {n m : ℕ} (hm1 : 1 ≤ m) (hm : m �
   obtain ⟨c, hc, r₀, hr₀, h⟩ := exists_pos_mul_rpow_le_radialConv_Ioo hm1 hm μ hK x
   exact ⟨c, hc, Filter.mem_of_superset (Ioo_mem_nhdsGT hr₀) h⟩
 
-/-- A closed set `E ⊆ ℝⁿ` is `s`-Ahlfors regular if there exists a Borel measure `η` with `η(E) > 0`
-and a constant `C ≥ 1` such that `C⁻¹ r^s ≤ η(B(x, r)) ≤ C r^s` for all `x ∈ E` and
-`0 < r ≤ 1`. -/
+/-- **Definition 4.1** (`main.tex:1102-1111`): a closed set `E ⊆ ℝⁿ` is `s`-Ahlfors regular if
+there exists a Borel measure `η` with `η(E) > 0` and a constant `C ≥ 1` such that
+`C⁻¹ r^s ≤ η(B(x, r)) ≤ C r^s` for all `x ∈ E` and `0 < r ≤ 1`. -/
 def IsAhlforsRegularSet {n : ℕ} (s : ℝ) (E : Set (EuclideanSpace ℝ (Fin n))) : Prop :=
   IsClosed E ∧ ∃ (η : Measure (EuclideanSpace ℝ (Fin n))) (C : ℝ),
     1 ≤ C ∧ 0 < η E ∧ ∀ x ∈ E, ∀ r ∈ Set.Ioc (0 : ℝ) 1,
@@ -430,7 +432,8 @@ theorem isAhlforsRegularSet_unitSegment {n : ℕ} (hn : 1 ≤ n) :
 
 end Witnesses
 
-/-- Upper bound `μ(B(x, r)) ≤ μ * \phi_r^m(x)` for a Borel probability measure. -/
+/-- **Lemma 4.2(1)** (`main.tex:1113-1119`): Upper bound
+`μ(B(x, r)) ≤ μ * \phi_r^m(x)` for a Borel probability measure. -/
 theorem measure_closedBall_le_radialConv {n m : ℕ} (_hm : 0 < m) (_hmn : m ≤ n)
     (μ : Measure (EuclideanSpace ℝ (Fin n))) [IsProbabilityMeasure μ]
     (x : EuclideanSpace ℝ (Fin n)) {r : ℝ} (hr : 0 < r) :

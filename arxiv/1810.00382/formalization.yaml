@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1810.00382"
     source_category: "arxiv"
     arxiv: "1810.00382"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2018-09-30"
 
 classification:

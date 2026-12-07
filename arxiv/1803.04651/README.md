@@ -1,5 +1,7 @@
 # Compressive Sensing Based User Clustering for Downlink NOMA Systems with Decoding Power
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zhaohui Yang, Cunhua Pan, Wei Xu, and Ming Chen, *Compressive Sensing Based User Clustering for Downlink NOMA Systems with Decoding Power* (`arXiv:1803.04651v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -16,23 +18,23 @@ Formalization in Lean 4 of Zhaohui Yang, Cunhua Pan, Wei Xu, and Ming Chen, *Com
 
 All mathematical definitions, identities, inequalities, algorithmic formulations, and theorems from Sections II–III and Appendices A–B of `arXiv:1803.04651v1` are formalized under standard Lean axioms:
 
-1. **System Model and Problem (10)** (`Papers/arxiv-1803.04651/SystemModel.lean`):
+1. **System Model and Problem (10)** (`Papers/arxiv_1803_04651/SystemModel.lean`):
    - Multi-carrier downlink NOMA baseband superposition signal (`txSignal`, Eq. (1)) and received observation (`rxObservation`, Eq. (2)).
    - Successive interference cancellation (SIC) achievable rates (`sicRate`, Eqs. (3)–(4)), multi-subcarrier user rates (`userRate`, Eq. (5)), nonnegativity, and zero-rate characterization (`sicRate_eq_zero_iff`).
    - Base station transmit power (`txPower`, Eq. (6)), user decoded rate (`userDecodedRate`), linear user decoding power (`userDecodingPower`, Eqs. (7)–(8)), total power consumption (`totalPower`, Eq. (9)), and the joint power control and user clustering optimization problem (`IsPowerFeasible`, `IsPowerOptimal`, Problem (10)).
 
-2. **Rate-Domain Transformation and Theorem 1** (`Papers/arxiv-1803.04651/RateTransformation.lean`):
+2. **Rate-Domain Transformation and Theorem 1** (`Papers/arxiv_1803_04651/RateTransformation.lean`):
    - Rate-domain transmit power term (`rateTxTerm`), rate-domain decoding power (`rateDecodingPower`), objective (`rateObjective`), and feasible/optimal predicates (`IsRateFeasible`, `IsRateOptimal`, Problem (11)).
    - Appendix A upper-bidiagonal matrix formulation (`upperRateMatrix`, Eq. (24)), nilpotency ($\mathbf{W}_n^M = \mathbf{0}$, Appendix A, line 573), Neumann series inverse $(\mathbf{I} - \mathbf{W}_n)^{-1} = \mathbf{I} + \sum_{l=1}^{M-1} \mathbf{W}_n^l$ (Eqs. (27)–(28)) solving Eqs. (25)–(26), closed-form rate-to-power recovery (`cumPowerFromRates`, Eq. (29); `powerFromRates` from Eqs. (21) and (29)), mutual inversion (`sicRate_powerFromRates`, `powerFromRates_sicRate`), telescoping sum-power identity (`txPower_eq_rateTxTerm_sub_const`, Eq. (30)), and $\ell_0$-support preservation (`subcarrierL0_sicRate_eq`, Eq. (31)).
    - **Theorem 1** (`theorem1_problem_equivalence`): exact bijection of feasible sets and global minimizers between Problem (10) (over $\mathbf{p} \ge \mathbf{0}$) and Problem (11) (over $\mathbf{r} \ge \mathbf{0}$).
 
-3. **Penalty Reformulation, Logarithmic Smoothing, and MM Surrogate** (`Papers/arxiv-1803.04651/MajorizationSurrogate.lean`):
+3. **Penalty Reformulation, Logarithmic Smoothing, and MM Surrogate** (`Papers/arxiv_1803_04651/MajorizationSurrogate.lean`):
    - Penalty formulation (`penaltyObjective`, Problem (12)) and asymptotic penalty behavior as $K \to \infty$ (`tendsto_penaltyTerm_zero_of_le`, `tendsto_penaltyTerm_atTop_of_gt`).
    - Logarithmic $\ell_0$-approximation (`logL0Approx`) and $\tau \to 0^+$ pointwise limit (`tendsto_logL0Approx_zero`, Eq. (13)), smoothed objective (`smoothedObjective`, Problem (14)), and convexity/compactness/nonemptiness of the linear rate feasible set (`rateLinearFeasibleSet`).
    - Iterative reweighting coefficients (`reweightW`, `reweightAlpha`, Eqs. (16)–(17)), bilinear-quadratic majorizer (`bilinearQuadraticMajorizer`, Eq. (18)), and convex MM surrogate (`mmSurrogateObjective`, Problem (19)).
    - Tight majorization (`smoothedObjective_le_mmSurrogateObjective`, `smoothedObjective_eq_mmSurrogateObjective_iff`, `isMajorizerOn_smoothedObjective`), convexity (`convexOn_mmSurrogateObjective`), strict convexity under strictly ordered channel gains (`strictConvexOn_mmSurrogateObjective`), joint continuity (`continuousOn_mmSurrogateObjective_prod`), and Fréchet derivative tangency at the anchor point (`hasFDerivAt_smoothedObjective_eq_mmSurrogateObjective`).
 
-4. **JPCUC Algorithm, Theorem 2 Convergence, and Complexity** (`Papers/arxiv-1803.04651/Convergence.lean`):
+4. **JPCUC Algorithm, Theorem 2 Convergence, and Complexity** (`Papers/arxiv_1803_04651/Convergence.lean`):
    - Algorithm 1 (`IsJPCUCSequence`, `exists_jpcucSequence`) and constrained first-order variational stationarity (`IsConstrainedStationaryPoint`).
    - **Theorem 2**: monotonic objective descent (`jpcuc_objective_antitone`), monotone convergence of objective values (`jpcuc_objective_tendsto`), existence of feasible cluster points (`jpcuc_exists_clusterPt`), first-order stationarity of every cluster point (`theorem2_clusterPt_isStationaryPoint`), vanishing step sizes under strictly increasing channel gains (`theorem2_tendsto_step_zero`), and full-sequence convergence when the stationary point is unique (`theorem2_full_convergence_of_unique_stationary`).
    - Section III-C interior-point arithmetic complexity (`jpcucVariableDimension`, `jpcucIterationComplexity`, `jpcucTotalComplexity`: $\mathcal{O}(T M^3 N^3)$).
@@ -44,10 +46,10 @@ Section IV (`Numerical Results`, Figures 1–2) reports empirical Monte Carlo si
 
 | File | Description |
 |:--- |:--- |
-| `Papers/arxiv-1803.04651/SystemModel.lean` | Baseband model, SIC rates, transmit/decoding power, Problem (10) |
-| `Papers/arxiv-1803.04651/RateTransformation.lean` | Appendix A matrix inversion, rate-to-power map, Theorem 1 |
-| `Papers/arxiv-1803.04651/MajorizationSurrogate.lean` | Penalty reformulation, log-smoothing, MM surrogate, convexity |
-| `Papers/arxiv-1803.04651/Convergence.lean` | Algorithm 1 (`JPCUC`), Theorem 2 convergence, complexity, witness |
+| `Papers/arxiv_1803_04651/SystemModel.lean` | Baseband model, SIC rates, transmit/decoding power, Problem (10) |
+| `Papers/arxiv_1803_04651/RateTransformation.lean` | Appendix A matrix inversion, rate-to-power map, Theorem 1 |
+| `Papers/arxiv_1803_04651/MajorizationSurrogate.lean` | Penalty reformulation, log-smoothing, MM surrogate, convexity |
+| `Papers/arxiv_1803_04651/Convergence.lean` | Algorithm 1 (`JPCUC`), Theorem 2 convergence, complexity, witness |
 
 ## Formalization Notes
 

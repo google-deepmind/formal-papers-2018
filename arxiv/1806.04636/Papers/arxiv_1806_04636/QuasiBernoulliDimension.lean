@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 
 Formalization of Example 3.2 (Eq. (3.1), the sound Borel–Cantelli Eq. (3.2) comparison, and
 the resulting $(q, \mu)$-unidimensionality and multifractal dimension equalities) from Bilel Selmi,
-*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v1`,
+*Multifractal dimensions for projections of measures* (`arXiv:1806.04636v2`,
 `main.tex`, lines 985–1005), proved under standard Lean axioms.
 
 ## Source correspondence
@@ -399,8 +399,8 @@ private lemma sum_mod_blocks_eq_birkhoffSum (f : CantorSeq → ℝ) (x : CantorS
     · have htm := Nat.div_add_mod t m
       linarith
 
-/-- Eq. (3.1) (`main.tex:988-993`) for non-degenerate quasi-Bernoulli measures via Birkhoff's
-pointwise ergodic theorem applied to `(cantorShift, μ₁)`. -/
+/-- Eq. (3.1) (`main.tex:988-993`) for non-degenerate quasi-Bernoulli measures via
+Birkhoff's pointwise ergodic theorem applied to `(cantorShift, μ₁)`. -/
 theorem tendsto_cantorCyl_of_pos_quasiBernoulli {μ : Measure CantorSeq} [IsProbabilityMeasure μ]
     {C : ℝ} (hQB : IsQuasiBernoulliMeasure μ C)
     (hpos : 0 < μ (wordCyl [false]) ∧ 0 < μ (wordCyl [true])) :
@@ -540,8 +540,8 @@ theorem tendsto_cantorCyl_of_pos_quasiBernoulli {μ : Measure CantorSeq} [IsProb
   rw [abs_le] at hce
   constructor <;> linarith
 
-/-- **Example 3.2, Eq. (3.1) (`main.tex:985-993`)**: for every quasi-Bernoulli probability
-measure `μ` on `CantorSeq`, `τ_μ'(1)` exists, and `μ`-almost everywhere both
+/-- **Example 3.2, Eq. (3.1)** (`main.tex:985-993`): for every quasi-Bernoulli
+probability measure `μ` on `CantorSeq`, `τ_μ'(1)` exists, and `μ`-almost everywhere both
 `log μ(B(x, 2^{-n})) / log(2^{-n})` and `log₂ μ(I_n(x)) / (-n)` converge to `-τ_μ'(1)`. -/
 theorem example3_2_e1 {μ : Measure CantorSeq} [IsProbabilityMeasure μ]
     {C : ℝ} (hQB : IsQuasiBernoulliMeasure μ C) :
@@ -798,8 +798,8 @@ theorem ae_tendsto_sub_logb_cantorCyl_zero_of_ac {μ ν : Measure CantorSeq}
     simpa [abs_div, abs_neg, abs_of_pos hn_pos] using habs
   simpa [Real.dist_eq, sub_zero, abs_div, abs_neg, abs_of_pos hn_pos] using habs'.trans_lt hk
 
-/-- **Example 3.2, sound Eq. (3.2) (`main.tex:995-999`)**: whenever `ν ≪ μ` and `μ` is
-quasi-Bernoulli on `CantorSeq`, `ν`-almost everywhere `log₂ ν(I_n(x)) / (-n) → -τ_μ'(1)`. -/
+/-- **Example 3.2, sound Eq. (3.2)** (`main.tex:995-999`): whenever `ν ≪ μ` and `μ`
+is quasi-Bernoulli on `CantorSeq`, `ν`-almost everywhere `log₂ ν(I_n(x)) / (-n) → -τ_μ'(1)`. -/
 theorem example3_2_e2_of_ac {μ ν : Measure CantorSeq} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (hνμ : ν ≪ μ) {C : ℝ} (hQB : IsQuasiBernoulliMeasure μ C) :
     ∀ᵐ x ∂ν, Tendsto (fun n : ℕ ↦ Real.logb 2 (ν.real (cantorCyl x n)) / (-n))

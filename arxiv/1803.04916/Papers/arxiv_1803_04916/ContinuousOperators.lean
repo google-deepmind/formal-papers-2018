@@ -12,7 +12,7 @@ public import Papers.arxiv_1803_04916.ContinuousModel
 
 This module formalizes the continuous-spectrum Hilbert-space operator framework of Model B from
 Sections 4.D–4.E of Luca Curcuraci, *"On non-commutativity in quantum theory (II): toy models for
-non-commutative kinematics"* (`arXiv:1803.04916v1`, `b2.tex`, lines
+non-commutative kinematics"* (`arXiv:1803.04916v2`, `b2.tex`, lines
 1101–1163), on the canonical separable Hilbert space $L^2(\mathbb{R}, \mathbb{C})$
 (`MeasureTheory.Lp ℂ 2 (volume : Measure ℝ)`):
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, "Sensitivity Analysis of a Stationary Point
-Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v1),
+Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v2),
 https://arxiv.org/abs/1811.05144 (DOI: 10.1007/s10957-018-1294-5). Original paper copyright (c)
 2018 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Boundary Point Examples and Counterexamples (`arXiv:1811.05144v1`, Section 4)
+# Boundary Point Examples and Counterexamples (`arXiv:1811.05144v2`, Section 4)
 
 Formalization of all three concrete boundary-point examples from Section 4:
 
@@ -35,7 +35,7 @@ Formalization of all three concrete boundary-point examples from Section 4:
 
 ## Source correspondence
 
-Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`, Section 4): Example 4.1,
+Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`, Section 4): Example 4.1,
 Example 4.2, Example 4.3 (lines 926–944), and Remark 4.3 (lines 946–948).
 -/
 

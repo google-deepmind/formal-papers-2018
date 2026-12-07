@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -15,7 +15,7 @@ public import Papers.arxiv_1801_03450.DoiOnsagerKernel
 # Continuity, Compactness, Regularity, and Degree Equivalence for the 2D Doi–Onsager Operator
 
 This module formalizes Theorem 4.1 (`[Niksirat14]`), Proposition 4.2, and Lemma 4.3 from
-Section 4 of Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v1`):
+Section 4 of Mohammad Niksirat, *"A new generalization of Browder's degree"* (`arXiv:1801.03450v4`):
 
 * `continuous_doiGammaY` and `isCompact_closure_image_doiGammaY` (**Theorem 4.1**, `[Niksirat14]`):
   continuity and compactness of the 2D Doi–Onsager operator $\Gamma : Y \to Y$.
@@ -30,7 +30,7 @@ Section 4 of Mohammad Niksirat, *"A new generalization of Browder's degree"* (`a
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1801_03450
 
@@ -72,33 +72,33 @@ private lemma abs_exp_sub_exp_le_of_le {M x y : ℝ} (hx : x ≤ M) (hy : y ≤ 
 private lemma integral_abs_exp_neg_sub_le {M : ℝ} (u v : DoiY)
     (huM : ‖doiRep u‖ ≤ M) (hvM : ‖doiRep v‖ ≤ M) :
     ∫ θ' in Ioo 0 (2 * Real.pi),
-        |Real.exp (-((doiEmbed u : L2_2pi) θ')) - Real.exp (-((doiEmbed v : L2_2pi) θ'))| ≤
+        |Real.exp (-((doiEmbed u : L2TwoPi) θ')) - Real.exp (-((doiEmbed v : L2TwoPi) θ'))| ≤
       Real.exp M * Real.sqrt (2 * Real.pi) * ‖doiEmbed u - doiEmbed v‖ := by
   have hconst_int : ∀ c : ℝ, ∫ _ in Ioo (0 : ℝ) (2 * Real.pi), c = (2 * Real.pi) * c := fun c ↦ by
     rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioo, sub_zero,
       ENNReal.toReal_ofReal Real.two_pi_pos.le]
   have habs_ae : ∀ w : DoiY, ‖doiRep w‖ ≤ M →
-      ∀ᵐ θ ∂volume.restrict (Ioo 0 (2 * Real.pi)), |(doiEmbed w : L2_2pi) θ| ≤ M := fun w hwM ↦ by
+      ∀ᵐ θ ∂volume.restrict (Ioo 0 (2 * Real.pi)), |(doiEmbed w : L2TwoPi) θ| ≤ M := fun w hwM ↦ by
     filter_upwards [coe_doiEmbed_ae_doiRep w] with θ hθ
     rw [hθ]
     have hle := ContinuousMap.norm_coe_le_norm (doiRep w)
       (projIcc 0 (2 * Real.pi) Real.two_pi_pos.le θ)
     rw [Real.norm_eq_abs] at hle; exact hle.trans hwM
   have hexp_lip : ∀ᵐ θ' ∂volume.restrict (Ioo 0 (2 * Real.pi)),
-      |Real.exp (-((doiEmbed u : L2_2pi) θ')) - Real.exp (-((doiEmbed v : L2_2pi) θ'))| ≤
-        Real.exp M * |((doiEmbed u : L2_2pi) - (doiEmbed v : L2_2pi)) θ'| := by
+      |Real.exp (-((doiEmbed u : L2TwoPi) θ')) - Real.exp (-((doiEmbed v : L2TwoPi) θ'))| ≤
+        Real.exp M * |((doiEmbed u : L2TwoPi) - (doiEmbed v : L2TwoPi)) θ'| := by
     filter_upwards [habs_ae u huM, habs_ae v hvM,
-      Lp.coeFn_sub (doiEmbed u : L2_2pi) (doiEmbed v : L2_2pi)] with θ' hu1 hv1 hsub
+      Lp.coeFn_sub (doiEmbed u : L2TwoPi) (doiEmbed v : L2TwoPi)] with θ' hu1 hv1 hsub
     rw [hsub, Pi.sub_apply]
     have h1 := abs_exp_sub_exp_le_of_le (neg_le.mp (abs_le.mp hu1).1) (neg_le.mp (abs_le.mp hv1).1)
-    rwa [show -((doiEmbed u : L2_2pi) θ') - -((doiEmbed v : L2_2pi) θ') =
-      -(((doiEmbed u : L2_2pi) θ') - ((doiEmbed v : L2_2pi) θ')) by ring, abs_neg] at h1
+    rwa [show -((doiEmbed u : L2TwoPi) θ') - -((doiEmbed v : L2TwoPi) θ') =
+      -(((doiEmbed u : L2TwoPi) θ') - ((doiEmbed v : L2TwoPi) θ')) by ring, abs_neg] at h1
   have hcs : ∫ θ' in Ioo 0 (2 * Real.pi),
-      |((doiEmbed u : L2_2pi) - (doiEmbed v : L2_2pi)) θ'| ≤
+      |((doiEmbed u : L2TwoPi) - (doiEmbed v : L2TwoPi)) θ'| ≤
       Real.sqrt (2 * Real.pi) * ‖doiEmbed u - doiEmbed v‖ := by
-    let diffL2 : L2_2pi := (doiEmbed u : L2_2pi) - (doiEmbed v : L2_2pi)
-    let oneL2 : L2_2pi := (memLp_const (1 : ℝ)).toLp (fun _ ↦ 1)
-    let absL2 : L2_2pi := (Lp.memLp diffL2).norm.toLp (fun θ ↦ ‖diffL2 θ‖)
+    let diffL2 : L2TwoPi := (doiEmbed u : L2TwoPi) - (doiEmbed v : L2TwoPi)
+    let oneL2 : L2TwoPi := (memLp_const (1 : ℝ)).toLp (fun _ ↦ 1)
+    let absL2 : L2TwoPi := (Lp.memLp diffL2).norm.toLp (fun θ ↦ ‖diffL2 θ‖)
     have hinner_eq : ∫ θ' in Ioo 0 (2 * Real.pi), |diffL2 θ'| = ⟪oneL2, absL2⟫_ℝ := by
       rw [L2.inner_def]
       refine integral_congr_ae ?_
@@ -126,14 +126,14 @@ private lemma integral_abs_exp_neg_sub_le {M : ℝ} (u v : DoiY)
     exact real_inner_le_norm oneL2 absL2
   calc
     ∫ θ' in Ioo 0 (2 * Real.pi),
-        |Real.exp (-((doiEmbed u : L2_2pi) θ')) - Real.exp (-((doiEmbed v : L2_2pi) θ'))|
+        |Real.exp (-((doiEmbed u : L2TwoPi) θ')) - Real.exp (-((doiEmbed v : L2TwoPi) θ'))|
         ≤ ∫ θ' in Ioo 0 (2 * Real.pi),
-            Real.exp M * |((doiEmbed u : L2_2pi) - (doiEmbed v : L2_2pi)) θ'| :=
+            Real.exp M * |((doiEmbed u : L2TwoPi) - (doiEmbed v : L2TwoPi)) θ'| :=
           integral_mono_ae ((integrable_exp_neg_of_doiY u).sub (integrable_exp_neg_of_doiY v)).norm
-            (((Lp.memLp ((doiEmbed u : L2_2pi) - (doiEmbed v : L2_2pi))).integrable
+            (((Lp.memLp ((doiEmbed u : L2TwoPi) - (doiEmbed v : L2TwoPi))).integrable
               one_le_two).norm.const_mul _) hexp_lip
     _ = Real.exp M * ∫ θ' in Ioo 0 (2 * Real.pi),
-          |((doiEmbed u : L2_2pi) - (doiEmbed v : L2_2pi)) θ'| :=
+          |((doiEmbed u : L2TwoPi) - (doiEmbed v : L2TwoPi)) θ'| :=
           MeasureTheory.integral_const_mul _ _
     _ ≤ Real.exp M * Real.sqrt (2 * Real.pi) * ‖doiEmbed u - doiEmbed v‖ := by
           rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hcs (Real.exp_nonneg M)
@@ -151,10 +151,10 @@ theorem norm_doiGammaY_sub_le_of_norm_doiRep_le (K : DoiKernel) {M : ℝ} (hM : 
   let C : ℝ := (K.supNorm + K.derivBound) * Real.sqrt (2 * Real.pi) * C_dens
   refine ⟨C, mul_nonneg (mul_nonneg (by linarith [K.supNorm_pos, K.derivBound_nonneg])
     (Real.sqrt_nonneg _)) hC_dens_nonneg, fun u v huM hvM ↦ ?_⟩
-  let uL2 : L2_2pi := (doiEmbed u : L2_2pi)
-  let vL2 : L2_2pi := (doiEmbed v : L2_2pi)
+  let uL2 : L2TwoPi := (doiEmbed u : L2TwoPi)
+  let vL2 : L2TwoPi := (doiEmbed v : L2TwoPi)
   have habs_ae : ∀ w : DoiY, ‖doiRep w‖ ≤ M →
-      ∀ᵐ θ ∂volume.restrict (Ioo 0 (2 * Real.pi)), |(doiEmbed w : L2_2pi) θ| ≤ M := fun w hwM ↦ by
+      ∀ᵐ θ ∂volume.restrict (Ioo 0 (2 * Real.pi)), |(doiEmbed w : L2TwoPi) θ| ≤ M := fun w hwM ↦ by
     filter_upwards [coe_doiEmbed_ae_doiRep w] with θ hθ
     rw [hθ]
     have hle := ContinuousMap.norm_coe_le_norm (doiRep w)
@@ -167,7 +167,7 @@ theorem norm_doiGammaY_sub_le_of_norm_doiRep_le (K : DoiKernel) {M : ℝ} (hM : 
       ENNReal.toReal_ofReal Real.two_pi_pos.le]
   have hvol_ne_top : volume (Ioo (0 : ℝ) (2 * Real.pi)) ≠ ∞ := by
     rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top
-  have hden_ge : ∀ w : DoiY, ‖doiRep w‖ ≤ M → denMin ≤ doiDenom (doiEmbed w : L2_2pi) := by
+  have hden_ge : ∀ w : DoiY, ‖doiRep w‖ ≤ M → denMin ≤ doiDenom (doiEmbed w : L2TwoPi) := by
     intro w hwM; rw [doiDenom_apply]; dsimp only [denMin]
     rw [intervalIntegral.integral_of_le Real.two_pi_pos.le, integral_Ioc_eq_integral_Ioo,
       ← hconst_int]
@@ -328,8 +328,8 @@ theorem norm_doiGammaY_sub_le_of_norm_doiRep_le (K : DoiKernel) {M : ℝ} (hM : 
   exact (TauCeti.W1p.norm_le_norm_value_add_norm_gradient _).trans
     ((add_le_add hval_norm hw_grad).trans_eq (by dsimp [C]; ring))
 
-/-- **Theorem 4.1 (`[Niksirat14]`, Continuity)**: For every `K : DoiKernel`, `doiGammaY K` is
-continuous on `DoiY`. -/
+/-- **Theorem 4.1 (`[Niksirat14]`, Continuity, `main.tex:412–414`)**: For every `K : DoiKernel`,
+`doiGammaY K` is continuous on `DoiY`. -/
 theorem continuous_doiGammaY (K : DoiKernel) : Continuous (doiGammaY K) := by
   rw [Metric.continuous_iff]; intro u₀ ε hε
   let M : ℝ := ‖doiRep u₀‖ + Real.sqrt (2 * Real.pi) + 1
@@ -356,8 +356,8 @@ theorem continuous_doiGammaY (K : DoiKernel) : Continuous (doiGammaY K) := by
     _ ≤ (C * ‖doiEmbed‖ + 1) * ‖u - u₀‖ := by nlinarith [norm_nonneg (u - u₀)]
     _ < ε := by linarith
 
-/-- **Theorem 4.1 (`[Niksirat14]`, Compactness)**: For every `K : DoiKernel`, `doiGammaY K` maps
-every bounded subset `S ⊆ DoiY` into a relatively compact subset of `DoiY`. -/
+/-- **Theorem 4.1 (`[Niksirat14]`, Compactness, `main.tex:412–414`)**: For every `K : DoiKernel`,
+`doiGammaY K` maps every bounded subset `S ⊆ DoiY` into a relatively compact subset of `DoiY`. -/
 theorem isCompact_closure_image_doiGammaY (K : DoiKernel) {S : Set DoiY}
     (hS : Bornology.IsBounded S) :
     IsCompact (closure (doiGammaY K '' S)) := by
@@ -411,6 +411,7 @@ theorem isCompact_closure_image_doiGammaY (K : DoiKernel) {S : Set DoiY}
 /-! ### Part 2: Nonlinear Operator `A[u] = u - λ Γ[u]`, Proposition 4.2, and Lemma 4.3 -/
 
 /-- The 2D Doi–Onsager nonlinear operator $A[u] = u - \lambda \Gamma[u]$ on `DoiY`. -/
+@[expose]
 noncomputable def doiOpY (K : DoiKernel) (lam : ℝ) (u : DoiY) : DoiY :=
   u - lam • doiGammaY K u
 
@@ -419,6 +420,7 @@ theorem doiOpY_apply (K : DoiKernel) (lam : ℝ) (u : DoiY) :
 
 /-- The dualized operator $A : Y \to Y^*$ given by
 $\langle A(u), v \rangle = \langle u - \lambda \Gamma[u], v \rangle_Y$. -/
+@[expose]
 noncomputable def doiOpAsYDual (K : DoiKernel) (lam : ℝ) (u : DoiY) : StrongDual ℝ DoiY :=
   InnerProductSpace.toDual ℝ DoiY (doiOpY K lam u)
 
@@ -428,13 +430,16 @@ noncomputable def doiOpAsXDual (K : DoiKernel) (lam : ℝ) (u : DoiY) : StrongDu
   InnerProductSpace.toDual ℝ DoiX (doiEmbed (doiOpY K lam u))
 
 theorem doiOpAsYDual_apply (K : DoiKernel) (lam : ℝ) (u v : DoiY) :
-    doiOpAsYDual K lam u v = ⟪doiOpY K lam u, v⟫_ℝ :=
-  InnerProductSpace.toDual_apply_apply
+    doiOpAsYDual K lam u v = ⟪doiOpY K lam u, v⟫_ℝ := by
+  change InnerProductSpace.toDual ℝ DoiY (doiOpY K lam u) v = ⟪doiOpY K lam u, v⟫_ℝ
+  exact InnerProductSpace.toDual_apply_apply
 
 @[simp]
 theorem doiOpAsXDual_apply (K : DoiKernel) (lam : ℝ) (u : DoiY) (x : DoiX) :
-    doiOpAsXDual K lam u x = ⟪doiEmbed (doiOpY K lam u), x⟫_ℝ :=
-  InnerProductSpace.toDual_apply_apply
+    doiOpAsXDual K lam u x = ⟪doiEmbed (doiOpY K lam u), x⟫_ℝ := by
+  change InnerProductSpace.toDual ℝ DoiX (doiEmbed (doiOpY K lam u)) x =
+    ⟪doiEmbed (doiOpY K lam u), x⟫_ℝ
+  exact InnerProductSpace.toDual_apply_apply
 
 theorem doiOpAsYDual_doiBasisY (K : DoiKernel) (lam : ℝ) (u : DoiY) (n : ℕ) :
     doiOpAsYDual K lam u (doiBasisY n) =
@@ -443,11 +448,12 @@ theorem doiOpAsYDual_doiBasisY (K : DoiKernel) (lam : ℝ) (u : DoiY) (n : ℕ) 
     real_inner_comm (doiEmbed (doiBasisY n)) (doiEmbed (doiOpY K lam u)), doiEmbed_doiBasisY,
     inner_doiBasisY_eq_mul_inner_doiBasisX]
 
-/-- **Proposition 4.2**: Any solution $u \in X$ of $u = \lambda \Gamma[u]$ with
-$e^{-u} \in L^1(0, 2\pi)$ lies in $Y$ and satisfies $A[u] = u - \lambda \Gamma[u] = 0$ in $Y$. -/
+/-- **Proposition 4.2** (`main.tex:418–420`): Any solution $u \in X$ of $u = \lambda \Gamma[u]$
+with $e^{-u} \in L^1(0, 2\pi)$ lies in $Y$ and satisfies $A[u] = u - \lambda \Gamma[u] = 0$ in
+$Y$. -/
 theorem mem_doiY_of_doiOp_eq_zero (K : DoiKernel) (lam : ℝ) {u : DoiX}
     (hint : Integrable (fun θ : ℝ ↦ Real.exp (-u.1 θ)) (volume.restrict (Set.Ioo 0 (2 * Real.pi))))
-    (heq : (u : L2_2pi) =ᵐ[volume.restrict (Set.Ioo 0 (2 * Real.pi))]
+    (heq : (u : L2TwoPi) =ᵐ[volume.restrict (Set.Ioo 0 (2 * Real.pi))]
       fun θ : ℝ ↦ lam * doiRawEval K u.1 θ) :
     ∃ v : DoiY, doiEmbed v = u ∧ doiOpY K lam v = 0 := by
   let f : ℝ → ℝ := fun θ ↦ lam * doiRawEval K u.1 θ
@@ -789,8 +795,8 @@ theorem not_isAdmissibleMap_doiOpAsXDual_ball :
   simp_rw [hu_norm] at hnorm_lim
   exact one_ne_zero (tendsto_const_nhds_iff.mp hnorm_lim)
 
-/-- **Lemma 4.3**: For every `K : DoiKernel`, `lam : ℝ`, and open bounded domain `Ω ⊆ DoiY`
-with `0 ∉ A(∂Ω)`, the stabilized Galerkin Brouwer degrees of `A : Y → Y^*`
+/-- **Lemma 4.3** (`main.tex:437–447`): For every `K : DoiKernel`, `lam : ℝ`, and open bounded
+domain `Ω ⊆ DoiY` with `0 ∉ A(∂Ω)`, the stabilized Galerkin Brouwer degrees of `A : Y → Y^*`
 (`doiOpAsYDual K lam`) and `A : Y → X^*` (`doiOpAsXDual K lam`) along `doiGalerkinFiltration`
 coincide:
 $$\mathrm{ind}_{Y \to Y^*}(A, \Omega) = \mathrm{ind}_{Y \to X^*}(A, \Omega).$$ -/

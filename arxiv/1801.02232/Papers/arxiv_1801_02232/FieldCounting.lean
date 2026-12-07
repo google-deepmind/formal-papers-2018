@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Index, Prime Ideal
-   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v1
+   Factorization in simplest Quartic Fields and counting their discriminants", arXiv:1801.02232v2
    (2018-01-07), https://arxiv.org/abs/1801.02232. Original paper copyright (c) 2018 Mohammed
    Seddik, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This module proves the field-counting theorems (Theorem 2.2, the Corollary on
 $N(x) = N(x, 1) + N(x, 2)$, and the refutation of the source paper's literal leading constants
 in Theorem 2.2, Part 2 and Corollary) for Mohammed Seddik, *Index, Prime Ideal
-Factorization in simplest Quartic Fields and counting their discriminants* (`arXiv:1801.02232v1`),
+Factorization in simplest Quartic Fields and counting their discriminants* (`arXiv:1801.02232v2`),
 together with concrete intended-domain inhabitation witnesses covering all parameter branches.
 
 ## Main declarations
@@ -77,7 +77,7 @@ together with concrete intended-domain inhabitation witnesses covering all param
 
 ## Formalization notes
 
-In `arXiv:1801.02232v1`, Theorem 2.2 (2) and its Corollary undercount two of the four
+In `arXiv:1801.02232v2`, Theorem 2.2 (2) and its Corollary undercount two of the four
 dyadic parameter branches by a factor of $2$:
 - In $C_2$, counting positive odd $m \le M$ with $D(\mathbb{K}_m) = (m^2 + 16)^3 \le x$ gives
   $m \sim x^{1/6}$ in one residue class modulo $2$, giving leading coefficient $1/2$ rather than

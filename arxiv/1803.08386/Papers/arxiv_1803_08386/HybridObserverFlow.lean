@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v1,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Closed-Loop Flow, Hybrid Reset Definitions, and Gronwall Estimates
 
 Foundational definitions and closed-loop Carathéodory flow propagation for Section IV of
-Tsinias–Kitsos (`arXiv:1803.08386v1`), supporting the hybrid observer convergence proof in
+Tsinias–Kitsos (`arXiv:1803.08386v3`), supporting the hybrid observer convergence proof in
 `HybridObserver.lean`.
 
 ## Main declarations
@@ -43,7 +43,7 @@ Tsinias–Kitsos (`arXiv:1803.08386v1`), supporting the hybrid observer converge
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section IV, equations (4.1)–(4.3) and Gronwall step in Proposition 4.1.
 
 ## Formalization Notes

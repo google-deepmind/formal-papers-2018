@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ and exponential operator-norm bounds.
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   fundamental matrix system (2.8).
 
 ## Formalization Notes
@@ -50,7 +50,7 @@ and exponential operator-norm bounds.
 * None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -230,7 +230,7 @@ end CaratheodoryIntegrability
 section FundamentalMatrix
 
 /-- Linear Carathéodory vector field `v ↦ M(r) v` on `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def linearMatrixField {n : ℕ} (M : ℝ → Matrix (Fin n) (Fin n) ℝ)
+@[expose] noncomputable def linearMatrixField {n : ℕ} (M : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (r : ℝ) (v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   Matrix.toEuclideanLin (M r) v
 
@@ -313,7 +313,7 @@ theorem fundamentalMatrixCol_eq_forwardSol {n : ℕ}
 
 /-- Fundamental matrix solution `Φ(t, s) ∈ ℝ^{n × n}` of `∂_t Φ(t, s) = M(t) Φ(t, s)`,
 `Φ(s, s) = I_n` on `[a, b]` (equation (2.8)). -/
-noncomputable def fundamentalMatrix {n : ℕ}
+@[expose] noncomputable def fundamentalMatrix {n : ℕ}
     (M : ℝ → Matrix (Fin n) (Fin n) ℝ) (a b : ℝ)
     (hab : a ≤ b) (hM_meas : AEStronglyMeasurable M (volume.restrict (Icc a b)))
     {B : ℝ} (hM_bound : ∀ᵐ r ∂volume.restrict (Icc a b), ‖M r‖ ≤ B)

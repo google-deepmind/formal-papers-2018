@@ -15,11 +15,11 @@ public import Papers.arxiv_1805_11556.GilbertMosteller
 public import Papers.arxiv_1805_11556.Optimality
 
 /-!
-# Statement Discrepancies and Verified Repairs for `arXiv:1805.11556v1`
+# Statement Discrepancies and Verified Repairs for `arXiv:1805.11556v2`
 
 Formalized counterexamples, exact evaluations, and verified repairs on genuine uniform product
 carriers (`stdUniformPi`) and valid nonincreasing threshold vectors (`thresholdSimplex`) for the
-statement discrepancies identified in Marcos Costa Santos Carreira (`arXiv:1805.11556v1`).
+statement discrepancies identified in Marcos Costa Santos Carreira (`arXiv:1805.11556v2`).
 
 ## Main declarations
 
@@ -41,7 +41,7 @@ statement discrepancies identified in Marcos Costa Santos Carreira (`arXiv:1805.
 
 ## Source correspondence
 
-All references are to `AnExactSolution.tex` (`arXiv:1805.11556v1`):
+All references are to `AnExactSolution.tex` (`arXiv:1805.11556v2`):
 
 * Section 4, Eq. (16) (`\label{eq:PWnr}`, line 960): `kCounterEx16`, `erratum_eqPWnr_prob_eval`,
   `erratum_eqPWnr_paperRaw_ne`, `erratum_eqPWnr_last_round_ne`, `erratum_eqPWnr_raw_zero_denom`.

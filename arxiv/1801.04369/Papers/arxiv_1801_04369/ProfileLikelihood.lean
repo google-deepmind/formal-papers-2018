@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver J. Maclaren, "Is profile likelihood a
-   true likelihood? An argument in favor", arXiv:1801.04369 (v1),
+   true likelihood? An argument in favor", arXiv:1801.04369 (v4),
    https://arxiv.org/abs/1801.04369. Original paper copyright (c) 2018 Oliver J. Maclaren,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,10 +21,10 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
-# Profile Likelihood as Possibilistic Pushforward and Marginal Possibility (`arXiv:1801.04369v1`)
+# Profile Likelihood as Possibilistic Pushforward and Marginal Possibility (`arXiv:1801.04369v4`)
 
 This module formalizes Sections 2, 3, 4, and 7.5 of Oliver J. Maclaren, *"Is profile likelihood a
-true likelihood? An argument in favor"* (`arXiv:1801.04369v1`), under standard Lean axioms:
+true likelihood? An argument in favor"* (`arXiv:1801.04369v4`), under standard Lean axioms:
 
 1. **Section 2 — Possibility axioms versus additive probability axioms (Equations (2.1) & (2.2))**:
    contrasts unconditional binary maxitivity of `ProbabilityTheory.IsPossibilityMeasure` (including
@@ -99,7 +99,7 @@ true likelihood? An argument in favor"* (`arXiv:1801.04369v1`), under standard L
 
 ## Source correspondence
 
-Source file: `profile-likelihood-ojm-jstp.tex` (`arXiv:1801.04369v1`).
+Source file: `profile-likelihood-ojm-jstp.tex` (`arXiv:1801.04369v4`).
 
 * Section 2 (lines 77–112, Equations (2.1) & (2.2)):
   `isPossibilityMeasure_axioms`, `isPossibilityMeasure_self_union`,

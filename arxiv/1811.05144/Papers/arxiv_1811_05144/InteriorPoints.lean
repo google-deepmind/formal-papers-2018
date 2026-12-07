@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Duong Thi Kim Huyen, Jen-Chih Yao, and Nguyen Dong Yen, "Sensitivity Analysis of a Stationary Point
-Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v1),
+Set Map under Total Perturbations. Part 1: Lipschitzian Stability", arXiv:1811.05144 (v2),
 https://arxiv.org/abs/1811.05144 (DOI: 10.1007/s10957-018-1294-5). Original paper copyright (c)
 2018 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Stationary Point Set Map at Interior Points (`arXiv:1811.05144v1`, Section 3)
+# Stationary Point Set Map at Interior Points (`arXiv:1811.05144v2`, Section 3)
 
 Complete Lipschitzian stability characterization of the stationary point set map `S(w)` and the
 extended stationary point set map `S̃(w, z)` at interior points `F(x̄, w̄) < 0`:
@@ -31,7 +31,7 @@ extended stationary point set map `S̃(w, z)` at interior points `F(x̄, w̄) < 
 
 ## Source correspondence
 
-Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v1`, Section 3): eq. (14), Remark 3.1
+Anchored to `Huyen_Yao_Yen_P1_181113.tex` (`arXiv:1811.05144v2`, Section 3): eq. (14), Remark 3.1
 (eq. (16)), Theorem 3.1, and Remark 3.3.
 -/
 

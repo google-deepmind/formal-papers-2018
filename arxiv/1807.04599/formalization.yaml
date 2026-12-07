@@ -28,6 +28,7 @@ sources:
     url: "https://arxiv.org/abs/1807.04599"
     source_category: "arxiv"
     arxiv: "1807.04599"
+    arxiv_version: "v1"
     doi: "10.1371/journal.pone.0207827"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

@@ -1,5 +1,7 @@
 # Dugundji Systems and a Retract Characterization of Effective Zero-Dimensionality
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Robert Kenny, *"Dugundji systems and a retract characterization of effective zero-dimensionality"* (`arXiv:1801.10280v5`, 2021; submitted 2018), proved under standard Lean axioms.
 
 ## Namespace & Entrypoint

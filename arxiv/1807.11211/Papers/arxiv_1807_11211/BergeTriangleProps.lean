@@ -33,7 +33,7 @@ András Gyárfás, *The Turán number of Berge-$K_4$ in triple systems* (`arXiv:
    `no_further_edge_or_loop_of_double_edge_path`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -490,6 +490,7 @@ structure BergeTriangle (H : UniformHypergraph 3 V) where
   right_loop_mem : ({v₂, v₃, y} : Finset V) ∈ H.edges
 
 /-- The $3$-element base triple $A = \{v_1, v_2, v_3\}$ of a `BergeTriangle`. -/
+@[expose]
 def BergeTriangle.base {H : UniformHypergraph 3 V} (B : BergeTriangle H) : Finset V :=
   {B.v₁, B.v₂, B.v₃}
 
@@ -682,7 +683,7 @@ theorem no_distinct_representatives_at_Z {H : UniformHypergraph 3 V} (B : BergeT
             ⟨fun h ↦ hz_not_b2 (h ▸ hz₂), fun h ↦ hz_not_b2 (h ▸ hz₃)⟩,
             hne₂₃⟩
 
-/-- Permutation-invariant form of Proposition 5 (`main.tex:191–196`): if `{a, b, c} = B.base`,
+/-- Permutation-invariant form of **Proposition 5 (`main.tex:191–196`)**: if `{a, b, c} = B.base`,
 then no three distinct trace edges containing `z ∈ Z` can satisfy `a ∈ e₁ ∧ b ∈ e₂ ∧ c ∈ e₃`. -/
 theorem no_distinct_representatives_perm_at_Z {H : UniformHypergraph 3 V} (B : BergeTriangle H)
     (hfree : ¬ ContainsBoundedBergeK4 H 9)
@@ -820,9 +821,9 @@ theorem no_loop_or_multiedge_of_card_vertexLabelUnion_le_one
     have h2' : 2 ≤ #(vertexLabelUnion H A v) := (card_pair ha_ne) ▸ card_le_card hsub
     omega
 
-/-- **Proposition 6.1 (`main.tex:202`)**: for every `z ∈ Z` (`z ∉ B.base`, `z ≠ B.x`,
-`z ≠ B.y`), `loopMult H B.base z ≤ 2` and `edgeMult H B.base z w ≤ 2` for every `w ∉ B.base`
-(`z ≠ w`). -/
+/-- **Proposition 6.1 (Proposition 6, `main.tex:200–202`)**: for every `z ∈ Z` (`z ∉ B.base`,
+`z ≠ B.x`, `z ≠ B.y`), `loopMult H B.base z ≤ 2` and `edgeMult H B.base z w ≤ 2` for every
+`w ∉ B.base` (`z ≠ w`). -/
 theorem mult_le_two_at_Z {H : UniformHypergraph 3 V} (B : BergeTriangle H)
     (hfree : ¬ ContainsBoundedBergeK4 H 9)
     {z : V} (hz_base : z ∉ B.base) (hzx : z ≠ B.x) (hzy : z ≠ B.y) :
@@ -920,9 +921,9 @@ theorem mult_le_two_at_Z {H : UniformHypergraph 3 V} (B : BergeTriangle H)
        (mem_inter.mp (by rw [← traceEdgeLabel_def, hl₂]; simp)).1,
        (mem_inter.mp (by rw [← traceEdgeLabel_def, hl₃]; simp)).1⟩
 
-/-- **Proposition 6.2 (`main.tex:203`)**: if `z ∈ Z` has `loopMult H B.base z = 2`,
-then `vertexLabelUnion H B.base z = B.base` ($z \in Z_{123}$) and no other trace edge contains `z`
-(so `{z}` is an isolated $1$-vertex component in $G$). -/
+/-- **Proposition 6.2 (Proposition 6, `main.tex:200, 203`)**: if `z ∈ Z` has
+`loopMult H B.base z = 2`, then `vertexLabelUnion H B.base z = B.base` ($z \in Z_{123}$) and no
+other trace edge contains `z` (so `{z}` is an isolated $1$-vertex component in $G$). -/
 theorem double_loop_isolated_at_Z {H : UniformHypergraph 3 V} (B : BergeTriangle H)
     (hfree : ¬ ContainsBoundedBergeK4 H 9)
     {z : V} (hz_base : z ∉ B.base) (hzx : z ≠ B.x) (hzy : z ≠ B.y)
@@ -1043,7 +1044,7 @@ theorem double_loop_isolated_at_Z {H : UniformHypergraph 3 V} (B : BergeTriangle
     have hc2_e := ((mem_traceLoops_iff hz_base).mp he_in).2.2
     omega
 
-/-- **Proposition 6.3 (`main.tex:204`)**: if `z ∈ Z` (`z ∉ B.base`, `z ≠ B.x`,
+/-- **Proposition 6.3 (Proposition 6, `main.tex:200, 204`)**: if `z ∈ Z` (`z ∉ B.base`, `z ≠ B.x`,
 `z ≠ B.y`) and `w ∉ B.base` (`z ≠ w`) satisfy `2 ≤ edgeMult H B.base z w`, then there exist
 distinct `i, j ∈ B.base` such that `{i, z, w} ∈ H.edges`, `{j, z, w} ∈ H.edges`, and
 `vertexLabelUnion H B.base z = {i, j}` ($z \in Z_{ij}$). -/
@@ -1113,10 +1114,11 @@ theorem multiedge_mem_Z_pair {H : UniformHypergraph 3 V} (B : BergeTriangle H)
       exact mem_biUnion.mpr ⟨e₂, mem_filter.mpr ⟨(mem_filter.mp he2P).1, hz2⟩,
         by rw [traceEdgeLabel_def, hj_eq]; exact mem_singleton_self j⟩
 
-/-- **Proposition 6.4 (`main.tex:205–212`)**: if `u₁, u₂, u₃ ∉ B.base` are pairwise
-distinct with `u₃ ∈ Z` (`u₃ ≠ B.x`, `u₃ ≠ B.y`), and `u₁ u₂` and `u₂ u₃` are double edges with
-labels `{i, j} ⊆ B.base` (`i ≠ j`), then no further trace edges or loops in `traceEdges H B.base`
-contain `u₃` (`loopMult H B.base u₃ = 0` and `u₂` is the unique neighbor of `u₃` in $G^*$). -/
+/-- **Proposition 6.4 (Proposition 6, `main.tex:200, 205–212`)**: if `u₁, u₂, u₃ ∉ B.base` are
+pairwise distinct with `u₃ ∈ Z` (`u₃ ≠ B.x`, `u₃ ≠ B.y`), and `u₁ u₂` and `u₂ u₃` are double
+edges with labels `{i, j} ⊆ B.base` (`i ≠ j`), then no further trace edges or loops in
+`traceEdges H B.base` contain `u₃` (`loopMult H B.base u₃ = 0` and `u₂` is the unique neighbor
+of `u₃` in $G^*$). -/
 theorem no_further_edge_or_loop_of_double_edge_path {H : UniformHypergraph 3 V}
     (B : BergeTriangle H) (hfree : ¬ ContainsBoundedBergeK4 H 9)
     {u₁ u₂ u₃ : V} (hu₁ : u₁ ∉ B.base) (hu₂ : u₂ ∉ B.base) (hu₃ : u₃ ∉ B.base)

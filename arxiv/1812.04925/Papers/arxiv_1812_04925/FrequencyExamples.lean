@@ -22,7 +22,7 @@ Formalization of the geometric properties of Bohr's exponent $L(\lambda)$ (Eq. (
 (`main.tex:581–597, 752`), the implication `Eq. (26) ⇒ (LC)` (`main.tex:643`), and the
 separating frequencies $\lambda_n = \sqrt{\log(n+1)}$, $\lambda_n = \log(n+1)$, and
 $\mathbb{Q}$-linearly independent $\lambda$ with $L(\lambda) = \infty$ (`main.tex:591, 643, 752`)
-of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v1`).
+of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:1812.04925v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ of Ingo Schoolmann, *On Bohr's theorem for general Dirichlet series* (`arXiv:181
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1812.04925v1`), Section 1 (Bohr's theorem, qualitative and quantitative
+- `main.tex` (`arXiv:1812.04925v2`), Section 1 (Bohr's theorem, qualitative and quantitative
   versions / Eq. (1), lines 119–126), Section 4 (Eq. (25), lines 569–580; Remark 4.1, lines
   581–597; Eq. (26), lines 640–643), and Section 5 (Theorem 5.1 non-necessity examples,
   line 752).

@@ -18,7 +18,7 @@ public import Papers.arxiv_1811_01170.QuantumBipolar
 
 Formalization of the first half of Section 3.6 (lines 2139–2256) of Anar Dosi, *Separable
 morphisms of operator Hilbert systems, Pietsch factorizations and entanglement breaking maps*
-(`arXiv:1811.01170v1`): `\overline{\mathfrak{B}_h^e} + \overline{\mathfrak{e}}`, `\mathfrak{B}_e`,
+(`arXiv:1811.01170v2`): `\overline{\mathfrak{B}_h^e} + \overline{\mathfrak{e}}`, `\mathfrak{B}_e`,
 Lemma `\label{lBP1}`, the order matrix norm `‖·‖_e`, and norm equivalence Lemma `\label{lBP2}`
 (`10⁻¹ \mathfrak{B}_e ⊆q \mathfrak{B} ⊆q 2 \mathfrak{B}_e`). See `OperatorHilbertSelfDual.lean`
 for Theorem `\label{tMm1}`, Remarks `\label{remBPL1}` and `\label{remBPL2}`, and `\mathrm{SOH}(n)`.

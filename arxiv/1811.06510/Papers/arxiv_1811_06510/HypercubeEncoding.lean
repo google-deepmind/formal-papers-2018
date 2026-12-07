@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Rao, Amir Yehudayoff,
-   "Anti-concentration in most directions", arXiv:1811.06510v2 (v2, 2019-03-04),
+   "Anti-concentration in most directions", arXiv:1811.06510v4 (v2, 2019-03-04),
    https://arxiv.org/abs/1811.06510. Original paper copyright (c) 2018 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ public import Papers.arxiv_1811_06510.HypercubeFourier
 # Hypercube Good Coordinate Sets, Chain Rule, and Encoding Lemmas
 
 This module formalizes Section 3.2 of Rao and Yehudayoff, *"Anti-concentration in most
-directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
+directions"* (`arXiv:1811.06510v4`, `CC BY 4.0`):
 
 1. **Large-contribution coordinates and conditional probabilities (`goodG`, `condProb`)**:
    defines `G(x, y) = {j ∈ J(y) : sin^2(φ_j(x, y) + x_j η) ≥ sin^2(2η) / 4}` (`goodG`) and the
@@ -43,7 +43,7 @@ directions"* (`arXiv:1811.06510v2`, `CC BY 4.0`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:1811.06510v2`):
+* `main.tex` (`arXiv:1811.06510v4`):
   * Definition of `G(x, y)` (line 805): `goodG`.
   * Lemma 5 (lines 809–847): `card_badJ_le` (repaired proof step using
     `condProb Y j y < κ` rather than `condMinProb Y j y < κ`).

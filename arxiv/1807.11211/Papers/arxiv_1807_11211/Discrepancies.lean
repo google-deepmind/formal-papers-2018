@@ -43,7 +43,7 @@ paper's exact shared carriers (`balancedPartiteCount`, `UniformHypergraph 3`, `B
    partition `card_edges_eq_one_add_traceEdges_of_mem`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 

@@ -38,7 +38,7 @@ $B_{X^\#}$ of the Lipschitz dual.
   and injective hulls at lines 595–605).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -52,6 +52,7 @@ section RankOneAndTranspose
 variable {X X₀ : PointedMetricSpace} {F F₀ : RealBanachSpace}
 
 /-- Elementary rank-one Lipschitz operator $g \boxdot e : x \mapsto g(x) \cdot e$. -/
+@[expose]
 def rankOne (g : LipDual X) (e : F) : LipOp X F :=
   LipOp.mkOfFun (fun x ↦ g x • e)
     (let ⟨K, hK⟩ := g.toLipMap.lipschitz
@@ -91,17 +92,19 @@ theorem norm_rankOne (g : LipDual X) (e : F) : ‖rankOne g e‖ = ‖g‖ * ‖
 
 theorem comp_rankOne (B : F →L[ℝ] F₀) (g : LipDual X) (e : F) (A : LipMap X₀ X) :
     LipOp.comp B (rankOne g e) A = rankOne (g.compRight A) (B e) := by
-  ext x; simp
+  ext x
+  change B (rankOne g e (A x)) = rankOne (g.compRight A) (B e) x
+  simp
 
 theorem compLeft_rankOne (B : F →L[ℝ] F₀) (g : LipDual X) (e : F) :
     (rankOne g e).compLeft B = rankOne g (B e) := by
   ext x; simp
 
 theorem compRight_rankOne (g : LipDual X) (e : F) (A : LipMap X₀ X) :
-    (rankOne g e).compRight A = rankOne (g.compRight A) e := by
-  ext x; rfl
+    (rankOne g e).compRight A = rankOne (g.compRight A) e := rfl
 
 /-- The precomposition operator $A^\# : X^\# \to X_0^\#$, $g \mapsto g \circ A$. -/
+@[expose]
 def precompLipDual (A : LipMap X₀ X) : LipDual X →L[ℝ] LipDual X₀ :=
   LinearMap.mkContinuous
     { toFun := fun g ↦ g.compRight A
@@ -126,6 +129,7 @@ theorem norm_precompLipDual_le (A : LipMap X₀ X) : ‖precompLipDual A‖ ≤ 
 
 /-- The restricted Lipschitz transpose $T^\#|_{F^*} : F^* \to X^\#$, sending
 $b^* \mapsto b^* \circ T$. -/
+@[expose]
 def lipTranspose (T : LipOp X F) : StrongDual ℝ F →L[ℝ] LipDual X :=
   LinearMap.mkContinuous
     { toFun := fun b ↦ T.compLeft (F₀ := realBanach) b
@@ -159,7 +163,8 @@ theorem norm_lipTranspose (T : LipOp X F) : ‖lipTranspose T‖ = ‖T‖ := by
   rw [hb_norm, mul_one] at h3
   exact h2.trans (mul_le_mul_of_nonneg_right h3 dist_nonneg)
 
-/-- Source Lemma 2 (part 1): additivity of the restricted Lipschitz transpose. -/
+/-- Lemma 2 (part 1, `main.tex:492-499`):
+additivity of the restricted Lipschitz transpose. -/
 theorem lipTranspose_add (S T : LipOp X F) :
     lipTranspose (S + T) = lipTranspose S + lipTranspose T := by
   ext b x
@@ -172,7 +177,9 @@ theorem lipTranspose_smul (c : ℝ) (T : LipOp X F) :
   exact map_smul b c (T x)
 
 /-- The Banach-space adjoint $B^* : F_0^* \to F^*$ of a bounded linear operator $B : F \to F_0$. -/
-def dualAdj (B : F →L[ℝ] F₀) : StrongDual ℝ F₀ →L[ℝ] StrongDual ℝ F :=
+@[expose]
+def dualAdj {𝕜 : Type} [NontriviallyNormedField 𝕜] {F F₀ : BanachSpace 𝕜}
+    (B : F →L[𝕜] F₀) : StrongDual 𝕜 F₀ →L[𝕜] StrongDual 𝕜 F :=
   LinearMap.mkContinuous
     { toFun := fun b₀ ↦ b₀.comp B
       map_add' := fun _ _ ↦ by ext y; rfl
@@ -184,25 +191,28 @@ def dualAdj (B : F →L[ℝ] F₀) : StrongDual ℝ F₀ →L[ℝ] StrongDual �
       exact ContinuousLinearMap.opNorm_comp_le b₀ B
 
 @[simp, grind =]
-theorem dualAdj_apply (B : F →L[ℝ] F₀) (b₀ : StrongDual ℝ F₀) (y : F) :
+theorem dualAdj_apply {𝕜 : Type} [NontriviallyNormedField 𝕜]
+    {F F₀ : BanachSpace 𝕜} (B : F →L[𝕜] F₀) (b₀ : StrongDual 𝕜 F₀) (y : F) :
     dualAdj B b₀ y = b₀ (B y) := rfl
 
-/-- Source Lemma 2 (part 2): contravariance of the restricted Lipschitz transpose,
-$(B T A)^\#|_{F_0^*} = A^\# \circ T^\#|_{F^*} \circ B^*$. -/
+/-- Lemma 2 (part 2, `main.tex:492-499`): contravariance of the restricted
+Lipschitz transpose, $(B T A)^\#|_{F_0^*} = A^\# \circ T^\#|_{F^*} \circ B^*$. -/
 theorem lipTranspose_comp (B : F →L[ℝ] F₀) (T : LipOp X F) (A : LipMap X₀ X) :
     lipTranspose (LipOp.comp B T A) =
       (precompLipDual A).comp ((lipTranspose T).comp (dualAdj B)) := by
   ext b₀ x₀
+  change b₀ (B (T (A x₀))) = precompLipDual A (lipTranspose T (dualAdj B b₀)) x₀
   rfl
 
-/-- Source Lemma 1 (single term): $(g \boxdot e)^\#|_{F^*} = \hat{e} \otimes g$. -/
+/-- Lemma 1 (single term, `main.tex:482-484`):
+$(g \boxdot e)^\#|_{F^*} = \hat{e} \otimes g$. -/
 theorem lipTranspose_rankOne (g : LipDual X) (e : F) :
     lipTranspose (rankOne g e) = (NormedSpace.inclusionInDoubleDual ℝ F e).smulRight g := by
   ext b x
   change b (g x • e) = (NormedSpace.inclusionInDoubleDual ℝ F e b) * g x
   rw [map_smul, smul_eq_mul, NormedSpace.dual_def, mul_comm]
 
-/-- Source Lemma 1 (finite sum):
+/-- Lemma 1 (finite sum, `main.tex:482-484`):
 $(\sum_j g_j \boxdot e_j)^\#|_{F^*} = \sum_j \hat{e}_j \otimes g_j$. -/
 theorem lipTranspose_finsetSum_rankOne {ι : Type*} (s : Finset ι)
     (g : ι → LipDual X) (e : ι → F) :
@@ -222,29 +232,30 @@ end RankOneAndTranspose
 
 section InjectiveHull
 
-/-- A real Banach space has the metric extension property (1-injectivity) if every bounded linear
-operator from an isometrically embedded Banach space extends with the same norm. -/
-def HasExtensionProperty (F : RealBanachSpace) : Prop :=
-  ∀ (E₀ E : RealBanachSpace) (j : E₀ →ₗᵢ[ℝ] E) (B : E₀ →L[ℝ] F),
-    ∃ Bext : E →L[ℝ] F, Bext.comp j.toContinuousLinearMap = B ∧ ‖Bext‖ = ‖B‖
+/-- A Banach space over `𝕜` has the metric extension property (1-injectivity) if every bounded
+linear operator from an isometrically embedded Banach space extends with the same norm. -/
+@[expose]
+def HasExtensionProperty {𝕜 : Type} [NontriviallyNormedField 𝕜] (F : BanachSpace 𝕜) : Prop :=
+  ∀ (E₀ E : BanachSpace 𝕜) (j : E₀ →ₗᵢ[𝕜] E) (B : E₀ →L[𝕜] F),
+    ∃ Bext : E →L[𝕜] F, Bext.comp j.toContinuousLinearMap = B ∧ ‖Bext‖ = ‖B‖
 
 /-- Definitional unfolding of `HasExtensionProperty`. -/
-theorem hasExtensionProperty_def (F : RealBanachSpace) :
+theorem hasExtensionProperty_def {𝕜 : Type} [NontriviallyNormedField 𝕜] (F : BanachSpace 𝕜) :
     HasExtensionProperty F ↔
-      ∀ (E₀ E : RealBanachSpace) (j : E₀ →ₗᵢ[ℝ] E) (B : E₀ →L[ℝ] F),
-        ∃ Bext : E →L[ℝ] F, Bext.comp j.toContinuousLinearMap = B ∧ ‖Bext‖ = ‖B‖ := Iff.rfl
+      ∀ (E₀ E : BanachSpace 𝕜) (j : E₀ →ₗᵢ[𝕜] E) (B : E₀ →L[𝕜] F),
+        ∃ Bext : E →L[𝕜] F, Bext.comp j.toContinuousLinearMap = B ∧ ‖Bext‖ = ‖B‖ := Iff.rfl
 
 /-- Norm-preserving linear extension into $\ell_\infty(I)$ for any index type `I`. -/
-theorem exists_extension_lp_top {I : Type*} {E₀ E : RealBanachSpace}
-    (j : E₀ →ₗᵢ[ℝ] E) (B : E₀ →L[ℝ] lp (fun _ : I ↦ ℝ) ⊤) :
-    ∃ Bext : E →L[ℝ] lp (fun _ : I ↦ ℝ) ⊤,
+theorem exists_extension_lp_top {𝕜 : Type} [RCLike 𝕜] {I : Type*} {E₀ E : BanachSpace 𝕜}
+    (j : E₀ →ₗᵢ[𝕜] E) (B : E₀ →L[𝕜] lp (fun _ : I ↦ 𝕜) ⊤) :
+    ∃ Bext : E →L[𝕜] lp (fun _ : I ↦ 𝕜) ⊤,
       Bext.comp j.toContinuousLinearMap = B ∧ ‖Bext‖ = ‖B‖ := by
-  have hcoord : ∀ i : I, ∃ φ : StrongDual ℝ E,
-      (∀ x : E₀, φ (j x) = (B x : I → ℝ) i) ∧ ‖φ‖ ≤ ‖B‖ := by
+  have hcoord : ∀ i : I, ∃ φ : StrongDual 𝕜 E,
+      (∀ x : E₀, φ (j x) = (B x : I → 𝕜) i) ∧ ‖φ‖ ≤ ‖B‖ := by
     intro i
-    let ψ : StrongDual ℝ E₀ :=
+    let ψ : StrongDual 𝕜 E₀ :=
       LinearMap.mkContinuous
-        { toFun := fun x ↦ (B x : I → ℝ) i
+        { toFun := fun x ↦ (B x : I → 𝕜) i
           map_add' := fun x y ↦ by simp
           map_smul' := fun c x ↦ by simp }
         ‖B‖
@@ -258,7 +269,7 @@ theorem exists_extension_lp_top {I : Type*} {E₀ E : RealBanachSpace}
     refine memℓp_infty ⟨‖B‖ * ‖x‖, ?_⟩
     rintro _ ⟨i, rfl⟩
     exact ((φ i).le_opNorm x).trans (mul_le_mul_of_nonneg_right (hφ_norm i) (norm_nonneg x))
-  let Bext : E →L[ℝ] lp (fun _ : I ↦ ℝ) ⊤ :=
+  let Bext : E →L[𝕜] lp (fun _ : I ↦ 𝕜) ⊤ :=
     LinearMap.mkContinuous
       { toFun := fun x ↦ ⟨fun i ↦ φ i x, hmem x⟩
         map_add' := fun x y ↦ by ext i; exact map_add (φ i) x y
@@ -276,12 +287,12 @@ theorem exists_extension_lp_top {I : Type*} {E₀ E : RealBanachSpace}
   simpa [j.norm_map x] using Bext.le_opNorm (j x)
 
 /-- The canonical injective Banach space $F^{\mathrm{inj}} := \ell_\infty(B_{F^*})$. -/
-abbrev banachInj (F : RealBanachSpace) : RealBanachSpace :=
-  ⟨lp (fun _ : Metric.closedBall (0 : StrongDual ℝ F) 1 ↦ ℝ) ⊤⟩
+abbrev banachInj {𝕜 : Type} [RCLike 𝕜] (F : BanachSpace 𝕜) : BanachSpace 𝕜 :=
+  ⟨lp (fun _ : Metric.closedBall (0 : StrongDual 𝕜 F) 1 ↦ 𝕜) ⊤⟩
 
 /-- Boundedness of dual-ball evaluations at `x : F`. -/
-lemma injEmb_memℓp (F : RealBanachSpace) (x : F) :
-    Memℓp (fun a : Metric.closedBall (0 : StrongDual ℝ F) 1 ↦ a.1 x) ⊤ := by
+lemma injEmb_memℓp {𝕜 : Type} [RCLike 𝕜] (F : BanachSpace 𝕜) (x : F) :
+    Memℓp (fun a : Metric.closedBall (0 : StrongDual 𝕜 F) 1 ↦ a.1 x) ⊤ := by
   refine memℓp_infty ⟨‖x‖, ?_⟩
   rintro _ ⟨a, rfl⟩
   have ha : ‖a.1‖ ≤ 1 := mem_closedBall_zero_iff.1 a.2
@@ -289,13 +300,14 @@ lemma injEmb_memℓp (F : RealBanachSpace) (x : F) :
 
 /-- The canonical isometric linear embedding $J_F : F \to F^{\mathrm{inj}}$,
 $J_F(x) = (\langle x, a\rangle)_{a \in B_{F^*}}$. -/
-def injEmb (F : RealBanachSpace) : F →ₗᵢ[ℝ] banachInj F where
+@[expose]
+def injEmb {𝕜 : Type} [RCLike 𝕜] (F : BanachSpace 𝕜) : F →ₗᵢ[𝕜] banachInj F where
   toLinearMap :=
     { toFun := fun x ↦ ⟨fun a ↦ a.1 x, injEmb_memℓp F x⟩
       map_add' := fun x y ↦ by ext a; exact map_add a.1 x y
       map_smul' := fun c x ↦ by ext a; exact map_smul a.1 c x }
   norm_map' x := by
-    let v : lp (fun _ : Metric.closedBall (0 : StrongDual ℝ F) 1 ↦ ℝ) ⊤ :=
+    let v : lp (fun _ : Metric.closedBall (0 : StrongDual 𝕜 F) 1 ↦ 𝕜) ⊤ :=
       ⟨fun a ↦ a.1 x, injEmb_memℓp F x⟩
     change ‖v‖ = ‖x‖
     refine le_antisymm ?_ ?_
@@ -306,23 +318,24 @@ def injEmb (F : RealBanachSpace) : F →ₗᵢ[ℝ] banachInj F where
       · subst hx
         have hv0 : v = 0 := by ext a; simp [v]
         simp [hv0]
-      obtain ⟨a, ha_norm, ha_apply⟩ := exists_dual_vector ℝ x (norm_ne_zero_iff.2 hx)
-      have ha_mem : a ∈ Metric.closedBall (0 : StrongDual ℝ F) 1 := by
+      obtain ⟨a, ha_norm, ha_apply⟩ := exists_dual_vector 𝕜 x (norm_ne_zero_iff.2 hx)
+      have ha_mem : a ∈ Metric.closedBall (0 : StrongDual 𝕜 F) 1 := by
         rw [mem_closedBall_zero_iff, ha_norm]
       have hle := lp.norm_apply_le_norm ENNReal.top_ne_zero v ⟨a, ha_mem⟩
-      simpa [v, ha_apply, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg x)] using hle
+      simpa [v, ha_apply, norm_nonneg x] using hle
 
 /-- The canonical injective hull $F^{\mathrm{inj}} = \ell_\infty(B_{F^*})$ has the metric
 extension property. -/
-theorem hasExtensionProperty_banachInj (F : RealBanachSpace) :
+theorem hasExtensionProperty_banachInj {𝕜 : Type} [RCLike 𝕜] (F : BanachSpace 𝕜) :
     HasExtensionProperty (banachInj F) :=
   fun _ _ j B ↦ exists_extension_lp_top j B
 
 /-- Given $B : F \to F_0$, there exists an extension $B^{\mathrm{inj}} : F^{\mathrm{inj}} \to
 F_0^{\mathrm{inj}}$ with $B^{\mathrm{inj}} \circ J_F = J_{F_0} \circ B$ and
 $\|B^{\mathrm{inj}}\| = \|B\|$. -/
-theorem exists_banachInj_extension {F F₀ : RealBanachSpace} (B : F →L[ℝ] F₀) :
-    ∃ Binj : banachInj F →L[ℝ] banachInj F₀,
+theorem exists_banachInj_extension {𝕜 : Type} [RCLike 𝕜] {F F₀ : BanachSpace 𝕜}
+    (B : F →L[𝕜] F₀) :
+    ∃ Binj : banachInj F →L[𝕜] banachInj F₀,
       Binj.comp (injEmb F).toContinuousLinearMap = (injEmb F₀).toContinuousLinearMap.comp B ∧
       ‖Binj‖ = ‖B‖ := by
   obtain ⟨Binj, hcomp, hnorm⟩ :=
@@ -334,16 +347,19 @@ theorem exists_banachInj_extension {F F₀ : RealBanachSpace} (B : F →L[ℝ] F
 
 end InjectiveHull
 
-/-! ### 5. Direct sums of real Banach spaces -/
+/-! ### 5. Direct sums of Banach spaces -/
 
 section DirectSums
 
-/-- Binary $\ell_1$-direct sum $G_1 \oplus_1 G_2$ of two real Banach spaces. -/
-abbrev lpSum1Two (G₁ G₂ : RealBanachSpace) : RealBanachSpace :=
+/-- Binary $\ell_1$-direct sum $G_1 \oplus_1 G_2$ of two Banach spaces. -/
+abbrev lpSum1Two {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜) :
+    BanachSpace 𝕜 :=
   ⟨WithLp 1 (G₁ × G₂)⟩
 
 /-- First canonical isometric embedding $J_1 : G_1 \to G_1 \oplus_1 G_2$. -/
-def lpSum1TwoInl (G₁ G₂ : RealBanachSpace) : G₁ →ₗᵢ[ℝ] lpSum1Two G₁ G₂ where
+@[expose]
+def lpSum1TwoInl {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜) :
+    G₁ →ₗᵢ[𝕜] lpSum1Two G₁ G₂ where
   toLinearMap :=
     { toFun := fun x ↦ WithLp.toLp 1 (x, (0 : G₂))
       map_add' := fun x y ↦ by rw [WithLp.ext_iff]; ext <;> simp
@@ -354,7 +370,9 @@ def lpSum1TwoInl (G₁ G₂ : RealBanachSpace) : G₁ →ₗᵢ[ℝ] lpSum1Two G
     simp
 
 /-- Second canonical isometric embedding $J_2 : G_2 \to G_1 \oplus_1 G_2$. -/
-def lpSum1TwoInr (G₁ G₂ : RealBanachSpace) : G₂ →ₗᵢ[ℝ] lpSum1Two G₁ G₂ where
+@[expose]
+def lpSum1TwoInr {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜) :
+    G₂ →ₗᵢ[𝕜] lpSum1Two G₁ G₂ where
   toLinearMap :=
     { toFun := fun y ↦ WithLp.toLp 1 ((0 : G₁), y)
       map_add' := fun x y ↦ by rw [WithLp.ext_iff]; ext <;> simp
@@ -365,7 +383,8 @@ def lpSum1TwoInr (G₁ G₂ : RealBanachSpace) : G₂ →ₗᵢ[ℝ] lpSum1Two G
     simp
 
 /-- Norm formula on $G_1 \oplus_1 G_2$: $\|J_1(x) + J_2(y)\| = \|x\| + \|y\|$. -/
-theorem norm_lpSum1Two_add (G₁ G₂ : RealBanachSpace) (x : G₁) (y : G₂) :
+theorem norm_lpSum1Two_add {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜)
+    (x : G₁) (y : G₂) :
     ‖lpSum1TwoInl G₁ G₂ x + lpSum1TwoInr G₁ G₂ y‖ = ‖x‖ + ‖y‖ := by
   have heq : lpSum1TwoInl G₁ G₂ x + lpSum1TwoInr G₁ G₂ y = WithLp.toLp 1 (x, y) := by
     rw [WithLp.ext_iff]
@@ -376,9 +395,11 @@ theorem norm_lpSum1Two_add (G₁ G₂ : RealBanachSpace) (x : G₁) (y : G₂) :
   simp
 
 /-- First canonical projection $Q_1 : G_1 \oplus_1 G_2 \to G_1$. -/
-def lpSum1TwoFst (G₁ G₂ : RealBanachSpace) : lpSum1Two G₁ G₂ →L[ℝ] G₁ :=
+@[expose]
+def lpSum1TwoFst {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜) :
+    lpSum1Two G₁ G₂ →L[𝕜] G₁ :=
   LinearMap.mkContinuous
-    (WithLp.fstₗ (𝕜 := ℝ) 1 G₁ G₂)
+    (WithLp.fstₗ (𝕜 := 𝕜) 1 G₁ G₂)
     1
     fun z ↦ by
       change ‖WithLp.fst z‖ ≤ 1 * ‖z‖
@@ -387,9 +408,11 @@ def lpSum1TwoFst (G₁ G₂ : RealBanachSpace) : lpSum1Two G₁ G₂ →L[ℝ] G
       linarith [norm_nonneg (WithLp.snd z)]
 
 /-- Second canonical projection $Q_2 : G_1 \oplus_1 G_2 \to G_2$. -/
-def lpSum1TwoSnd (G₁ G₂ : RealBanachSpace) : lpSum1Two G₁ G₂ →L[ℝ] G₂ :=
+@[expose]
+def lpSum1TwoSnd {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜) :
+    lpSum1Two G₁ G₂ →L[𝕜] G₂ :=
   LinearMap.mkContinuous
-    (WithLp.sndₗ (𝕜 := ℝ) 1 G₁ G₂)
+    (WithLp.sndₗ (𝕜 := 𝕜) 1 G₁ G₂)
     1
     fun z ↦ by
       change ‖WithLp.snd z‖ ≤ 1 * ‖z‖
@@ -398,49 +421,51 @@ def lpSum1TwoSnd (G₁ G₂ : RealBanachSpace) : lpSum1Two G₁ G₂ →L[ℝ] G
       linarith [norm_nonneg (WithLp.fst z)]
 
 @[simp]
-theorem lpSum1TwoFst_inl (G₁ G₂ : RealBanachSpace) (x : G₁) :
-    lpSum1TwoFst G₁ G₂ (lpSum1TwoInl G₁ G₂ x) = x := rfl
+theorem lpSum1TwoFst_inl {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜)
+    (x : G₁) : lpSum1TwoFst G₁ G₂ (lpSum1TwoInl G₁ G₂ x) = x := rfl
 
 @[simp]
-theorem lpSum1TwoFst_inr (G₁ G₂ : RealBanachSpace) (y : G₂) :
-    lpSum1TwoFst G₁ G₂ (lpSum1TwoInr G₁ G₂ y) = 0 := rfl
+theorem lpSum1TwoFst_inr {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜)
+    (y : G₂) : lpSum1TwoFst G₁ G₂ (lpSum1TwoInr G₁ G₂ y) = 0 := rfl
 
 @[simp]
-theorem lpSum1TwoSnd_inl (G₁ G₂ : RealBanachSpace) (x : G₁) :
-    lpSum1TwoSnd G₁ G₂ (lpSum1TwoInl G₁ G₂ x) = 0 := rfl
+theorem lpSum1TwoSnd_inl {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜)
+    (x : G₁) : lpSum1TwoSnd G₁ G₂ (lpSum1TwoInl G₁ G₂ x) = 0 := rfl
 
 @[simp]
-theorem lpSum1TwoSnd_inr (G₁ G₂ : RealBanachSpace) (y : G₂) :
-    lpSum1TwoSnd G₁ G₂ (lpSum1TwoInr G₁ G₂ y) = y := rfl
+theorem lpSum1TwoSnd_inr {𝕜 : Type} [NontriviallyNormedField 𝕜] (G₁ G₂ : BanachSpace 𝕜)
+    (y : G₂) : lpSum1TwoSnd G₁ G₂ (lpSum1TwoInr G₁ G₂ y) = y := rfl
 
 /-- Binary $\ell_p$-direct sum $G_1 \oplus_p G_2$ for $1 \le p < \infty$. -/
-abbrev lpSumPTwo (p : ℝ≥0∞) [Fact (1 ≤ p)] (G₁ G₂ : RealBanachSpace) : RealBanachSpace :=
+abbrev lpSumPTwo {𝕜 : Type} [NontriviallyNormedField 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (G₁ G₂ : BanachSpace 𝕜) : BanachSpace 𝕜 :=
   ⟨WithLp p (G₁ × G₂)⟩
 
 /-- Pair constructor $(x, y) \in G_1 \oplus_p G_2$. -/
-def lpSumPTwoMk (p : ℝ≥0∞) [Fact (1 ≤ p)] {G₁ G₂ : RealBanachSpace} (x : G₁) (y : G₂) :
-    lpSumPTwo p G₁ G₂ :=
+@[expose]
+def lpSumPTwoMk {𝕜 : Type} [NontriviallyNormedField 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    {G₁ G₂ : BanachSpace 𝕜} (x : G₁) (y : G₂) : lpSumPTwo p G₁ G₂ :=
   WithLp.toLp p (x, y)
 
-theorem lpSumPTwoMk_sub (p : ℝ≥0∞) [Fact (1 ≤ p)] {G₁ G₂ : RealBanachSpace}
-    (x₁ x₂ : G₁) (y₁ y₂ : G₂) :
+theorem lpSumPTwoMk_sub {𝕜 : Type} [NontriviallyNormedField 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    {G₁ G₂ : BanachSpace 𝕜} (x₁ x₂ : G₁) (y₁ y₂ : G₂) :
     lpSumPTwoMk p x₁ y₁ - lpSumPTwoMk p x₂ y₂ = lpSumPTwoMk p (x₁ - x₂) (y₁ - y₂) := rfl
 
-theorem lpSumPTwoMk_add (p : ℝ≥0∞) [Fact (1 ≤ p)] {G₁ G₂ : RealBanachSpace}
-    (x₁ x₂ : G₁) (y₁ y₂ : G₂) :
+theorem lpSumPTwoMk_add {𝕜 : Type} [NontriviallyNormedField 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    {G₁ G₂ : BanachSpace 𝕜} (x₁ x₂ : G₁) (y₁ y₂ : G₂) :
     lpSumPTwoMk p x₁ y₁ + lpSumPTwoMk p x₂ y₂ = lpSumPTwoMk p (x₁ + x₂) (y₁ + y₂) := rfl
 
-theorem lpSumPTwoMk_smul (p : ℝ≥0∞) [Fact (1 ≤ p)] {G₁ G₂ : RealBanachSpace}
-    (c : ℝ) (x : G₁) (y : G₂) :
+theorem lpSumPTwoMk_smul {𝕜 : Type} [NontriviallyNormedField 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    {G₁ G₂ : BanachSpace 𝕜} (c : 𝕜) (x : G₁) (y : G₂) :
     c • lpSumPTwoMk p x y = lpSumPTwoMk p (c • x) (c • y) := rfl
 
 @[simp]
-theorem lpSumPTwoMk_zero (p : ℝ≥0∞) [Fact (1 ≤ p)] (G₁ G₂ : RealBanachSpace) :
-    lpSumPTwoMk p (0 : G₁) (0 : G₂) = 0 := rfl
+theorem lpSumPTwoMk_zero {𝕜 : Type} [NontriviallyNormedField 𝕜] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+    (G₁ G₂ : BanachSpace 𝕜) : lpSumPTwoMk p (0 : G₁) (0 : G₂) = 0 := rfl
 
 /-- Norm power identity on $G_1 \oplus_p G_2$ for finite $p \ge 1$. -/
-theorem norm_lpSumPTwoMk_rpow {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
-    {G₁ G₂ : RealBanachSpace} (x : G₁) (y : G₂) :
+theorem norm_lpSumPTwoMk_rpow {𝕜 : Type} [NontriviallyNormedField 𝕜] {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (hp : p ≠ ∞) {G₁ G₂ : BanachSpace 𝕜} (x : G₁) (y : G₂) :
     ‖lpSumPTwoMk p x y‖ ^ p.toReal = ‖x‖ ^ p.toReal + ‖y‖ ^ p.toReal := by
   have hp0 : 0 < p.toReal := ENNReal.toReal_pos (one_pos.trans_le Fact.out).ne' hp
   change ‖WithLp.toLp p (x, y)‖ ^ p.toReal = ‖x‖ ^ p.toReal + ‖y‖ ^ p.toReal
@@ -449,16 +474,20 @@ theorem norm_lpSumPTwoMk_rpow {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp : p ≠ ∞)
   rfl
 
 /-- Countable $\ell_1$-direct sum $\ell_1((G_n)_{n \in \mathbb{N}})$. -/
-abbrev lpSum1 (G : ℕ → RealBanachSpace) : RealBanachSpace :=
+abbrev lpSum1 {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) : BanachSpace 𝕜 :=
   ⟨lp (fun n : ℕ ↦ (G n : Type)) 1⟩
 
 /-- Canonical isometric embedding $J_n : G_n \to \ell_1((G_k))$ at coordinate $n$. -/
-def lpSum1In (G : ℕ → RealBanachSpace) (n : ℕ) : G n →ₗᵢ[ℝ] lpSum1 G where
-  toLinearMap := lp.lsingle (E := fun k : ℕ ↦ (G k : Type)) (𝕜 := ℝ) 1 n
+@[expose]
+def lpSum1In {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) (n : ℕ) :
+    G n →ₗᵢ[𝕜] lpSum1 G where
+  toLinearMap := lp.lsingle (E := fun k : ℕ ↦ (G k : Type)) (𝕜 := 𝕜) 1 n
   norm_map' x := lp.norm_single (E := fun k : ℕ ↦ (G k : Type)) zero_lt_one n x
 
 /-- Coordinate evaluation on $\ell_1((G_k))$ as a contractive bounded linear map. -/
-def lpSum1Proj (G : ℕ → RealBanachSpace) (n : ℕ) : lpSum1 G →L[ℝ] G n :=
+@[expose]
+def lpSum1Proj {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) (n : ℕ) :
+    lpSum1 G →L[𝕜] G n :=
   LinearMap.mkContinuous
     { toFun := fun z ↦ (z : ∀ k, G k) n
       map_add' := fun _ _ ↦ rfl
@@ -470,48 +499,53 @@ def lpSum1Proj (G : ℕ → RealBanachSpace) (n : ℕ) : lpSum1 G →L[ℝ] G n 
       exact lp.norm_apply_le_norm one_ne_zero z n
 
 @[simp]
-theorem lpSum1Proj_apply (G : ℕ → RealBanachSpace) (n : ℕ) (z : lpSum1 G) :
-    lpSum1Proj G n z = (z : ∀ k, G k) n := rfl
+theorem lpSum1Proj_apply {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) (n : ℕ)
+    (z : lpSum1 G) : lpSum1Proj G n z = (z : ∀ k, G k) n := rfl
 
 @[simp]
-theorem lpSum1Proj_in_self (G : ℕ → RealBanachSpace) (n : ℕ) (x : G n) :
-    lpSum1Proj G n (lpSum1In G n x) = x :=
+theorem lpSum1Proj_in_self {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (n : ℕ) (x : G n) : lpSum1Proj G n (lpSum1In G n x) = x :=
   lp.single_apply_self (E := fun k : ℕ ↦ (G k : Type)) 1 n x
 
 @[simp]
-theorem lpSum1Proj_in_ne (G : ℕ → RealBanachSpace) {n k : ℕ} (h : k ≠ n) (x : G n) :
-    lpSum1Proj G k (lpSum1In G n x) = 0 :=
+theorem lpSum1Proj_in_ne {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    {n k : ℕ} (h : k ≠ n) (x : G n) : lpSum1Proj G k (lpSum1In G n x) = 0 :=
   lp.single_apply_ne (E := fun m : ℕ ↦ (G m : Type)) 1 n x h
 
-theorem norm_lpSum1Proj_le (G : ℕ → RealBanachSpace) (n : ℕ) : ‖lpSum1Proj G n‖ ≤ 1 :=
+theorem norm_lpSum1Proj_le {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (n : ℕ) : ‖lpSum1Proj G n‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 /-- Norm formula on $\ell_1((G_k))$: $\|z\| = \sum_{n=0}^\infty \|lpSum1Proj G n z\|$. -/
-theorem norm_lpSum1_eq_tsum (G : ℕ → RealBanachSpace) (z : lpSum1 G) :
-    ‖z‖ = ∑' n : ℕ, ‖lpSum1Proj G n z‖ := by
+theorem norm_lpSum1_eq_tsum {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (z : lpSum1 G) : ‖z‖ = ∑' n : ℕ, ‖lpSum1Proj G n z‖ := by
   have h := lp.norm_eq_tsum_rpow (by norm_num : 0 < (1 : ℝ≥0∞).toReal) z
   simp only [ENNReal.toReal_one, Real.rpow_one, one_div, inv_one] at h
   exact h
 
 /-- Summability of coordinate norms for $z \in \ell_1((G_k))$. -/
-theorem summable_norm_lpSum1Proj (G : ℕ → RealBanachSpace) (z : lpSum1 G) :
-    Summable (fun n : ℕ ↦ ‖lpSum1Proj G n z‖) := by
+theorem summable_norm_lpSum1Proj {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (z : lpSum1 G) : Summable (fun n : ℕ ↦ ‖lpSum1Proj G n z‖) := by
   have h := lp.memℓp z
   rw [memℓp_gen_iff (by norm_num : 0 < (1 : ℝ≥0∞).toReal)] at h
   simp only [ENNReal.toReal_one, Real.rpow_one] at h
   exact h
 
 /-- Countable $\ell_2$-direct sum $\ell_2((G_n)_{n \in \mathbb{N}})$. -/
-abbrev lpSum2 (G : ℕ → RealBanachSpace) : RealBanachSpace :=
+abbrev lpSum2 {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) : BanachSpace 𝕜 :=
   ⟨lp (fun n : ℕ ↦ (G n : Type)) 2⟩
 
 /-- Canonical isometric embedding $J_n : G_n \to \ell_2((G_k))$ at coordinate $n$. -/
-def lpSum2In (G : ℕ → RealBanachSpace) (n : ℕ) : G n →ₗᵢ[ℝ] lpSum2 G where
-  toLinearMap := lp.lsingle (E := fun k : ℕ ↦ (G k : Type)) (𝕜 := ℝ) 2 n
+@[expose]
+def lpSum2In {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) (n : ℕ) :
+    G n →ₗᵢ[𝕜] lpSum2 G where
+  toLinearMap := lp.lsingle (E := fun k : ℕ ↦ (G k : Type)) (𝕜 := 𝕜) 2 n
   norm_map' x := lp.norm_single (E := fun k : ℕ ↦ (G k : Type)) zero_lt_two n x
 
 /-- Coordinate projection $Q_n : \ell_2((G_k)) \to G_n$ of norm at most $1$. -/
-def lpSum2Proj (G : ℕ → RealBanachSpace) (n : ℕ) : lpSum2 G →L[ℝ] G n :=
+@[expose]
+def lpSum2Proj {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) (n : ℕ) :
+    lpSum2 G →L[𝕜] G n :=
   LinearMap.mkContinuous
     { toFun := fun z ↦ (z : ∀ k, G k) n
       map_add' := fun _ _ ↦ rfl
@@ -523,32 +557,33 @@ def lpSum2Proj (G : ℕ → RealBanachSpace) (n : ℕ) : lpSum2 G →L[ℝ] G n 
       exact lp.norm_apply_le_norm two_ne_zero z n
 
 @[simp]
-theorem lpSum2Proj_apply (G : ℕ → RealBanachSpace) (n : ℕ) (z : lpSum2 G) :
-    lpSum2Proj G n z = (z : ∀ k, G k) n := rfl
+theorem lpSum2Proj_apply {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜) (n : ℕ)
+    (z : lpSum2 G) : lpSum2Proj G n z = (z : ∀ k, G k) n := rfl
 
 @[simp]
-theorem lpSum2Proj_in_self (G : ℕ → RealBanachSpace) (n : ℕ) (x : G n) :
-    lpSum2Proj G n (lpSum2In G n x) = x :=
+theorem lpSum2Proj_in_self {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (n : ℕ) (x : G n) : lpSum2Proj G n (lpSum2In G n x) = x :=
   lp.single_apply_self (E := fun k : ℕ ↦ (G k : Type)) 2 n x
 
 @[simp]
-theorem lpSum2Proj_in_ne (G : ℕ → RealBanachSpace) {n k : ℕ} (h : k ≠ n) (x : G n) :
-    lpSum2Proj G k (lpSum2In G n x) = 0 :=
+theorem lpSum2Proj_in_ne {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    {n k : ℕ} (h : k ≠ n) (x : G n) : lpSum2Proj G k (lpSum2In G n x) = 0 :=
   lp.single_apply_ne (E := fun m : ℕ ↦ (G m : Type)) 2 n x h
 
-theorem norm_lpSum2Proj_le (G : ℕ → RealBanachSpace) (n : ℕ) : ‖lpSum2Proj G n‖ ≤ 1 :=
+theorem norm_lpSum2Proj_le {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (n : ℕ) : ‖lpSum2Proj G n‖ ≤ 1 :=
   LinearMap.mkContinuous_norm_le _ zero_le_one _
 
 /-- Squared norm formula on $\ell_2((G_k))$: $\|z\|^2 = \sum_{n=0}^\infty \|Q_n z\|^2$. -/
-theorem norm_sq_lpSum2_eq_tsum (G : ℕ → RealBanachSpace) (z : lpSum2 G) :
-    ‖z‖ ^ 2 = ∑' n : ℕ, ‖lpSum2Proj G n z‖ ^ 2 := by
+theorem norm_sq_lpSum2_eq_tsum {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (z : lpSum2 G) : ‖z‖ ^ 2 = ∑' n : ℕ, ‖lpSum2Proj G n z‖ ^ 2 := by
   have h := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) z
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h
   exact h
 
 /-- Summability of squared coordinate norms for $z \in \ell_2((G_k))$. -/
-theorem summable_norm_sq_lpSum2Proj (G : ℕ → RealBanachSpace) (z : lpSum2 G) :
-    Summable (fun n : ℕ ↦ ‖lpSum2Proj G n z‖ ^ 2) := by
+theorem summable_norm_sq_lpSum2Proj {𝕜 : Type} [NontriviallyNormedField 𝕜] (G : ℕ → BanachSpace 𝕜)
+    (z : lpSum2 G) : Summable (fun n : ℕ ↦ ‖lpSum2Proj G n z‖ ^ 2) := by
   have h := lp.memℓp z
   rw [memℓp_gen_iff (by norm_num : 0 < (2 : ℝ≥0∞).toReal)] at h
   simp only [ENNReal.toReal_ofNat, Real.rpow_two] at h
@@ -650,6 +685,7 @@ instance instCompactSpace : CompactSpace (LipUnitBall X) :=
   exact isEmbedding_toFun.isCompact_preimage' hS_compact (by rw [hrange])
 
 /-- Convert an element of `LipUnitBall X` to an element of `LipDual X` of norm at most `1`. -/
+@[expose]
 def toLipDual (f : LipUnitBall X) : LipDual X :=
   LipOp.mkOfFun (fun x ↦ f x)
     ⟨1, LipschitzWith.of_dist_le_mul fun x y ↦ by
@@ -666,6 +702,7 @@ theorem norm_toLipDual_le_one (f : LipUnitBall X) : ‖f.toLipDual‖ ≤ 1 :=
     simpa [Real.norm_eq_abs] using f.abs_sub_le_dist x y
 
 /-- Construct an element of `LipUnitBall X` from an element of `LipDual X` of norm at most `1`. -/
+@[expose]
 def ofLipDual (f : LipDual X) (hf : ‖f‖ ≤ 1) : LipUnitBall X :=
   ⟨fun x ↦ f x, f.apply_basepoint, fun x y ↦ by
     have h := f.norm_sub_le_norm_mul_dist x y
@@ -677,6 +714,7 @@ theorem ofLipDual_apply (f : LipDual X) (hf : ‖f‖ ≤ 1) (x : X) :
     ofLipDual f hf x = f x := rfl
 
 /-- Continuous evaluation map $f \mapsto f(x)$ on $B_{X^\#}$. -/
+@[expose]
 def evalCont (x : X) : C(LipUnitBall X, ℝ) where
   toFun f := f x
   continuous_toFun := (continuous_apply x).comp isEmbedding_toFun.continuous
@@ -685,6 +723,7 @@ def evalCont (x : X) : C(LipUnitBall X, ℝ) where
 theorem evalCont_apply (x : X) (f : LipUnitBall X) : evalCont x f = f x := rfl
 
 /-- Continuous difference-power map $f \mapsto |f(x') - f(x'')|^p$ on $B_{X^\#}$ for $p \ge 0$. -/
+@[expose]
 def evalDiffRpow (x' x'' : X) {p : ℝ} (hp : 0 ≤ p) : C(LipUnitBall X, ℝ) where
   toFun f := |f x' - f x''| ^ p
   continuous_toFun :=

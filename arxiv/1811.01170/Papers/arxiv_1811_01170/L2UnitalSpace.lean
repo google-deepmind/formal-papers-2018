@@ -29,7 +29,7 @@ Formalization of Section 4.2 (`\label{subsecL1XM}`, `\label{propPTT1}`, `\label{
 `\label{cormin12}`, the indicator-positivity Proposition at line 2830, and unitary equivalence of
 mutually absolutely continuous probability measures at lines 2858–2894) from Anar Dosi's paper
 *Separable morphisms of operator Hilbert systems, Pietsch factorizations and entanglement breaking
-maps* (`arXiv:1811.01170`, `arXiv:1811.01170v1`).
+maps* (`arXiv:1811.01170`, `arXiv:1811.01170v2`).
 
 ## Main declarations
 

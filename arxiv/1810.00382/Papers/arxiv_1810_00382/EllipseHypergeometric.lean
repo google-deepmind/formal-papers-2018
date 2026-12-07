@@ -16,7 +16,7 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -29,7 +29,7 @@ import TauCeti.Analysis.SpecialFunctions.Integrals.Basic
 This module formalizes the binomial cosine-power Fourier expansion, hypergeometric ${}_2F_1$
 reduction, Euler transformation, repaired Theorem 35 combinatorial identities, and associated
 statement-discrepancy checks from Section 5 ("The Case of Ellipses") of Michael Montoro's *The
-Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v1`), using standard Lean axioms
+Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v2`), using standard Lean axioms
 only.
 
 ## Main declarations

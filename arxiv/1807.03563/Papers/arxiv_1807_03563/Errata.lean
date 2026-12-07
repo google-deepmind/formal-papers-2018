@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,11 +23,11 @@ import TauCeti.Analysis.InnerProductSpace.Harmonic.Isometry
 import TauCeti.Analysis.PDE.FundamentalSolution.Planar.Basic
 
 /-!
-# Formal Errata and Sharp Repairs for `arXiv:1807.03563v1`
+# Formal Errata and Sharp Repairs for `arXiv:1807.03563v2`
 
 Genuine-carrier counterexamples and sharp repaired theorems for the seven compiled mathematical
 discrepancies in Falini, Giannelli, Kanduč, Sampoli, and Sestini, *An adaptive IGA-BEM with
-hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v1`):
+hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:1807.03563v2`):
 
 1. **Erratum 1 (`BIE.tex:72`, `ErrorEstimator.tex:7`) — Logarithmic capacity condition for $V$**:
    * The compiled text states without geometric qualification on $\Gamma$ that
@@ -42,9 +42,9 @@ hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:
    * Sharp repair (`symmBilinearForm_pos_of_diam_lt_one`): $\mathrm{diam}(\Gamma) < 1$ ensures
      $\mathcal{A}(\phi, \phi) > 0$ for every nonzero continuous density $\phi \ge 0$.
 
-2. **Erratum 2 (`Igabem.tex:49–54`, `\eqref{sistlin}` vs `\eqref{Gmatrix}`) — Sign of $A$**:
-   * Compiled prose (`Igabem.tex:49`) refers to $A$ (`\eqref{Gmatrix}`, using
-     $U(x,y) = \log\|x-y\|$) rather than $-\frac{1}{2\pi} A$ (`\eqref{sistlin}`) as positive
+2. **Erratum 2 (`Igabem.tex:49–54`, Eq. (10) vs Eq. (11)) — Sign of $A$**:
+   * Compiled prose (`Igabem.tex:49`) refers to $A$ (Eq. (11), using
+     $U(x,y) = \log\|x-y\|$) rather than $-\frac{1}{2\pi} A$ (Eq. (10)) as positive
      definite.
    * On $[0, 1/2] \times \{0\}$ ($\mathrm{diam} = 1/2 < 1$), both the two-panel piecewise-constant
      BEM matrix `BoundaryElement.twoPanelLogMatrix` and the hierarchical IgA-BEM matrix
@@ -55,8 +55,8 @@ hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:
      `igaLogMatrix_halfUnit_not_posSemidef`), whereas `igaGalerkinMatrix = -(1/(2π)) • igaLogMatrix`
      is positive definite under coercivity (`Discretization.igaGalerkinMatrix_posDef`).
 
-3. **Erratum 3 (`Quadrature.tex:217`, `\eqref{eqn:momentsValues}`) — Summation exponent $k+1$**:
-   * The printed right-hand side of `\eqref{eqn:momentsValues}` writes outer exponent $k + 1$
+3. **Erratum 3 (`Quadrature.tex:217`, Eq. (24)) — Summation exponent $k+1$**:
+   * The printed right-hand side of Eq. (24) writes outer exponent $k + 1$
      inside the inner $j$-summation (`printedMomentsValuesFormula`) instead of $j + 1$.
    * At $k = 1$, $[c_1, c_2] = [0, 1]$, and $s = 1/2 \in [0, 1]$, the printed formula evaluates to
      `0`, whereas `monomialLogIntegral false 0 1 0 1 1 (1 / 2) = -(Real.log 2 + 1) / 2 < 0`
@@ -88,12 +88,12 @@ hierarchical B-splines based on quasi-interpolation quadrature schemes* (`arXiv:
    * (a) On `n + 2 * p + 1` knots (`Quadrature.tex:92`), $S_{\boldsymbol{\tau}}$ has dimension
      `n + p` rather than `n + p + 1` (`uniformOpenKnotVector_numBasis_eq_and_ne_succ`).
    * (b) `Quadrature.tex:189` writes $g = J \cdot (u_D \circ \mathbf{F}^{-1})$ instead of the
-     parameter pullback $g = J \cdot (u_D \circ \mathbf{F})$ matching `\eqref{Kt}` (`Igabem.tex:58`)
+     parameter pullback $g = J \cdot (u_D \circ \mathbf{F})$ matching Eq. (12) (`Igabem.tex:58`)
      (`igaRhsIndirectVec_pullback_eq`, `slit_pullback_vs_inverse_ne`).
 
 7. **Erratum 7 (`Quadrature.tex:350–352`) — Even-$p$ order-upgrade remark**:
    * `Quadrature.tex:350–352` states unconditionally that for even $p$ with uniform nodes, both
-     `\eqref{Q2}` and `\eqref{Q3}` gain one convergence order. The gain fails for nonsymmetric
+     Eq. (21) and Eq. (27) gain one convergence order. The gain fails for nonsymmetric
      boundary B-splines (`quadrature_even_superconv_q2_counterexample`) and for nonsymmetric
      singularity locations $s \ne (c_1 + c_2)/2$
      (`quadrature_even_superconv_q3_endpoint_counterexample`, exhibiting exact $O(h^{p+2})$ scaling
@@ -592,7 +592,7 @@ theorem dotProduct_igaLogMatrix_mulVec_halfUnit_allOnes_neg :
   rw [dotProduct_igaLogMatrix_mulVec_halfUnit_allOnes_eq]
   exact logKernelEntry_halfUnit_const_one_neg
 
-/-- The raw logarithmic matrix `igaLogMatrix` (`\eqref{Gmatrix}`) on $[0, 1/2] \times \{0\}$ is
+/-- The raw logarithmic matrix `igaLogMatrix` (Eq. (11)) on $[0, 1/2] \times \{0\}$ is
 neither positive semidefinite nor positive definite. -/
 theorem igaLogMatrix_halfUnit_not_posSemidef :
     ¬ (igaLogMatrix BoundaryElement.slitSegmentCurve (fun _ ↦ !₂[(1 : ℝ), 0])
@@ -652,7 +652,7 @@ theorem igaGalerkinMatrix_posDef_repaired
 
 /-! ### 3. Erratum 3: Open-Curve Monomial Moment Formula (`Quadrature.tex:217`) -/
 
-/-- The formula printed on `\eqref{eqn:momentsValues}` (`Quadrature.tex:217`), using the outer
+/-- The formula printed on Eq. (24) (`Quadrature.tex:217`), using the outer
 degree $k + 1$ (`logPowPrimitive k`) instead of the summation index $j + 1$
 (`logPowPrimitive j`). -/
 noncomputable def printedMomentsValuesFormula (c₁ c₂ : ℝ) (k : ℕ) (s : ℝ) : ℝ :=
@@ -709,7 +709,7 @@ theorem monomialLogIntegral_open_zero_one_one_half :
   have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   exact ⟨heq, by rw [heq]; linarith⟩
 
-/-- **Counterexample to printed `\eqref{eqn:momentsValues}` (`Quadrature.tex:217`)**: at $k = 1$,
+/-- **Counterexample to printed Eq. (24) (`Quadrature.tex:217`)**: at $k = 1$,
 $[c_1, c_2] = [0, 1]$, and $s = 1/2 \in [0, 1]$, `printedMomentsValuesFormula 0 1 1 (1 / 2)`
 differs from `monomialLogIntegral false 0 1 0 1 1 (1 / 2)`. -/
 theorem printedMomentsValuesFormula_ne_monomialLogIntegral :
@@ -1277,7 +1277,7 @@ theorem slit_pullback_vs_inverse_ne :
 
 /-! ### 7. Erratum 7: Unqualified Even-`p` Superconvergence Remark (`Quadrature.tex:350–352`) -/
 
-/-- **Counterexample to the unqualified `\eqref{Q2}` order upgrade (`Quadrature.tex:350–352`)**:
+/-- **Counterexample to the unqualified Eq. (21) order upgrade (`Quadrature.tex:350–352`)**:
 for even $p = 2, n = 2$ on $[0, 1]$, the nonsymmetric clamped left-boundary quadratic B-spline
 $B(t) = (1 - t)^2$ yields nonzero quadrature error `1 / 120` on $t \mapsto (t - 1/2)^3$ (`deg = 3`).
 -/
@@ -1289,7 +1289,7 @@ theorem quadrature_even_superconv_q2_counterexample :
       regularQuadError 2 2 0 1 Ξ_prod B (fun t ↦ (t - 1 / 2) ^ 3) ≠ 0 :=
   boundary_regularQuadError_two_two_cube_ne_zero
 
-/-- **Counterexample to the unqualified `\eqref{Q3}` order upgrade (`Quadrature.tex:350–352`)**:
+/-- **Counterexample to the unqualified Eq. (27) order upgrade (`Quadrature.tex:350–352`)**:
 even with symmetric $B \equiv 1$ (`d = 0`), $p = 2, n = 2$, placing $s = 0$ at an endpoint gives
 `-1 / 48 ≠ 0` on $[0, 1]$ and exact `-h ^ 4 / 48 = Θ(h^{p+2})` scaling for every $h > 0$. -/
 theorem quadrature_even_superconv_q3_endpoint_counterexample :
@@ -1307,7 +1307,7 @@ theorem quadrature_even_superconv_q3_endpoint_counterexample :
   ⟨singularQuadError_open_zero_one_cube_ne_zero,
    fun hh ↦ singularQuadError_open_endpoint_scaling hh⟩
 
-/-- **Sharp repair for `\eqref{Q2}` in Erratum 7 (`Quadrature.tex:350–352`)**: for `Even p`
+/-- **Sharp repair for Eq. (21) in Erratum 7 (`Quadrature.tex:350–352`)**: for `Even p`
 and any reflection-symmetric interior uniform hierarchical B-spline `d + i`, `regularQuadError`
 achieves upgraded $O(h_{\ell_i}^{p+3})$ accuracy for $g \in C^{p+2}$. -/
 theorem regularQuadError_even_of_symm_repaired {k₀ : ℕ → ℝ} {d m₀ n p : ℕ} (hp : Even p)
@@ -1335,7 +1335,7 @@ theorem regularQuadError_even_of_symm_repaired {k₀ : ℕ → ℝ} {d m₀ n p 
     |regularQuadError n p c₁ c₂ Ξ_prod B g| ≤ C_even * h ^ (p + 3) * B_g :=
   abs_regularQuadError_le_of_even_of_symm hp hn hpn hk₀ hh₀ hunif hi hg hBg
 
-/-- **Sharp repair for `\eqref{Q3}` in Erratum 7 (`Quadrature.tex:350–352`)**: for `Even p`,
+/-- **Sharp repair for Eq. (27) in Erratum 7 (`Quadrature.tex:350–352`)**: for `Even p`,
 `h_ℓ ≤ 1 / 2`, any symmetric interior uniform hierarchical B-spline `d + i`, and symmetric source
 point `s = (c₁ + c₂)/2`, `singularQuadError` achieves upgraded
 $O(h_{\ell_i}^{p+3}|\log h_{\ell_i}|)$ accuracy for $g \in C^{p+2}$. -/

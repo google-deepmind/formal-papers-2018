@@ -782,9 +782,9 @@ theorem isTopologicallyPlanar_of_lrColoring [Finite V] {H T : SimpleGraph V} {r 
     hTr col hcol
 
 /-- **de Fraysseix–Rosenstiehl Left-Right Planarity Theorem** (`arXiv:1804.07143`, Section 5,
-`main.tex:573–576`): a finite graph `H` equipped with a Trémaux tree `(T, r)` is topologically
-planar if and only if its cotree edges admit a valid Left-Right `2`-coloring satisfying P1, P2,
-and P3. -/
+Theorem 3, `main.tex:573–576`): a finite graph `H` equipped with a Trémaux tree `(T, r)` is
+topologically planar if and only if its cotree edges admit a valid Left-Right `2`-coloring
+satisfying P1, P2, and P3. -/
 theorem fraysseix_rosenstiehl_theorem [Finite V] {H T : SimpleGraph V} {r : V}
     (hTr : IsTremauxTree H r T) :
     H.IsTopologicallyPlanar ↔ ∃ col : H.edgeSet → Bool, IsValidLRColoring hTr col :=

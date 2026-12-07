@@ -26,7 +26,7 @@ prolongation operators, principal block submatrices, the index-block Additive-Sc
 preconditioner, covering criteria for positive definiteness and nonsingularity, singleton
 (Jacobi) and global-block specializations, and the variational Additive-Schwarz lemma from
 Section 3.1 of Jomo et al., *Robust and parallel scalable iterative solutions for large-scale
-finite cell analyses* (`arXiv:1809.00828v1`).
+finite cell analyses* (`arXiv:1809.00828v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ finite cell analyses* (`arXiv:1809.00828v1`).
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.1 (lines 19–64: `spdCondNumber_eq_chain`, `blockRestrict`,
   `blockSubmatrix`, `blockSchwarzPrecond`, `posDef_blockSchwarzPrecond_iff`,
   `isUnit_blockSchwarzPrecond_iff`, `blockSchwarzPrecond_singleton`, `blockSchwarzPrecond_univ`,

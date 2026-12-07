@@ -28,7 +28,7 @@ and (2) for both multifractal Hausdorff and packing dimensions), unidimensionali
 local multifractal ratio $\alpha_{\mu,\nu}^q(x, r)$ and lower/upper local multifractal
 dimensions $\underline{\alpha}_{\mu,\nu}^q(x)$ and $\overline{\alpha}_{\mu,\nu}^q(x)$, threshold
 equivalences, and Borel measurability from Bilel Selmi, *Multifractal dimensions for projections of
-measures* (`arXiv:1806.04636v1`, `main.tex`, lines 387–535 and
+measures* (`arXiv:1806.04636v2`, `main.tex`, lines 387–535 and
 759–765), proved under standard Lean axioms.
 
 ## Source correspondence
@@ -62,7 +62,8 @@ section MeasureDimensions
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
-/-- Lower $q$-multifractal Hausdorff dimension $\underline{\dim}_\mu^q(\nu)$. -/
+/-- **Definition 3.1** (`main.tex:391-406`): lower $q$-multifractal Hausdorff dimension
+$\underline{\dim}_\mu^q(\nu)$. -/
 noncomputable def lowerMultifractalHausdorffDim (μ ν : Measure X) (q : ℝ) : EReal :=
   ⨅ (E : Set X) (_ : 0 < ν E), multifractalHausdorffDim μ q E
 
@@ -71,7 +72,8 @@ theorem lowerMultifractalHausdorffDim_def (μ ν : Measure X) (q : ℝ) :
     lowerMultifractalHausdorffDim μ ν q =
       ⨅ (E : Set X) (_ : 0 < ν E), multifractalHausdorffDim μ q E := by rfl
 
-/-- Upper $q$-multifractal Hausdorff dimension $\overline{\dim}_\mu^q(\nu)$. -/
+/-- **Definition 3.1** (`main.tex:391-406`): upper $q$-multifractal Hausdorff dimension
+$\overline{\dim}_\mu^q(\nu)$. -/
 noncomputable def upperMultifractalHausdorffDim (μ ν : Measure X) (q : ℝ) : EReal :=
   ⨅ (E : Set X) (_ : ν E = 1), multifractalHausdorffDim μ q E
 
@@ -80,7 +82,8 @@ theorem upperMultifractalHausdorffDim_def (μ ν : Measure X) (q : ℝ) :
     upperMultifractalHausdorffDim μ ν q =
       ⨅ (E : Set X) (_ : ν E = 1), multifractalHausdorffDim μ q E := by rfl
 
-/-- Lower $q$-multifractal packing dimension $\underline{\mathrm{Dim}}_\mu^q(\nu)$. -/
+/-- **Definition 3.2** (`main.tex:408-422`): lower $q$-multifractal packing dimension
+$\underline{\mathrm{Dim}}_\mu^q(\nu)$. -/
 noncomputable def lowerMultifractalPackingDim (μ ν : Measure X) (q : ℝ) : EReal :=
   ⨅ (E : Set X) (_ : 0 < ν E), multifractalPackingDim μ q E
 
@@ -89,7 +92,8 @@ theorem lowerMultifractalPackingDim_def (μ ν : Measure X) (q : ℝ) :
     lowerMultifractalPackingDim μ ν q =
       ⨅ (E : Set X) (_ : 0 < ν E), multifractalPackingDim μ q E := by rfl
 
-/-- Upper $q$-multifractal packing dimension $\overline{\mathrm{Dim}}_\mu^q(\nu)$. -/
+/-- **Definition 3.2** (`main.tex:408-422`): upper $q$-multifractal packing dimension
+$\overline{\mathrm{Dim}}_\mu^q(\nu)$. -/
 noncomputable def upperMultifractalPackingDim (μ ν : Measure X) (q : ℝ) : EReal :=
   ⨅ (E : Set X) (_ : ν E = 1), multifractalPackingDim μ q E
 
@@ -184,11 +188,13 @@ end MeasureDimensions
 
 section SingularityAndTheorem31
 
-/-- Equivalence between `Measure.AbsolutelyContinuous` and vanishing on arbitrary null sets. -/
+/-- **Definition 3.3 (1)** (`main.tex:427-429`): equivalence between
+`Measure.AbsolutelyContinuous` and vanishing on arbitrary null sets. -/
 theorem absolutelyContinuous_iff_forall_null {X : Type*} [MeasurableSpace X]
     (μ ν : Measure X) : μ ≪ ν ↔ ∀ A : Set X, ν A = 0 → μ A = 0 := Iff.rfl
 
-/-- Equivalence between `μ ⟂ₘ ν` and `∃ A : Set X, μ A = 0 ∧ ν Aᶜ = 0`. -/
+/-- **Definition 3.3 (2)** (`main.tex:431-433`): equivalence between `μ ⟂ₘ ν` and
+`∃ A : Set X, μ A = 0 ∧ ν Aᶜ = 0`. -/
 theorem mutuallySingular_iff_exists_set {X : Type*} [MeasurableSpace X] (μ ν : Measure X) :
     μ ⟂ₘ ν ↔ ∃ A : Set X, μ A = 0 ∧ ν Aᶜ = 0 :=
   ⟨fun ⟨A, _, hμA, hνAc⟩ ↦ ⟨A, hμA, hνAc⟩,
@@ -223,8 +229,8 @@ private lemma iInf_dim_eq_one_eq_iInf_mutuallySingular {X : Type*} [MeasurableSp
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
-/-- $\underline{\dim}_\mu^q(\nu) = \sup\{t \in \mathbb{R} : \nu \ll \mathcal{H}_\mu^{q,t}\}$.
--/
+/-- **Theorem 3.1 (1)** (`main.tex:446-447`):
+$\underline{\dim}_\mu^q(\nu) = \sup\{t \in \mathbb{R} : \nu \ll \mathcal{H}_\mu^{q,t}\}$. -/
 theorem lowerMultifractalHausdorffDim_eq_iSup_ac (μ ν : Measure X) (q : ℝ) :
     lowerMultifractalHausdorffDim μ ν q =
       ⨆ (t : ℝ) (_ : ν ≪ multifractalHausdorffMeasure μ q t), (t : EReal) :=
@@ -233,8 +239,8 @@ theorem lowerMultifractalHausdorffDim_eq_iSup_ac (μ ν : Measure X) (q : ℝ) :
     multifractalHausdorffDim_le_of_multifractalHausdorffMeasure_eq_zero
     le_multifractalHausdorffDim_of_multifractalHausdorffMeasure_ne_zero
 
-/-- $\overline{\dim}_\mu^q(\nu) = \inf\{t \in \mathbb{R} : \nu \perp \mathcal{H}_\mu^{q,t}\}$.
--/
+/-- **Theorem 3.1 (1)** (`main.tex:448-449`):
+$\overline{\dim}_\mu^q(\nu) = \inf\{t \in \mathbb{R} : \nu \perp \mathcal{H}_\mu^{q,t}\}$. -/
 theorem upperMultifractalHausdorffDim_eq_iInf_mutuallySingular (μ ν : Measure X)
     [IsProbabilityMeasure ν] (q : ℝ) :
     upperMultifractalHausdorffDim μ ν q =
@@ -244,8 +250,8 @@ theorem upperMultifractalHausdorffDim_eq_iInf_mutuallySingular (μ ν : Measure 
     multifractalHausdorffDim_le_of_multifractalHausdorffMeasure_eq_zero
     multifractalHausdorffMeasure_eq_zero_of_multifractalHausdorffDim_lt
 
-/-- $\underline{\mathrm{Dim}}_\mu^q(\nu) = \sup\{t \in \mathbb{R} :
-\nu \ll \mathcal{P}_\mu^{q,t}\}$. -/
+/-- **Theorem 3.1 (2)** (`main.tex:452-453`):
+$\underline{\mathrm{Dim}}_\mu^q(\nu) = \sup\{t \in \mathbb{R} : \nu \ll \mathcal{P}_\mu^{q,t}\}$. -/
 theorem lowerMultifractalPackingDim_eq_iSup_ac (μ ν : Measure X) (q : ℝ) :
     lowerMultifractalPackingDim μ ν q =
       ⨆ (t : ℝ) (_ : ν ≪ multifractalPackingMeasure μ q t), (t : EReal) :=
@@ -254,8 +260,9 @@ theorem lowerMultifractalPackingDim_eq_iSup_ac (μ ν : Measure X) (q : ℝ) :
     multifractalPackingDim_le_of_multifractalPackingMeasure_eq_zero
     le_multifractalPackingDim_of_multifractalPackingMeasure_ne_zero
 
-/-- $\overline{\mathrm{Dim}}_\mu^q(\nu) = \inf\{t \in \mathbb{R} :
-\nu \perp \mathcal{P}_\mu^{q,t}\}$. -/
+/-- **Theorem 3.1 (2)** (`main.tex:454-455`):
+$\overline{\mathrm{Dim}}_\mu^q(\nu) =
+\inf\{t \in \mathbb{R} : \nu \perp \mathcal{P}_\mu^{q,t}\}$. -/
 theorem upperMultifractalPackingDim_eq_iInf_mutuallySingular (μ ν : Measure X)
     [IsProbabilityMeasure ν] (q : ℝ) :
     upperMultifractalPackingDim μ ν q =

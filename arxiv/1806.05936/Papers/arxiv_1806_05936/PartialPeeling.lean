@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurent Bienvenu, Barbara F. Csima, Matthew
-   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v1,
+   Harrison-Trainor, "Optimal bounds for single-source Kolmogorov extractors", arXiv:1806.05936v2,
    https://arxiv.org/abs/1806.05936. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import PaperLib.Computability.Primrec.NormalForm
 /-!
 # Heavy-Output Peeling Lemma for Partial Extractors (Lemma 4.1)
 
-This module formalizes Lemma 4.1 (`lem:negative-partial-2`) of `arXiv:1806.05936v1`:
+This module formalizes Lemma 4.1 (`lem:negative-partial-2`) of `arXiv:1806.05936v2`:
 
 - `Papers.arxiv_1806_05936.lem_negative_partial_two`: given a computable sequence of nonempty
   finite sets `(D_n)` of binary strings, partial computable maps `Γ₁, …, Γₖ` sending `D_n` into
@@ -32,7 +32,7 @@ This module formalizes Lemma 4.1 (`lem:negative-partial-2`) of `arXiv:1806.05936
 
 - `dimension_extractors_6.tex`, Section 4, Lemma 4.1
   (L902–945).
-- Adapted from `arXiv:1806.05936v1`.
+- Adapted from `arXiv:1806.05936v2`.
 
 ## Formalization Notes
 

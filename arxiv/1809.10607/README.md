@@ -1,5 +1,7 @@
 # An Identity for the Infinite Sum $\sum_{n=0}^\infty \frac{1}{(n!)^3}$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hassan Jolany, *"An identity for the infinite sum $\sum_{n=0}^\infty \frac{1}{(n!)^3}$"* (`arXiv:1809.10607v1`, 2018). All definitions, intermediate identities, and theorems are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, megatheorems, or conditional conjecture hypotheses.
 
 ## Formalization Notes

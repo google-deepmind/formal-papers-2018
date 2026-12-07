@@ -1,5 +1,7 @@
 # Lévy Area Analysis and Parameter Estimation for fOU Processes via Non-Geometric Rough Path Theory (`arXiv:1803.11039v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhongmin Qian and Xingcheng Xu, *"Lévy Area Analysis and Parameter
 Estimation for fOU Processes via Non-Geometric Rough Path Theory"* (`arXiv:1803.11039v3`;
 *Acta Mathematica Scientia* 44, 1609–1638 (2024), DOI `10.1007/s10473-024-0501-8`), matching the

@@ -31,7 +31,7 @@ sources:
     url: "https://arxiv.org/abs/1809.00828"
     source_category: "arxiv"
     arxiv: "1809.00828"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1016/j.finel.2019.01.009"
     venue: "arXiv math.NA (2018)"
 

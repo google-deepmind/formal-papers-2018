@@ -7,7 +7,7 @@ import TauCeti.Analysis.Fourier.Inversion
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Fourier.Inversion
 
 This module formalizes Definition 7 and Lemma 8 (Mellin inversion at continuity points and at
 discrete jump discontinuities) from Section 2 of Michael Montoro's *The Hlawka Zeta Function as a
-Respectable Object* (`arXiv:1810.00382v1`), using standard Lean axioms only.
+Respectable Object* (`arXiv:1810.00382v2`), using standard Lean axioms only.
 
 In addition to Mathlib's continuous-point Mellin inversion (`mellinInv_mellin_continuousAt`,
 `tendsto_truncatedMellinInv_mellin`), we prove truncated symmetric Mellin inversion at jump

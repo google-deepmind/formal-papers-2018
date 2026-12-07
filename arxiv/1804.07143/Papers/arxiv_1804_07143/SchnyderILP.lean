@@ -13,7 +13,6 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Data.Finset.Card
 public import Papers.arxiv_1804_07143.Defs
-public import Papers.arxiv_1804_07143.SchnyderTheory
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Card
@@ -22,6 +21,7 @@ import PaperLib.Combinatorics.FrameworkGlobalRigidity.SphereTriangulation
 import PaperLib.Combinatorics.GraphMinor.Subdivision.Basic
 import PaperLib.Combinatorics.StructuralDecomposition.PlanarColoring
 import Papers.arxiv_1804_07143.SchnyderNecessity
+import Papers.arxiv_1804_07143.SchnyderTheory
 
 /-!
 # Section 4 (ILP): Schnyder Orders Model for Maximum Planar Subgraph
@@ -61,26 +61,46 @@ witnesses that order `i` realizes edge `e` below non-incident vertex `v`. -/
 def SchnyderILPCore (G : SimpleGraph V) (s : G.edgeSet → ℤ)
     (t : Fin 3 → V → V → ℤ) (a : Fin 3 → G.edgeSet → V → ℤ) : Prop :=
   IsBinary s ∧ (∀ i u, IsBinary (t i u)) ∧ (∀ i e, IsBinary (a i e)) ∧
-  -- (2a) eq:so-need-order: s_e ≤ ∑_{i ∈ [3]} a^i_{e,v}
+  -- (2a): s_e ≤ ∑_{i ∈ [3]} a^i_{e,v}
   (∀ (e : G.edgeSet) (v : V), v ∉ e.1 → s e ≤ ∑ i : Fin 3, a i e v) ∧
-  -- (2b) eq:so-and-req: a^i_{e,v} ≤ t^i_{u,v}
+  -- (2b): a^i_{e,v} ≤ t^i_{u,v}
   (∀ (i : Fin 3) (e : G.edgeSet) (u v : V), u ∈ e.1 → v ∉ e.1 → a i e v ≤ t i u v) ∧
-  -- (2d) eq:so-trans: t^i_{u,v} + t^i_{v,w} - 1 ≤ t^i_{u,w}
+  -- (2d): t^i_{u,v} + t^i_{v,w} - 1 ≤ t^i_{u,w}
   (∀ (i : Fin 3) (u v w : V), u ≠ v → v ≠ w → u ≠ w → t i u v + t i v w - 1 ≤ t i u w) ∧
-  -- (2e) eq:so-total: t^i_{u,v} + t^i_{v,u} = 1
+  -- (2e): t^i_{u,v} + t^i_{v,u} = 1
   (∀ (i : Fin 3) (u v : V), u ≠ v → t i u v + t i v u = 1)
 
-/-- Optional empty-intersection constraint `(2c)` (`eq:so-intersect`, `main.tex:509`):
+theorem schnyderILPCore_iff (G : SimpleGraph V) (s : G.edgeSet → ℤ)
+    (t : Fin 3 → V → V → ℤ) (a : Fin 3 → G.edgeSet → V → ℤ) :
+    SchnyderILPCore G s t a ↔
+      IsBinary s ∧ (∀ i u, IsBinary (t i u)) ∧ (∀ i e, IsBinary (a i e)) ∧
+      (∀ (e : G.edgeSet) (v : V), v ∉ e.1 → s e ≤ ∑ i : Fin 3, a i e v) ∧
+      (∀ (i : Fin 3) (e : G.edgeSet) (u v : V), u ∈ e.1 → v ∉ e.1 → a i e v ≤ t i u v) ∧
+      (∀ (i : Fin 3) (u v w : V), u ≠ v → v ≠ w → u ≠ w → t i u v + t i v w - 1 ≤ t i u w) ∧
+      (∀ (i : Fin 3) (u v : V), u ≠ v → t i u v + t i v u = 1) :=
+  Iff.rfl
+
+/-- Optional empty-intersection constraint `(2c)` (`main.tex:509`):
 `∑_{i ∈ [3]} t^i_{u,v} ≤ 2` for all distinct `u, v ∈ V`. -/
 def SchnyderILPIntersect (t : Fin 3 → V → V → ℤ) : Prop :=
   ∀ u v : V, u ≠ v → (∑ i : Fin 3, t i u v) ≤ 2
 
-/-- Optional triangle symmetry-breaking constraint `(2f)` (`eq:so-break-sym`, `main.tex:523`):
-for a triangle with vertices `v 0, v 1, v 2` and opposite edges `e 0, e 1, e 2`,
+theorem schnyderILPIntersect_iff (t : Fin 3 → V → V → ℤ) :
+    SchnyderILPIntersect t ↔ ∀ u v : V, u ≠ v → (∑ i : Fin 3, t i u v) ≤ 2 :=
+  Iff.rfl
+
+/-- Optional triangle symmetry-breaking constraint `(2f)` (`main.tex:523`): for a triangle with
+vertices `v 0, v 1, v 2` and opposite edges `e 0, e 1, e 2`,
 `∑_{j ∈ [3] \ {i}} a^j_{e_i, v_i} = 0` for all `i ∈ [3]`. -/
 def SchnyderILPTriangleSymBreak (G : SimpleGraph V) (a : Fin 3 → G.edgeSet → V → ℤ)
     (v : Fin 3 → V) (e : Fin 3 → G.edgeSet) : Prop :=
   ∀ i : Fin 3, (∑ j ∈ Finset.univ.erase i, a j (e i) (v i)) = 0
+
+theorem schnyderILPTriangleSymBreak_iff (G : SimpleGraph V) (a : Fin 3 → G.edgeSet → V → ℤ)
+    (v : Fin 3 → V) (e : Fin 3 → G.edgeSet) :
+    SchnyderILPTriangleSymBreak G a v e ↔
+      ∀ i : Fin 3, (∑ j ∈ Finset.univ.erase i, a j (e i) (v i)) = 0 :=
+  Iff.rfl
 
 /-- Optional adjacent-edge symmetry-breaking constraint for triangle-free graphs (`main.tex:526`):
 for two adjacent edges `e₀ = {v₁, v₂}` and `e₁ = {v₂, v₀}`, forbid all orders other than `0`
@@ -89,6 +109,13 @@ def SchnyderILPAdjacentSymBreak (G : SimpleGraph V) (a : Fin 3 → G.edgeSet →
     (v₀ v₁ : V) (e₀ e₁ : G.edgeSet) : Prop :=
   (∑ j ∈ Finset.univ.erase (0 : Fin 3), a j e₀ v₀) = 0 ∧
   (∑ j ∈ Finset.univ.erase (1 : Fin 3), a j e₁ v₁) = 0
+
+theorem schnyderILPAdjacentSymBreak_iff (G : SimpleGraph V) (a : Fin 3 → G.edgeSet → V → ℤ)
+    (v₀ v₁ : V) (e₀ e₁ : G.edgeSet) :
+    SchnyderILPAdjacentSymBreak G a v₀ v₁ e₀ e₁ ↔
+      (∑ j ∈ Finset.univ.erase (0 : Fin 3), a j e₀ v₀) = 0 ∧
+      (∑ j ∈ Finset.univ.erase (1 : Fin 3), a j e₁ v₁) = 0 :=
+  Iff.rfl
 
 end SchnyderILPDefs
 

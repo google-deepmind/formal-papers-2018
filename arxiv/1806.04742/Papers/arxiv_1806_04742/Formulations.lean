@@ -32,8 +32,8 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # Alternative Formulations of MSPEC: Bipartite Matching Duality and ILP Gap
 
-This module formalizes Section 2 (`sec:formulations`) of Sergio Cabello, Kshitij Jain, Anna Lubiw,
-and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`):
+This module formalizes Section 2 (`main.tex:177–214`) of Sergio Cabello, Kshitij Jain,
+Anna Lubiw, and Debajyoti Mondal, *Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`):
 
 1. **Weighted König–Egerváry duality** (over both `ℕ` and `ℝ`) derived from the Hungarian algorithm
    in `CslibFrontier.Algorithms.Lean.MaxFlow.Hungarian`.
@@ -82,9 +82,23 @@ def IsBipartiteMatching (adj : L → R → Prop) (M : Finset (L × R)) : Prop :=
     (∀ u v₁ v₂, (u, v₁) ∈ M → (u, v₂) ∈ M → v₁ = v₂) ∧
     (∀ u₁ u₂ v, (u₁, v) ∈ M → (u₂, v) ∈ M → u₁ = u₂)
 
+/-- Characterization of `IsBipartiteMatching`. -/
+theorem isBipartiteMatching_iff {adj : L → R → Prop} {M : Finset (L × R)} :
+    IsBipartiteMatching adj M ↔
+      (∀ e ∈ M, adj e.1 e.2) ∧
+        (∀ u v₁ v₂, (u, v₁) ∈ M → (u, v₂) ∈ M → v₁ = v₂) ∧
+        (∀ u₁ u₂ v, (u₁, v) ∈ M → (u₂, v) ∈ M → u₁ = u₂) :=
+  Iff.rfl
+
 /-- A non-negative `w`-vertex cover of a bipartite graph `(L, R, adj)`. -/
 def IsWeightedCover (adj : L → R → Prop) (w : L → R → ℝ) (y : L → ℝ) (z : R → ℝ) : Prop :=
   (∀ u, 0 ≤ y u) ∧ (∀ v, 0 ≤ z v) ∧ ∀ u v, adj u v → w u v ≤ y u + z v
+
+/-- Characterization of `IsWeightedCover`. -/
+theorem isWeightedCover_iff {adj : L → R → Prop} {w : L → R → ℝ} {y : L → ℝ} {z : R → ℝ} :
+    IsWeightedCover adj w y z ↔
+      (∀ u, 0 ≤ y u) ∧ (∀ v, 0 ≤ z v) ∧ ∀ u v, adj u v → w u v ≤ y u + z v :=
+  Iff.rfl
 
 /-- Weak duality for real-weighted bipartite matchings and `w`-vertex covers. -/
 theorem bipartite_weak_duality [Fintype L] [Fintype R]
@@ -458,6 +472,14 @@ def IsCutMatching (G : SimpleGraph α) (s t : α) (S : Finset α) (M : Finset (�
   (∀ e ∈ M, e.1 ∈ S ∧ e.2 ∉ S ∧ G.Adj e.1 e.2) ∧
     (∀ u ∈ S, u ≠ s → ∀ v₁ v₂, (u, v₁) ∈ M → (u, v₂) ∈ M → v₁ = v₂) ∧
     (∀ v ∉ S, v ≠ t → ∀ u₁ u₂, (u₁, v) ∈ M → (u₂, v) ∈ M → u₁ = u₂)
+
+/-- Characterization of `IsCutMatching`. -/
+theorem isCutMatching_iff {G : SimpleGraph α} {s t : α} {S : Finset α} {M : Finset (α × α)} :
+    IsCutMatching G s t S M ↔
+      (∀ e ∈ M, e.1 ∈ S ∧ e.2 ∉ S ∧ G.Adj e.1 e.2) ∧
+        (∀ u ∈ S, u ≠ s → ∀ v₁ v₂, (u, v₁) ∈ M → (u, v₂) ∈ M → v₁ = v₂) ∧
+        (∀ v ∉ S, v ≠ t → ∀ u₁ u₂, (u₁, v) ∈ M → (u₂, v) ∈ M → u₁ = u₂) :=
+  Iff.rfl
 
 /-- Weak duality between terminal-split cut matchings and valid power covers of `(S, Sᶜ)`. -/
 theorem cut_matching_weak_duality [Fintype α] {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α}
@@ -995,9 +1017,9 @@ section ILPFormulation
 
 variable {α : Type*}
 
-/-- Feasibility for the LP relaxation of Equation (1) (`eqn:ILP`, Section 2):
-for every simple `s`–`t` path `π`, `∑_{e ∈ π} x_e ≥ 1`, `p u + p v ≥ w_{u,v} x_{u,v}` on all edges,
-`0 ≤ x_e ≤ 1`, and `p` is a valid power assignment. -/
+/-- Feasibility for the LP relaxation of Equation (1) (Section 2,
+`main.tex:189–199`): for every simple `s`–`t` path `π`, `∑_{e ∈ π} x_e ≥ 1`,
+`p u + p v ≥ w_{u,v} x_{u,v}` on all edges, `0 ≤ x_e ≤ 1`, and `p` is a valid power assignment. -/
 def IsLPFeasible (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α) (p : α → ℝ)
     (x : Sym2 α → ℝ) : Prop :=
   IsPowerAssignment s t p ∧
@@ -1005,15 +1027,31 @@ def IsLPFeasible (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α) (p : α �
     (∀ u v, G.Adj u v → w s(u, v) * x s(u, v) ≤ p u + p v) ∧
     (∀ (π : G.Walk s t), π.IsPath → (1 : ℝ) ≤ (π.edges.map x).sum)
 
-/-- Feasibility for the Integer Linear Program (1) (`eqn:ILP`, Section 2), restricting `x_e` to
-`{0, 1}`. -/
+/-- Characterization of `IsLPFeasible`. -/
+theorem isLPFeasible_iff {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α} {p : α → ℝ}
+    {x : Sym2 α → ℝ} :
+    IsLPFeasible G w s t p x ↔
+      IsPowerAssignment s t p ∧
+        (∀ e, 0 ≤ x e ∧ x e ≤ 1) ∧
+        (∀ u v, G.Adj u v → w s(u, v) * x s(u, v) ≤ p u + p v) ∧
+        (∀ (π : G.Walk s t), π.IsPath → (1 : ℝ) ≤ (π.edges.map x).sum) :=
+  Iff.rfl
+
+/-- Feasibility for the Integer Linear Program (1) (Section 2,
+`main.tex:189–199`), restricting `x_e` to `{0, 1}`. -/
 def IsILPFeasible (G : SimpleGraph α) (w : Sym2 α → ℝ) (s t : α) (p : α → ℝ)
     (x : Sym2 α → ℝ) : Prop :=
   IsLPFeasible G w s t p x ∧ ∀ e, x e = 0 ∨ x e = 1
 
-/-- **Equivalence of ILP (1) and MSPEC** (Section 2, Equation 1): a power assignment `p` is
-feasible for MSPEC if and only if there exists a `{0, 1}`-edge indicator `x` making `(p, x)`
-feasible for ILP (1). -/
+/-- Characterization of `IsILPFeasible`. -/
+theorem isILPFeasible_iff {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α} {p : α → ℝ}
+    {x : Sym2 α → ℝ} :
+    IsILPFeasible G w s t p x ↔ IsLPFeasible G w s t p x ∧ ∀ e, x e = 0 ∨ x e = 1 :=
+  Iff.rfl
+
+/-- **Equivalence of ILP (1) and MSPEC** (Section 2, Equation (1),
+`main.tex:187–200`): a power assignment `p` is feasible for MSPEC if and only if there exists a
+`{0, 1}`-edge indicator `x` making `(p, x)` feasible for ILP (1). -/
 theorem ilp_equiv_mspec {G : SimpleGraph α} {w : Sym2 α → ℝ} {s t : α} {p : α → ℝ} :
     IsFeasible G w s t p ↔ ∃ x, IsILPFeasible G w s t p x := by
   classical
@@ -1087,9 +1125,9 @@ def lpGapGraph : SimpleGraph (Fin 5) :=
   SimpleGraph.fromRel fun a b =>
     (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 2 ∧ b = 4) ∨ (a = 3 ∧ b = 4)
 
-/-- **Integrality gap of ILP (1) is at least 2** (Section 2, Figure 2(b), lines 211–213):
-on `lpGapGraph` with unit edge weights, the optimal integral MSPEC cost is `1`, while the
-LP relaxation admits a feasible fractional solution `(p, x)` with `p c = 1/2` and
+/-- **Integrality gap of ILP (1) is at least 2** (Section 2, Figure 2(b),
+`main.tex:202–213`): on `lpGapGraph` with unit edge weights, the optimal integral MSPEC cost is `1`,
+while the LP relaxation admits a feasible fractional solution `(p, x)` with `p c = 1/2` and
 `x {b,c} = x {c,d} = x {c,t} = 1/2` of objective value `1/2`, giving ratio `1 / (1/2) = 2`. -/
 theorem ilp_integrality_gap_ge_two :
     let w : Sym2 (Fin 5) → ℝ := fun _ => 1

@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noam Zeilberger, "A sequent calculus for a semi-associative law", arXiv:1803.10080v2 (LMCS Vol. 15,
+Noam Zeilberger, "A sequent calculus for a semi-associative law", arXiv:1803.10080v3 (LMCS Vol. 15,
 Issue 1, 2019, DOI: 10.23638/LMCS-15(1:9)2019), https://arxiv.org/abs/1803.10080. Original paper
 copyright (c) 2018-2019 Noam Zeilberger, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -48,7 +48,7 @@ left-associated products and right context actions.
 
 ## Source correspondence
 
-Corresponds to `tamari-lmcs.tex` (`arXiv:1803.10080v2`):
+Corresponds to `tamari-lmcs.tex` (`arXiv:1803.10080v3`):
 * Section 1.1: `Formula`, `Context`, `Formula.frontier`,
   `Context.frontier`, `Formula.map`, `Context.map`, `Deriv`,
   `Derivable`.

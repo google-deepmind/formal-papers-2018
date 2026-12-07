@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Antonella Falini, Carlotta Giannelli, Tadej
    Kanduc, Maria Lucia Sampoli, Alessandra Sestini, "An adaptive IGA-BEM with hierarchical
-   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v1),
+   B-splines based on quasi-interpolation quadrature schemes", arXiv:1807.03563 (v2),
    https://arxiv.org/abs/1807.03563, DOI: https://doi.org/10.1002/nme.5990. Original paper
    copyright (c) 2018 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,10 +19,10 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Parametric Kernel Splitting and Double-Layer Regularity (`arXiv:1807.03563v1`)
+# Parametric Kernel Splitting and Double-Layer Regularity (`arXiv:1807.03563v2`)
 
 Formalizes the parametric logarithmic kernel splitting for open and closed boundary curves and the
-double-layer kernel regularity on $C^2$ open curves:
+double-layer kernel regularity on $C^2$ open and closed curves:
 
 1. **Parametric kernel splitting (`Quadrature.tex`, Section 4.1)**:
    * Parametric distance splitting $\delta(s, t)$ for open curves (`openDistSplit`) and closed
@@ -39,9 +39,12 @@ double-layer kernel regularity on $C^2$ open curves:
      on $[a, b]^2$, and Galerkin double-integral splitting
      $I^{(i,j)} = I_{K_1}^{(i,j)} + I_{K_2}^{(i,j)}$.
 2. **Double-layer regularity on $C^2$ curves (`Quadrature.tex:191–194`)**:
-   * Continuous diagonal extension `beta2ExtendedKernel` of the normal-derivative kernel
-     $\frac{\partial U}{\partial n_y}(\mathbf{F}(s), \mathbf{F}(t))$ across $s = t$ with diagonal
-     value $-\langle \mathbf{F}''(s), \mathbf{n}(s) \rangle / (2 \|\mathbf{F}'(s)\|^2)$.
+   * Continuous diagonal and closed-curve periodic-seam extension `beta2ExtendedKernel` of the
+     normal-derivative kernel $\frac{\partial U}{\partial n_y}(\mathbf{F}(s), \mathbf{F}(t))$
+     across $s = t$ (and $|s - t| = b - a$ for closed curves) with limiting value
+     $-\langle \mathbf{F}''(s), \mathbf{n}(s) \rangle / (2 \|\mathbf{F}'(s)\|^2)$, plus joint
+     continuity `continuousOn_beta2ExtendedKernel_open`, `continuousOn_beta2ExtendedKernel_closed`,
+     and `continuousOn_beta2ExtendedKernel` on $[a, b]^2$.
 
 ## Main declarations
 
@@ -53,15 +56,17 @@ double-layer kernel regularity on $C^2$ open curves:
   `Papers.«arxiv-1807.03563».splitDoubleIntegralK1`,
   `Papers.«arxiv-1807.03563».splitDoubleIntegralK2`
 * `Papers.«arxiv-1807.03563».beta2ExtendedKernel`,
+  `Papers.«arxiv-1807.03563».continuousOn_beta2ExtendedKernel_open`,
+  `Papers.«arxiv-1807.03563».continuousOn_beta2ExtendedKernel_closed`,
   `Papers.«arxiv-1807.03563».continuousOn_beta2ExtendedKernel`
 
 ## Source correspondence
 
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 38–86):
-  `\eqref{final_1}`, kernel splitting $U(\mathbf{F}(s), \mathbf{F}(t)) = K_1(s, t) + K_2(s, t)$,
-  $\delta(s, t)$, diagonal and period limits, and `\eqref{IK12}`.
-* `Quadrature.tex` (`arXiv:1807.03563v1`, lines 191–194):
-  regularity of $\boldsymbol{\beta}_2$ entries for $\mathbf{F} \in C^2[a, b]$.
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 38–86):
+  Eq. (17), kernel splitting $U(\mathbf{F}(s), \mathbf{F}(t)) = K_1(s, t) + K_2(s, t)$,
+  $\delta(s, t)$, diagonal and period limits, and Eq. (18).
+* `Quadrature.tex` (`arXiv:1807.03563v2`, lines 191–194):
+  regularity of $\boldsymbol{\beta}_2$ entries for $\mathbf{F} \in C^2[a, b]$ (open and closed).
 -/
 
 public section
@@ -868,37 +873,64 @@ theorem localDoubleIntegral_eq_add_splitDoubleIntegral (isClosed : Bool)
 /-- Continuously extended normal-derivative kernel for $\boldsymbol{\beta}_2$ on $[a, b]^2$,
 agreeing off-diagonally with $\frac{\partial U}{\partial n_y}(\mathbf{F}(s), \mathbf{F}(t))$ and
 taking the curvature limit $-\frac{\langle \mathbf{F}''(s), \mathbf{n}(s) \rangle}
-{2 \|\mathbf{F}'(s)\|^2}$ on the diagonal $s = t$. -/
-noncomputable def beta2ExtendedKernel
+{2 \|\mathbf{F}'(s)\|^2}$ on the diagonal $s = t$ and, for closed curves (`isClosed = true`), at
+the periodic seam corners $|s - t| = b - a$. -/
+noncomputable def beta2ExtendedKernel (isClosed : Bool)
     (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b s t : ℝ) : ℝ :=
   let F' := derivWithin F (Set.Icc a b)
   let F'' := iteratedDerivWithin 2 F (Set.Icc a b)
-  if s = t then -inner ℝ (F'' s) (BoundaryElement.outerUnitNormalParam F' s) / (2 * ‖F' s‖ ^ 2)
+  if s = t ∨ (isClosed ∧ |s - t| = b - a) then
+    -inner ℝ (F'' s) (BoundaryElement.outerUnitNormalParam F' s) / (2 * ‖F' s‖ ^ 2)
   else normalDerivLogKernel (F s) (F t) (BoundaryElement.outerUnitNormalParam F' t)
 
-theorem beta2ExtendedKernel_def (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b s t : ℝ) :
-    beta2ExtendedKernel F a b s t =
+theorem beta2ExtendedKernel_def (isClosed : Bool)
+    (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b s t : ℝ) :
+    beta2ExtendedKernel isClosed F a b s t =
       let F' := derivWithin F (Set.Icc a b)
       let F'' := iteratedDerivWithin 2 F (Set.Icc a b)
-      if s = t then
+      if s = t ∨ (isClosed ∧ |s - t| = b - a) then
         -inner ℝ (F'' s) (BoundaryElement.outerUnitNormalParam F' s) / (2 * ‖F' s‖ ^ 2)
       else
         normalDerivLogKernel (F s) (F t) (BoundaryElement.outerUnitNormalParam F' t) := by rfl
 
 @[simp, grind =]
-theorem beta2ExtendedKernel_self (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b s : ℝ) :
-    beta2ExtendedKernel F a b s s =
+theorem beta2ExtendedKernel_self (isClosed : Bool)
+    (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b s : ℝ) :
+    beta2ExtendedKernel isClosed F a b s s =
       -inner ℝ (iteratedDerivWithin 2 F (Set.Icc a b) s)
         (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) s) /
         (2 * ‖derivWithin F (Set.Icc a b) s‖ ^ 2) := by
   simp [beta2ExtendedKernel_def]
 
-theorem beta2ExtendedKernel_of_ne (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
+theorem beta2ExtendedKernel_true_of_period
+    (F : ℝ → EuclideanSpace ℝ (Fin 2)) {a b s t : ℝ} (hper : |s - t| = b - a) :
+    beta2ExtendedKernel true F a b s t =
+      -inner ℝ (iteratedDerivWithin 2 F (Set.Icc a b) s)
+        (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) s) /
+        (2 * ‖derivWithin F (Set.Icc a b) s‖ ^ 2) := by
+  simp [beta2ExtendedKernel_def, hper]
+
+theorem beta2ExtendedKernel_false_of_ne (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ)
     {s t : ℝ} (hst : s ≠ t) :
-    beta2ExtendedKernel F a b s t =
+    beta2ExtendedKernel false F a b s t =
       normalDerivLogKernel (F s) (F t)
         (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) t) := by
   simp [beta2ExtendedKernel_def, hst]
+
+theorem beta2ExtendedKernel_true_of_ne (F : ℝ → EuclideanSpace ℝ (Fin 2)) {a b s t : ℝ}
+    (hst : s ≠ t) (hper : |s - t| ≠ b - a) :
+    beta2ExtendedKernel true F a b s t =
+      normalDerivLogKernel (F s) (F t)
+        (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) t) := by
+  simp [beta2ExtendedKernel_def, hst, hper]
+
+theorem beta2ExtendedKernel_of_ne (isClosed : Bool)
+    (F : ℝ → EuclideanSpace ℝ (Fin 2)) (a b : ℝ) {s t : ℝ}
+    (hst : s ≠ t) (hper : isClosed = true → |s - t| ≠ b - a) :
+    beta2ExtendedKernel isClosed F a b s t =
+      normalDerivLogKernel (F s) (F t)
+        (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) t) := by
+  cases isClosed <;> simp_all [beta2ExtendedKernel_def]
 
 private lemma continuousOn_outerUnitNormalParam
     {F' : ℝ → EuclideanSpace ℝ (Fin 2)} {I : Set ℝ}
@@ -911,6 +943,135 @@ private lemma continuousOn_outerUnitNormalParam
       · exact ((continuous_apply 0).comp (PiLp.continuous_ofLp 2 _)).neg)
   exact fun τ hτ ↦ ((hc τ hτ).norm.inv₀ (norm_ne_zero_iff.mpr (hreg τ hτ))).smul
     (hrot.continuousAt.comp_continuousWithinAt (hc τ hτ))
+
+private lemma tendsto_normalDerivLogKernel_diag_of_deriv
+    {G G' G'' : ℝ → EuclideanSpace ℝ (Fin 2)} {u v s₀ : ℝ}
+    (hs₀ : s₀ ∈ Set.Icc u v)
+    (hdG : ∀ τ ∈ Set.Icc u v, HasDerivWithinAt G (G' τ) (Set.Icc u v) τ)
+    (hdG' : ∀ τ ∈ Set.Icc u v, HasDerivWithinAt G' (G'' τ) (Set.Icc u v) τ)
+    (hC0_G' : ContinuousOn G' (Set.Icc u v))
+    (hC0_G'' : ContinuousOn G'' (Set.Icc u v))
+    (hreg : ∀ τ ∈ Set.Icc u v, G' τ ≠ 0) :
+    Tendsto (fun p : ℝ × ℝ ↦ normalDerivLogKernel (G p.1) (G p.2)
+        (BoundaryElement.outerUnitNormalParam G' p.2))
+      (𝓝[{p ∈ Set.Icc u v ×ˢ Set.Icc u v | p.1 ≠ p.2}] (s₀, s₀))
+      (𝓝 (-inner ℝ (G'' s₀) (BoundaryElement.outerUnitNormalParam G' s₀) /
+        (2 * ‖G' s₀‖ ^ 2))) := by
+  set I := Set.Icc u v; set Off := {p ∈ I ×ˢ I | p.1 ≠ p.2}
+  set ν := BoundaryElement.outerUnitNormalParam G'
+  have hrem : Tendsto (fun p : ℝ × ℝ ↦
+      (inner ℝ (G p.2 - G p.1) (ν p.2) +
+        ((1 / 2 : ℝ) * (p.1 - p.2) ^ 2) * inner ℝ (G'' s₀) (ν p.2)) / (p.1 - p.2) ^ 2)
+      (𝓝[Off] (s₀, s₀)) (𝓝 0) := by
+    rw [Metric.tendsto_nhds]; intro ε hε
+    rcases Metric.continuousWithinAt_iff.mp (hC0_G'' s₀ hs₀) (ε / 2) (half_pos hε) with
+      ⟨δ, hδ, hball⟩
+    filter_upwards [self_mem_nhdsWithin,
+      nhdsWithin_le_nhds (Metric.ball_mem_nhds (s₀, s₀) hδ)] with p hpOff hpball
+    rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at hpball
+    set s := p.1; set t := p.2; set seg := Set.uIcc t s
+    have hseg_I : seg ⊆ I := Set.uIcc_subset_Icc hpOff.1.2 hpOff.1.1
+    have hseg_ball : ∀ τ ∈ seg, dist τ s₀ < δ := fun τ hτ ↦ by
+      rw [Real.dist_eq]
+      rcases Set.mem_uIcc.mp hτ with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+        exact abs_lt.mpr ⟨by linarith [(abs_lt.mp hpball.1).1, (abs_lt.mp hpball.2).1],
+          by linarith [(abs_lt.mp hpball.1).2, (abs_lt.mp hpball.2).2]⟩
+    let R' : ℝ → EuclideanSpace ℝ (Fin 2) := fun τ ↦ G' τ - G' t - (τ - t) • G'' s₀
+    let R : ℝ → EuclideanSpace ℝ (Fin 2) :=
+      fun τ ↦ G τ - G t - (τ - t) • G' t - ((1 / 2 : ℝ) * (τ - t) ^ 2) • G'' s₀
+    have hR'_bound : ∀ τ ∈ seg, ‖R' τ‖ ≤ (ε / 2) * |s - t| := fun τ hτ ↦ by
+      set sub := Set.uIcc t τ; have hsub_seg : sub ⊆ seg := Set.uIcc_subset_uIcc_left hτ
+      have hsub_I : sub ⊆ I := hsub_seg.trans hseg_I
+      have hdR' : ∀ q ∈ sub, HasDerivWithinAt R' (G'' q - G'' s₀) sub q := fun q hq_sub ↦
+        (((hdG' q (hsub_I hq_sub)).mono hsub_I).sub_const (G' t)).sub
+          (by simpa using ((hasDerivWithinAt_id q sub).sub_const t).smul_const (G'' s₀))
+      have hbR' : ∀ q ∈ sub, ‖G'' q - G'' s₀‖ ≤ ε / 2 := fun q hq_sub ↦
+        (hball (hsub_I hq_sub) (hseg_ball q (hsub_seg hq_sub))).le
+      have hm1 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hdR' hbR'
+        (convex_uIcc t τ) Set.left_mem_uIcc Set.right_mem_uIcc
+      rw [show R' t = 0 by simp [R'], sub_zero, Real.norm_eq_abs] at hm1
+      have hτ_le : |τ - t| ≤ |s - t| := by
+        rcases Set.mem_uIcc.mp hτ with ⟨h1, h2⟩ | ⟨h1, h2⟩
+        · rw [abs_of_nonneg (sub_nonneg.mpr h1), abs_of_nonneg (sub_nonneg.mpr (h1.trans h2))]
+          linarith
+        · rw [abs_of_nonpos (sub_nonpos.mpr h2), abs_of_nonpos (sub_nonpos.mpr (h1.trans h2))]
+          linarith
+      exact hm1.trans (mul_le_mul_of_nonneg_left hτ_le (half_pos hε).le)
+    have hdR : ∀ τ ∈ seg, HasDerivWithinAt R (R' τ) seg τ := fun τ hτ ↦ by
+      have h1 := (hdG τ (hseg_I hτ)).mono hseg_I
+      have h2 : HasDerivWithinAt (fun q : ℝ ↦ (q - t) • G' t) (G' t) seg τ := by
+        simpa using ((hasDerivWithinAt_id τ seg).sub_const t).smul_const (G' t)
+      have h3_sc : HasDerivWithinAt (fun q : ℝ ↦ (1 / 2 : ℝ) * (q - t) ^ 2) (τ - t) seg τ :=
+        ((((hasDerivWithinAt_id τ seg).sub_const t).pow 2).const_mul (1 / 2 : ℝ)).congr_deriv
+          (by dsimp only [id_eq]; ring)
+      exact ((h1.sub_const (G t)).sub h2).sub (h3_sc.smul_const (G'' s₀))
+    have hm2 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hdR hR'_bound
+      (convex_uIcc t s) Set.left_mem_uIcc Set.right_mem_uIcc
+    rw [show R t = 0 by simp [R], sub_zero, Real.norm_eq_abs] at hm2
+    have hsq_pos : 0 < (s - t) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hpOff.2)
+    have hinner_eq : inner ℝ (G t - G s) (ν t) +
+        ((1 / 2 : ℝ) * (s - t) ^ 2) * inner ℝ (G'' s₀) (ν t) = -inner ℝ (R s) (ν t) := by
+      have horth : inner ℝ (G' t) (ν t) = 0 := BoundaryElement.inner_outerUnitNormalParam_self G' t
+      simp only [R, inner_sub_left, inner_smul_left, RCLike.conj_to_real, horth, mul_zero,
+        sub_zero]; ring
+    have hnum_le : |inner ℝ (G t - G s) (ν t) +
+        ((1 / 2 : ℝ) * (s - t) ^ 2) * inner ℝ (G'' s₀) (ν t)| ≤ (ε / 2) * (s - t) ^ 2 := by
+      rw [hinner_eq, abs_neg]
+      calc |inner ℝ (R s) (ν t)| ≤ ‖R s‖ * ‖ν t‖ := abs_real_inner_le_norm _ _
+        _ = ‖R s‖ := by rw [BoundaryElement.norm_outerUnitNormalParam (hreg t hpOff.1.2), mul_one]
+        _ ≤ ((ε / 2) * |s - t|) * |s - t| := hm2
+        _ = (ε / 2) * (s - t) ^ 2 := by rw [mul_assoc, ← sq, sq_abs]
+    rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hsq_pos]
+    calc |inner ℝ (G t - G s) (ν t) +
+          ((1 / 2 : ℝ) * (s - t) ^ 2) * inner ℝ (G'' s₀) (ν t)| / (s - t) ^ 2
+        ≤ ((ε / 2) * (s - t) ^ 2) / (s - t) ^ 2 := div_le_div_of_nonneg_right hnum_le hsq_pos.le
+      _ = ε / 2 := mul_div_cancel_right₀ _ hsq_pos.ne'
+      _ < ε := half_lt_self hε
+  have hν_cont := continuousOn_outerUnitNormalParam hC0_G' hreg
+  have hsnd : Tendsto Prod.snd (𝓝[Off] (s₀, s₀)) (𝓝[I] s₀) :=
+    tendsto_nhdsWithin_iff.mpr ⟨tendsto_nhdsWithin_of_tendsto_nhds
+      (continuous_snd.tendsto (s₀, s₀)), eventually_nhdsWithin_of_forall fun _ hp ↦ hp.1.2⟩
+  have hterm2 : Tendsto (fun p : ℝ × ℝ ↦ -(1 / 2 : ℝ) * inner ℝ (G'' s₀) (ν p.2))
+      (𝓝[Off] (s₀, s₀)) (𝓝 (-(1 / 2 : ℝ) * inner ℝ (G'' s₀) (ν s₀))) :=
+    (((continuous_const.inner continuous_id).tendsto (ν s₀)).comp
+      ((hν_cont s₀ hs₀).tendsto.comp hsnd)).const_mul _
+  have hnum_lim : Tendsto (fun p : ℝ × ℝ ↦ inner ℝ (G p.2 - G p.1) (ν p.2) / (p.1 - p.2) ^ 2)
+      (𝓝[Off] (s₀, s₀)) (𝓝 (-(1 / 2 : ℝ) * inner ℝ (G'' s₀) (ν s₀))) := by
+    have hsum := hrem.add hterm2; rw [zero_add] at hsum; refine hsum.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with p hpOff
+    have hsq_ne : (p.1 - p.2) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hpOff.2)
+    rw [add_div, mul_assoc (1 / 2 : ℝ), mul_comm ((p.1 - p.2) ^ 2), ← mul_assoc,
+      mul_div_cancel_right₀ _ hsq_ne]; ring
+  have hden_lim : Tendsto (fun p : ℝ × ℝ ↦ ‖G p.1 - G p.2‖ ^ 2 / (p.1 - p.2) ^ 2)
+      (𝓝[Off] (s₀, s₀)) (𝓝 (‖G' s₀‖ ^ 2)) :=
+    ((chord_ratio_tendsto_2d hs₀ hdG hC0_G').pow 2).congr fun p ↦ by rw [div_pow, sq_abs]
+  have hquot := Filter.Tendsto.div hnum_lim hden_lim
+    (pow_ne_zero 2 (norm_ne_zero_iff.mpr (hreg s₀ hs₀)))
+  rw [show (-(1 / 2 : ℝ) * inner ℝ (G'' s₀) (ν s₀)) / ‖G' s₀‖ ^ 2 =
+      -inner ℝ (G'' s₀) (ν s₀) / (2 * ‖G' s₀‖ ^ 2) by ring] at hquot
+  refine hquot.congr' ?_; filter_upwards [self_mem_nhdsWithin] with p hpOff
+  have hsq_ne : (p.1 - p.2) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hpOff.2)
+  dsimp only [Pi.div_apply]; rw [normalDerivLogKernel_def, div_div_div_cancel_right₀ hsq_ne]
+
+private lemma c2_deriv_Icc {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ} (hab : a < b)
+    (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b)) :
+    ContinuousOn (derivWithin F (Set.Icc a b)) (Set.Icc a b) ∧
+      ContinuousOn (iteratedDerivWithin 2 F (Set.Icc a b)) (Set.Icc a b) ∧
+      (∀ τ ∈ Set.Icc a b,
+        HasDerivWithinAt F (derivWithin F (Set.Icc a b) τ) (Set.Icc a b) τ) ∧
+      (∀ τ ∈ Set.Icc a b, HasDerivWithinAt (derivWithin F (Set.Icc a b))
+        (iteratedDerivWithin 2 F (Set.Icc a b) τ) (Set.Icc a b) τ) := by
+  have hu : UniqueDiffOn ℝ (Set.Icc a b) := uniqueDiffOn_Icc hab
+  have hC1 : ContDiffOn ℝ 1 (derivWithin F (Set.Icc a b)) (Set.Icc a b) :=
+    hC2.derivWithin hu (by norm_num)
+  have hF'' : iteratedDerivWithin 2 F (Set.Icc a b) =
+      derivWithin (derivWithin F (Set.Icc a b)) (Set.Icc a b) := by
+    change iteratedDerivWithin (1 + 1) F (Set.Icc a b) = _
+    rw [iteratedDerivWithin_succ, iteratedDerivWithin_one]
+  refine ⟨hC1.continuousOn, ?_,
+      fun τ hτ ↦ (hC2.differentiableOn (by norm_num) τ hτ).hasDerivWithinAt,
+      fun τ hτ ↦ by rw [hF'']; exact (hC1.differentiableOn (by norm_num) τ hτ).hasDerivWithinAt⟩
+  rw [hF'']; exact (hC1.derivWithin hu (by norm_num : (0 : ℕ∞ω) + 1 ≤ 1)).continuousOn
 
 /-- Diagonal limit of the normal-derivative kernel $\frac{\partial U}{\partial n_y}(\mathbf{F}(s),
 \mathbf{F}(t))$ as $(s, t) \to (s_0, s_0)$ in $[a, b]^2 \setminus \{s = t\}$ for any regular
@@ -926,185 +1087,409 @@ theorem tendsto_normalDerivLogKernel_diag_2d
       (𝓝 (-inner ℝ (iteratedDerivWithin 2 F (Set.Icc a b) s₀)
           (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) s₀) /
         (2 * ‖derivWithin F (Set.Icc a b) s₀‖ ^ 2))) := by
-  set I := Set.Icc a b
-  set Off := {p ∈ I ×ˢ I | p.1 ≠ p.2}
-  set F' := derivWithin F I
-  set F'' := iteratedDerivWithin 2 F I
+  obtain ⟨hc1, hc2, hdF, hdF'⟩ := c2_deriv_Icc hab hC2
+  exact tendsto_normalDerivLogKernel_diag_of_deriv hs₀ hdF hdF' hc1 hc2 hreg
+
+private lemma hasDerivWithinAt_piecewise_Icc
+    {H₁ H₂ H₁' H₂' : ℝ → EuclideanSpace ℝ (Fin 2)} {u w v : ℝ}
+    (huw : u < w) (hwv : w < v)
+    (hd1 : ∀ τ ∈ Set.Icc u w, HasDerivWithinAt H₁ (H₁' τ) (Set.Icc u w) τ)
+    (hd2 : ∀ τ ∈ Set.Icc w v, HasDerivWithinAt H₂ (H₂' τ) (Set.Icc w v) τ)
+    (heq0 : H₁ w = H₂ w) (heq1 : H₁' w = H₂' w) :
+    let H := fun τ ↦ if τ ≤ w then H₁ τ else H₂ τ
+    let H' := fun τ ↦ if τ ≤ w then H₁' τ else H₂' τ
+    ∀ τ ∈ Set.Icc u v, HasDerivWithinAt H (H' τ) (Set.Icc u v) τ := by
+  intro H H' τ hτ
+  have hL : ∀ x ∈ Set.Icc u w, H x = H₁ x := fun x hx ↦ by simp [H, hx.2]
+  have hR : ∀ x ∈ Set.Icc w v, H x = H₂ x := fun x hx ↦ by
+    by_cases hxw : x ≤ w
+    · simp [H, le_antisymm hxw hx.1, heq0]
+    · simp [H, hxw]
+  rcases lt_trichotomy τ w with hlt | hweq | hgt
+  · have hsub : HasDerivWithinAt H (H' τ) (Set.Icc u w) τ := by
+      have hval : H' τ = H₁' τ := by simp [H', hlt.le]
+      rw [hval]; exact (hd1 τ ⟨hτ.1, hlt.le⟩).congr hL (hL τ ⟨hτ.1, hlt.le⟩)
+    exact hsub.mono_of_mem_nhdsWithin
+      (mem_nhdsWithin.mpr ⟨Set.Iio w, isOpen_Iio, hlt, fun x hx ↦ ⟨hx.2.1, hx.1.le⟩⟩)
+  · rw [hweq]
+    have hval : H' w = H₁' w := by simp [H']
+    have h1 : HasDerivWithinAt H (H' w) (Set.Icc u w) w := by
+      rw [hval]; exact (hd1 w ⟨huw.le, le_rfl⟩).congr hL (hL w ⟨huw.le, le_rfl⟩)
+    have h2 : HasDerivWithinAt H (H' w) (Set.Icc w v) w := by
+      rw [hval, heq1]; exact (hd2 w ⟨le_rfl, hwv.le⟩).congr hR (hR w ⟨le_rfl, hwv.le⟩)
+    simpa only [Set.Icc_union_Icc_eq_Icc huw.le hwv.le] using h1.union h2
+  · have hsub : HasDerivWithinAt H (H' τ) (Set.Icc w v) τ := by
+      have hval : H' τ = H₂' τ := by simp [H', not_le.mpr hgt]
+      rw [hval]; exact (hd2 τ ⟨hgt.le, hτ.2⟩).congr hR (hR τ ⟨hgt.le, hτ.2⟩)
+    exact hsub.mono_of_mem_nhdsWithin
+      (mem_nhdsWithin.mpr ⟨Set.Ioi w, isOpen_Ioi, hgt, fun x hx ↦ ⟨hx.1.le, hx.2.2⟩⟩)
+
+private lemma continuousOn_piecewise_Icc
+    {H₁ H₂ : ℝ → EuclideanSpace ℝ (Fin 2)} {u w v : ℝ}
+    (huw : u < w) (hwv : w < v)
+    (hc1 : ContinuousOn H₁ (Set.Icc u w)) (hc2 : ContinuousOn H₂ (Set.Icc w v))
+    (heq : H₁ w = H₂ w) :
+    ContinuousOn (fun τ ↦ if τ ≤ w then H₁ τ else H₂ τ) (Set.Icc u v) := by
+  let H := fun τ ↦ if τ ≤ w then H₁ τ else H₂ τ
+  have hcL : ContinuousOn H (Set.Icc u w) := hc1.congr fun x hx ↦ by simp [H, hx.2]
+  have hcR : ContinuousOn H (Set.Icc w v) := hc2.congr fun x hx ↦ by
+    by_cases hxw : x ≤ w
+    · simp [H, le_antisymm hxw hx.1, heq]
+    · simp [H, hxw]
+  rw [← Set.Icc_union_Icc_eq_Icc huw.le hwv.le]
+  exact hcL.union_of_isClosed hcR isClosed_Icc isClosed_Icc
+
+private lemma tendsto_normalDerivLogKernel_glued_diag
+    {G₁ G₁' G₁'' G₂ G₂' G₂'' : ℝ → EuclideanSpace ℝ (Fin 2)} {u w v : ℝ}
+    (huw : u < w) (hwv : w < v)
+    (hd1 : ∀ τ ∈ Set.Icc u w, HasDerivWithinAt G₁ (G₁' τ) (Set.Icc u w) τ)
+    (hd1' : ∀ τ ∈ Set.Icc u w, HasDerivWithinAt G₁' (G₁'' τ) (Set.Icc u w) τ)
+    (hc1' : ContinuousOn G₁' (Set.Icc u w)) (hc1'' : ContinuousOn G₁'' (Set.Icc u w))
+    (hreg1 : ∀ τ ∈ Set.Icc u w, G₁' τ ≠ 0)
+    (hd2 : ∀ τ ∈ Set.Icc w v, HasDerivWithinAt G₂ (G₂' τ) (Set.Icc w v) τ)
+    (hd2' : ∀ τ ∈ Set.Icc w v, HasDerivWithinAt G₂' (G₂'' τ) (Set.Icc w v) τ)
+    (hc2' : ContinuousOn G₂' (Set.Icc w v)) (hc2'' : ContinuousOn G₂'' (Set.Icc w v))
+    (hreg2 : ∀ τ ∈ Set.Icc w v, G₂' τ ≠ 0)
+    (heq0 : G₁ w = G₂ w) (heq1 : G₁' w = G₂' w) (heq2 : G₁'' w = G₂'' w) :
+    let G := fun τ ↦ if τ ≤ w then G₁ τ else G₂ τ
+    let G' := fun τ ↦ if τ ≤ w then G₁' τ else G₂' τ
+    Tendsto (fun p : ℝ × ℝ ↦ normalDerivLogKernel (G p.1) (G p.2)
+        (BoundaryElement.outerUnitNormalParam G' p.2))
+      (𝓝[{p ∈ Set.Icc u v ×ˢ Set.Icc u v | p.1 ≠ p.2}] (w, w))
+      (𝓝 (-inner ℝ (G₁'' w) (BoundaryElement.outerUnitNormalParam G₁' w) /
+        (2 * ‖G₁' w‖ ^ 2))) := by
+  intro G G'
+  have hdG := hasDerivWithinAt_piecewise_Icc huw hwv hd1 hd2 heq0 heq1
+  have hdG' := hasDerivWithinAt_piecewise_Icc huw hwv hd1' hd2' heq1 heq2
+  have hcG' := continuousOn_piecewise_Icc huw hwv hc1' hc2' heq1
+  have hcG'' := continuousOn_piecewise_Icc huw hwv hc1'' hc2'' heq2
+  have hregG : ∀ τ ∈ Set.Icc u v, G' τ ≠ 0 := fun τ hτ ↦ by
+    dsimp only [G']; split_ifs with hτw
+    · exact hreg1 τ ⟨hτ.1, hτw⟩
+    · exact hreg2 τ ⟨le_of_not_ge hτw, hτ.2⟩
+  have hdiag := tendsto_normalDerivLogKernel_diag_of_deriv
+    (⟨huw.le, hwv.le⟩ : w ∈ Set.Icc u v) hdG hdG' hcG' hcG'' hregG
+  rw [show BoundaryElement.outerUnitNormalParam (fun τ ↦ if τ ≤ w then G₁' τ else G₂' τ) w =
+      BoundaryElement.outerUnitNormalParam G₁' w by
+    rw [BoundaryElement.outerUnitNormalParam_def, BoundaryElement.outerUnitNormalParam_def]
+    simp] at hdiag
+  simpa only [le_refl, ↓reduceIte] using hdiag
+
+private lemma shift_hasDerivWithinAt {G G' : ℝ → EuclideanSpace ℝ (Fin 2)} {c u v : ℝ}
+    (hc : ∀ τ ∈ Set.Icc u v, HasDerivWithinAt G (G' τ) (Set.Icc u v) τ)
+    (I' : Set ℝ) (hmap : Set.MapsTo (fun τ : ℝ ↦ τ + c) I' (Set.Icc u v)) :
+    ∀ τ ∈ I', HasDerivWithinAt (fun x ↦ G (x + c)) (G' (τ + c)) I' τ := fun τ hτ ↦ by
+  have hs : HasDerivWithinAt (fun x : ℝ ↦ x + c) 1 I' τ := by
+    simpa using (hasDerivWithinAt_id τ I').add_const c
+  convert (hc (τ + c) (hmap hτ)).scomp τ hs hmap using 1
+  · rfl
+  · rw [one_smul]
+
+/-- Periodic seam limit of the normal-derivative kernel at `(b, a)` for a closed $C^2$ curve
+with matching endpoint derivatives $F'(a) = F'(b)$ and $F''(a) = F''(b)$. -/
+theorem tendsto_normalDerivLogKernel_period_right
+    {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
+    (hab : a < b) (hFab : F a = F b)
+    (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b))
+    (hreg : ∀ t ∈ Set.Icc a b, derivWithin F (Set.Icc a b) t ≠ 0)
+    (hd1 : derivWithin F (Set.Icc a b) a = derivWithin F (Set.Icc a b) b)
+    (hd2 : iteratedDerivWithin 2 F (Set.Icc a b) a =
+      iteratedDerivWithin 2 F (Set.Icc a b) b) :
+    Tendsto (fun p : ℝ × ℝ ↦ normalDerivLogKernel (F p.1) (F p.2)
+        (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) p.2))
+      (𝓝[{p ∈ Set.Icc a b ×ˢ Set.Icc a b | p ≠ (b, a)}] (b, a))
+      (𝓝 (-inner ℝ (iteratedDerivWithin 2 F (Set.Icc a b) b)
+          (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) b) /
+        (2 * ‖derivWithin F (Set.Icc a b) b‖ ^ 2))) := by
+  let I := Set.Icc a b; let γ := b - a; let F' := derivWithin F I
+  obtain ⟨hc1, hc2, hdF, hdF'⟩ := c2_deriv_Icc hab hC2
+  let I₂ := Set.Icc b (b + γ)
+  have hmap : Set.MapsTo (fun τ : ℝ ↦ τ + -γ) I₂ I := fun τ hτ ↦
+    ⟨by change a ≤ τ + -(b - a); linarith [hτ.1], by change τ + -(b - a) ≤ b; linarith [hτ.2]⟩
+  have hglued := tendsto_normalDerivLogKernel_glued_diag hab
+    (by change b < b + (b - a); linarith : b < b + γ)
+    hdF hdF' hc1 hc2 hreg (shift_hasDerivWithinAt hdF I₂ hmap)
+    (shift_hasDerivWithinAt hdF' I₂ hmap) (hc1.comp (continuousOn_id.add continuousOn_const) hmap)
+    (hc2.comp (continuousOn_id.add continuousOn_const) hmap)
+    (fun τ hτ ↦ hreg (τ + -γ) (hmap hτ)) (by simp [γ, hFab]) (by simp [γ, hd1]) (by simp [γ, hd2])
+  let φ : ℝ × ℝ → ℝ × ℝ := fun p ↦ (p.1, p.2 + γ)
+  have hφ_map : Tendsto φ (𝓝[{p ∈ I ×ˢ I | p ≠ (b, a)}] (b, a))
+      (𝓝[{q ∈ Set.Icc a (b + γ) ×ˢ Set.Icc a (b + γ) | q.1 ≠ q.2}] (b, b)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_nhdsWithin_of_forall fun p hp ↦ ?_⟩
+    · exact tendsto_nhdsWithin_of_tendsto_nhds ((by simp [φ, γ] : φ (b, a) = (b, b)) ▸
+        (continuous_fst.prodMk (continuous_snd.add continuous_const)).tendsto (b, a))
+    · refine ⟨⟨⟨hp.1.1.1, by change p.1 ≤ b + (b - a); linarith [hp.1.1.2]⟩,
+        ⟨by change a ≤ p.2 + (b - a); linarith [hp.1.2.1],
+          by change p.2 + (b - a) ≤ b + (b - a); linarith [hp.1.2.2]⟩⟩, fun heq ↦ hp.2 ?_⟩
+      change p.1 = p.2 + (b - a) at heq
+      exact Prod.ext (by linarith [hp.1.1.2, hp.1.2.1]) (by linarith [hp.1.1.2, hp.1.2.1])
+  refine (hglued.comp hφ_map).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with p hp
+  have hG1 : (if p.1 ≤ b then F p.1 else F (p.1 + -γ)) = F p.1 := by simp [hp.1.1.2]
+  have hG2' : (if p.2 + γ ≤ b then F' (p.2 + γ) else F' (p.2 + γ + -γ)) = F' p.2 ∧
+      (if p.2 + γ ≤ b then F (p.2 + γ) else F (p.2 + γ + -γ)) = F p.2 := by
+    by_cases hle : p.2 + γ ≤ b
+    · have hp2 : p.2 = a := by change p.2 + (b - a) ≤ b at hle; linarith [hp.1.2.1]
+      have hab' : a + γ = b := by change a + (b - a) = b; ring
+      simp [hp2, hab', F', I, hd1.symm, hFab]
+    · simp [hle]
+  dsimp only [Function.comp_apply, φ]
+  rw [hG1, hG2'.2, BoundaryElement.outerUnitNormalParam_def, hG2'.1,
+    ← BoundaryElement.outerUnitNormalParam_def]
+
+/-- Periodic seam limit of the normal-derivative kernel at `(a, b)` for a closed $C^2$ curve
+with matching endpoint derivatives $F'(a) = F'(b)$ and $F''(a) = F''(b)$. -/
+theorem tendsto_normalDerivLogKernel_period_left
+    {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
+    (hab : a < b) (hFab : F a = F b)
+    (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b))
+    (hreg : ∀ t ∈ Set.Icc a b, derivWithin F (Set.Icc a b) t ≠ 0)
+    (hd1 : derivWithin F (Set.Icc a b) a = derivWithin F (Set.Icc a b) b)
+    (hd2 : iteratedDerivWithin 2 F (Set.Icc a b) a =
+      iteratedDerivWithin 2 F (Set.Icc a b) b) :
+    Tendsto (fun p : ℝ × ℝ ↦ normalDerivLogKernel (F p.1) (F p.2)
+        (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) p.2))
+      (𝓝[{p ∈ Set.Icc a b ×ˢ Set.Icc a b | p ≠ (a, b)}] (a, b))
+      (𝓝 (-inner ℝ (iteratedDerivWithin 2 F (Set.Icc a b) a)
+          (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) a) /
+        (2 * ‖derivWithin F (Set.Icc a b) a‖ ^ 2))) := by
+  let I := Set.Icc a b; let γ := b - a
+  let F' := derivWithin F I; let F'' := iteratedDerivWithin 2 F I
+  obtain ⟨hc1, hc2, hdF, hdF'⟩ := c2_deriv_Icc hab hC2
+  let I₁ := Set.Icc (a - γ) a
+  have hmap : Set.MapsTo (fun τ : ℝ ↦ τ + γ) I₁ I := fun τ hτ ↦
+    ⟨by change a ≤ τ + (b - a); linarith [hτ.1], by change τ + (b - a) ≤ b; linarith [hτ.2]⟩
+  have hglued := tendsto_normalDerivLogKernel_glued_diag
+    (by change a - (b - a) < a; linarith : a - γ < a) hab
+    (shift_hasDerivWithinAt hdF I₁ hmap) (shift_hasDerivWithinAt hdF' I₁ hmap)
+    (hc1.comp (continuousOn_id.add continuousOn_const) hmap)
+    (hc2.comp (continuousOn_id.add continuousOn_const) hmap)
+    (fun τ hτ ↦ hreg (τ + γ) (hmap hτ)) hdF hdF' hc1 hc2 hreg
+    (by simp [γ, hFab]) (by simp [γ, hd1]) (by simp [γ, hd2])
+  have hlim_eq : -inner ℝ (F'' (a + γ)) (BoundaryElement.outerUnitNormalParam
+        (fun x ↦ F' (x + γ)) a) / (2 * ‖F' (a + γ)‖ ^ 2) =
+      -inner ℝ (F'' a) (BoundaryElement.outerUnitNormalParam F' a) / (2 * ‖F' a‖ ^ 2) := by
+    rw [BoundaryElement.outerUnitNormalParam_def, BoundaryElement.outerUnitNormalParam_def]
+    simp [F', F'', I, γ, hd1, hd2]
+  rw [hlim_eq] at hglued
+  let φ : ℝ × ℝ → ℝ × ℝ := fun p ↦ (p.1, p.2 - γ)
+  have hφ_map : Tendsto φ (𝓝[{p ∈ I ×ˢ I | p ≠ (a, b)}] (a, b))
+      (𝓝[{q ∈ Set.Icc (a - γ) b ×ˢ Set.Icc (a - γ) b | q.1 ≠ q.2}] (a, a)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, eventually_nhdsWithin_of_forall fun p hp ↦ ?_⟩
+    · exact tendsto_nhdsWithin_of_tendsto_nhds ((by simp [φ, γ] : φ (a, b) = (a, a)) ▸
+        (continuous_fst.prodMk (continuous_snd.sub continuous_const)).tendsto (a, b))
+    · refine ⟨⟨⟨by change a - (b - a) ≤ p.1; linarith [hp.1.1.1], hp.1.1.2⟩,
+        ⟨by change a - (b - a) ≤ p.2 - (b - a); linarith [hp.1.2.1],
+          by change p.2 - (b - a) ≤ b; linarith [hp.1.2.2]⟩⟩, fun heq ↦ hp.2 ?_⟩
+      change p.1 = p.2 - (b - a) at heq
+      exact Prod.ext (by linarith [hp.1.1.2, hp.1.1.1, hp.1.2.2])
+        (by linarith [hp.1.1.1, hp.1.2.2])
+  refine (hglued.comp hφ_map).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with p hp
+  have hG1 : (if p.1 ≤ a then F (p.1 + γ) else F p.1) = F p.1 := by
+    by_cases hle : p.1 ≤ a
+    · simp [le_antisymm hle hp.1.1.1, show a + γ = b by change a + (b - a) = b; ring, hFab]
+    · simp [hle]
+  have h2_le : p.2 - γ ≤ a := by change p.2 - (b - a) ≤ a; linarith [hp.1.2.2]
+  dsimp only [Function.comp_apply, φ]
+  rw [hG1, show (if p.2 - γ ≤ a then F (p.2 - γ + γ) else F (p.2 - γ)) = F p.2 by simp [h2_le],
+    BoundaryElement.outerUnitNormalParam_def,
+    show (if p.2 - γ ≤ a then F' (p.2 - γ + γ) else F' (p.2 - γ)) = F' p.2 by simp [h2_le],
+    ← BoundaryElement.outerUnitNormalParam_def]
+
+private lemma continuousWithinAt_beta2ExtendedKernel_diag
+    (isClosed : Bool) {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b t₀ : ℝ}
+    (hab : a < b) (ht₀ : t₀ ∈ Set.Icc a b)
+    (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b))
+    (hreg : ∀ t ∈ Set.Icc a b, derivWithin F (Set.Icc a b) t ≠ 0) :
+    ContinuousWithinAt (Function.uncurry (beta2ExtendedKernel isClosed F a b))
+      (Set.Icc a b ×ˢ Set.Icc a b) (t₀, t₀) := by
+  set I := Set.Icc a b; set D := I ×ˢ I
+  set F' := derivWithin F I; set F'' := iteratedDerivWithin 2 F I
   set ν := BoundaryElement.outerUnitNormalParam F'
-  have hu : UniqueDiffOn ℝ I := uniqueDiffOn_Icc hab
-  have hC1_F' : ContDiffOn ℝ 1 F' I := hC2.derivWithin hu (by norm_num)
-  have hF''_eq : F'' = derivWithin F' I := by
-    rw [show F'' = iteratedDerivWithin (1 + 1) F I from rfl, iteratedDerivWithin_succ,
-      iteratedDerivWithin_one]
-  have hC0_F'' : ContinuousOn F'' I := by
-    rw [hF''_eq]
-    exact (hC1_F'.derivWithin hu (by norm_num : (0 : ℕ∞ω) + 1 ≤ 1)).continuousOn
-  have hdF : ∀ τ ∈ I, HasDerivWithinAt F (F' τ) I τ := fun τ hτ ↦
-    (hC2.differentiableOn (by norm_num) τ hτ).hasDerivWithinAt
-  have hdF' : ∀ τ ∈ I, HasDerivWithinAt F' (F'' τ) I τ := fun τ hτ ↦ by
-    rw [hF''_eq]
-    exact (hC1_F'.differentiableOn (by norm_num) τ hτ).hasDerivWithinAt
-  have hrem : Tendsto (fun p : ℝ × ℝ ↦
-      (inner ℝ (F p.2 - F p.1) (ν p.2) +
-        ((1 / 2 : ℝ) * (p.1 - p.2) ^ 2) * inner ℝ (F'' s₀) (ν p.2)) / (p.1 - p.2) ^ 2)
-      (𝓝[Off] (s₀, s₀)) (𝓝 0) := by
-    rw [Metric.tendsto_nhds]
-    intro ε hε
-    rcases Metric.continuousWithinAt_iff.mp (hC0_F'' s₀ hs₀) (ε / 2) (half_pos hε) with
-      ⟨δ, hδ, hball⟩
-    filter_upwards [self_mem_nhdsWithin,
-      nhdsWithin_le_nhds (Metric.ball_mem_nhds (s₀, s₀) hδ)] with p hpOff hpball
-    rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at hpball
-    set s := p.1
-    set t := p.2
-    set seg := Set.uIcc t s
-    have hseg_I : seg ⊆ I := Set.uIcc_subset_Icc hpOff.1.2 hpOff.1.1
-    have hseg_ball : ∀ τ ∈ seg, dist τ s₀ < δ := fun τ hτ ↦ by
-      rw [Real.dist_eq]
-      rcases Set.mem_uIcc.mp hτ with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
-        exact abs_lt.mpr ⟨by linarith [(abs_lt.mp hpball.1).1, (abs_lt.mp hpball.2).1],
-          by linarith [(abs_lt.mp hpball.1).2, (abs_lt.mp hpball.2).2]⟩
-    let R' : ℝ → EuclideanSpace ℝ (Fin 2) := fun τ ↦ F' τ - F' t - (τ - t) • F'' s₀
-    let R : ℝ → EuclideanSpace ℝ (Fin 2) :=
-      fun τ ↦ F τ - F t - (τ - t) • F' t - ((1 / 2 : ℝ) * (τ - t) ^ 2) • F'' s₀
-    have hR'_bound : ∀ τ ∈ seg, ‖R' τ‖ ≤ (ε / 2) * |s - t| := by
-      intro τ hτ
-      set sub := Set.uIcc t τ
-      have hsub_seg : sub ⊆ seg := Set.uIcc_subset_uIcc_left hτ
-      have hsub_I : sub ⊆ I := hsub_seg.trans hseg_I
-      have hdR' : ∀ u ∈ sub, HasDerivWithinAt R' (F'' u - F'' s₀) sub u := fun u hu_sub ↦
-        (((hdF' u (hsub_I hu_sub)).mono hsub_I).sub_const (F' t)).sub
-          (by simpa using ((hasDerivWithinAt_id u sub).sub_const t).smul_const (F'' s₀))
-      have hbR' : ∀ u ∈ sub, ‖F'' u - F'' s₀‖ ≤ ε / 2 := fun u hu_sub ↦
-        (hball (hsub_I hu_sub) (hseg_ball u (hsub_seg hu_sub))).le
-      have hm1 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hdR' hbR'
-        (convex_uIcc t τ) Set.left_mem_uIcc Set.right_mem_uIcc
-      rw [show R' t = 0 by simp [R'], sub_zero, Real.norm_eq_abs] at hm1
-      have hτ_le : |τ - t| ≤ |s - t| := by
-        rcases Set.mem_uIcc.mp hτ with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · rw [abs_of_nonneg (sub_nonneg.mpr h1), abs_of_nonneg (sub_nonneg.mpr (h1.trans h2))]
-          linarith
-        · rw [abs_of_nonpos (sub_nonpos.mpr h2), abs_of_nonpos (sub_nonpos.mpr (h1.trans h2))]
-          linarith
-      exact hm1.trans (mul_le_mul_of_nonneg_left hτ_le (half_pos hε).le)
-    have hdR : ∀ τ ∈ seg, HasDerivWithinAt R (R' τ) seg τ := fun τ hτ ↦ by
-      have h1 := (hdF τ (hseg_I hτ)).mono hseg_I
-      have h2 : HasDerivWithinAt (fun v : ℝ ↦ (v - t) • F' t) (F' t) seg τ := by
-        simpa using ((hasDerivWithinAt_id τ seg).sub_const t).smul_const (F' t)
-      have h3_sc : HasDerivWithinAt (fun v : ℝ ↦ (1 / 2 : ℝ) * (v - t) ^ 2) (τ - t) seg τ :=
-        ((((hasDerivWithinAt_id τ seg).sub_const t).pow 2).const_mul (1 / 2 : ℝ)).congr_deriv
-          (by dsimp only [id_eq]; ring)
-      exact ((h1.sub_const (F t)).sub h2).sub (h3_sc.smul_const (F'' s₀))
-    have hm2 := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hdR hR'_bound
-      (convex_uIcc t s) Set.left_mem_uIcc Set.right_mem_uIcc
-    rw [show R t = 0 by simp [R], sub_zero, Real.norm_eq_abs] at hm2
-    have hsq_pos : 0 < (s - t) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hpOff.2)
-    have hinner_eq : inner ℝ (F t - F s) (ν t) +
-        ((1 / 2 : ℝ) * (s - t) ^ 2) * inner ℝ (F'' s₀) (ν t) = -inner ℝ (R s) (ν t) := by
-      have horth : inner ℝ (F' t) (ν t) = 0 := BoundaryElement.inner_outerUnitNormalParam_self F' t
-      simp only [R, inner_sub_left, inner_smul_left, RCLike.conj_to_real, horth, mul_zero,
-        sub_zero]
-      ring
-    have hnum_le : |inner ℝ (F t - F s) (ν t) +
-        ((1 / 2 : ℝ) * (s - t) ^ 2) * inner ℝ (F'' s₀) (ν t)| ≤ (ε / 2) * (s - t) ^ 2 := by
-      rw [hinner_eq, abs_neg]
-      calc |inner ℝ (R s) (ν t)| ≤ ‖R s‖ * ‖ν t‖ := abs_real_inner_le_norm _ _
-        _ = ‖R s‖ := by rw [BoundaryElement.norm_outerUnitNormalParam (hreg t hpOff.1.2), mul_one]
-        _ ≤ ((ε / 2) * |s - t|) * |s - t| := hm2
-        _ = (ε / 2) * (s - t) ^ 2 := by rw [mul_assoc, ← sq, sq_abs]
-    rw [Real.dist_eq, sub_zero, abs_div, abs_of_pos hsq_pos]
-    calc |inner ℝ (F t - F s) (ν t) +
-          ((1 / 2 : ℝ) * (s - t) ^ 2) * inner ℝ (F'' s₀) (ν t)| / (s - t) ^ 2
-        ≤ ((ε / 2) * (s - t) ^ 2) / (s - t) ^ 2 :=
-          div_le_div_of_nonneg_right hnum_le hsq_pos.le
-      _ = ε / 2 := mul_div_cancel_right₀ _ hsq_pos.ne'
-      _ < ε := half_lt_self hε
-  have hν_cont := continuousOn_outerUnitNormalParam hC1_F'.continuousOn hreg
-  have hsnd : Tendsto Prod.snd (𝓝[Off] (s₀, s₀)) (𝓝[I] s₀) :=
-    tendsto_nhdsWithin_iff.mpr ⟨tendsto_nhdsWithin_of_tendsto_nhds
-      (continuous_snd.tendsto (s₀, s₀)), eventually_nhdsWithin_of_forall fun _ hp ↦ hp.1.2⟩
-  have hterm2 : Tendsto (fun p : ℝ × ℝ ↦ -(1 / 2 : ℝ) * inner ℝ (F'' s₀) (ν p.2))
-      (𝓝[Off] (s₀, s₀)) (𝓝 (-(1 / 2 : ℝ) * inner ℝ (F'' s₀) (ν s₀))) :=
-    (((continuous_const.inner continuous_id).tendsto (ν s₀)).comp
-      ((hν_cont s₀ hs₀).tendsto.comp hsnd)).const_mul _
-  have hnum_lim : Tendsto (fun p : ℝ × ℝ ↦ inner ℝ (F p.2 - F p.1) (ν p.2) / (p.1 - p.2) ^ 2)
-      (𝓝[Off] (s₀, s₀)) (𝓝 (-(1 / 2 : ℝ) * inner ℝ (F'' s₀) (ν s₀))) := by
-    have hsum := hrem.add hterm2
-    rw [zero_add] at hsum
-    refine hsum.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with p hpOff
-    have hsq_ne : (p.1 - p.2) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hpOff.2)
-    rw [add_div, mul_assoc (1 / 2 : ℝ), mul_comm ((p.1 - p.2) ^ 2), ← mul_assoc,
-      mul_div_cancel_right₀ _ hsq_ne]
-    ring
-  have hden_lim : Tendsto (fun p : ℝ × ℝ ↦ ‖F p.1 - F p.2‖ ^ 2 / (p.1 - p.2) ^ 2)
-      (𝓝[Off] (s₀, s₀)) (𝓝 (‖F' s₀‖ ^ 2)) :=
-    ((chord_ratio_tendsto_2d hs₀ hdF hC1_F'.continuousOn).pow 2).congr fun p ↦ by
-      rw [div_pow, sq_abs]
-  have hquot := Filter.Tendsto.div hnum_lim hden_lim
-    (pow_ne_zero 2 (norm_ne_zero_iff.mpr (hreg s₀ hs₀)))
-  rw [show (-(1 / 2 : ℝ) * inner ℝ (F'' s₀) (ν s₀)) / ‖F' s₀‖ ^ 2 =
-      -inner ℝ (F'' s₀) (ν s₀) / (2 * ‖F' s₀‖ ^ 2) by ring] at hquot
-  refine hquot.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with p hpOff
-  have hsq_ne : (p.1 - p.2) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hpOff.2)
-  dsimp only [Pi.div_apply]
-  rw [normalDerivLogKernel_def, div_div_div_cancel_right₀ hsq_ne]
+  obtain ⟨hc1, hc2, _, _⟩ := c2_deriv_Icc hab hC2
+  have hν_cont := continuousOn_outerUnitNormalParam hc1 hreg
+  have hoff : Tendsto (Function.uncurry (beta2ExtendedKernel isClosed F a b))
+      (𝓝[{p ∈ D | p.1 ≠ p.2}] (t₀, t₀)) (𝓝 (beta2ExtendedKernel isClosed F a b t₀ t₀)) := by
+    rw [beta2ExtendedKernel_self]
+    refine (tendsto_normalDerivLogKernel_diag_2d hab ht₀ hC2 hreg).congr' ?_
+    cases isClosed
+    · filter_upwards [self_mem_nhdsWithin] with p hp
+      exact (beta2ExtendedKernel_false_of_ne F a b hp.2).symm
+    · have hball : Metric.ball ((t₀, t₀) : ℝ × ℝ) ((b - a) / 3) ∈ 𝓝 (t₀, t₀) :=
+        Metric.ball_mem_nhds (t₀, t₀) (by linarith)
+      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hball] with p hp hpball
+      rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at hpball
+      have hper : |p.1 - p.2| ≠ b - a :=
+        (calc |p.1 - p.2| = |(p.1 - t₀) - (p.2 - t₀)| := by ring_nf
+          _ ≤ |p.1 - t₀| + |p.2 - t₀| := abs_sub _ _
+          _ < (b - a) / 3 + (b - a) / 3 := add_lt_add hpball.1 hpball.2
+          _ < b - a := by linarith).ne
+      exact (beta2ExtendedKernel_true_of_ne F hp.2 hper).symm
+  refine continuousWithinAt_of_off_diag hoff <| ((((hc2 t₀ ht₀).inner (hν_cont t₀ ht₀)).neg).div
+    (continuousWithinAt_const.mul ((hc1 t₀ ht₀).norm.pow 2))
+    (mul_ne_zero two_ne_zero (pow_ne_zero 2 (norm_ne_zero_iff.mpr (hreg t₀ ht₀))))).congr
+    (fun s _ ↦ beta2ExtendedKernel_self isClosed F a b s)
+    (beta2ExtendedKernel_self isClosed F a b t₀)
+
+private lemma continuousWithinAt_of_punctured_point
+    {f : ℝ × ℝ → ℝ} {D : Set (ℝ × ℝ)} {p₀ : ℝ × ℝ}
+    (hpunct : Tendsto f (𝓝[{p ∈ D | p ≠ p₀}] p₀) (𝓝 (f p₀))) :
+    ContinuousWithinAt f D p₀ := by
+  have hD : D = {p ∈ D | p ≠ p₀} ∪ ({p₀} ∩ D) := by ext p; simp; tauto
+  rw [ContinuousWithinAt, hD, nhdsWithin_union]
+  exact hpunct.sup (tendsto_const_nhds.congr'
+    (eventually_nhdsWithin_of_forall fun p hp ↦ hp.1.symm ▸ rfl))
+
+private lemma continuousWithinAt_offDiag_normalDeriv
+    {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b s₀ t₀ : ℝ} (hcF : ContinuousOn F (Set.Icc a b))
+    (hν_cont : ContinuousOn (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)))
+      (Set.Icc a b)) (hs₀ : s₀ ∈ Set.Icc a b) (ht₀ : t₀ ∈ Set.Icc a b) (hFs : F s₀ ≠ F t₀) :
+    ContinuousWithinAt (fun p : ℝ × ℝ ↦ normalDerivLogKernel (F p.1) (F p.2)
+        (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) p.2))
+      (Set.Icc a b ×ˢ Set.Icc a b) (s₀, t₀) :=
+  let D := Set.Icc a b ×ˢ Set.Icc a b
+  have hcF1 : ContinuousWithinAt (fun p : ℝ × ℝ ↦ F p.1) D (s₀, t₀) :=
+    (hcF s₀ hs₀).comp continuous_fst.continuousWithinAt (fun _ (hp : _ ∈ D) ↦ hp.1)
+  have hcF2 : ContinuousWithinAt (fun p : ℝ × ℝ ↦ F p.2) D (s₀, t₀) :=
+    (hcF t₀ ht₀).comp continuous_snd.continuousWithinAt (fun _ (hp : _ ∈ D) ↦ hp.2)
+  have hcν2 : ContinuousWithinAt
+      (fun p : ℝ × ℝ ↦ BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) p.2)
+      D (s₀, t₀) := ContinuousWithinAt.comp (f := Prod.snd) (x := (s₀, t₀))
+    (hν_cont t₀ ht₀) continuous_snd.continuousWithinAt (fun _ (hp : _ ∈ D) ↦ hp.2)
+  (((hcF2.sub hcF1).inner hcν2).div ((hcF1.sub hcF2).norm.pow 2)
+    (pow_ne_zero 2 (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hFs)))).congr
+    (fun _ _ ↦ by simp) (by simp)
 
 /-- Joint continuity on $[a, b] \times [a, b]$ of the continuously extended $\boldsymbol{\beta}_2$
-normal-derivative kernel `beta2ExtendedKernel` for any regular $C^2$ open curve $\mathbf{F}$. -/
-theorem continuousOn_beta2ExtendedKernel
+normal-derivative kernel `beta2ExtendedKernel false` for any regular $C^2$ open curve
+$\mathbf{F}$. -/
+theorem continuousOn_beta2ExtendedKernel_open
     {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
     (hF : BoundaryElement.IsOpenCurve F a b)
     (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b))
     (hreg : ∀ t ∈ Set.Icc a b, derivWithin F (Set.Icc a b) t ≠ 0) :
-    ContinuousOn (Function.uncurry (beta2ExtendedKernel F a b))
+    ContinuousOn (Function.uncurry (beta2ExtendedKernel false F a b))
       (Set.Icc a b ×ˢ Set.Icc a b) := by
-  set I := Set.Icc a b
-  set D := I ×ˢ I
-  set F' := derivWithin F I
-  set F'' := iteratedDerivWithin 2 F I
-  set ν := BoundaryElement.outerUnitNormalParam F'
-  have hu : UniqueDiffOn ℝ I := uniqueDiffOn_Icc hF.lt
-  have hC1_F' : ContDiffOn ℝ 1 F' I := hC2.derivWithin hu (by norm_num)
-  have hC0_F'' : ContinuousOn F'' I := by
-    rw [show F'' = iteratedDerivWithin (1 + 1) F I from rfl, iteratedDerivWithin_succ,
-      iteratedDerivWithin_one]
-    exact (hC1_F'.derivWithin hu (by norm_num : (0 : ℕ∞ω) + 1 ≤ 1)).continuousOn
-  have hν_cont := continuousOn_outerUnitNormalParam hC1_F'.continuousOn hreg
+  obtain ⟨hc1, _, _, _⟩ := c2_deriv_Icc hF.lt hC2
+  have hν_cont := continuousOn_outerUnitNormalParam hc1 hreg
   intro ⟨s₀, t₀⟩ hp₀
   by_cases hst : s₀ = t₀
-  · rw [hst]
-    have hoff : Tendsto (Function.uncurry (beta2ExtendedKernel F a b))
-        (𝓝[{p ∈ D | p.1 ≠ p.2}] (t₀, t₀)) (𝓝 (beta2ExtendedKernel F a b t₀ t₀)) := by
-      rw [beta2ExtendedKernel_self]
-      refine (tendsto_normalDerivLogKernel_diag_2d hF.lt hp₀.2 hC2 hreg).congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with p hp
-      exact (beta2ExtendedKernel_of_ne F a b hp.2).symm
-    have hdiag_s : ContinuousWithinAt (fun s ↦ beta2ExtendedKernel F a b s s) I t₀ := by
-      have hc : ContinuousWithinAt (fun s ↦ -inner ℝ (F'' s) (ν s) / (2 * ‖F' s‖ ^ 2)) I t₀ :=
-        (((hC0_F'' t₀ hp₀.2).inner (hν_cont t₀ hp₀.2)).neg).div
-          (continuousWithinAt_const.mul ((hC1_F'.continuousOn t₀ hp₀.2).norm.pow 2))
-          (mul_ne_zero two_ne_zero (pow_ne_zero 2 (norm_ne_zero_iff.mpr (hreg t₀ hp₀.2))))
-      exact hc.congr (fun s _ ↦ beta2ExtendedKernel_self F a b s)
-        (beta2ExtendedKernel_self F a b t₀)
-    exact continuousWithinAt_of_off_diag hoff hdiag_s
+  · rw [hst]; exact continuousWithinAt_beta2ExtendedKernel_diag false hF.lt hp₀.2 hC2 hreg
   · have hFs : F s₀ ≠ F t₀ := fun heq ↦ hst (hF.injOn_Icc hp₀.1 hp₀.2 heq)
-    have hcF1 : ContinuousWithinAt (fun p : ℝ × ℝ ↦ F p.1) D (s₀, t₀) :=
-      (hF.continuousOn s₀ hp₀.1).comp continuous_fst.continuousWithinAt (fun _ (hp : _ ∈ D) ↦ hp.1)
-    have hcF2 : ContinuousWithinAt (fun p : ℝ × ℝ ↦ F p.2) D (s₀, t₀) :=
-      (hF.continuousOn t₀ hp₀.2).comp continuous_snd.continuousWithinAt (fun _ (hp : _ ∈ D) ↦ hp.2)
-    have hcν2 : ContinuousWithinAt (fun p : ℝ × ℝ ↦ ν p.2) D (s₀, t₀) :=
-      ContinuousWithinAt.comp (f := Prod.snd) (x := (s₀, t₀))
-        (hν_cont t₀ hp₀.2) continuous_snd.continuousWithinAt (fun _ (hp : _ ∈ D) ↦ hp.2)
-    have hraw : ContinuousWithinAt
-        (fun p : ℝ × ℝ ↦ normalDerivLogKernel (F p.1) (F p.2) (ν p.2)) D (s₀, t₀) :=
-      (((hcF2.sub hcF1).inner hcν2).div ((hcF1.sub hcF2).norm.pow 2)
-        (pow_ne_zero 2 (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hFs)))).congr
-        (fun p _ ↦ by simp) (by simp)
-    have hopen : IsOpen {p : ℝ × ℝ | p.1 ≠ p.2} := isOpen_ne_fun continuous_fst continuous_snd
-    refine hraw.congr_of_eventuallyEq ?_ (beta2ExtendedKernel_of_ne F a b hst)
-    filter_upwards [nhdsWithin_le_nhds (hopen.mem_nhds hst)] with p hp
-    exact beta2ExtendedKernel_of_ne F a b hp
+    refine (continuousWithinAt_offDiag_normalDeriv hF.continuousOn hν_cont hp₀.1 hp₀.2
+      hFs).congr_of_eventuallyEq ?_ (beta2ExtendedKernel_false_of_ne F a b hst)
+    filter_upwards [nhdsWithin_le_nhds
+      ((isOpen_ne_fun continuous_fst continuous_snd).mem_nhds hst)] with p hp
+    exact beta2ExtendedKernel_false_of_ne F a b hp
+
+/-- Joint continuity on $[a, b] \times [a, b]$ of the continuously extended $\boldsymbol{\beta}_2$
+normal-derivative kernel `beta2ExtendedKernel true` for any regular $C^2$ closed curve
+$\mathbf{F}$ with matching endpoint derivatives $F'(a) = F'(b)$ and $F''(a) = F''(b)$
+(`Quadrature.tex:191–194`). -/
+theorem continuousOn_beta2ExtendedKernel_closed
+    {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
+    (hF : BoundaryElement.IsClosedCurve F a b)
+    (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b))
+    (hreg : ∀ t ∈ Set.Icc a b, derivWithin F (Set.Icc a b) t ≠ 0)
+    (hd1 : derivWithin F (Set.Icc a b) a = derivWithin F (Set.Icc a b) b)
+    (hd2 : iteratedDerivWithin 2 F (Set.Icc a b) a =
+      iteratedDerivWithin 2 F (Set.Icc a b) b) :
+    ContinuousOn (Function.uncurry (beta2ExtendedKernel true F a b))
+      (Set.Icc a b ×ˢ Set.Icc a b) := by
+  obtain ⟨hc1, _, _, _⟩ := c2_deriv_Icc hF.lt hC2
+  have hν_cont := continuousOn_outerUnitNormalParam hc1 hreg
+  intro ⟨s₀, t₀⟩ hp₀
+  by_cases hst : s₀ = t₀
+  · rw [hst]; exact continuousWithinAt_beta2ExtendedKernel_diag true hF.lt hp₀.2 hC2 hreg
+  · by_cases hper : |s₀ - t₀| = b - a
+    · have hball_fn : ∀ {x₀ y₀ : ℝ}, x₀ ∈ Set.Icc a b → y₀ ∈ Set.Icc a b →
+          |x₀ - y₀| = b - a →
+          ∀ᶠ p in 𝓝[{p ∈ Set.Icc a b ×ˢ Set.Icc a b | p ≠ (x₀, y₀)}] (x₀, y₀),
+            beta2ExtendedKernel true F a b p.1 p.2 =
+              normalDerivLogKernel (F p.1) (F p.2)
+                (BoundaryElement.outerUnitNormalParam (derivWithin F (Set.Icc a b)) p.2) := by
+        intro x₀ y₀ hx₀ hy₀ hxy
+        have hball : Metric.ball ((x₀, y₀) : ℝ × ℝ) ((b - a) / 3) ∈ 𝓝 (x₀, y₀) :=
+          Metric.ball_mem_nhds ((x₀, y₀) : ℝ × ℝ) (by linarith [hF.lt])
+        filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds hball] with p hp hpball
+        rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq] at hpball
+        have hp_ne : p.1 ≠ p.2 := fun heq ↦ by
+          have h1 := abs_lt.mp hpball.1; have h2 := abs_lt.mp hpball.2
+          rcases le_or_gt (x₀ - y₀) 0 with h | h
+          · rw [abs_of_nonpos h] at hxy; linarith [h1.1, h2.2, hF.lt]
+          · rw [abs_of_pos h] at hxy; linarith [h1.2, h2.1, hF.lt]
+        have hp_per : |p.1 - p.2| ≠ b - a := fun heq ↦ hp.2 <| by
+          rcases le_or_gt (x₀ - y₀) 0 with h1 | h1 <;> rcases le_or_gt (p.1 - p.2) 0 with h2 | h2
+          · rw [abs_of_nonpos h1] at hxy; rw [abs_of_nonpos h2] at heq
+            ext <;> linarith [hx₀.1, hy₀.2, hp.1.1.1, hp.1.2.2]
+          · rw [abs_of_nonpos h1] at hxy; rw [abs_of_pos h2] at heq
+            linarith [(abs_lt.mp hpball.1).2, (abs_lt.mp hpball.2).1, hx₀.1, hy₀.2,
+              hp.1.1.2, hp.1.2.1, hF.lt]
+          · rw [abs_of_pos h1] at hxy; rw [abs_of_nonpos h2] at heq
+            linarith [(abs_lt.mp hpball.1).1, (abs_lt.mp hpball.2).2, hx₀.2, hy₀.1,
+              hp.1.1.1, hp.1.2.2, hF.lt]
+          · rw [abs_of_pos h1] at hxy; rw [abs_of_pos h2] at heq
+            ext <;> linarith [hx₀.2, hy₀.1, hp.1.1.2, hp.1.2.1]
+        exact beta2ExtendedKernel_true_of_ne F hp_ne hp_per
+      rcases le_or_gt (s₀ - t₀) 0 with hle | hgt
+      · rw [abs_of_nonpos hle] at hper
+        have hper_ab : |a - b| = b - a := by rw [abs_sub_comm, abs_of_pos (sub_pos.mpr hF.lt)]
+        rw [show s₀ = a by linarith [hp₀.1.1, hp₀.2.2],
+          show t₀ = b by linarith [hp₀.1.1, hp₀.2.2] ]
+        refine continuousWithinAt_of_punctured_point ?_
+        rw [Function.uncurry_apply_pair, beta2ExtendedKernel_true_of_period F hper_ab]
+        exact (tendsto_normalDerivLogKernel_period_left hF.lt hF.endpoints_eq hC2 hreg hd1
+          hd2).congr'
+          ((hball_fn ⟨le_rfl, hF.lt.le⟩ ⟨hF.lt.le, le_rfl⟩ hper_ab).mono fun _ h ↦ h.symm)
+      · rw [abs_of_pos hgt] at hper
+        have hper_ba : |b - a| = b - a := abs_of_pos (sub_pos.mpr hF.lt)
+        rw [show s₀ = b by linarith [hp₀.1.2, hp₀.2.1],
+          show t₀ = a by linarith [hp₀.1.2, hp₀.2.1] ]
+        refine continuousWithinAt_of_punctured_point ?_
+        rw [Function.uncurry_apply_pair, beta2ExtendedKernel_true_of_period F hper_ba]
+        exact (tendsto_normalDerivLogKernel_period_right hF.lt hF.endpoints_eq hC2 hreg hd1
+          hd2).congr'
+          ((hball_fn ⟨hF.lt.le, le_rfl⟩ ⟨le_rfl, hF.lt.le⟩ hper_ba).mono fun _ h ↦ h.symm)
+    · have hFs : F s₀ ≠ F t₀ := fun heq ↦ by
+        rcases lt_or_gt_of_ne hst with hlt | hgt
+        · rcases lt_or_eq_of_le hp₀.2.2 with htb | htb
+          · exact hst (hF.injOn_Ico ⟨hp₀.1.1, hlt.trans htb⟩ ⟨hp₀.2.1, htb⟩ heq)
+          · dsimp only at htb; rw [htb] at heq hlt hper
+            have hsa : s₀ = a := hF.injOn_Ico ⟨hp₀.1.1, hlt⟩ ⟨le_rfl, hF.lt⟩
+              (heq.trans hF.endpoints_eq.symm)
+            exact hper (by rw [hsa, abs_sub_comm, abs_of_pos (sub_pos.mpr hF.lt)])
+        · rcases lt_or_eq_of_le hp₀.1.2 with hsb | hsb
+          · exact hst (hF.injOn_Ico ⟨hp₀.1.1, hsb⟩ ⟨hp₀.2.1, hgt.trans hsb⟩ heq)
+          · dsimp only at hsb; rw [hsb] at heq hgt hper
+            have hta : t₀ = a := hF.injOn_Ico ⟨hp₀.2.1, hgt⟩ ⟨le_rfl, hF.lt⟩
+              (heq.symm.trans hF.endpoints_eq.symm)
+            exact hper (by rw [hta, abs_of_pos (sub_pos.mpr hF.lt)])
+      have hopen : IsOpen {p : ℝ × ℝ | p.1 ≠ p.2 ∧ |p.1 - p.2| ≠ b - a} :=
+        (isOpen_ne_fun continuous_fst continuous_snd).inter
+          (isOpen_ne_fun (continuous_fst.sub continuous_snd).abs continuous_const)
+      refine (continuousWithinAt_offDiag_normalDeriv hF.continuousOn hν_cont hp₀.1 hp₀.2
+        hFs).congr_of_eventuallyEq ?_ (beta2ExtendedKernel_true_of_ne F hst hper)
+      filter_upwards [nhdsWithin_le_nhds (hopen.mem_nhds ⟨hst, hper⟩)] with p hp
+      exact beta2ExtendedKernel_true_of_ne F hp.1 hp.2
+
+/-- Unified joint continuity on $[a, b] \times [a, b]$ of the continuously extended
+$\boldsymbol{\beta}_2$ normal-derivative kernel `beta2ExtendedKernel` for any regular $C^2$ open
+(`isClosed = false`) or periodic closed (`isClosed = true`) boundary curve $\mathbf{F}$
+(`Quadrature.tex:191–194`). -/
+theorem continuousOn_beta2ExtendedKernel (isClosed : Bool)
+    {F : ℝ → EuclideanSpace ℝ (Fin 2)} {a b : ℝ}
+    (hF : if isClosed then BoundaryElement.IsClosedCurve F a b
+      else BoundaryElement.IsOpenCurve F a b)
+    (hC2 : ContDiffOn ℝ 2 F (Set.Icc a b))
+    (hreg : ∀ t ∈ Set.Icc a b, derivWithin F (Set.Icc a b) t ≠ 0)
+    (hseam : isClosed = true →
+      derivWithin F (Set.Icc a b) a = derivWithin F (Set.Icc a b) b ∧
+      iteratedDerivWithin 2 F (Set.Icc a b) a = iteratedDerivWithin 2 F (Set.Icc a b) b) :
+    ContinuousOn (Function.uncurry (beta2ExtendedKernel isClosed F a b))
+      (Set.Icc a b ×ˢ Set.Icc a b) := by
+  cases isClosed
+  · exact continuousOn_beta2ExtendedKernel_open hF hC2 hreg
+  · exact continuousOn_beta2ExtendedKernel_closed hF hC2 hreg (hseam rfl).1 (hseam rfl).2
 
 end Papers.arxiv_1807_03563

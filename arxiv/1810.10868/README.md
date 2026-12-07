@@ -1,5 +1,7 @@
 # Gerghaty Type Results via Simulation and $\mathcal{C}$-Class Functions with Application
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Azhar Hussain, Muhammad Ishfaq, Tanzeela Kanwal, and Stojan Radenović,
 *Gerghaty type results via simulation and $\mathcal{C}$-class functions with application*
 (`arXiv:1810.10868v1`).

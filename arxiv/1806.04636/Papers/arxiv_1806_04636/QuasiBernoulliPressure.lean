@@ -26,7 +26,7 @@ Formalization of quasi-Bernoulli measures on $\{0, 1\}^{\mathbb{N}}$, the finite
 asymptotic pressure functions $\tau_\mu(p, n)$ and $\tau_\mu(p)$, convergence with $O(1/n)$ error
 bounds, normalization $\tau_\mu(1) = 0$, convexity on $(0, \infty)$, and the degenerate case where
 a 1-cylinder has zero measure, from Bilel Selmi, *Multifractal dimensions for projections of
-measures* (`arXiv:1806.04636v1`, `main.tex`, lines 967–987), proved
+measures* (`arXiv:1806.04636v2`, `main.tex`, lines 967–987), proved
 under standard Lean axioms.
 
 ## Source correspondence

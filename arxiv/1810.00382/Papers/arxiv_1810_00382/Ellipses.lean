@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Montoro, "The Hlawka Zeta Function
-   as a Respectable Object", arXiv:1810.00382v1 (2018-09-30), https://arxiv.org/abs/1810.00382v1.
+   as a Respectable Object", arXiv:1810.00382v2 (2018-09-30), https://arxiv.org/abs/1810.00382v2.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 This module formalizes the geometry, Proposition 34, Epstein functional equation (repaired Eq. (8)),
 and Eisenstein series expansion from Section 5 ("The Case of Ellipses") of Michael Montoro's
-*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v1`), using standard Lean
+*The Hlawka Zeta Function as a Respectable Object* (`arXiv:1810.00382v2`), using standard Lean
 axioms only. The binomial cosine-power Fourier series, ${}_2F_1$ reduction, Euler transformation,
 and repaired Theorem 35 identities are formalized in
 `Papers.arxiv_1810_00382.EllipseHypergeometric`.

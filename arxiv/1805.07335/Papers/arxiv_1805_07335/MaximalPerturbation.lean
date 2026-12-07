@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat,
-   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v1),
+   "A new construction of the degree of maximal monotone maps", arXiv:1805.07335 (v2),
    https://arxiv.org/abs/1805.07335. Dedicated to the public domain (2018) under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Maximal Monotonicity of Duality Regularizations and Affine Duality Homotopies
 
-Perturbation and homotopy results for Section 3 of Mohammad Niksirat (`arXiv:1805.07335v1`):
+Perturbation and homotopy results for Section 3 of Mohammad Niksirat (`arXiv:1805.07335v2`):
 
 1. **Surjectivity and maximal monotonicity of $T + \varepsilon J$**
    (`surjective_perturbDuality_of_isMaximalMonotoneOnSpace`,
@@ -40,7 +40,7 @@ Perturbation and homotopy results for Section 3 of Mohammad Niksirat (`arXiv:180
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.07335v1`), Section 3:
+Corresponds to `main.tex` (`arXiv:1805.07335v2`), Section 3:
 - Theorem 3.1 (De Figueiredo, lines 488–528)
 - Regularized operator $T + \varepsilon J$ and affine homotopy $(1 - t) T + t J$ (lines 508–523,
   583–612)

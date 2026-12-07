@@ -48,7 +48,7 @@ multiplicity, and the concrete Figure 3 five-element witness (`k = 2, p = 3`).
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2 (lines 65–87, Figure 3, Table 3).
 -/
 

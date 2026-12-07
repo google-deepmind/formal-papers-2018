@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.RingTheory.Polynomial.Monic.Irreducible
 # Hensel's Criterion for `I(K)` and Zylinski's Bound
 
 This module develops two classical criteria for the field index $I(K)$ (`fieldIndex K`) cited in
-`arXiv:1801.02231v1`:
+`arXiv:1801.02231v2`:
 
 1. **Hensel's criterion**: a prime $p$ divides `fieldIndex K` if and only if for some residue
    degree $d \ge 1$ the number of primes of $\mathcal{O}_K$ above $p$ with inertia degree $d$
@@ -49,7 +49,7 @@ This module develops two classical criteria for the field index $I(K)$ (`fieldIn
 
 ## Source correspondence
 
-- Background theorems cited in `main.tex` (`arXiv:1801.02231v1`, Section 1): Hensel (1908) and
+- Background theorems cited in `main.tex` (`arXiv:1801.02231v2`, Section 1): Hensel (1908) and
   Zylinski (1913).
 
 ## Formalization notes

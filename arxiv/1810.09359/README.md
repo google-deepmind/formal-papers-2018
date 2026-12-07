@@ -1,13 +1,10 @@
 # Lean 4 Formalization of `arXiv:1810.09359`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization of Weiwei Zhang, *Weighted Super Poincare Inequalities for Infinite-Dimensional Extension of the Dirichlet Distribution* (`arXiv:1810.09359v2`, arXiv math.PR, submitted 2018-10-22, updated 2019-05-16; source file `main.tex`).
 
 **Scope and axioms**: All verified results, disproofs, and non-vacuity witnesses compile with zero `sorry`s strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorems and zero open-conjecture axioms. All sound definitions and constructions from §§1–2 and Proposition 2.1 are proved in full, while Theorems 3.1 and 4.1 do not hold as stated and are formally disproved under all standing hypotheses (no conditional proofs assuming the refuted theorems are included).
-
-## Refuted Key Results
-
-* **Theorem 3.1** (`main.tex:180-237`, `arXiv:1810.09359v2`): Formally refuted under all standing hypotheses by `Papers.arxiv_1810_09359.theorem_3_1_weight_disproof`, `Papers.arxiv_1810_09359.theorem_3_1_weight_disproof_unbounded_gamma`, `Papers.arxiv_1810_09359.theorem_3_1_weight_disproof_superPoincare`, `Papers.arxiv_1810_09359.thm3_1_disproof_fixed_r_any_beta`, and `Papers.arxiv_1810_09359.thm3_1_threshold_uninhabited_small_r`, paired with the joint standing-hypothesis non-vacuity witness `Papers.arxiv_1810_09359.standingHypotheses_nonempty_thm3_1` (downstream dependent claims: none, as Section 4 states Theorem 4.1 analogously and Theorem 4.1 is itself independently refuted). See `## Formalization Notes`.
-* **Theorem 4.1** (`main.tex:245-300`, `arXiv:1810.09359v2`): Formally refuted under all standing hypotheses (under both the literal threshold $\inf_{i > 1} \gamma_i$ and the proof threshold $\inf_{i > n} \gamma_i$) by `Papers.arxiv_1810_09359.theorem_4_1_weight2_disproof_literal`, `Papers.arxiv_1810_09359.theorem_4_1_weight2_disproof_proof_variant`, `Papers.arxiv_1810_09359.thm4_1_disproof_small_r_any_beta`, and `Papers.arxiv_1810_09359.thm4_1_threshold_uninhabited_small_r`, paired with the joint standing-hypothesis non-vacuity witness `Papers.arxiv_1810_09359.standingHypotheses_nonempty_thm4_1` (downstream dependent claims: none). See `## Formalization Notes`.
 
 ## Module Structure
 
@@ -25,9 +22,9 @@ Formalization of Weiwei Zhang, *Weighted Super Poincare Inequalities for Infinit
 
 Formalization notes identified during Lean 4 formalization of Weiwei Zhang, *Weighted Super Poincare Inequalities for Infinite-Dimensional Extension of the Dirichlet Distribution* (`arXiv:1810.09359v2`, `main.tex`). All formal refutations and non-vacuity witnesses below are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-### 1. Theorem 3.1 (`main.tex:180-237`) — False Main Theorem
+### 1. Theorem 3.1 (`main.tex:180-237`, `arXiv:1810.09359v2`)
 
-The claimed weighted super-Poincaré inequality for the first-type Dirichlet form $\widetilde{\mathcal{E}}_{\alpha,1}^{(\infty)}$ (`main.tex:180-190`) is false under the paper's standing assumptions ($\alpha_i > 0$, $\sum_{i=1}^\infty \alpha_i < \infty$, $\alpha_\infty > 0$, $\gamma_i \ge 1$):
+The claimed weighted super-Poincaré inequality for the first-type Dirichlet form $\widetilde{\mathcal{E}}_{\alpha,1}^{(\infty)}$ (`main.tex:180-190`) is false under the paper's standing assumptions ($\alpha_i > 0$, $\sum_{i=1}^\infty \alpha_i < \infty$, $\alpha_\infty > 0$, $\gamma_i \ge 1$) (downstream dependent claims: none, as Section 4 states Theorem 4.1 analogously and Theorem 4.1 is itself independently refuted):
 
 1. **Failure of the super-Poincaré inequality at a finite minimal threshold index ($\gamma \equiv 1$)**:
    Taking $\alpha_i = 2^{-i}$ (0-indexed `witnessAlpha i = 2^(-(i + 1))`, so $\sum \alpha_i = 1$), $\alpha_\infty = 1/4$ (total parameter $A = 5/4$), $\gamma_i \equiv 1$, and $r = 1$, the unique minimal threshold index satisfying $\frac{1}{(\sum_{i=1}^n \alpha_i + \alpha_\infty) \inf_{i>n} \gamma_i} \le r$ (`main.tex:189`) is $n = 2$. Testing along the cylindrical coordinate functions $f_k(x) = x_k \in \mathcal{F}C^1(\Delta^{(\infty)})$ yields
@@ -48,9 +45,9 @@ The claimed weighted super-Poincaré inequality for the first-type Dirichlet for
 - `Papers.arxiv_1810_09359.theorem_3_1_weight_disproof`
 - `Papers.arxiv_1810_09359.theorem_3_1_weight_disproof_superPoincare`
 
-### 2. Theorem 4.1 (`main.tex:245-300`) — False Main Theorem
+### 2. Theorem 4.1 (`main.tex:245-300`, `arXiv:1810.09359v2`)
 
-The claimed weighted super-Poincaré inequality for the weighted second-type Dirichlet form $\widetilde{\mathcal{E}}_{\alpha,2}^{(\infty)}$ (`main.tex:245-253`) also does not hold as written:
+The claimed weighted super-Poincaré inequality for the weighted second-type Dirichlet form $\widetilde{\mathcal{E}}_{\alpha,2}^{(\infty)}$ (`main.tex:245-253`) also does not hold as written under all standing hypotheses (under both the literal threshold $\inf_{i > 1} \gamma_i$ and the proof threshold $\inf_{i > n} \gamma_i$; downstream dependent claims: none):
 
 1. **Contradiction for $\beta^{(2)}(r)$ as $r \to \infty$ (both threshold variants)**:
    For any $\alpha$, $\alpha_\infty = 2$, and $\gamma_i = i + 1 \to \infty$, constant $f \equiv 1 \in \mathcal{F}C^1(\Delta^{(\infty)})$ has $\widetilde{\mathcal{E}}_{\alpha,2}^{(\infty)}(1,1) = 0$ and forces $\beta^{(2)}(r) \ge 1$ for all $r > 0$. Both under the literal threshold condition $\frac{1}{(\sum_{i=1}^n \alpha_i + \alpha_\infty)\inf_{i>1}\gamma_i} \le r$ (`main.tex:252`) and the proof's variant $\inf_{i>n}\gamma_i$ (`main.tex:299`), $n = 1$ satisfies the minimal positive-index threshold for all $r \ge 1$, giving $\beta^{(2)}(r) \le c_1 (r/2)^{-[1 \lor (2\alpha_1) + (\alpha_\infty - 1)^+]} \to 0$ as $r \to \infty$, contradicting $\beta^{(2)}(r) \ge 1$.

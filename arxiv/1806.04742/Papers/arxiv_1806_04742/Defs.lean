@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.OrderClosed
 This module introduces the core mathematical definitions for the Minimum Shared-Power Edge Cut
 problem (MSPEC) and the Minimum Bottleneck Shared-Power Edge Cut problem from
 Sergio Cabello, Kshitij Jain, Anna Lubiw, and Debajyoti Mondal,
-*Minimum Shared-Power Edge Cut* (`arXiv:1806.04742`, Sections 1 and 4), and proves foundational
+*Minimum Shared-Power Edge Cut* (`arXiv:1806.04742v1`, Sections 1 and 4), and proves foundational
 properties including cut-partition characterization and attainment of optima.
 
 ## Main definitions
@@ -451,8 +451,9 @@ section BottleneckDefs
 
 variable {α : Type*} [DecidableEq α]
 
-/-- The bottleneck power requirement of an edge `{u, v}` (Section 4, proof of Theorem 2):
-`w s(u, v)` if one endpoint is in `{s, t}`, and `w s(u, v) / 2` if both endpoints are internal. -/
+/-- The bottleneck power requirement of an edge `{u, v}` (Section 4, proof of Theorem 1,
+`main.tex:338`): `w s(u, v)` if one endpoint is in `{s, t}`, and `w s(u, v) / 2` if both endpoints
+are internal. -/
 noncomputable def edgePowerReq (s t : α) (w : Sym2 α → ℝ) : Sym2 α → ℝ :=
   Sym2.lift
     ⟨fun u v => if (u = s ∨ u = t) ∨ (v = s ∨ v = t) then w s(u, v) else w s(u, v) / 2,

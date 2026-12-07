@@ -1,5 +1,7 @@
 # A Priori Error Analysis for Transient Problems Using Enhanced Velocity in Discrete Time
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yerlan Amanbek and Mary F. Wheeler, *"A priori error analysis for transient problems using Enhanced Velocity approach in the discrete-time setting"* (`arXiv:1812.04809v1`, submitted 2018-12-12; DOI `10.1016/j.cam.2019.05.009`).
 
 ## Scope

@@ -18,7 +18,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Hasse
 /-!
 # Basic Dimensionality Equivalences, $O(n^3)$ BFS, Exterior Major Vertices, and Fan Graphs
 
-This module proves the basic dimensionality characterizations of Section 3 of `arXiv:1805.04966v1`
+This module proves the basic dimensionality characterizations of Section 3 of `arXiv:1805.04966v2`
 (Theorems 3, 5, 6, Remark 4, and Proposition 7), verifies the $O(n^3)$ all-pairs BFS computation
 of $\mathfrak{d}(G)$ and $\mathfrak{d}^*(G)$, and defines exterior major vertices, terminal
 degrees, local/global $\varsigma$-parameters, and fan graphs $F_{1,n}$.
@@ -39,7 +39,7 @@ degrees, local/global $\varsigma$-parameters, and fan graphs $F_{1,n}$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`):
 * Section 3: Theorem 3 (`main.tex:119-121`), $O(n^3)$ complexity of $\mathfrak{d}(G)$, Remark 4
   (`main.tex:136-138`), Theorem 5 (`main.tex:142-144`), Theorem 6 (`main.tex:148-150`),
   Proposition 7 (`main.tex:154-156`), major and exterior major vertices, terminal degrees, and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fernando Martin-Maroto, Gonzalo G. de
-   Polavieja, "Algebraic Machine Learning", arXiv:1803.05252 (v1),
+   Polavieja, "Algebraic Machine Learning", arXiv:1803.05252 (v2),
    https://arxiv.org/abs/1803.05252. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 Formalization of dual term inversion, the dual-inversion memorizing model and nonexistence of a
 global least-free model, pinning-relation generation and algebraic freedom, positive-entailment
-counterexample and repair, and trace-constraint consistency for `arXiv:1803.05252v1` (*Algebraic
+counterexample and repair, and trace-constraint consistency for `arXiv:1803.05252v2` (*Algebraic
 Machine Learning* by Fernando Martin-Maroto and Gonzalo G. de Polavieja; pinned to
 `main.tex`).
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Niksirat, "A new generalization of
-   Browder's degree", arXiv:1801.03450v1, https://arxiv.org/abs/1801.03450. Public domain
+   Browder's degree", arXiv:1801.03450v4, https://arxiv.org/abs/1801.03450. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See README.md.
@@ -23,7 +23,7 @@ public import Papers.arxiv_1801_03450.GrussAndSphere
 import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.Analysis.Normed.Operator.Compact.Finite.Rank
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped ContDiff RealInnerProductSpace
@@ -36,6 +36,7 @@ abbrev DoiC := C(Set.Icc (0 : ℝ) (2 * Real.pi), ℝ)
 
 /-- Canonical projection $\mathbb{R} \to [0, 2\pi]$ used to evaluate continuous representatives on
 $[0, 2\pi]$. -/
+@[expose]
 noncomputable def proj2pi (θ : ℝ) : Set.Icc (0 : ℝ) (2 * Real.pi) :=
   projIcc (0 : ℝ) (2 * Real.pi) Real.two_pi_pos.le θ
 
@@ -109,7 +110,8 @@ noncomputable def doiRepCLM : DoiY →L[ℝ] DoiC :=
     (Real.sqrt (2 * Real.pi))
     norm_doiRep_le_sqrt_two_pi_mul_norm
 
-theorem doiRepCLM_apply (u : DoiY) : doiRepCLM u = doiRep u := rfl
+theorem doiRepCLM_apply (u : DoiY) : doiRepCLM u = doiRep u := by
+  dsimp only [doiRepCLM]; rfl
 
 /-- The Banach-algebra exponential $u \mapsto e^{-u}$ from $Y$ into $C([0, 2\pi], \mathbb{R})$. -/
 noncomputable def doiExp (u : DoiY) : DoiC :=
@@ -219,10 +221,11 @@ noncomputable def doiIntCLM : DoiC →L[ℝ] ℝ :=
               rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
 
 theorem doiIntCLM_apply (f : DoiC) :
-    doiIntCLM f = ∫ θ in (0 : ℝ)..(2 * Real.pi), f (proj2pi θ) := rfl
+    doiIntCLM f = ∫ θ in (0 : ℝ)..(2 * Real.pi), f (proj2pi θ) := by
+  dsimp only [doiIntCLM]; rfl
 
 theorem doiIntCLM_doiExp_eq_doiDenom (u : DoiY) :
-    doiIntCLM (doiExp u) = doiDenom (doiEmbed u : L2_2pi) := by
+    doiIntCLM (doiExp u) = doiDenom (doiEmbed u : L2TwoPi) := by
   rw [doiIntCLM_apply, doiDenom_apply, intervalIntegral.integral_of_le Real.two_pi_pos.le,
     intervalIntegral.integral_of_le Real.two_pi_pos.le,
     integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
@@ -420,7 +423,8 @@ private lemma integral_doiConvRaw_eq_zero (K : DoiKernel) (f : DoiC) :
               rw [← h1']; exact add_sub_cancel_right _ _
     have h0 : ∫ x in (0 : ℝ)..(2 * Real.pi), K.eval x = 0 := by
       have h_eq : (fun t : ℝ ↦ K.eval t) =
-          fun t : ℝ ↦ ∑' n : ℕ, K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * t) := rfl
+          fun t : ℝ ↦ ∑' n : ℕ, K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * t) := by
+        funext t; exact K.eval_eq t
       rw [h_eq, intervalIntegral_tsum_two_pi (fun n ↦ by fun_prop)
         (fun n t ↦ by
           rw [Real.norm_eq_abs, abs_mul, abs_of_neg (K.coeff_neg n)]
@@ -545,17 +549,17 @@ private lemma doiRep_even_on_Icc (u : DoiY) (θ' : ℝ) :
       ((doiRep u).continuous.comp hproj_cont)
   have hint0 : ∫ x in (0 : ℝ)..(2 * Real.pi), diff x ^ 2 = 0 := by
     have h_ae_val : (fun x : ℝ ↦ doiRep u (proj2pi x)) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))]
-        (doiEmbed u : L2_2pi) := by
+        (doiEmbed u : L2TwoPi) := by
       filter_upwards [coe_doiEmbed_ae_doiRep u] with x hx
       exact hx.symm
     have h1 : ∫ x in (0 : ℝ)..(2 * Real.pi),
         (doiRep u (proj2pi (2 * Real.pi - x)) -
-          (doiEmbed u : L2_2pi) (2 * Real.pi - x)) ^ 2 = 0 := by
+          (doiEmbed u : L2TwoPi) (2 * Real.pi - x)) ^ 2 = 0 := by
       have hcomp := intervalIntegral.integral_comp_sub_left (a := 0) (b := 2 * Real.pi)
-        (fun x : ℝ ↦ (doiRep u (proj2pi x) - (doiEmbed u : L2_2pi) x) ^ 2) (2 * Real.pi)
+        (fun x : ℝ ↦ (doiRep u (proj2pi x) - (doiEmbed u : L2TwoPi) x) ^ 2) (2 * Real.pi)
       rw [sub_zero, sub_self] at hcomp
       have h0_rhs : ∫ x in (0 : ℝ)..(2 * Real.pi),
-          (doiRep u (proj2pi x) - (doiEmbed u : L2_2pi) x) ^ 2 = 0 := by
+          (doiRep u (proj2pi x) - (doiEmbed u : L2TwoPi) x) ^ 2 = 0 := by
         rw [intervalIntegral.integral_of_le Real.two_pi_pos.le, integral_Ioc_eq_integral_Ioo]
         refine integral_eq_zero_of_ae ?_
         filter_upwards [h_ae_val] with x hx
@@ -563,7 +567,8 @@ private lemma doiRep_even_on_Icc (u : DoiY) (θ' : ℝ) :
       exact hcomp.trans h0_rhs
     have h2 : ∫ x in (0 : ℝ)..(2 * Real.pi), diff x ^ 2 =
         ∫ x in (0 : ℝ)..(2 * Real.pi),
-          (doiRep u (proj2pi (2 * Real.pi - x)) - (doiEmbed u : L2_2pi) (2 * Real.pi - x)) ^ 2 := by
+          (doiRep u (proj2pi (2 * Real.pi - x)) -
+            (doiEmbed u : L2TwoPi) (2 * Real.pi - x)) ^ 2 := by
       rw [intervalIntegral.integral_of_le Real.two_pi_pos.le,
         intervalIntegral.integral_of_le Real.two_pi_pos.le,
         integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
@@ -672,6 +677,7 @@ private lemma hasFDerivAt_inv_smul {E F : Type*} [NormedAddCommGroup E] [NormedS
 $$D\Gamma[u](v) = \left(\int_0^{2\pi} e^{-u}\right)^{-1}
   \left(\left(\int_0^{2\pi} v\,e^{-u}\right) \Gamma[u]
     - \mathcal{C}_K\bigl(e^{-u} v\bigr)\right).$$ -/
+@[expose]
 noncomputable def doiGammaFDeriv (K : DoiKernel) (u : DoiY) : DoiY →L[ℝ] DoiY :=
   (doiIntCLM (doiExp u))⁻¹ •
     ((doiIntCLM.comp ((ContinuousLinearMap.mul ℝ DoiC) (doiExp u) ∘L doiRepCLM)).smulRight
@@ -711,7 +717,8 @@ theorem fderiv_doiGammaY (K : DoiKernel) (u : DoiY) :
     fderiv ℝ (doiGammaY K) u = doiGammaFDeriv K u :=
   (hasFDerivAt_doiGammaY K u).fderiv
 
-/-- Pointwise evaluation formula (Eq. (4.9), `main.tex:510–514`) for $D\Gamma[u](v)$ on $[0, 2\pi]$:
+/-- Pointwise evaluation formula (Eq. (4.9), `main.tex:510–514`) for
+$D\Gamma[u](v)$ on $[0, 2\pi]$:
 $$D\Gamma[u](v)(\theta) = \left(\int_0^{2\pi} v(\theta')\,d\mu_u(\theta')\right)
     \left(\int_0^{2\pi} \hat{K}(\theta - \theta')\,d\mu_u(\theta')\right)
     - \int_0^{2\pi} \hat{K}(\theta - \theta') v(\theta')\,d\mu_u(\theta'),$$
@@ -759,13 +766,13 @@ theorem doiRep_doiGammaFDeriv_eq (K : DoiKernel) (u v : DoiY)
   exact halg _ _ _ _
 
 private lemma integral_abs_doiEmbed_le (v : DoiY) :
-    ∫ θ' in Ioo 0 (2 * Real.pi), |(doiEmbed v : L2_2pi) θ'| ≤
+    ∫ θ' in Ioo 0 (2 * Real.pi), |(doiEmbed v : L2TwoPi) θ'| ≤
       Real.sqrt (2 * Real.pi) * ‖doiEmbed v‖ := by
-  have habs_memLp : MemLp (fun θ' : ℝ ↦ |(doiEmbed v : L2_2pi) θ'|) 2
+  have habs_memLp : MemLp (fun θ' : ℝ ↦ |(doiEmbed v : L2TwoPi) θ'|) 2
       (volume.restrict (Ioo 0 (2 * Real.pi))) :=
-    (Lp.memLp (doiEmbed v : L2_2pi)).norm
-  let oneL2 : L2_2pi := Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ)
-  let absV : L2_2pi := habs_memLp.toLp (fun θ' : ℝ ↦ |(doiEmbed v : L2_2pi) θ'|)
+    (Lp.memLp (doiEmbed v : L2TwoPi)).norm
+  let oneL2 : L2TwoPi := Lp.const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ)
+  let absV : L2TwoPi := habs_memLp.toLp (fun θ' : ℝ ↦ |(doiEmbed v : L2TwoPi) θ'|)
   have hone_norm : ‖oneL2‖ = Real.sqrt (2 * Real.pi) := by
     have hsq : ‖oneL2‖ ^ 2 = 2 * Real.pi := by
       rw [← real_inner_self_eq_norm_sq, L2.inner_def]
@@ -781,20 +788,20 @@ private lemma integral_abs_doiEmbed_le (v : DoiY) :
   have habs_norm : ‖absV‖ = ‖doiEmbed v‖ := by
     dsimp only [absV]
     rw [Lp.norm_toLp]
-    have hae_eLp : eLpNorm (fun θ' : ℝ ↦ |(doiEmbed v : L2_2pi) θ'|) 2
+    have hae_eLp : eLpNorm (fun θ' : ℝ ↦ |(doiEmbed v : L2TwoPi) θ'|) 2
         (volume.restrict (Ioo 0 (2 * Real.pi))) =
-        eLpNorm (doiEmbed v : L2_2pi) 2 (volume.restrict (Ioo 0 (2 * Real.pi))) :=
-      eLpNorm_norm (fun θ' : ℝ ↦ (doiEmbed v : L2_2pi) θ')
-        (Lp.aestronglyMeasurable (doiEmbed v : L2_2pi))
+        eLpNorm (doiEmbed v : L2TwoPi) 2 (volume.restrict (Ioo 0 (2 * Real.pi))) :=
+      eLpNorm_norm (fun θ' : ℝ ↦ (doiEmbed v : L2TwoPi) θ')
+        (Lp.aestronglyMeasurable (doiEmbed v : L2TwoPi))
     rw [hae_eLp, ← Lp.norm_def]
     rfl
-  have hinner : ∫ θ' in Ioo 0 (2 * Real.pi), |(doiEmbed v : L2_2pi) θ'| =
+  have hinner : ∫ θ' in Ioo 0 (2 * Real.pi), |(doiEmbed v : L2TwoPi) θ'| =
       inner ℝ oneL2 absV := by
     rw [L2.inner_def]
     refine integral_congr_ae ?_
     filter_upwards [Lp.coeFn_const 2 (volume.restrict (Ioo 0 (2 * Real.pi))) (1 : ℝ),
       habs_memLp.coeFn_toLp] with θ' h1 h2
-    change |(doiEmbed v : L2_2pi) θ'| = (absV : ℝ → ℝ) θ' * (oneL2 : ℝ → ℝ) θ'
+    change |(doiEmbed v : L2TwoPi) θ'| = (absV : ℝ → ℝ) θ' * (oneL2 : ℝ → ℝ) θ'
     rw [h1, h2]
     simp [Function.const_apply]
   rw [hinner]
@@ -810,17 +817,17 @@ private lemma norm_doiConvY_doiExp_mul_le (K : DoiKernel) (u v : DoiY) :
       Real.exp ‖doiRep u‖ * Real.sqrt (2 * Real.pi) * ‖doiEmbed v‖ := by
     have h_eq : ∫ θ' in (0 : ℝ)..(2 * Real.pi), |f (proj2pi θ')| =
         ∫ θ' in Ioo 0 (2 * Real.pi),
-          Real.exp (-doiRep u (proj2pi θ')) * |(doiEmbed v : L2_2pi) θ'| := by
+          Real.exp (-doiRep u (proj2pi θ')) * |(doiEmbed v : L2TwoPi) θ'| := by
       rw [intervalIntegral.integral_of_le Real.two_pi_pos.le, integral_Ioc_eq_integral_Ioo]
       refine integral_congr_ae ?_
       filter_upwards [coe_doiEmbed_ae_doiRep v] with θ' hθ'
       simp only [f, ContinuousMap.mul_apply, doiExp_apply, doiRepCLM_apply, abs_mul,
         abs_of_pos (Real.exp_pos _)]
       rw [hθ']; rfl
-    have habs_memLp : MemLp (fun θ' : ℝ ↦ |(doiEmbed v : L2_2pi) θ'|) 2
+    have habs_memLp : MemLp (fun θ' : ℝ ↦ |(doiEmbed v : L2TwoPi) θ'|) 2
         (volume.restrict (Ioo 0 (2 * Real.pi))) :=
-      (Lp.memLp (doiEmbed v : L2_2pi)).norm
-    have habs_int : Integrable (fun θ' : ℝ ↦ |(doiEmbed v : L2_2pi) θ'|)
+      (Lp.memLp (doiEmbed v : L2TwoPi)).norm
+    have habs_int : Integrable (fun θ' : ℝ ↦ |(doiEmbed v : L2TwoPi) θ'|)
         (volume.restrict (Ioo 0 (2 * Real.pi))) :=
       habs_memLp.integrable one_le_two
     have hexp_cont : Continuous (fun θ' : ℝ ↦ Real.exp (-doiRep u (proj2pi θ'))) :=
@@ -834,9 +841,9 @@ private lemma norm_doiConvY_doiExp_mul_le (K : DoiKernel) (u v : DoiY) :
     rw [h_eq]
     calc
       ∫ θ' in Ioo 0 (2 * Real.pi),
-          Real.exp (-doiRep u (proj2pi θ')) * |(doiEmbed v : L2_2pi) θ'|
+          Real.exp (-doiRep u (proj2pi θ')) * |(doiEmbed v : L2TwoPi) θ'|
           ≤ ∫ θ' in Ioo 0 (2 * Real.pi),
-              Real.exp ‖doiRep u‖ * |(doiEmbed v : L2_2pi) θ'| := by
+              Real.exp ‖doiRep u‖ * |(doiEmbed v : L2TwoPi) θ'| := by
             refine integral_mono_ae
               ((habs_int.const_mul (Real.exp ‖doiRep u‖)).mono'
                 (hexp_cont.aestronglyMeasurable.mul habs_memLp.aestronglyMeasurable)
@@ -846,7 +853,7 @@ private lemma norm_doiConvY_doiExp_mul_le (K : DoiKernel) (u v : DoiY) :
               (habs_int.const_mul _)
               (ae_of_all _ fun θ' ↦
                 mul_le_mul_of_nonneg_right (hexp_le θ') (abs_nonneg _))
-      _ = Real.exp ‖doiRep u‖ * ∫ θ' in Ioo 0 (2 * Real.pi), |(doiEmbed v : L2_2pi) θ'| :=
+      _ = Real.exp ‖doiRep u‖ * ∫ θ' in Ioo 0 (2 * Real.pi), |(doiEmbed v : L2TwoPi) θ'| :=
             MeasureTheory.integral_const_mul _ _
       _ ≤ Real.exp ‖doiRep u‖ * (Real.sqrt (2 * Real.pi) * ‖doiEmbed v‖) :=
             mul_le_mul_of_nonneg_left (integral_abs_doiEmbed_le v) (Real.exp_pos _).le
@@ -1139,40 +1146,307 @@ theorem norm_doiRep_doiGammaFDeriv_le (K : DoiKernel) (u v : DoiY) :
       rw [← Real.norm_eq_abs]; exact (doiRep v).norm_coe_le_norm (proj2pi θ'))
     (ae_of_all _ fun θ' ↦ K.abs_eval_le_supNorm _)).trans_eq (mul_comm _ _)
 
-/-- When $|\lambda| \|\hat{K}\|_\infty < 1$, the linearized operator
-$\mathrm{Id} - \lambda D\Gamma[u]$ has trivial kernel:
-$\ker(\mathrm{Id} - \lambda D\Gamma[u]) = \{0\}$. -/
-theorem ker_sub_smul_doiGammaFDeriv_eq_bot (K : DoiKernel) (u : DoiY) {lam : ℝ}
-    (hlam : |lam| * K.supNorm < 1) :
+private lemma integrable_of_continuous_doiGibbsMeasure (u : DoiY) {h : ℝ → ℝ}
+    (hh : Continuous h) :
+    Integrable h (doiGibbsMeasure u) := by
+  let w : ℝ → ℝ := fun θ ↦ (doiIntCLM (doiExp u))⁻¹ * Real.exp (-doiRep u (proj2pi θ))
+  have hw_nn : ∀ θ : ℝ, 0 ≤ w θ := fun θ ↦
+    mul_nonneg (inv_nonneg.mpr (doiIntCLM_doiExp_pos u).le) (Real.exp_nonneg _)
+  have hw_cont : Continuous w :=
+    continuous_const.mul (Real.continuous_exp.comp
+      ((doiRep u).continuous.comp (continuous_projIcc (h := Real.two_pi_pos.le))).neg)
+  have h1 : Integrable (fun θ ↦ h θ * w θ) (volume.restrict (Ioo 0 (2 * Real.pi))) :=
+    ((hh.mul hw_cont).continuousOn.integrableOn_compact isCompact_Icc).mono_set
+      Ioo_subset_Icc_self
+  change Integrable h ((volume.restrict (Ioo 0 (2 * Real.pi))).withDensity (ENNReal.ofReal ∘ w))
+  rw [integrable_withDensity_iff_integrable_smul₀'
+    (ENNReal.continuous_ofReal.comp hw_cont).aestronglyMeasurable.aemeasurable
+    (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  refine h1.congr (ae_of_all _ fun θ ↦ ?_)
+  simp [smul_eq_mul, ENNReal.toReal_ofReal (hw_nn θ), mul_comm]
+
+/-- For every nonpositive parameter `lam ≤ 0`, the linearized operator
+`1 - lam • doiGammaFDeriv K u` has trivial kernel because `-lam • doiGammaFDeriv K u`
+is positive semidefinite in the Gibbs `L²(dμ_u)` pairing. -/
+theorem ker_sub_smul_doiGammaFDeriv_eq_bot_nonpos (K : DoiKernel) (u : DoiY) {lam : ℝ}
+    (hlam0 : lam ≤ 0) :
     LinearMap.ker (1 - lam • doiGammaFDeriv K u : DoiY →L[ℝ] DoiY).toLinearMap = ⊥ := by
   rw [Submodule.eq_bot_iff]; intro v hv
   rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, sub_apply,
     one_apply_eq_self, smul_apply, sub_eq_zero] at hv
-  have hnorm_le : ‖doiRep v‖ ≤ (|lam| * K.supNorm) * ‖doiRep v‖ := by
-    have hsmul := doiRepCLM.map_smul lam (doiGammaFDeriv K u v)
-    calc
-      ‖doiRep v‖ = ‖doiRep (lam • doiGammaFDeriv K u v)‖ := by rw [← hv]
-      _ = ‖lam • doiRepCLM (doiGammaFDeriv K u v)‖ := by rw [← hsmul]; rfl
-      _ = |lam| * ‖doiRep (doiGammaFDeriv K u v)‖ := by
-          rw [norm_smul, Real.norm_eq_abs, doiRepCLM_apply]
-      _ ≤ |lam| * (K.supNorm * ‖doiRep v‖) :=
-          mul_le_mul_of_nonneg_left (norm_doiRep_doiGammaFDeriv_le K u v) (abs_nonneg _)
-      _ = (|lam| * K.supNorm) * ‖doiRep v‖ := by ring
-  have hrep0 : doiRep v = 0 :=
-    norm_le_zero_iff.mp (by nlinarith [norm_nonneg (doiRep v)])
-  exact doiRep_injective (hrep0.trans (map_zero doiRepCLM).symm)
+  let μ : Measure ℝ := doiGibbsMeasure u
+  have : IsProbabilityMeasure μ := isProbabilityMeasure_doiGibbsMeasure u
+  let f : ℝ → ℝ := fun θ ↦ doiRep v (proj2pi θ)
+  have hf_cont : Continuous f :=
+    (doiRep v).continuous.comp (continuous_projIcc (h := Real.two_pi_pos.le))
+  let mv : ℝ := ∫ θ, f θ ∂μ
+  let vtilde : ℝ → ℝ := fun θ ↦ f θ - mv
+  have hvtilde_cont : Continuous vtilde := hf_cont.sub continuous_const
+  have hf_int : Integrable f μ := integrable_of_continuous_doiGibbsMeasure u hf_cont
+  have hvtilde_int : Integrable vtilde μ := hf_int.sub (integrable_const mv)
+  have hvtilde_mean : ∫ θ, vtilde θ ∂μ = 0 := by
+    rw [integral_sub hf_int (integrable_const mv), integral_const, probReal_univ, smul_eq_mul,
+      one_mul, sub_self]
+  have hderiv_eq : ∀ t : Set.Icc (0 : ℝ) (2 * Real.pi),
+      doiRep (doiGammaFDeriv K u v) t = -∫ θ', K.eval (t.1 - θ') * vtilde θ' ∂μ := by
+    intro t
+    rw [doiRep_doiGammaFDeriv_eq K u v t]
+    have hK_cont : Continuous (fun θ' ↦ K.eval (t.1 - θ')) :=
+      K.continuous_eval.comp (continuous_const.sub continuous_id)
+    have hK_int : Integrable (fun θ' ↦ K.eval (t.1 - θ')) μ :=
+      integrable_of_continuous_doiGibbsMeasure u hK_cont
+    have hKf_int : Integrable (fun θ' ↦ K.eval (t.1 - θ') * f θ') μ :=
+      integrable_of_continuous_doiGibbsMeasure u (hK_cont.mul hf_cont)
+    have h_int_eq :
+        (∫ θ' in (0 : ℝ)..(2 * Real.pi),
+          K.eval (t.1 - θ') * (doiRep v (proj2pi θ') * Real.exp (-doiRep u (proj2pi θ')))) =
+        ∫ θ' in (0 : ℝ)..(2 * Real.pi),
+          (K.eval (t.1 - θ') * f θ') * Real.exp (-doiRep u (proj2pi θ')) :=
+      intervalIntegral.integral_congr fun θ' _ ↦ by dsimp only [f]; ring
+    rw [h_int_eq, ← integral_doiGibbsMeasure_of_continuous u (h := f),
+      ← integral_doiGibbsMeasure_of_continuous u (h := fun θ' ↦ K.eval (t.1 - θ')),
+      ← integral_doiGibbsMeasure_of_continuous u (h := fun θ' ↦ K.eval (t.1 - θ') * f θ')]
+    have hmv_eq :
+        (∫ θ, f θ ∂doiGibbsMeasure u) * (∫ θ', K.eval (t.1 - θ') ∂doiGibbsMeasure u) =
+        ∫ θ', mv * K.eval (t.1 - θ') ∂μ :=
+      (integral_const_mul mv _).symm
+    rw [hmv_eq, ← integral_sub (hK_int.const_mul mv) hKf_int, ← integral_neg]
+    refine integral_congr_ae (ae_of_all _ fun θ' ↦ ?_)
+    dsimp only [vtilde]; ring
+  have hfv_eq : ∀ θ : ℝ,
+      f θ = (-lam) * ∫ θ', K.eval ((proj2pi θ : ℝ) - θ') * vtilde θ' ∂μ := by
+    intro θ
+    have h1 := congrFun (congrArg DFunLike.coe (congrArg doiRep hv)) (proj2pi θ)
+    have hsmul := congrFun (congrArg DFunLike.coe
+      (doiRepCLM.map_smul lam (doiGammaFDeriv K u v))) (proj2pi θ)
+    rw [doiRepCLM_apply, doiRepCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] at hsmul
+    dsimp only [f]
+    rw [h1, hsmul, hderiv_eq (proj2pi θ)]
+    ring
+  have hlhs_sq : ∫ θ, f θ * vtilde θ ∂μ = ∫ θ, vtilde θ ^ 2 ∂μ := by
+    have hsplit : (fun θ ↦ f θ * vtilde θ) = fun θ ↦ vtilde θ ^ 2 + mv * vtilde θ := by
+      ext θ; dsimp only [vtilde]; ring
+    have hint1 : Integrable (fun θ ↦ vtilde θ ^ 2) μ :=
+      integrable_of_continuous_doiGibbsMeasure u (hvtilde_cont.pow 2)
+    have hint2 : Integrable (fun θ ↦ mv * vtilde θ) μ := hvtilde_int.const_mul mv
+    rw [hsplit, integral_add hint1 hint2, integral_const_mul, hvtilde_mean, mul_zero, add_zero]
+  have hrhs_eq : ∫ θ, f θ * vtilde θ ∂μ =
+      (-lam) * ∫ θ, (∫ θ', K.eval (θ - θ') * vtilde θ' ∂μ) * vtilde θ ∂μ := by
+    have h1 : ∫ θ, f θ * vtilde θ ∂μ =
+        (-lam) * ∫ θ, (∫ θ', K.eval ((proj2pi θ : ℝ) - θ') * vtilde θ' ∂μ) * vtilde θ ∂μ := by
+      simp_rw [hfv_eq, mul_assoc, integral_const_mul]
+    rw [h1]
+    congr 1
+    rw [integral_doiGibbsMeasure_of_continuous u, integral_doiGibbsMeasure_of_continuous u]
+    congr 1
+    refine intervalIntegral.integral_congr fun θ hθ ↦ ?_
+    rw [Set.uIcc_of_le Real.two_pi_pos.le] at hθ
+    rw [proj2pi_of_mem hθ]
+  obtain ⟨B, hB⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 2 * Real.pi)).exists_bound_of_continuousOn
+    hvtilde_cont.continuousOn
+  let B0 : ℝ := max B 0
+  have hB0_nn : 0 ≤ B0 := le_max_right _ _
+  have hvtilde_bdd : ∀ θ : ℝ, |vtilde θ| ≤ B0 := fun θ ↦ by
+    have h_eq : vtilde θ = vtilde (proj2pi θ : ℝ) := by
+      dsimp only [vtilde, f]
+      have : proj2pi (proj2pi θ : ℝ) = proj2pi θ :=
+        Subtype.ext (proj2pi_of_mem (proj2pi θ).2)
+      rw [this]
+    rw [h_eq]
+    exact (hB (proj2pi θ : ℝ) (proj2pi θ).2).trans (le_max_left _ _)
+  have hquad_nonpos : ∫ θ, (∫ θ', K.eval (θ - θ') * vtilde θ' ∂μ) * vtilde θ ∂μ ≤ 0 := by
+    have hprod_eq :
+        ∫ θ, (∫ θ', K.eval (θ - θ') * vtilde θ' ∂μ) * vtilde θ ∂μ =
+        ∫ p : ℝ × ℝ, K.eval (p.1 - p.2) * vtilde p.1 * vtilde p.2 ∂(μ.prod μ) := by
+      have hint_prod : Integrable
+          (fun p : ℝ × ℝ ↦ K.eval (p.1 - p.2) * vtilde p.1 * vtilde p.2) (μ.prod μ) := by
+        refine Integrable.mono' (integrable_const (K.supNorm * B0 ^ 2)) ?_ (ae_of_all _ fun p ↦ ?_)
+        · exact ((K.continuous_eval.comp (continuous_fst.sub continuous_snd)).mul
+            (hvtilde_cont.comp continuous_fst)).mul (hvtilde_cont.comp continuous_snd)
+            |>.aestronglyMeasurable
+        · rw [Real.norm_eq_abs, abs_mul, abs_mul]
+          refine (mul_le_mul (mul_le_mul (K.abs_eval_le_supNorm _) (hvtilde_bdd p.1)
+            (abs_nonneg _) K.supNorm_pos.le) (hvtilde_bdd p.2) (abs_nonneg _)
+            (mul_nonneg K.supNorm_pos.le hB0_nn)).trans_eq (by ring)
+      rw [integral_prod (fun p : ℝ × ℝ ↦ K.eval (p.1 - p.2) * vtilde p.1 * vtilde p.2) hint_prod]
+      refine integral_congr_ae (ae_of_all _ fun θ ↦ ?_)
+      dsimp only
+      rw [← integral_mul_const]
+      refine integral_congr_ae (ae_of_all _ fun θ' ↦ by ring)
+    rw [hprod_eq]
+    let g : ℕ → ℝ × ℝ → ℝ := fun n p ↦
+      K.coeff n * Real.cos (2 * ((n : ℝ) + 1) * (p.1 - p.2)) * vtilde p.1 * vtilde p.2
+    have hfun_eq : (fun p : ℝ × ℝ ↦ K.eval (p.1 - p.2) * vtilde p.1 * vtilde p.2) =
+        fun p : ℝ × ℝ ↦ ∑' n : ℕ, g n p := by
+      ext p
+      dsimp only [g]
+      rw [K.eval_eq, ← tsum_mul_right, ← tsum_mul_right]
+    rw [hfun_eq, integral_tsum (fun n ↦ by
+        exact (((continuous_const.mul (Real.continuous_cos.comp
+          (continuous_const.mul (continuous_fst.sub continuous_snd)))).mul
+            (hvtilde_cont.comp continuous_fst)).mul
+              (hvtilde_cont.comp continuous_snd)).aestronglyMeasurable)]
+    swap
+    · have hbound : ∀ n : ℕ, ∫⁻ p : ℝ × ℝ, ‖g n p‖ₑ ∂(μ.prod μ) ≤
+          ENNReal.ofReal ((-K.coeff n) * B0 ^ 2) := fun n ↦ by
+        calc ∫⁻ p : ℝ × ℝ, ‖g n p‖ₑ ∂(μ.prod μ)
+            ≤ ∫⁻ _ : ℝ × ℝ, ENNReal.ofReal ((-K.coeff n) * B0 ^ 2) ∂(μ.prod μ) :=
+              lintegral_mono fun p ↦ by
+                rw [← ofReal_norm]
+                refine ENNReal.ofReal_le_ofReal ?_
+                dsimp only [g]
+                rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_of_neg (K.coeff_neg n)]
+                have hcos : |Real.cos (2 * ((n : ℝ) + 1) * (p.1 - p.2))| ≤ 1 :=
+                  Real.abs_cos_le_one _
+                have h1 : (-K.coeff n) * |Real.cos (2 * ((n : ℝ) + 1) * (p.1 - p.2))| ≤
+                    -K.coeff n :=
+                  mul_le_of_le_one_right (neg_nonneg.mpr (K.coeff_neg n).le) hcos
+                exact (mul_le_mul (mul_le_mul h1 (hvtilde_bdd p.1) (abs_nonneg _)
+                  (neg_nonneg.mpr (K.coeff_neg n).le)) (hvtilde_bdd p.2) (abs_nonneg _)
+                  (mul_nonneg (neg_nonneg.mpr (K.coeff_neg n).le) hB0_nn)).trans_eq (by ring)
+          _ = ENNReal.ofReal ((-K.coeff n) * B0 ^ 2) := by
+              rw [lintegral_const, measure_univ, mul_one]
+      refine ne_top_of_le_ne_top ?_ (tsum_le_tsum hbound)
+      rw [← ENNReal.ofReal_tsum_of_nonneg (fun n ↦ mul_nonneg (neg_nonneg.mpr (K.coeff_neg n).le)
+          (sq_nonneg B0)) (K.summable_coeff.neg.mul_right (B0 ^ 2))]
+      exact ENNReal.ofReal_ne_top
+    refine tsum_nonpos fun n ↦ ?_
+    have hsplit_g : (fun p : ℝ × ℝ ↦ g n p) = fun p : ℝ × ℝ ↦
+        K.coeff n * ((Real.cos (2 * ((n : ℝ) + 1) * p.1) * vtilde p.1) *
+          (Real.cos (2 * ((n : ℝ) + 1) * p.2) * vtilde p.2) +
+          (Real.sin (2 * ((n : ℝ) + 1) * p.1) * vtilde p.1) *
+            (Real.sin (2 * ((n : ℝ) + 1) * p.2) * vtilde p.2)) := by
+      ext p
+      dsimp only [g]
+      rw [mul_sub (2 * ((n : ℝ) + 1)), Real.cos_sub]
+      ring
+    rw [hsplit_g, integral_const_mul]
+    have hc_int : Integrable (fun θ ↦ Real.cos (2 * ((n : ℝ) + 1) * θ) * vtilde θ) μ :=
+      integrable_of_continuous_doiGibbsMeasure u
+        ((Real.continuous_cos.comp (continuous_const.mul continuous_id)).mul hvtilde_cont)
+    have hs_int : Integrable (fun θ ↦ Real.sin (2 * ((n : ℝ) + 1) * θ) * vtilde θ) μ :=
+      integrable_of_continuous_doiGibbsMeasure u
+        ((Real.continuous_sin.comp (continuous_const.mul continuous_id)).mul hvtilde_cont)
+    have hp1 : Integrable (fun p : ℝ × ℝ ↦
+        (Real.cos (2 * ((n : ℝ) + 1) * p.1) * vtilde p.1) *
+          (Real.cos (2 * ((n : ℝ) + 1) * p.2) * vtilde p.2)) (μ.prod μ) :=
+      hc_int.mul_prod hc_int
+    have hp2 : Integrable (fun p : ℝ × ℝ ↦
+        (Real.sin (2 * ((n : ℝ) + 1) * p.1) * vtilde p.1) *
+          (Real.sin (2 * ((n : ℝ) + 1) * p.2) * vtilde p.2)) (μ.prod μ) :=
+      hs_int.mul_prod hs_int
+    rw [integral_add hp1 hp2,
+      integral_prod_mul (f := fun x ↦ Real.cos (2 * ((n : ℝ) + 1) * x) * vtilde x)
+        (g := fun y ↦ Real.cos (2 * ((n : ℝ) + 1) * y) * vtilde y),
+      integral_prod_mul (f := fun x ↦ Real.sin (2 * ((n : ℝ) + 1) * x) * vtilde x)
+        (g := fun y ↦ Real.sin (2 * ((n : ℝ) + 1) * y) * vtilde y)]
+    exact mul_nonpos_of_nonpos_of_nonneg (K.coeff_neg n).le
+      (add_nonneg (mul_self_nonneg _) (mul_self_nonneg _))
+  have hsq_nonpos : ∫ θ, vtilde θ ^ 2 ∂μ ≤ 0 := by
+    rw [← hlhs_sq, hrhs_eq]
+    exact mul_nonpos_of_nonneg_of_nonpos (neg_nonneg.mpr hlam0) hquad_nonpos
+  have hsq_nonneg : 0 ≤ ∫ θ, vtilde θ ^ 2 ∂μ := integral_nonneg fun _ ↦ sq_nonneg _
+  have hsq_zero : ∫ θ, vtilde θ ^ 2 ∂μ = 0 := le_antisymm hsq_nonpos hsq_nonneg
+  rw [integral_doiGibbsMeasure_of_continuous u (h := fun θ ↦ vtilde θ ^ 2)] at hsq_zero
+  have hZ_inv_ne : (doiIntCLM (doiExp u))⁻¹ ≠ 0 := inv_ne_zero (doiIntCLM_doiExp_pos u).ne'
+  have hint_zero : ∫ θ in (0 : ℝ)..(2 * Real.pi),
+      vtilde θ ^ 2 * Real.exp (-doiRep u (proj2pi θ)) = 0 :=
+    (mul_eq_zero.mp hsq_zero).resolve_left hZ_inv_ne
+  have hcont_int : Continuous fun θ ↦ vtilde θ ^ 2 * Real.exp (-doiRep u (proj2pi θ)) :=
+    (hvtilde_cont.pow 2).mul (Real.continuous_exp.comp
+      ((doiRep u).continuous.comp (continuous_projIcc (h := Real.two_pi_pos.le))).neg)
+  have h_ae : (fun θ ↦ vtilde θ ^ 2 * Real.exp (-doiRep u (proj2pi θ))) =ᵐ[
+      volume.restrict (Ioc 0 (2 * Real.pi) ∪ Ioc (2 * Real.pi) 0)] 0 :=
+    (intervalIntegral.integral_eq_zero_iff_of_nonneg_ae
+      (ae_of_all _ fun θ ↦ mul_nonneg (sq_nonneg _) (Real.exp_nonneg _))
+      (hcont_int.intervalIntegrable _ _)).mp hint_zero
+  have hae_Ioo : (fun θ ↦ vtilde θ ^ 2 * Real.exp (-doiRep u (proj2pi θ))) =ᵐ[
+      volume.restrict (Ioo 0 (2 * Real.pi))] 0 := by
+    rw [Set.Ioc_eq_empty_of_le Real.two_pi_pos.le, Set.union_empty] at h_ae
+    exact h_ae.filter_mono
+      (le_of_eq (congrArg MeasureTheory.ae (Measure.restrict_congr_set Ioo_ae_eq_Ioc)))
+  have h_eqOn_Ioo : Set.EqOn (fun θ ↦ vtilde θ ^ 2 * Real.exp (-doiRep u (proj2pi θ))) 0
+      (Ioo 0 (2 * Real.pi)) := by
+    intro θ hθ; by_contra hne
+    have hopen : IsOpen (Ioo (0 : ℝ) (2 * Real.pi) ∩
+        {y : ℝ | vtilde y ^ 2 * Real.exp (-doiRep u (proj2pi y)) ≠ 0}) :=
+      isOpen_Ioo.inter (hcont_int.isOpen_preimage _ isOpen_ne)
+    have hpos := hopen.measure_pos volume ⟨θ, hθ, hne⟩
+    have hzero : volume (Ioo (0 : ℝ) (2 * Real.pi) ∩
+        {y : ℝ | vtilde y ^ 2 * Real.exp (-doiRep u (proj2pi y)) ≠ 0}) = 0 := by
+      have hae' := (ae_restrict_iff' measurableSet_Ioo).mp hae_Ioo
+      rw [ae_iff] at hae'
+      refine le_antisymm ?_ bot_le
+      calc volume (Ioo (0 : ℝ) (2 * Real.pi) ∩
+              {y : ℝ | vtilde y ^ 2 * Real.exp (-doiRep u (proj2pi y)) ≠ 0})
+          ≤ volume {y : ℝ | ¬(y ∈ Ioo (0 : ℝ) (2 * Real.pi) →
+              vtilde y ^ 2 * Real.exp (-doiRep u (proj2pi y)) = 0)} :=
+            measure_mono fun y ⟨hy1, hy2⟩ himp ↦ hy2 (himp hy1)
+        _ = 0 := hae'
+    exact hpos.ne' hzero
+  have h_eqOn_Icc : Set.EqOn (fun θ ↦ vtilde θ ^ 2 * Real.exp (-doiRep u (proj2pi θ))) 0
+      (Icc 0 (2 * Real.pi)) :=
+    (h_eqOn_Ioo.closure hcont_int continuous_const).mono (by rw [closure_Ioo Real.two_pi_pos.ne])
+  have hv_const : ∀ t : Set.Icc (0 : ℝ) (2 * Real.pi), doiRep v t = mv := fun t ↦ by
+    have h0 := h_eqOn_Icc t.2
+    simp only [Pi.zero_apply, mul_eq_zero, sq_eq_zero_iff, (Real.exp_pos _).ne', or_false] at h0
+    have hproj : proj2pi t.1 = t := Subtype.ext (proj2pi_of_mem t.2)
+    dsimp only [vtilde, f] at h0
+    rw [hproj] at h0
+    exact sub_eq_zero.mp h0
+  have hmean : ∫ θ in (0 : ℝ)..(2 * Real.pi), doiRep v (proj2pi θ) = 2 * Real.pi * mv := by
+    rw [intervalIntegral.integral_congr fun θ _ ↦ hv_const (proj2pi θ),
+      intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+  have hmean0 : ∫ θ in (0 : ℝ)..(2 * Real.pi), doiRep v (proj2pi θ) = 0 := by
+    have hae : (doiEmbed v : L2TwoPi) =ᵐ[volume.restrict (Ioo 0 (2 * Real.pi))]
+        fun θ : ℝ ↦ doiRep v (proj2pi θ) := coe_doiEmbed_ae_doiRep v
+    rw [intervalIntegral.integral_of_le Real.two_pi_pos.le, integral_Ioc_eq_integral_Ioo,
+      ← integral_congr_ae hae, ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le Real.two_pi_pos.le]
+    exact DoiX.integral_eq_zero (doiEmbed v)
+  have hmv0 : mv = 0 := (mul_eq_zero.mp (hmean.symm.trans hmean0)).resolve_left Real.two_pi_pos.ne'
+  refine doiRep_injective (ContinuousMap.ext fun t ↦ ?_)
+  have hzero : doiRep 0 = 0 := map_zero doiRepCLM
+  rw [hv_const t, hmv0, hzero, ContinuousMap.zero_apply]
 
-/-- **Lemma 4.6** (`main.tex:501–525`): If $|\lambda| < \|\hat{K}\|_\infty^{-1}$ (in particular, if
-$0 \le \lambda < \|\hat{K}\|_\infty^{-1}$), then every solution $u \in Y$ to the equation
-$A[u] = u - \lambda \Gamma[u] = 0$ is isolated in $Y$. -/
-theorem isolated_zeros_doiOpY (K : DoiKernel) {lam : ℝ} (hlam : |lam| < K.supNorm⁻¹)
+/-- When $\lambda \|\hat{K}\|_\infty < 1$, the linearized operator
+$\mathrm{Id} - \lambda D\Gamma[u]$ has trivial kernel:
+$\ker(\mathrm{Id} - \lambda D\Gamma[u]) = \{0\}$. -/
+theorem ker_sub_smul_doiGammaFDeriv_eq_bot (K : DoiKernel) (u : DoiY) {lam : ℝ}
+    (hlam : lam * K.supNorm < 1) :
+    LinearMap.ker (1 - lam • doiGammaFDeriv K u : DoiY →L[ℝ] DoiY).toLinearMap = ⊥ := by
+  by_cases h0 : 0 ≤ lam
+  · rw [Submodule.eq_bot_iff]; intro v hv
+    rw [LinearMap.mem_ker, ContinuousLinearMap.coe_coe, sub_apply,
+      one_apply_eq_self, smul_apply, sub_eq_zero] at hv
+    have hnorm_le : ‖doiRep v‖ ≤ (lam * K.supNorm) * ‖doiRep v‖ := by
+      have hsmul := doiRepCLM.map_smul lam (doiGammaFDeriv K u v)
+      calc
+        ‖doiRep v‖ = ‖doiRep (lam • doiGammaFDeriv K u v)‖ := by rw [← hv]
+        _ = ‖lam • doiRepCLM (doiGammaFDeriv K u v)‖ := by rw [← hsmul]; rfl
+        _ = lam * ‖doiRep (doiGammaFDeriv K u v)‖ := by
+            rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg h0, doiRepCLM_apply]
+        _ ≤ lam * (K.supNorm * ‖doiRep v‖) :=
+            mul_le_mul_of_nonneg_left (norm_doiRep_doiGammaFDeriv_le K u v) h0
+        _ = (lam * K.supNorm) * ‖doiRep v‖ := by ring
+    have hrep0 : doiRep v = 0 :=
+      norm_le_zero_iff.mp (by nlinarith [norm_nonneg (doiRep v)])
+    exact doiRep_injective (hrep0.trans (map_zero doiRepCLM).symm)
+  · push Not at h0
+    exact ker_sub_smul_doiGammaFDeriv_eq_bot_nonpos K u h0.le
+
+/-- **Lemma 4.6** (`main.tex:501–525`): If $\lambda < \|\hat{K}\|_\infty^{-1}$,
+then every solution $u \in Y$ to the equation $A[u] = u - \lambda \Gamma[u] = 0$ is isolated
+in $Y$. -/
+theorem isolated_zeros_doiOpY (K : DoiKernel) {lam : ℝ} (hlam : lam < K.supNorm⁻¹)
     {u : DoiY} (hu : doiOpY K lam u = 0) :
     ∃ U ∈ 𝓝 u, ∀ w ∈ U, doiOpY K lam w = 0 → w = u := by
-  have hlam_div : |lam| < 1 / K.supNorm := by rwa [one_div]
-  have hlam_mul : |lam| * K.supNorm < 1 := (lt_div_iff₀ K.supNorm_pos).mp hlam_div
+  have hlam_div : lam < 1 / K.supNorm := by rwa [one_div]
+  have hlam_mul : lam * K.supNorm < 1 := (lt_div_iff₀ K.supNorm_pos).mp hlam_div
   let dA : DoiY →L[ℝ] DoiY := 1 - lam • doiGammaFDeriv K u
   have hdA_fderiv : HasFDerivAt (doiOpY K lam) dA u := by
-    have h_eq : doiOpY K lam = fun w : DoiY ↦ w - lam • doiGammaY K w := rfl
+    have h_eq : doiOpY K lam = fun w : DoiY ↦ w - lam • doiGammaY K w := by
+      funext w; exact doiOpY_apply K lam w
     rw [h_eq]
     exact (hasFDerivAt_id u).sub ((hasFDerivAt_doiGammaY K u).const_smul lam)
   have hc1 : ContDiff ℝ 1 (doiOpY K lam) :=

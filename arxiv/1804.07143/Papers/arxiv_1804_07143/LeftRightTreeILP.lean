@@ -843,19 +843,19 @@ theorem lrc_tree_ilp_iff_isTremauxTree [Finite V] (G : SimpleGraph V) (root : V)
       (fun u v ↦ by dsimp only [ℓ]; split_ifs <;> simp)
       (fun u v ↦ by dsimp only [ℓ]; split_ifs with h <;> simp [h])⟩
 
-/-- Construct a canonical DFS Trémaux tree satisfying `(3n)` for any strict linear order `<` on `V`,
-on any finite connected graph `H` with root `r`. -/
+/-- Construct a canonical DFS Trémaux tree satisfying `(3n)` for any per-vertex strict linear
+order `ltAdj u` on `V`, on any finite connected graph `H` with root `r`. -/
 theorem exists_dfs_isTremauxTree [Finite V] {H : SimpleGraph V} (hH : H.Connected) (r : V)
-    (lt : V → V → Prop) [IsStrictTotalOrder V lt] :
+    (ltAdj : V → V → V → Prop) [∀ u, IsStrictTotalOrder V (ltAdj u)] :
     ∃ (T : SimpleGraph V) (hTr : IsTremauxTree H r T),
-      ∀ u v w : V, hTr.isTree.IsChild r u w → H.Adj u v → lt v w →
+      ∀ u v w : V, hTr.isTree.IsChild r u w → H.Adj u v → ltAdj u v w →
         ¬ hTr.isTree.IsAncestor r w v := by
   classical
   cases nonempty_fintype V
   have hstep : ∀ n : ℕ, ∀ (U : Set V) (hU_conn : (H.induce U).Connected) (u : U),
       U.ncard = n →
       ∃ (T : SimpleGraph U) (hTr : IsTremauxTree (H.induce U) u T),
-        ∀ x y z : U, hTr.isTree.IsChild u x z → (H.induce U).Adj x y → lt y.1 z.1 →
+        ∀ x y z : U, hTr.isTree.IsChild u x z → (H.induce U).Adj x y → ltAdj x.1 y.1 z.1 →
           ¬ hTr.isTree.IsAncestor u z y := by
     intro n
     induction n using Nat.strong_induction_on with
@@ -931,10 +931,11 @@ theorem exists_dfs_isTremauxTree [Finite V] {H : SimpleGraph V} (hH : H.Connecte
             ConnectedComponent.eq.mpr hreach_H'
           rw [h1, ← ConnectedComponent.mem_supp_iff]; exact hw₀
         exact ⟨⟨w₁.1, hw1_U'⟩, hw1_supp, hadj⟩
-      -- Equip `U'` with the linear order induced by `lt` and pick each component's min neighbor.
+      -- Equip `U'` with the linear order induced by `ltAdj u.1` and pick each component's min.
+      have : IsStrictTotalOrder V (ltAdj u.1) := inferInstance
       let instLO : LinearOrder U' :=
-        { le := fun a b ↦ lt a.1 b.1 ∨ a = b
-          lt := fun a b ↦ lt a.1 b.1
+        { le := fun a b ↦ ltAdj u.1 a.1 b.1 ∨ a = b
+          lt := fun a b ↦ ltAdj u.1 a.1 b.1
           le_refl := fun _ ↦ Or.inr rfl
           le_trans := fun a b c h1 h2 ↦ by
             rcases h1 with h1 | rfl <;> rcases h2 with h2 | rfl
@@ -959,7 +960,7 @@ theorem exists_dfs_isTremauxTree [Finite V] {H : SimpleGraph V} (hH : H.Connecte
               · exact h2.symm
             · exact h1
           le_total := fun a b ↦ by
-            rcases trichotomous (r := lt) a.1 b.1 with h | h | h
+            rcases trichotomous (r := ltAdj u.1) a.1 b.1 with h | h | h
             · exact Or.inl (Or.inl h)
             · exact Or.inl (Or.inr (Subtype.ext h))
             · exact Or.inr (Or.inl h)
@@ -972,7 +973,7 @@ theorem exists_dfs_isTremauxTree [Finite V] {H : SimpleGraph V} (hH : H.Connecte
         @Finset.min' U' instLO S hSne
       have hpick_spec : ∀ c : H'.ConnectedComponent,
           pickRoot c ∈ c.supp ∧ H.Adj u.1 (pickRoot c).1 ∧
-          ∀ w : U', w ∈ c.supp → H.Adj u.1 w.1 → ¬ lt w.1 (pickRoot c).1 := by
+          ∀ w : U', w ∈ c.supp → H.Adj u.1 w.1 → ¬ ltAdj u.1 w.1 (pickRoot c).1 := by
         intro c
         let S : Finset U' := Finset.univ.filter fun w ↦ w ∈ c.supp ∧ H.Adj u.1 w.1
         have hSne : S.Nonempty := by
@@ -982,7 +983,7 @@ theorem exists_dfs_isTremauxTree [Finite V] {H : SimpleGraph V} (hH : H.Connecte
         have hmem' := (Finset.mem_filter.mp hmem).2
         refine ⟨hmem'.1, hmem'.2, fun w hw1 hw2 hlt ↦ ?_⟩
         have hwS : w ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw1, hw2⟩
-        have hle : lt (pickRoot c).1 w.1 ∨ pickRoot c = w :=
+        have hle : ltAdj u.1 (pickRoot c).1 w.1 ∨ pickRoot c = w :=
           @Finset.min'_le U' instLO S w hwS
         rcases hle with h1 | h1
         · exact irrefl w.1 (_root_.trans hlt h1)
@@ -1024,7 +1025,7 @@ theorem exists_dfs_isTremauxTree [Finite V] {H : SimpleGraph V} (hH : H.Connecte
             (hTrc : IsTremauxTree (H.induce (Uc c))
               ⟨(pickRoot c).1, (pickRoot c).2, (hpick_spec c).1⟩ Tc),
             ∀ x y z : Uc c, hTrc.isTree.IsChild _ x z → (H.induce (Uc c)).Adj x y →
-              lt y.1 z.1 → ¬ hTrc.isTree.IsAncestor _ z y := fun c ↦
+              ltAdj x.1 y.1 z.1 → ¬ hTrc.isTree.IsAncestor _ z y := fun c ↦
         ih _ (hUc_lt c) (Uc c) (hUc_conn c)
           ⟨(pickRoot c).1, (pickRoot c).2, (hpick_spec c).1⟩ rfl
       choose Tc hTrc hdfs_c using hrec

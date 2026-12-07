@@ -37,10 +37,11 @@ $(s; q, \theta)$-mixing ideals, and the two-ideal metric interpolative procedure
 - `main.tex` (`arXiv:1806.06060v1`), Section 4:
   - Definition 5 (lines 1214–1224): `MetricNonlinearIdeal`,
     `MetricNonlinearIdeal.exists_ne_constBase`.
-  - Definition 6 and Proposition 24 (lines 1233–1264, Eqs. (29)–(30)):
+  - Definition 6 (lines 1233–1243, Eqs. (29)–(30)) and Proposition 24 (lines 1245–1264):
     `IsMetricInterpFactor`, `metricInterpMem`, `metricInterpValueSet`,
     `metricInterpNorm`, `NormedMetricNonlinearIdeal.interp`, `NormedMetricNonlinearIdeal.le_interp`.
-  - Example (1), Proposition 25, Remark 8 (lines 1290–1300),
+  - Example (1) (Eq. (32), lines 1273–1282), Proposition 25
+    (lines 1284–1286), Remark 8 (lines 1290–1300),
     and Corollary 2 (lines 1302–1304): `IsLipPSThetaSummingWith`, `lipPSThetaSummingIdeal`,
     `not_isLipPSThetaSumming_rankOne_nat_of_lt`, `lipPSThetaSumming_zero_iff`,
     `isLipPSThetaSummingWith_self_zero_iff`, `isLipPThetaSummingWith_iff_nonneg`,
@@ -58,7 +59,7 @@ $(s; q, \theta)$-mixing ideals, and the two-ideal metric interpolative procedure
   property under the sharp hypothesis `s ≤ p`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,29 +70,36 @@ namespace Papers.arxiv_1806_06060
 
 /-! ### 1. Metric nonlinear ideals and normed metric nonlinear ideals -/
 
-/-- A nonlinear operator ideal between arbitrary pointed metric spaces, assigning a class
+/-- Definition 5 (`main.tex:1214-1224`): a nonlinear operator ideal
+between arbitrary pointed metric spaces, assigning a class
 $\mathscr{A}^L(X, Y) \subseteq \mathscr{L}(X, Y)$ containing elementary rank-one maps into Banach
-spaces and closed under two-sided Lipschitz composition. -/
+spaces ($\widetilde{\widetilde{NOI_0}}$) and closed under two-sided Lipschitz composition
+($\widetilde{\widetilde{NOI_1}}$). -/
 @[ext]
 structure MetricNonlinearIdeal where
   /-- Component subset $\mathscr{A}^L(X, Y) \subseteq \mathscr{L}(X, Y)$. -/
-  mem : ∀ {X Y : PointedMetricSpace}, LipMap X Y → Prop
+  memSet : ∀ {X Y : PointedMetricSpace}, Set (LipMap X Y)
   /-- Every elementary rank-one map $g \boxdot e$ into a Banach space belongs to
   $\mathscr{A}^L(X, F)$. -/
   rankOne_mem : ∀ {X : PointedMetricSpace} {F : RealBanachSpace} (g : LipDual X) (e : F),
-    mem (rankOne g e).toLipMap
+    (rankOne g e).toLipMap ∈ memSet
   /-- Two-sided composition property $B \circ T \circ A \in \mathscr{A}^L(X_0, Y_0)$. -/
   comp_mem : ∀ {X₀ X Y Y₀ : PointedMetricSpace} (B : LipMap Y Y₀) {T : LipMap X Y}
-    (A : LipMap X₀ X), mem T → mem (B.comp (T.comp A))
+    (A : LipMap X₀ X), T ∈ memSet → B.comp (T.comp A) ∈ memSet
 
 namespace MetricNonlinearIdeal
+
+/-- Membership predicate for a metric nonlinear ideal component $\mathscr{A}^L(X, Y)$. -/
+@[expose]
+def mem (A : MetricNonlinearIdeal) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
+  T ∈ A.memSet
 
 instance : PartialOrder MetricNonlinearIdeal where
   le A B := ∀ {X Y : PointedMetricSpace} {T : LipMap X Y}, A.mem T → B.mem T
   le_refl _ _ _ _ h := h
   le_trans _ _ _ h₁ h₂ _ _ _ h := h₂ (h₁ h)
   le_antisymm _ _ h₁ h₂ := MetricNonlinearIdeal.ext (funext fun _ ↦ funext fun _ ↦
-    funext fun _ ↦ propext ⟨h₁, h₂⟩)
+    Set.ext fun _ ↦ ⟨h₁, h₂⟩)
 
 theorem le_iff {A B : MetricNonlinearIdeal} :
     A ≤ B ↔ ∀ {X Y : PointedMetricSpace} {T : LipMap X Y}, A.mem T → B.mem T := Iff.rfl
@@ -100,13 +108,13 @@ theorem le_iff {A B : MetricNonlinearIdeal} :
 ideal. -/
 theorem compLeft_mem (A : MetricNonlinearIdeal) {X Y Y₀ : PointedMetricSpace} (B : LipMap Y Y₀)
     {T : LipMap X Y} (hT : A.mem T) : A.mem (B.comp T) := by
-  simpa using A.comp_mem B (LipMap.id X) hT
+  simpa [MetricNonlinearIdeal.mem] using A.comp_mem B (LipMap.id X) hT
 
 /-- Right composition with a pointed Lipschitz map preserves membership in a metric nonlinear
 ideal. -/
 theorem compRight_mem (A : MetricNonlinearIdeal) {X₀ X Y : PointedMetricSpace}
     {T : LipMap X Y} (A₀ : LipMap X₀ X) (hT : A.mem T) : A.mem (T.comp A₀) := by
-  simpa using A.comp_mem (LipMap.id Y) A₀ hT
+  simpa [MetricNonlinearIdeal.mem] using A.comp_mem (LipMap.id Y) A₀ hT
 
 /-- The constant basepoint map belongs to every metric nonlinear ideal. -/
 theorem constBase_mem (A : MetricNonlinearIdeal) (X Y : PointedMetricSpace) :
@@ -118,7 +126,8 @@ theorem constBase_mem (A : MetricNonlinearIdeal) (X Y : PointedMetricSpace) :
   rw [heq]; exact A.compLeft_mem _ (A.rankOne_mem 0 0)
 
 /-- Condition $(\widetilde{\widetilde{NOI_0}})$ implies that every metric nonlinear ideal contains
-a nonzero pointed Lipschitz operator (`main.tex:1223`). -/
+a nonzero pointed Lipschitz operator (Definition 5,
+`main.tex:1223`). -/
 theorem exists_ne_constBase (A : MetricNonlinearIdeal) :
     ∃ T : LipMap realBanach.toPointed realBanach.toPointed,
       A.mem T ∧ T ≠ LipMap.constBase realBanach.toPointed realBanach.toPointed := by
@@ -132,17 +141,20 @@ end MetricNonlinearIdeal
 
 /-- A metric nonlinear ideal equipped with an ideal gauge $\mathbf{A}^L$ satisfying nonnegativity
 and the two-sided composition inequality
-$\mathbf{A}^L(B \circ T \circ A) \le \mathrm{Lip}(B) \mathbf{A}^L(T) \mathrm{Lip}(A)$. -/
+$\mathbf{A}^L(B \circ T \circ A) \le \mathrm{Lip}(B) \mathbf{A}^L(T) \mathrm{Lip}(A)$
+(Definition 5, `main.tex:1214-1224`). -/
 @[ext]
 structure NormedMetricNonlinearIdeal extends MetricNonlinearIdeal where
   /-- Ideal gauge $\mathbf{A}^L(T)$ on pointed Lipschitz maps. -/
   mnorm : ∀ {X Y : PointedMetricSpace}, LipMap X Y → ℝ
   /-- Nonnegativity of $\mathbf{A}^L(T)$ on members of the ideal. -/
-  mnorm_nonneg : ∀ {X Y : PointedMetricSpace} {T : LipMap X Y}, mem T → 0 ≤ mnorm T
+  mnorm_nonneg : ∀ {X Y : PointedMetricSpace} {T : LipMap X Y},
+    toMetricNonlinearIdeal.mem T → 0 ≤ mnorm T
   /-- Ideal composition bound
   $\mathbf{A}^L(BTA) \le \mathrm{Lip}(B)\mathbf{A}^L(T)\mathrm{Lip}(A)$. -/
   mnorm_comp_le : ∀ {X₀ X Y Y₀ : PointedMetricSpace} (B : LipMap Y Y₀) {T : LipMap X Y}
-    (A : LipMap X₀ X), mem T → mnorm (B.comp (T.comp A)) ≤ B.lipConst * mnorm T * A.lipConst
+    (A : LipMap X₀ X), toMetricNonlinearIdeal.mem T →
+      mnorm (B.comp (T.comp A)) ≤ B.lipConst * mnorm T * A.lipConst
 
 namespace NormedMetricNonlinearIdeal
 
@@ -169,8 +181,9 @@ end NormedMetricNonlinearIdeal
 
 /-- The largest normed metric nonlinear ideal $[\mathscr{L}, \mathrm{Lip}]$ consisting of all
 pointed Lipschitz maps equipped with `LipMap.lipConst`. -/
+@[expose]
 def allMetricLipIdeal : NormedMetricNonlinearIdeal where
-  mem _ := True
+  memSet := Set.univ
   rankOne_mem _ _ := trivial
   comp_mem _ _ _ _ := trivial
   mnorm T := T.lipConst
@@ -181,36 +194,44 @@ def allMetricLipIdeal : NormedMetricNonlinearIdeal where
         (mul_assoc _ _ _).symm)
 
 @[simp] theorem allMetricLipIdeal_mem {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    allMetricLipIdeal.mem T := trivial
+    allMetricLipIdeal.mem T := (trivial : T ∈ allMetricLipIdeal.memSet)
 
 @[simp] theorem allMetricLipIdeal_mnorm {X Y : PointedMetricSpace} (T : LipMap X Y) :
     allMetricLipIdeal.mnorm T = T.lipConst := rfl
 
 /-! ### 2. Metric interpolative ideal procedure -/
 
-/-- Factor condition expressing that $T : X \to Y$ is dominated in the metric interpolative
+/-- Definition 6 (Eq. (29) `main.tex:1233-1237`):
+factor condition expressing that $T : X \to Y$ is dominated in the metric interpolative
 procedure $\mathscr{A}^L_\theta$ by a constant $C \ge 0$ and a map $S \in \mathscr{A}^L(X, Z)$:
 $d_Y(T x', T x'') \le C \cdot d_Z(S x', S x'')^{1-\theta} d_X(x', x'')^\theta$ for all
 $x', x'' \in X$. -/
+@[expose]
 def IsMetricInterpFactor (A : MetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) (C : ℝ)
     (Z : PointedMetricSpace) (S : LipMap X Z) : Prop :=
   0 ≤ C ∧ A.mem S ∧ ∀ x' x'' : X,
     dist (T x') (T x'') ≤ C * dist (S x') (S x'') ^ (1 - θ) * dist x' x'' ^ θ
 
-/-- Membership predicate for the metric interpolative class $\mathscr{A}^L_\theta(X, Y)$. -/
+/-- Membership predicate for the metric interpolative class $\mathscr{A}^L_\theta(X, Y)$
+(Definition 6, `main.tex:1233-1243`). -/
+@[expose]
 def metricInterpMem (A : MetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   ∃ (C : ℝ) (Z : PointedMetricSpace) (S : LipMap X Z), IsMetricInterpFactor A θ T C Z S
 
 /-- Set of admissible factor values $C \cdot \mathbf{A}^L(S)^{1-\theta}$ for the metric
-interpolative gauge $\mathbf{A}^L_\theta(T)$. -/
+interpolative gauge $\mathbf{A}^L_\theta(T)$ (Definition 6, Eq. (30)
+`main.tex:1238-1243`). -/
+@[expose]
 def metricInterpValueSet (A : NormedMetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) : Set ℝ :=
   {v : ℝ | ∃ (C : ℝ) (Z : PointedMetricSpace) (S : LipMap X Z),
     IsMetricInterpFactor A.toMetricNonlinearIdeal θ T C Z S ∧ v = C * A.mnorm S ^ (1 - θ)}
 
-/-- The metric interpolative gauge $\mathbf{A}^L_\theta(T) := \inf C \mathbf{A}^L(S)^{1-\theta}$. -/
+/-- Definition 6 (Eq. (30) `main.tex:1238-1243`):
+the metric interpolative gauge $\mathbf{A}^L_\theta(T) := \inf C \mathbf{A}^L(S)^{1-\theta}$. -/
+@[expose]
 def metricInterpNorm (A : NormedMetricNonlinearIdeal) (θ : ℝ)
     {X Y : PointedMetricSpace} (T : LipMap X Y) : ℝ :=
   sInf (metricInterpValueSet A θ T)
@@ -324,11 +345,13 @@ lemma isMetricInterpFactor_comp {A : MetricNonlinearIdeal} {θ : ℝ}
           dist (S (A₀ x')) (S (A₀ x'')) ^ (1 - θ) * dist x' x'' ^ θ
         ring
 
-/-- The metric interpolative ideal $[\mathscr{A}^L_\theta, \mathbf{A}^L_\theta]$ associated to
-a normed metric nonlinear ideal $[\mathscr{A}^L, \mathbf{A}^L]$ and $0 \le \theta < 1$. -/
+/-- Proposition 24 (`main.tex:1245-1264`): the metric interpolative ideal
+$[\mathscr{A}^L_\theta, \mathbf{A}^L_\theta]$ associated to a normed metric nonlinear ideal
+$[\mathscr{A}^L, \mathbf{A}^L]$ and $0 \le \theta < 1$. -/
+@[expose]
 def NormedMetricNonlinearIdeal.interp (A : NormedMetricNonlinearIdeal) (θ : ℝ)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) : NormedMetricNonlinearIdeal where
-  mem T := metricInterpMem A.toMetricNonlinearIdeal θ T
+  memSet := {T | metricInterpMem A.toMetricNonlinearIdeal θ T}
   rankOne_mem g e :=
     ⟨_, _, _, isMetricInterpFactor_rankOne A.toMetricNonlinearIdeal hθ0 g e⟩
   comp_mem {X₀ X Y Y₀} B {T} A₀ hT := by
@@ -400,25 +423,26 @@ def NormedMetricNonlinearIdeal.interp (A : NormedMetricNonlinearIdeal) (θ : ℝ
 @[simp]
 theorem NormedMetricNonlinearIdeal.interp_mem_iff (A : NormedMetricNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    (A.interp θ hθ0 hθ1).mem T ↔ metricInterpMem A.toMetricNonlinearIdeal θ T := Iff.rfl
+    (A.interp θ hθ0 hθ1).mem T ↔ metricInterpMem A.toMetricNonlinearIdeal θ T := by rfl
 
 @[simp]
 theorem NormedMetricNonlinearIdeal.interp_mnorm_eq (A : NormedMetricNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     (A.interp θ hθ0 hθ1).mnorm T = metricInterpNorm A θ T := rfl
 
-/-- Inclusion $\mathscr{A}^L \le \mathscr{A}^L_\theta$ for $0 \le \theta < 1$. -/
+/-- Inclusion $\mathscr{A}^L \le \mathscr{A}^L_\theta$ for $0 \le \theta < 1$
+(Proposition 24, `main.tex:1245-1264`). -/
 theorem NormedMetricNonlinearIdeal.le_interp (A : NormedMetricNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     A.toMetricNonlinearIdeal ≤ (A.interp θ hθ0 hθ1).toMetricNonlinearIdeal :=
   fun hT ↦ ⟨_, _, _, isMetricInterpFactor_self hθ0 hT⟩
 
 /-- Gauge bound $\mathbf{A}^L_\theta(T) \le \mathrm{Lip}(T)^\theta \mathbf{A}^L(T)^{1-\theta}$ for
-$T \in \mathscr{A}^L(X, Y)$ and $0 \le \theta$. -/
+$T \in \mathscr{A}^L(X, Y)$ and $0 \le \theta$ (Proposition 24, `main.tex:1245-1264`). -/
 theorem NormedMetricNonlinearIdeal.interp_mnorm_le (A : NormedMetricNonlinearIdeal) {θ : ℝ}
     (hθ0 : 0 ≤ θ) {X Y : PointedMetricSpace} {T : LipMap X Y} (hT : A.mem T) :
     metricInterpNorm A θ T ≤ T.lipConst ^ θ * A.mnorm T ^ (1 - θ) :=
-  metricInterpNorm_le_of_factor (isMetricInterpFactor_self hθ0 hT)
+  metricInterpNorm_le_of_factor (A := A) (isMetricInterpFactor_self hθ0 hT)
 
 /-! ### 3. Basic example (1): Lipschitz `(p, s, θ)`-summing and `(p, θ)`-summing maps -/
 
@@ -455,26 +479,32 @@ private lemma rpow_sum_rpow_le_of_le {ι : Type*} (s : Finset ι) {a : ι → �
 
 /-- Predicate expressing that `T : LipMap X Y` is Lipschitz `(p, s, θ)`-summing with constant `C`:
 $\|(\sigma, T x', T x'') \mid \ell_{p/(1-\theta)}\| \le C \cdot \|(\sigma, x', x'') \mid
-\delta^L_{s,\theta}\|$. -/
+\delta^L_{s,\theta}\|$ (Section 4.2 Example (1), Eq. (32),
+`main.tex:1273-1282`). -/
+@[expose]
 def IsLipPSThetaSummingWith (p s θ C : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   0 ≤ C ∧ ∀ (m : ℕ) (σ : Fin m → ℝ) (x' x'' : Fin m → X),
     lipLpNorm (p / (1 - θ)) σ (T ∘ x') (T ∘ x'') ≤ C * lipDeltaNorm s θ σ x' x''
 
 /-- Membership predicate for the Lipschitz `(p, s, θ)`-summing class
-$\Pi^L_{(p, s, \theta)}(X, Y)$. -/
+$\Pi^L_{(p, s, \theta)}(X, Y)$ (Example (1), Eq. (32),
+`main.tex:1273-1282`). -/
+@[expose]
 def IsLipPSThetaSumming (p s θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : Prop :=
   ∃ C, IsLipPSThetaSummingWith p s θ C T
 
 theorem isLipPSThetaSumming_def (p s θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    IsLipPSThetaSumming p s θ T ↔ ∃ C, IsLipPSThetaSummingWith p s θ C T := Iff.rfl
+    IsLipPSThetaSumming p s θ T ↔ ∃ C, IsLipPSThetaSummingWith p s θ C T := by rfl
 
-/-- The Lipschitz `(p, s, θ)`-summing norm $\pi^L_{(p, s, \theta)}(T)$. -/
+/-- The Lipschitz `(p, s, θ)`-summing norm $\pi^L_{(p, s, \theta)}(T)$
+(Example (1), `main.tex:1281-1282`). -/
+@[expose]
 def lipPSThetaSummingNorm (p s θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) : ℝ :=
   sInf {C : ℝ | IsLipPSThetaSummingWith p s θ C T}
 
 theorem lipPSThetaSummingNorm_nonneg (p s θ : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     0 ≤ lipPSThetaSummingNorm p s θ T :=
-  Real.sInf_nonneg fun _ hC ↦ hC.1
+  Real.sInf_nonneg fun _ (hC : IsLipPSThetaSummingWith p s θ _ T) ↦ hC.1
 
 theorem isLipPSThetaSummingWith_norm {p s θ : ℝ} {X Y : PointedMetricSpace} {T : LipMap X Y}
     (hT : IsLipPSThetaSumming p s θ T) :
@@ -604,10 +634,12 @@ lemma isLipPSThetaSummingWith_comp {p s θ C : ℝ} (hp : 0 < p) (hs : 0 < s)
     _ = B.lipConst * C * A.lipConst * lipDeltaNorm s θ σ x' x'' := by ring
 
 /-- The normed metric nonlinear ideal $[\Pi^L_{(p, s, \theta)}, \pi^L_{(p, s, \theta)}]$ of
-Lipschitz $(p, s, \theta)$-summing maps for $0 < s \le p$ and $0 \le \theta < 1$. -/
+Lipschitz $(p, s, \theta)$-summing maps for $0 < s \le p$ and $0 \le \theta < 1$
+(`main.tex:1284-1286`, Proposition 25). -/
+@[expose]
 def lipPSThetaSummingIdeal (p s θ : ℝ) (hs : 0 < s) (hsp : s ≤ p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     NormedMetricNonlinearIdeal where
-  mem T := IsLipPSThetaSumming p s θ T
+  memSet := {T | IsLipPSThetaSumming p s θ T}
   rankOne_mem g e := ⟨‖g‖ * ‖e‖, isLipPSThetaSummingWith_rankOne hs hsp hθ0 hθ1 g e⟩
   comp_mem {X₀ X Y Y₀} B {T} A hT := by
     obtain ⟨C, hC⟩ := hT
@@ -623,7 +655,7 @@ def lipPSThetaSummingIdeal (p s θ : ℝ) (hs : 0 < s) (hsp : s ≤ p) (hθ0 : 0
 
 @[simp] theorem lipPSThetaSummingIdeal_mem (p s θ : ℝ) (hs : 0 < s) (hsp : s ≤ p)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    (lipPSThetaSummingIdeal p s θ hs hsp hθ0 hθ1).mem T ↔ IsLipPSThetaSumming p s θ T := Iff.rfl
+    (lipPSThetaSummingIdeal p s θ hs hsp hθ0 hθ1).mem T ↔ IsLipPSThetaSumming p s θ T := by rfl
 
 @[simp] theorem lipPSThetaSummingIdeal_mnorm (p s θ : ℝ) (hs : 0 < s) (hsp : s ≤ p)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) {X Y : PointedMetricSpace} (T : LipMap X Y) :
@@ -649,6 +681,7 @@ private lemma abs_natParity_sub_le_dist (m n : ℕ) :
 
 /-- Pointed `1`-Lipschitz parity functional on `natPointed` sending odd integers to `1` and even
 integers to `0`. -/
+@[expose]
 def natParityLipDual : LipDual natPointed :=
   LipOp.mkOfFun (fun n : ℕ ↦ if n % 2 = 1 then (1 : ℝ) else 0)
     ⟨1, LipschitzWith.of_dist_le_mul fun m n ↦ by
@@ -676,7 +709,7 @@ def natParityLipDual : LipDual natPointed :=
 /-- When `0 < p < s` and `0 ≤ θ < 1`, the elementary rank-one map
 `rankOne natParityLipDual (1 : realBanach)` on `natPointed` is not Lipschitz `(p, s, θ)`-summing,
 showing that `s ≤ p` is necessary for $[\Pi^L_{(p,s,\theta)}, \pi^L_{(p,s,\theta)}]$ to contain
-rank-one operators. -/
+rank-one operators (`main.tex:1284-1286`, Proposition 25). -/
 theorem not_isLipPSThetaSumming_rankOne_nat_of_lt {p s θ : ℝ} (hp : 0 < p) (hps : p < s)
     (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     ¬ IsLipPSThetaSumming p s θ (rankOne natParityLipDual (1 : realBanach)).toLipMap := by
@@ -757,21 +790,25 @@ theorem not_isLipPSThetaSumming_rankOne_nat_of_lt {p s θ : ℝ} (hp : 0 < p) (h
   linarith
 
 /-- At $\theta = 0$, `IsLipPSThetaSummingWith p s 0 C T` coincides with the $(p, s)$-summing
-condition using `lipLpNorm p` and `lipWeakLpNorm s`. -/
+condition using `lipLpNorm p` and `lipWeakLpNorm s` (`main.tex:1290-1300`,
+Remark 8). -/
 theorem lipPSThetaSumming_zero_iff (p s C : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     IsLipPSThetaSummingWith p s 0 C T ↔
       0 ≤ C ∧ ∀ (m : ℕ) (σ : Fin m → ℝ) (x' x'' : Fin m → X),
         lipLpNorm p σ (T ∘ x') (T ∘ x'') ≤ C * lipWeakLpNorm s σ x' x'' := by
-  simp [IsLipPSThetaSummingWith, lipDeltaNorm_zero_eq_lipWeakLpNorm]
+  change (0 ≤ C ∧ ∀ (m : ℕ) (σ : Fin m → ℝ) (x' x'' : Fin m → X),
+      lipLpNorm (p / (1 - 0)) σ (T ∘ x') (T ∘ x'') ≤ C * lipDeltaNorm s 0 σ x' x'') ↔ _
+  simp only [sub_zero, div_one, lipDeltaNorm_zero_eq_lipWeakLpNorm]
 
 /-- At $p = s$ and $\theta = 0$, Lipschitz $(p, p, 0)$-summing maps coincide with Farmer–Johnson
-Lipschitz $p$-summing maps. -/
+Lipschitz $p$-summing maps (`main.tex:1290-1300`, Remark 8). -/
 theorem isLipPSThetaSummingWith_self_zero_iff (p C : ℝ) {X Y : PointedMetricSpace}
     (T : LipMap X Y) :
     IsLipPSThetaSummingWith p p 0 C T ↔ IsLipPSummingWith p C T :=
   (lipPSThetaSumming_zero_iff p p C T).trans Iff.rfl
 
-/-- At $p = s$ and $\theta = 0$, $\pi^L_{(p, p, 0)}(T) = \pi^L_p(T)$. -/
+/-- At $p = s$ and $\theta = 0$, $\pi^L_{(p, p, 0)}(T) = \pi^L_p(T)$ (`main.tex:1290-1300`,
+Remark 8). -/
 theorem lipPSThetaSummingNorm_self_zero_eq (p : ℝ) {X Y : PointedMetricSpace} (T : LipMap X Y) :
     lipPSThetaSummingNorm p p 0 T = lipPSummingNorm p T := by
   change sInf {C : ℝ | IsLipPSThetaSummingWith p p 0 C T} = sInf {C : ℝ | IsLipPSummingWith p C T}
@@ -787,7 +824,7 @@ private lemma lipDeltaNorm_abs {p θ : ℝ} (hp : 0 ≤ p) (hθ : θ ≤ 1) {X :
     simpa only [abs_abs] using le_lipDeltaNorm hp hθ (fun j ↦ |σ j|) x' x'' f
 
 /-- Equivalence between signed and nonnegative weights in the Lipschitz $(p, \theta)$-summing
-condition (`s = p`). -/
+condition (`s = p`) (`main.tex:1290-1300`, Remark 8). -/
 theorem isLipPThetaSummingWith_iff_nonneg (p θ C : ℝ) (hp : 0 ≤ p) (hθ : θ ≤ 1)
     {X Y : PointedMetricSpace} (T : LipMap X Y) :
     IsLipPSThetaSummingWith p p θ C T ↔
@@ -800,21 +837,24 @@ theorem isLipPThetaSummingWith_iff_nonneg (p θ C : ℝ) (hp : 0 ≤ p) (hθ : �
   rwa [hL, lipDeltaNorm_abs hp hθ] at h1
 
 /-- The normed metric nonlinear ideal $[\Pi^L_{(p, \theta)}, \pi^L_{(p, \theta)}]$ of
-Lipschitz $(p, \theta)$-summing maps (`s = p`) for $0 < p$ and $0 \le \theta < 1$. -/
+Lipschitz $(p, \theta)$-summing maps (`s = p`) for $0 < p$ and $0 \le \theta < 1$
+(`main.tex:1302-1304`, Corollary 2). -/
+@[expose]
 def lipPThetaSummingIdeal (p θ : ℝ) (hp : 0 < p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1) :
     NormedMetricNonlinearIdeal :=
   lipPSThetaSummingIdeal p p θ hp le_rfl hθ0 hθ1
 
 @[simp] theorem lipPThetaSummingIdeal_mem (p θ : ℝ) (hp : 0 < p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
     {X Y : PointedMetricSpace} (T : LipMap X Y) :
-    (lipPThetaSummingIdeal p θ hp hθ0 hθ1).mem T ↔ IsLipPSThetaSumming p p θ T := Iff.rfl
+    (lipPThetaSummingIdeal p θ hp hθ0 hθ1).mem T ↔ IsLipPSThetaSumming p p θ T := by rfl
 
 @[simp] theorem lipPThetaSummingIdeal_mnorm (p θ : ℝ) (hp : 0 < p) (hθ0 : 0 ≤ θ) (hθ1 : θ < 1)
     {X Y : PointedMetricSpace} (T : LipMap X Y) :
     (lipPThetaSummingIdeal p θ hp hθ0 hθ1).mnorm T = lipPSThetaSummingNorm p p θ T := rfl
 
 /-- The normed metric nonlinear ideal $[\Pi^L_p, \pi^L_p]$ of Farmer–Johnson Lipschitz
-$p$-summing maps for $0 < p$. -/
+$p$-summing maps for $0 < p$ (`main.tex:1302-1304`, Corollary 2). -/
+@[expose]
 def lipPSummingMetricIdeal (p : ℝ) (hp : 0 < p) : NormedMetricNonlinearIdeal :=
   lipPThetaSummingIdeal p 0 hp le_rfl zero_lt_one
 

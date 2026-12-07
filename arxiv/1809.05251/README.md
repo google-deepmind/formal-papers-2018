@@ -1,5 +1,7 @@
 # A Subclass of Harmonic Univalent Mappings with a Restricted Analytic Part (`arXiv:1809.05251v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of B. K. Chinhara, P. Gochhayat, and S. Maharana, *"A subclass of harmonic univalent mappings with a restricted analytic part"*, [`arXiv:1809.05251v1`](https://arxiv.org/abs/1809.05251) (2018-09-14), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib`, `TauCeti`, and `PaperLib`.
 
 All compiled definitions, propositions, lemmas, theorems, and corollaries of the paper (`main.tex`) are formalized in Lean 4, including formal counterexamples and sharp repairs for every statement discrepancy identified during formalization (see [Formalization Notes](#formalization-notes)).

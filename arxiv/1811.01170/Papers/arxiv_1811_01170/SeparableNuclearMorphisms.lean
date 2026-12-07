@@ -30,7 +30,7 @@ Formalization of Section 4.4 (`IsSeparableContinuousMap`, automatic `M(C(X))_+ �
 maximality `IsHSupportOn.isMaximalHSupportOn`, Theorem `\label{propSepNuc1}`, and the Remark at
 lines 3482–3489) and the first part of Section 4.5 (`IsMaximalHSupportInL2` and Proposition
 `\label{tCRT1}`) of Anar Dosi, *Separable morphisms of operator Hilbert systems, Pietsch
-factorizations and entanglement breaking maps* (`arXiv:1811.01170v1`). Theorem `\label{tCRT23}`,
+factorizations and entanglement breaking maps* (`arXiv:1811.01170v2`). Theorem `\label{tCRT23}`,
 Theorem `\label{thMX1}`, the `ℓ²` trigonometric Example, and Corollary `\label{corCHe2}` continue
 in `Papers.«arxiv-1811.01170».MaximalSupportSeparability`.
 -/

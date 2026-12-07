@@ -1,5 +1,7 @@
 # Formalization of arXiv:1808.07410v1 — *Exponentiated Inverse Power Lindley Distribution and its Applications*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Rameesa Jan, T. R. Jan, and Peer Bilal Ahmad, *Exponentiated Inverse Power Lindley Distribution and its Applications*, [arXiv:1808.07410v1](https://arxiv.org/abs/1808.07410) (submitted `2018-08-22`, `eipldnew.tex`)
 - **Lean module root**: `Papers.arxiv_1808_07410` (`Papers/arxiv_1808_07410/*.lean`)
 - **Build**: `lake build Papers_arxiv_1808_07410`

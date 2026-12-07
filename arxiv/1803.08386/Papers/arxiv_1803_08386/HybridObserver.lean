@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Tsinias, Constantinos Kitsos,
-   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v1,
+   "Observability and State Estimation for a Class of Nonlinear Systems", arXiv:1803.08386v3,
    https://arxiv.org/abs/1803.08386. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_1803_08386.HybridObserverFlow
 # Hybrid Observer Convergence Proof (Proposition 4.1)
 
 Convergence proof for the impulsive hybrid observer (`proposition_4_1`, equations (4.4)–(4.9))
-of Section IV in Tsinias–Kitsos (`arXiv:1803.08386v1`), built on the global Lipschitz condition,
+of Section IV in Tsinias–Kitsos (`arXiv:1803.08386v3`), built on the global Lipschitz condition,
 canonical Carathéodory flow `closedLoopFlow`, and Gronwall estimates in `HybridObserverFlow.lean`.
 
 ## Main declarations
@@ -31,7 +31,7 @@ canonical Carathéodory flow `closedLoopFlow`, and Gronwall estimates in `Hybrid
 
 ## Source correspondence
 
-* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v1`):
+* `Observability_and_State_Estimation_for_a_Class_of_Nonlinear_Systems.tex` (`arXiv:1803.08386v3`):
   Section IV, Proposition 4.1 and equations (4.4)–(4.9).
 
 ## Formalization Notes

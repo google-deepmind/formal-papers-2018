@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, Aleks Kissinger, Fabio Zanasi,
-   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v1),
+   "Causal Inference by String Diagram Surgery", arXiv:1811.08338 (v2),
    https://arxiv.org/abs/1811.08338. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ public import PaperLib.CategoryTheory.Monoidal.CopyDiscardUniform.FreeCDUUniquen
 public import Papers.arxiv_1811_08338.Defs
 
 /-!
-# Tensor Word Wire Operations and Strict Functor Naturality (`arXiv:1811.08338v1`, Section 3)
+# Tensor Word Wire Operations and Strict Functor Naturality (`arXiv:1811.08338v2`, Section 3)
 
 Supporting equational lemmas for `FinStoch` equivalences, strict CDU functor action on monoidal
 structure morphisms, wire projections `projWire`, sublist fanout projections `extractWord`, and
@@ -35,7 +35,7 @@ observational string diagram of a DAG.
 
 ## Source correspondence
 
-`causal-strings.tex` (`arXiv:1811.08338v1`):
+`causal-strings.tex` (`arXiv:1811.08338v2`):
 - Section 3 (`lines 618-697`): tensor-word wiring infrastructure for Bayesian-network joint
   diagrams.
 -/

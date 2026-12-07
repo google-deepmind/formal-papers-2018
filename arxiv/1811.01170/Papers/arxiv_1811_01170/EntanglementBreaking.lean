@@ -21,7 +21,7 @@ public import Papers.arxiv_1811_01170.HilbertUnitalCone
 
 Formalization of Section 4.9 (`main.tex`, lines 4287–4406) of
 Anar Dosi's paper *Separable morphisms of operator Hilbert systems, Pietsch factorizations and
-entanglement breaking maps* (`arXiv:1811.01170v1`): quantization state spaces and dual
+entanglement breaking maps* (`arXiv:1811.01170v2`): quantization state spaces and dual
 amplification, entanglement breaking mappings, the Paulsen–Todorov–Tomforde characterization,
 canonical matrix positivity for finite-dimensional von Neumann algebras, and the characterization
 proposition for entanglement breaking mappings between operator Hilbert systems and

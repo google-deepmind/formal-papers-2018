@@ -26,7 +26,7 @@ Eigenvalue-thresholded spectral pseudoinverse stabilization, outer-product expan
 error positive-semidefinite stabilization, volume-fraction block selection, and hybrid
 Additive-Schwarz/Jacobi preconditioner construction from Sections 3.2, 4.3, and 5.2 of Jomo et
 al., *Robust and parallel scalable iterative solutions for large-scale finite cell analyses*
-(`arXiv:1809.00828v1`), proved under standard Lean axioms.
+(`arXiv:1809.00828v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ al., *Robust and parallel scalable iterative solutions for large-scale finite ce
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2 (*Optimizing the number of blocks*, lines 88–96: `etaSelectedBlocks`,
   `etaSelectedBlocks_mono`, `card_etaSelectedBlocks_mono`), Section 3.2 (*Stabilization using
   pseudo inverses* & Eq. (10), lines 98–119: `spectralThreshold`, `thresholdPseudoInv`,
@@ -62,13 +62,13 @@ al., *Robust and parallel scalable iterative solutions for large-scale finite ce
   `posSemidef_thresholdPseudoInv_of_maxEigenvalue_nonneg`,
   `dotProduct_mulVec_inv_of_neg_eigenvalue`,
   `l2_opNorm_thresholdPseudoInv_le`, `thresholdPseudoInv_eq_inv_of_posDef`).
-- `algorithm/algorithm.tex` (`arXiv:1809.00828v1`):
+- `algorithm/algorithm.tex` (`arXiv:1809.00828v2`):
   Algorithm 1 (lines 33–58: `stabilizedBlockSum`, `computePreconditioner`,
   `stabilizedBlockSum_diag_eq_zero_iff`, `computePreconditioner_eq_schwarz_add_singletons`,
   `posDef_computePreconditioner`, `spectralThreshold_lt_minEigenvalue_of_nonpos`,
   `posSemidef_computePreconditioner_of_nonneg`, `diag_pos_computePreconditioner_of_nonneg`,
   `posDef_computePreconditioner_paper_eps`).
-- `numericalresults/numericalresults.tex` (`arXiv:1809.00828v1`):
+- `numericalresults/numericalresults.tex` (`arXiv:1809.00828v2`):
   Section 5.2 (line 164: `thresholdPseudoInv_mulVec_single_eq_zero`,
   `thresholdPseudoInv_eq_inv_of_posDef`), Section 5.2 (*Influence of the selection parameter
   η̄*, lines 166–175: `computePreconditioner_eta_zero`, `computePreconditioner_eta_one`).

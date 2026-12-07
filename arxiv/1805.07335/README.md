@@ -1,10 +1,12 @@
 # A New Construction of the Degree of Maximal Monotone Maps
 
-Lean 4 formalization of Mohammad Niksirat, *"A new construction of the degree of maximal monotone maps"* (`arXiv:1805.07335v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Mohammad Niksirat, *"A new construction of the degree of maximal monotone maps"* (`arXiv:1805.07335v2`).
 
 ## Formalization Notes
 
-This section records statement discrepancies and implicit hypotheses identified in Mohammad Niksirat, *"A new construction of the degree of maximal monotone maps"* (`arXiv:1805.07335v1`, `main.tex`), together with the sharp hypotheses used in the formalization and compiling counterexamples in `Papers/arxiv_1805_07335/Counterexamples.lean` and `Papers/arxiv_1805_07335/EmbeddingCounterexample.lean`.
+This section records statement discrepancies and implicit hypotheses identified in Mohammad Niksirat, *"A new construction of the degree of maximal monotone maps"* (`arXiv:1805.07335v2`, `main.tex`), together with the sharp hypotheses used in the formalization and compiling counterexamples in `Papers/arxiv_1805_07335/Counterexamples.lean` and `Papers/arxiv_1805_07335/EmbeddingCounterexample.lean`.
 
 ### 1. Smoothness Required for Single-Valuedness and Continuity of the Duality Map
 
@@ -69,7 +71,7 @@ This section records statement discrepancies and implicit hypotheses identified 
 
 ## Mathematical Scope
 
-Where `arXiv:1805.07335v1` omits hypotheses required for mathematical truth—smoothness of the Banach norm for single-valuedness and continuity of the duality map $J$; local boundedness `IsLocallyBoundedMap T` in $X^*$ when $Y \neq X$; closed-range boundedness below (`IsBoundedBelowCLM i`) for boundary transfer in Section 2; filtration-calibrated Hilbert-norm tolerances $\varepsilon_n \cdot \text{`filtrationScale`}\ F\ n \to 0$; joint local boundedness and sequential graph regularity for admissible homotopies on $D \subseteq Y$; $+\infty$ rather than $1$ off $\overline{B}_r(0)$ in the convex ball indicator; and a neighborhood $V_f \in \mathcal{N}(f)$ in Theorem 3.3—the formalized theorems state the sharp hypotheses and `Counterexamples.lean` together with `EmbeddingCounterexample.lean` provide compiling counterexamples to the unamended statements (see `## Formalization Notes`). Section 2 requires neither `DenseRange i` nor `IsBoundedMap T`, and Section 3 (`MaximalPerturbation.lean`, `DeFigueiredo.lean`, `ConvexApplications.lean`) holds for general maximal monotone and demicontinuous monotone operators without boundedness-on-bounded-sets assumptions.
+Where `arXiv:1805.07335v2` omits hypotheses required for mathematical truth—smoothness of the Banach norm for single-valuedness and continuity of the duality map $J$; local boundedness `IsLocallyBoundedMap T` in $X^*$ when $Y \neq X$; closed-range boundedness below (`IsBoundedBelowCLM i`) for boundary transfer in Section 2; filtration-calibrated Hilbert-norm tolerances $\varepsilon_n \cdot \text{`filtrationScale`}\ F\ n \to 0$; joint local boundedness and sequential graph regularity for admissible homotopies on $D \subseteq Y$; $+\infty$ rather than $1$ off $\overline{B}_r(0)$ in the convex ball indicator; and a neighborhood $V_f \in \mathcal{N}(f)$ in Theorem 3.3—the formalized theorems state the sharp hypotheses and `Counterexamples.lean` together with `EmbeddingCounterexample.lean` provide compiling counterexamples to the unamended statements (see `## Formalization Notes`). Section 2 requires neither `DenseRange i` nor `IsBoundedMap T`, and Section 3 (`MaximalPerturbation.lean`, `DeFigueiredo.lean`, `ConvexApplications.lean`) holds for general maximal monotone and demicontinuous monotone operators without boundedness-on-bounded-sets assumptions.
 
 ## Module Map
 

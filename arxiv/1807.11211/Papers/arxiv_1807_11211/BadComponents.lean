@@ -34,7 +34,7 @@ of András Gyárfás, *The Turán number of Berge-$K_4$ in triple systems* (`arX
    `A ∈ H.edges` with `#(traceEdges H A) ≤ traceBound (n - 3)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1807_11211
 
@@ -1169,9 +1169,10 @@ theorem component_traceSubEdges_and_surplus_of_k4MinusEdge_without_k4 {V : Type*
     have hv : u.1 ≠ B.x := fun h ↦ hunx (Subtype.ext h)
     exact ⟨hv, hxy ▸ hv⟩
 
-/-- **Repaired Subclaim 3 (`main.tex:285–295`)**: if `k4MinusEdge.Embeds H`,
-`¬ completeTripleFour.Embeds H`, `¬ ContainsBoundedBergeK4 H 9`, and `6 ≤ Fintype.card V`, then
-there exists `A ∈ H.edges` with `#(traceEdges H A) ≤ traceBound (Fintype.card V - 3)`. -/
+/-- **Repaired Subclaim 3 of Lemma 8 (`main.tex:285–295`)**: if
+`k4MinusEdge.Embeds H`, `¬ completeTripleFour.Embeds H`, `¬ ContainsBoundedBergeK4 H 9`, and
+`6 ≤ Fintype.card V`, then there exists `A ∈ H.edges` with
+`#(traceEdges H A) ≤ traceBound (Fintype.card V - 3)`. -/
 theorem exists_base_traceEdges_le_of_k4MinusEdge_without_k4 {V : Type*} [Fintype V] [DecidableEq V]
     {H : UniformHypergraph 3 V} (hn : 6 ≤ Fintype.card V)
     (hk4m : k4MinusEdge.Embeds H) (hk4_free : ¬ completeTripleFour.Embeds H)

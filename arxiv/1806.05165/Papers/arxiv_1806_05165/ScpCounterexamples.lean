@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omid Esrafilian, Rajeev Gangula, David
    Gesbert, "Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches",
-   arXiv:1806.05165 (v1), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
+   arXiv:1806.05165 (v2), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,12 +21,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 /-!
 # Literal SCP Formulations and Counterexamples (Sections V-B, V-C, V-E)
 
-Formalizes the literal optimization problems `(32)` (`eq:EqualOptProb`), `(34)`
-(`eq:TrjOpt_Linear`), and `(35)` (`eq:AltOpt-Linear`) of Esrafilian, Gangula, and Gesbert
-(`arXiv:1806.05165v1`, `TrajectoryDesign.tex`), together with formal counterexamples on genuine
-instances demonstrating why:
-1. Omitting the scheduling weight `q_k[n]` in literal `(32b)` (`eq:EqualOptProb_UserCap`) allows
-   strictly inflated throughput `μ > min_k C_k^{up}` even under a valid binary TDMA schedule.
+Formalizes the literal optimization problems `eq. (32)`, `eq. (34)`, and `eq. (35)` of Esrafilian,
+Gangula, and Gesbert (`arXiv:1806.05165v2`, `TrajectoryDesign.tex`), together with formal
+counterexamples on genuine instances demonstrating why:
+1. Omitting the scheduling weight `q_k[n]` in literal `eq. (32b)` allows strictly inflated
+   throughput `μ > min_k C_k^{up}` even under a valid binary TDMA schedule.
 2. Relaxing all four auxiliary constraints in `TrjOpt_Linear` (`eq. (34)`) to first-order Taylor
    lower bounds `v ≥ ṽ` allows `μ_hp > μ(Q, X^j, z)` even at `X = X^j` with strictly positive
    auxiliary variables, falsifying Step `(c)` of Section V-E.
@@ -45,9 +44,9 @@ open scoped Real InnerProductSpace
 
 /-! ### 1. Literal Reformulation `(32)` Omitting `q_k[n]` in `(32b)` -/
 
-/-- Literal feasibility predicate for problem `(32)` (`eq:EqualOptProb`, `TrajectoryDesign.tex`
-lines 933–945), whose constraint `(32b)` (`eq:EqualOptProb_UserCap`, line 938) omits the TDMA
-scheduling weight `q_k[n]` from the per-user average throughput sum. -/
+/-- Literal feasibility predicate for problem `(32)` (`TrajectoryDesign.tex` lines 933–945),
+whose constraint `(32b)` (line 938) omits the TDMA scheduling weight `q_k[n]` from the per-user
+average throughput sum. -/
 def IsFeasibleLiteralEqualOpt {K Nc : ℕ} (hNc : 0 < Nc) (p : ChannelModelParams)
     (c : Fin K → LoSModelCoeffs) (P noiseVar hMin hMax rhoMax : ℝ)
     (u : Fin K → EuclideanSpace ℝ (Fin 2)) (X : Fin Nc → EuclideanSpace ℝ (Fin 2)) (z : ℝ)
@@ -62,11 +61,11 @@ def IsFeasibleLiteralEqualOpt {K Nc : ℕ} (hNc : 0 < Nc) (p : ChannelModelParam
   (∀ k : Fin K,
     (∑ n : Fin Nc, auxThroughput p P noiseVar z (f k n) (w k n) (l k n)) / (Nc : ℝ) ≥ mu)
 
-/-- **Counterexample to literal constraint `(32b)` (`eq:EqualOptProb_UserCap`, line 938)**:
-with `K = 2, N_c = 2`, distinct ground nodes `u_0 = (-2, 0)`, `u_1 = (2, 0)`, `X[n] = (0, 0)`
+/-- **Counterexample to literal constraint `(32b)` (`TrajectoryDesign.tex`, line 938)**: with
+`K = 2, N_c = 2`, distinct ground nodes `u_0 = (-2, 0)`, `u_1 = (2, 0)`, `X[n] = (0, 0)`
 (`r_k[n] = 2 > 0`), and a valid binary TDMA schedule `Q` giving each user one slot, omitting
-`q_k[n]` in `(32b)` admits `IsFeasibleLiteralEqualOpt` with `mu = 2 * minUserThroughputUp >
-minUserThroughputUp > 0`. -/
+`q_k[n]` in `(32b)` admits `IsFeasibleLiteralEqualOpt` with
+`mu = 2 * minUserThroughputUp > minUserThroughputUp > 0`. -/
 theorem exists_counterexample_literal_equalOpt :
     ∃ (p : ChannelModelParams) (c : Fin 2 → LoSModelCoeffs)
       (u : Fin 2 → EuclideanSpace ℝ (Fin 2)) (Q : Fin 2 → Fin 2 → ℝ)
@@ -318,9 +317,9 @@ def IsFeasibleLiteralAltOpt {K Nc : ℕ} (p : ChannelModelParams)
       auxThroughputTaylor p P noiseVar r m₀ o₀ h₀ (m k n) (o k n) h) / (Nc : ℝ) ≥ muAlt)
 
 /-- **Counterexample to Step `(f)` and monotonicity (Section V-E, line 1144) for `AltOpt-Linear`
-(eq. (35))**: for `K = 1, N_c = 1, r = 2, z^j = 2, [h_min, h_max] = [2/√3, 5/2], a = 4, b = π,
-B = 1/4, α_LoS = 2, α_NLoS = 4, P = β_LoS = σ² = 1`, the global optimum of `AltOpt-Linear`
-occurs at `z* = 2/√3`, where `μ(z*) < μ(z^j) < μ_alt*`. -/
+(eq. (35))**: for `K = 1, N_c = 1, r = 2, z^j = 2`,
+`[h_min, h_max] = [2/√3, 5/2], a = 4, b = π, B = 1/4, α_LoS = 2, α_NLoS = 4, P = β_LoS = σ² = 1`,
+the global optimum of `AltOpt-Linear` occurs at `z* = 2/√3`, where `μ(z*) < μ(z^j) < μ_alt*`. -/
 theorem exists_counterexample_literal_altOpt_step_f_and_monotone :
     ∃ (p : ChannelModelParams) (c : Fin 1 → LoSModelCoeffs)
       (u : Fin 1 → EuclideanSpace ℝ (Fin 2)) (Q : Fin 1 → Fin 1 → ℝ)

@@ -43,9 +43,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
@@ -54,4 +54,4 @@ fidelity:
 
 review:
   status: "agent-reviewed"
-  notes: "Whole-paper zero-sorry, zero-megatheorem formalization grounded on TauCeti.UniformHypergraph (BergeExtremalNumber, TuranNumber, SimpleGraph.uniformExpansion). Includes compiled counterexamples and sharp repairs on the shared carriers for Observation 3 (main.tex:161), Lemma 8 / Subclaim 3 (main.tex:244-295), and the trace degree-sum display (main.tex:364-365), documented in Papers/arxiv-1807.11211/README.md."
+  notes: "Whole-paper zero-sorry, zero-megatheorem formalization grounded on TauCeti.UniformHypergraph (BergeExtremalNumber, TuranNumber, SimpleGraph.uniformExpansion). Includes compiled counterexamples and sharp repairs on the shared carriers for Observation 3 (main.tex:161), Lemma 8 / Subclaim 3 (main.tex:244-295), and the trace degree-sum display (main.tex:364-365), documented in README.md."

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver J. Maclaren, "Is profile likelihood a
-   true likelihood? An argument in favor", arXiv:1801.04369 (v1),
+   true likelihood? An argument in favor", arXiv:1801.04369 (v4),
    https://arxiv.org/abs/1801.04369. Original paper copyright (c) 2018 Oliver J. Maclaren,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,10 +18,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Preference Ordering, Likelihood Distance, and Tropical Bayes (`arXiv:1801.04369v1`)
+# Preference Ordering, Likelihood Distance, and Tropical Bayes (`arXiv:1801.04369v4`)
 
 Formalization of Section 6 (and companion log-space remarks in Sections 1 and 7) of Oliver J.
-Maclaren, *"Is profile likelihood a true likelihood? An argument in favor"* (`arXiv:1801.04369v1`),
+Maclaren, *"Is profile likelihood a true likelihood? An argument in favor"* (`arXiv:1801.04369v4`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) directly atop the
 possibilistic pushforward and Maslov tropical-duality framework in
 `PaperLib.Probability.Possibility`:
@@ -99,7 +99,7 @@ possibilistic pushforward and Maslov tropical-duality framework in
 
 ## Source correspondence
 
-Reference: `profile-likelihood-ojm-jstp.tex` (`arXiv:1801.04369v1`, Section 6, lines 174–195;
+Reference: `profile-likelihood-ojm-jstp.tex` (`arXiv:1801.04369v4`, Section 6, lines 174–195;
 companion remarks in Section 1 line 71 and Section 7 lines 200–201).
 
 * Equation (6.1) (line 181): `LikelihoodPrefers`, `likelihoodPrefers_def`, `likelihoodPrefers_iff`,

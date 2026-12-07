@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammed Seddik, "Common Divisors of Values
-   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v1,
+   Polynomials and common factors of indices in a Number Field", arXiv:1801.02231v2,
    https://arxiv.org/abs/1801.02231. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.NumberTheory.NumberField.RingOfIntegers.Transport
 # Core Definitions: Field Index and Common Divisors of Polynomial Values
 
 This module defines the fundamental arithmetic invariants of a number field `K` studied in
-`arXiv:1801.02231v1`, directly on canonical `Mathlib` and `TauCeti` carriers (`NumberField`,
+`arXiv:1801.02231v2`, directly on canonical `Mathlib` and `TauCeti` carriers (`NumberField`,
 `𝓞 K`, `TauCeti.NumberField.IntegralPrimitiveElement K`, and `IntegralPrimitiveElement.index`):
 
 - `charpolyInt θ`: the characteristic polynomial $F_\theta(X) \in \mathbb{Z}[X]$ of an algebraic
@@ -54,7 +54,7 @@ invariance under field ring isomorphisms `K ≃+* L`, and a primitive congruence
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1801.02231v1`, Section 1):
+- `main.tex` (`arXiv:1801.02231v2`, Section 1):
   - Eq. (1.1): `discr_charpolyInt_eq_index_sq_mul_discr`
   - Eq. (1.2): `fieldIndex`, `dvd_fieldIndex_iff`, `dvd_fieldIndex_iff_isCommonIndexDivisor`
   - Eq. (1.3): `elemPolyValGcd`, `fieldPolyValGcd`, `fieldPolyValGcd_dvd_iff`

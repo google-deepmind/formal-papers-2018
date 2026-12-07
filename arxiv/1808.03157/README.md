@@ -1,8 +1,10 @@
-# Formalization of `arXiv:1808.03157v2` — *The Ramsey number of books*
+# Formalization of `arXiv:1808.03157v3` — *The Ramsey number of books*
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Formalization of David Conlon, *"The Ramsey number of books"*, *Advances in Combinatorics* 2019:3, 12 pp. (published 30 October 2019, DOI: `10.19086/aic.10808`), [`arXiv:1808.03157v2`](https://arxiv.org/abs/1808.03157) (`Books.tex`, updated 23 October 2019, matching the published journal TeX source revising the initial August 2018 preprint).
+Formalization of David Conlon, *"The Ramsey number of books"*, *Advances in Combinatorics* 2019:3, 12 pp. (published 30 October 2019, DOI: `10.19086/aic.10808`), [`arXiv:1808.03157v3`](https://arxiv.org/abs/1808.03157) (`Books.tex`, updated 23 October 2019, matching the published journal TeX source revising the initial August 2018 preprint).
 
 All main theorems, preliminary lemmas, and concluding bounds in Sections 1, 2.2, 2.3, 3, and 4 — including Theorem 1, the local monochromatic $K_k$-extension theorem and its asymptotic optimality, Lemmas 1–4, Lemmas 6–9, and the multicolour and hypergraph lower bounds and disproofs in Section 4 — hold as stated and are proved unconditionally under standard Lean axioms.
 
@@ -12,7 +14,7 @@ One minor statement discrepancy in Subsection 2.1, Lemma 5 is recorded below tog
 
 ### 1. Overlapping Extension Sets vs. Set-Theoretic Union in Lemma 5
 
-1. **Source location**: `Books.tex` (`arXiv:1808.03157v2`, *Advances in Combinatorics* 2019:3, published 30 October 2019), Subsection 2.1, Lemma 5, lines 173–190:
+1. **Source location**: `Books.tex` (`arXiv:1808.03157v3`, *Advances in Combinatorics* 2019:3, published 30 October 2019), Subsection 2.1, Lemma 5, lines 173–190:
    > For any $\delta > 0$ and any natural number $k$, there is $\eta > 0$ such that if $U_1, \dots, U_k$, $U_{k+1}, \dots, U_{k+\ell}$ are (not necessarily distinct) vertex sets with $(U_i, U_{i'})$ $\eta$-regular of density $d_{i,i'}$ for all $1 \leq i < i' \leq k$ and $1 \leq i \leq k < i' \leq k + \ell$ and $d_{i,i'} \geq \delta$ for all $1 \leq i < i' \leq k$, then there is a copy of $K_k$ with vertex $i$ in $U_i$ for each $1 \leq i \leq k$ which is contained in at least
    > $$\sum_{j=1}^\ell \left(\prod_{i=1}^k d_{i, k+j} - \delta\right) |U_{k+j}|$$
    > copies of $K_{k+1}$ with vertex $k+1$ in $\cup_{j=1}^\ell U_{k+j}$.
@@ -35,7 +37,7 @@ One minor statement discrepancy in Subsection 2.1, Lemma 5 is recorded below tog
 
 - **Title**: *The Ramsey number of books*
 - **Author / Creator**: David Conlon
-- **Source & Version**: [`https://arxiv.org/abs/1808.03157`](https://arxiv.org/abs/1808.03157) (`arXiv:1808.03157v2`, updated 23 October 2019; published in *Advances in Combinatorics*, 2019:3, 12 pp., published 30 October 2019, DOI: [`10.19086/aic.10808`](https://doi.org/10.19086/aic.10808)). The formalized LaTeX file (`Books.tex`) matches `arXiv:1808.03157v2` and the published *Advances in Combinatorics* overlay-journal TeX source revising the initial August 2018 preprint.
+- **Source & Version**: [`https://arxiv.org/abs/1808.03157`](https://arxiv.org/abs/1808.03157) (`arXiv:1808.03157v3`, updated 23 October 2019; published in *Advances in Combinatorics*, 2019:3, 12 pp., published 30 October 2019, DOI: [`10.19086/aic.10808`](https://doi.org/10.19086/aic.10808)). The formalized LaTeX file (`Books.tex`) matches `arXiv:1808.03157v3` and the published *Advances in Combinatorics* overlay-journal TeX source revising the initial August 2018 preprint.
 - **Copyright**: Copyright © 2019 D. Conlon, retained under the license below.
 - **Source License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — canonical deed [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/), legal code [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: In accordance with Section 5 of `CC BY 4.0`, the original work is provided "as-is" and "as-available", without warranties or representations of any kind.
@@ -46,7 +48,7 @@ One minor statement discrepancy in Subsection 2.1, Lemma 5 is recorded below tog
 
 ## Mathematical Scope & Overview
 
-This package contains a complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of David Conlon's paper *"The Ramsey number of books"* (`arXiv:1808.03157v2`), under namespace `Papers.arxiv_1808_03157`.
+This package contains a complete, `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization of David Conlon's paper *"The Ramsey number of books"* (`arXiv:1808.03157v3`), under namespace `Papers.arxiv_1808_03157`.
 
 - **Axiomatic foundation**: Proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound` only).
 - **Open-conjecture or conditional hypotheses**: None on the paper's theorems (only the conditional $3$-colour reduction in Section 4 takes the $3$-colour book asymptotic bound as its antecedent, matching the paper's statement).

@@ -26,7 +26,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 Krylov analysis for singular PSD systems (`α = 0`, Remark 2) and SPD systems with singular
 threshold-stabilized preconditioners (Remark 3) from Sections 3.2 and 5 of Jomo et al., *Robust
 and parallel scalable iterative solutions for large-scale finite cell analyses*
-(`arXiv:1809.00828v1`), proved under standard Lean axioms.
+(`arXiv:1809.00828v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,15 +44,15 @@ and parallel scalable iterative solutions for large-scale finite cell analyses*
 
 ## Source correspondence
 
-- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v1`):
+- `preconditioning/preconditioning.tex` (`arXiv:1809.00828v2`):
   Section 3.2, Remark 2 (lines 84–86) and Remark 3 (lines 120–122).
-- `numericalresults/numericalresults.tex` (`arXiv:1809.00828v1`):
+- `numericalresults/numericalresults.tex` (`arXiv:1809.00828v2`):
   Section 5, Eq. (12) and Eq. (13) (lines 11–24).
 
 ## Formalization notes
 
 In `preconditioning/preconditioning.tex` (Section 3.2, Remark 3, lines 120–122 of
-`arXiv:1809.00828v1`), exact convergence of zero-initialized Krylov for SPD `A` and singular
+`arXiv:1809.00828v2`), exact convergence of zero-initialized Krylov for SPD `A` and singular
 symmetric PSD `S` holds iff `x_ref ∈ range S` (`b ∈ range (A S)`), rather than `b ∈ range A`
 (automatic for SPD `A`). For `S = thresholdPseudoInv A ε`, `x_star` satisfies
 `‖b - A x_star‖ ≤ ε λ_max(A) ‖x_ker‖` and `‖x_ref - x_star‖_A ≤ √(ε λ_max(A)) ‖x_ker‖`, while

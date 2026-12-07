@@ -1,10 +1,12 @@
 # On the $k$-Partition Dimension of Graphs
 
-Lean 4 formalization of **Alejandro Estrada-Moreno**, *On the $k$-partition dimension of graphs*, `arXiv:1805.04966v1` (2018).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Alejandro Estrada-Moreno**, *On the $k$-partition dimension of graphs*, `arXiv:1805.04966v2` (2018).
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies encountered in the compiled LaTeX source `main.tex` of Alejandro Estrada-Moreno, *On the $k$-partition dimension of graphs* (`arXiv:1805.04966v1`), together with their verified Lean 4 counterexamples under standard Lean axioms inside `namespace Papers.arxiv_1805_04966`. All numbered theorems, propositions, and corollaries of `arXiv:1805.04966v1` hold as stated.
+The notes below record two mathematical discrepancies encountered in the compiled LaTeX source `main.tex` of Alejandro Estrada-Moreno, *On the $k$-partition dimension of graphs* (`arXiv:1805.04966v2`), together with their verified Lean 4 counterexamples under standard Lean axioms inside `namespace Papers.arxiv_1805_04966`. All numbered theorems, propositions, and corollaries of `arXiv:1805.04966v2` hold as stated.
 
 ---
 
@@ -59,14 +61,14 @@ Both the statement of Theorem 26 (`kPartitionDim_tree_le_improved` in `TreeUpper
 - **Title**: *On the $k$-partition dimension of graphs*
 - **Author(s)**: Alejandro Estrada-Moreno
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1805.04966 (`arXiv:1805.04966v1`, `arXiv:1805.04966`); arXiv math.CO (2018)
+- **Source**: https://arxiv.org/abs/1805.04966 (`arXiv:1805.04966v2`, `arXiv:1805.04966`); arXiv math.CO (2018)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every definition, remark, proposition, theorem, corollary, complexity claim, and concrete figure benchmark in `main.tex` (`arXiv:1805.04966v1`) is formalized inside `namespace Papers.arxiv_1805_04966` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Zero megatheorems and zero open-conjecture or unproved preprint hypotheses are used.
+Every definition, remark, proposition, theorem, corollary, complexity claim, and concrete figure benchmark in `main.tex` (`arXiv:1805.04966v2`) is formalized inside `namespace Papers.arxiv_1805_04966` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Zero megatheorems and zero open-conjecture or unproved preprint hypotheses are used.
 
 Two source discrepancies encountered during formalization are documented with compiling counterexamples in `## Formalization Notes`:
 

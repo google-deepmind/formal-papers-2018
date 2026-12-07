@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omid Esrafilian, Rajeev Gangula, David
    Gesbert, "Learning to Communicate in UAV-aided Wireless Networks: Map-based Approaches",
-   arXiv:1806.05165 (v1), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
+   arXiv:1806.05165 (v2), https://arxiv.org/abs/1806.05165. Original paper copyright (c) 2018
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -46,14 +46,14 @@ gain, achievable throughput and its Jensen upper bound, and the optimization pro
 
 Corresponds to Sections II, III, IV, and V (up to eq. (29) and eq. (33)) of Omid Esrafilian,
 Rajeev Gangula, and David Gesbert, *"Learning to Communicate in UAV-aided Wireless Networks:
-Map-based Approaches"* (`arXiv:1806.05165v1`, `TrajectoryDesign.tex`):
+Map-based Approaches"* (`arXiv:1806.05165v2`, `TrajectoryDesign.tex`):
 * Section II, eq. (2), eq. (3), eq. (4a), eq. (4b).
 * Section III, eq. (5), eq. (8), eq. (12), eq. (13).
 * Section IV and Section V, eq. (20), eq. (21), eq. (24), eq. (25), eq. (26), eq. (28), eq. (29),
   eq. (33).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1806_05165
 
@@ -79,7 +79,8 @@ noncomputable def pos3D (x y z : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   (EuclideanSpace.equiv (Fin 3) ℝ).symm ![x, y, z]
 
 lemma pos3D_def (x y z : ℝ) :
-    pos3D x y z = (EuclideanSpace.equiv (Fin 3) ℝ).symm ![x, y, z] := rfl
+    pos3D x y z = (EuclideanSpace.equiv (Fin 3) ℝ).symm ![x, y, z] := by
+  dsimp [pos3D]
 
 @[simp]
 lemma pos3D_apply_zero (x y z : ℝ) : pos3D x y z 0 = x := by
@@ -98,7 +99,8 @@ noncomputable def pos2D (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y]
 
 lemma pos2D_def (x y : ℝ) :
-    pos2D x y = (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y] := rfl
+    pos2D x y = (EuclideanSpace.equiv (Fin 2) ℝ).symm ![x, y] := by
+  dsimp [pos2D]
 
 @[simp]
 lemma pos2D_apply_zero (x y : ℝ) : pos2D x y 0 = x := by
@@ -113,7 +115,8 @@ noncomputable def liftPos2D (p : EuclideanSpace ℝ (Fin 2)) (z : ℝ) : Euclide
   pos3D (p 0) (p 1) z
 
 lemma liftPos2D_def (p : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
-    liftPos2D p z = pos3D (p 0) (p 1) z := rfl
+    liftPos2D p z = pos3D (p 0) (p 1) z := by
+  dsimp [liftPos2D]
 
 @[simp]
 lemma liftPos2D_apply_zero (p : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
@@ -135,7 +138,8 @@ noncomputable def horizProj (v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace �
   pos2D (v 0) (v 1)
 
 lemma horizProj_def (v : EuclideanSpace ℝ (Fin 3)) :
-    horizProj v = pos2D (v 0) (v 1) := rfl
+    horizProj v = pos2D (v 0) (v 1) := by
+  dsimp [horizProj]
 
 @[simp]
 lemma horizProj_apply_zero (v : EuclideanSpace ℝ (Fin 3)) : horizProj v 0 = v 0 := by
@@ -155,7 +159,8 @@ lemma horizProj_liftPos2D (p : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
 noncomputable def groundNode (x y : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   pos3D x y 0
 
-lemma groundNode_def (x y : ℝ) : groundNode x y = pos3D x y 0 := rfl
+lemma groundNode_def (x y : ℝ) : groundNode x y = pos3D x y 0 := by
+  dsimp [groundNode]
 
 @[simp]
 lemma groundNode_apply_zero (x y : ℝ) : groundNode x y 0 = x := by
@@ -205,13 +210,15 @@ def isLosLink (city : CityMap) (u v : EuclideanSpace ℝ (Fin 3)) : Prop :=
 lemma isLosLink_def (city : CityMap) (u v : EuclideanSpace ℝ (Fin 3)) :
     isLosLink city u v =
       ∀ b ∈ city.buildings, ∀ t ∈ Set.Ioo (0 : ℝ) 1,
-        horizProj (u + t • (v - u)) ∈ b.footprint → b.height < (u + t • (v - u)) 2 := rfl
+        horizProj (u + t • (v - u)) ∈ b.footprint → b.height < (u + t • (v - u)) 2 := by
+  have _ := city.buildings
+  dsimp [isLosLink]
 
 lemma isLosLink_iff (city : CityMap) (u v : EuclideanSpace ℝ (Fin 3)) :
     isLosLink city u v ↔
       ∀ b ∈ city.buildings, ∀ t ∈ Set.Ioo (0 : ℝ) 1,
-        horizProj (u + t • (v - u)) ∈ b.footprint → b.height < (u + t • (v - u)) 2 :=
-  Iff.rfl
+        horizProj (u + t • (v - u)) ∈ b.footprint → b.height < (u + t • (v - u)) 2 := by
+  rw [isLosLink_def city]
 
 /-- Segment classification of a link between ground node `u` and UAV position `v` given a 3D city
 map. -/
@@ -224,13 +231,17 @@ noncomputable def linkSegment (city : CityMap) (u v : EuclideanSpace ℝ (Fin 3)
 lemma linkSegment_eq_los_iff (city : CityMap) (u v : EuclideanSpace ℝ (Fin 3)) :
     linkSegment city u v = .los ↔ isLosLink city u v := by
   classical
-  simp [linkSegment]
+  change (if isLosLink city u v then PropagationSegment.los else PropagationSegment.nlos) = .los ↔
+    isLosLink city u v
+  split_ifs <;> simp_all
 
 @[simp]
 lemma linkSegment_eq_nlos_iff (city : CityMap) (u v : EuclideanSpace ℝ (Fin 3)) :
     linkSegment city u v = .nlos ↔ ¬isLosLink city u v := by
   classical
-  simp [linkSegment]
+  change (if isLosLink city u v then PropagationSegment.los else PropagationSegment.nlos) = .nlos ↔
+    ¬isLosLink city u v
+  split_ifs <;> simp_all
 
 /-- Path-loss exponent `alpha`, reference gain `beta` at `1` m, and log-shadowing standard
 deviation `sigma` for a single propagation segment. -/
@@ -269,17 +280,23 @@ def ChannelModelParams.segment (p : ChannelModelParams) :
   | .nlos => p.nlos
 
 @[simp]
-lemma ChannelModelParams.segment_los (p : ChannelModelParams) : p.segment .los = p.los := rfl
+lemma ChannelModelParams.segment_los (p : ChannelModelParams) : p.segment .los = p.los := by
+  have _ := p.los
+  dsimp [ChannelModelParams.segment]
 
 @[simp]
-lemma ChannelModelParams.segment_nlos (p : ChannelModelParams) : p.segment .nlos = p.nlos := rfl
+lemma ChannelModelParams.segment_nlos (p : ChannelModelParams) : p.segment .nlos = p.nlos := by
+  have _ := p.nlos
+  dsimp [ChannelModelParams.segment]
 
 /-- Ratio `kappa = sigma_NLoS^2 / sigma_LoS^2 ≥ 1` between NLoS and LoS shadowing variances. -/
 noncomputable def ChannelModelParams.kappa (p : ChannelModelParams) : ℝ :=
   p.nlos.sigma ^ 2 / p.los.sigma ^ 2
 
 lemma ChannelModelParams.kappa_def (p : ChannelModelParams) :
-    p.kappa = p.nlos.sigma ^ 2 / p.los.sigma ^ 2 := rfl
+    p.kappa = p.nlos.sigma ^ 2 / p.los.sigma ^ 2 := by
+  have _ := p.los
+  dsimp [ChannelModelParams.kappa]
 
 lemma ChannelModelParams.one_le_kappa (p : ChannelModelParams) : 1 ≤ p.kappa := by
   rw [ChannelModelParams.kappa_def, one_le_div (sq_pos_of_pos p.los.sigma_pos)]
@@ -293,7 +310,9 @@ noncomputable def ChannelModelParams.alphaRatio (p : ChannelModelParams) : ℝ :
   p.nlos.alpha / p.los.alpha
 
 lemma ChannelModelParams.alphaRatio_def (p : ChannelModelParams) :
-    p.alphaRatio = p.nlos.alpha / p.los.alpha := rfl
+    p.alphaRatio = p.nlos.alpha / p.los.alpha := by
+  have _ := p.los
+  dsimp [ChannelModelParams.alphaRatio]
 
 lemma ChannelModelParams.one_le_alphaRatio (p : ChannelModelParams) : 1 ≤ p.alphaRatio := by
   rw [ChannelModelParams.alphaRatio_def, one_le_div p.los.alpha_pos]
@@ -304,7 +323,9 @@ noncomputable def ChannelModelParams.betaRatio (p : ChannelModelParams) : ℝ :=
   p.nlos.beta / p.los.beta
 
 lemma ChannelModelParams.betaRatio_def (p : ChannelModelParams) :
-    p.betaRatio = p.nlos.beta / p.los.beta := rfl
+    p.betaRatio = p.nlos.beta / p.los.beta := by
+  have _ := p.los
+  dsimp [ChannelModelParams.betaRatio]
 
 lemma ChannelModelParams.betaRatio_pos (p : ChannelModelParams) : 0 < p.betaRatio :=
   div_pos p.nlos.beta_pos p.los.beta_pos
@@ -313,27 +334,31 @@ lemma ChannelModelParams.betaRatio_pos (p : ChannelModelParams) : 0 < p.betaRati
 noncomputable def logDistanceScale (d : ℝ) : ℝ :=
   10 * Real.logb 10 d
 
-lemma logDistanceScale_def (d : ℝ) : logDistanceScale d = 10 * Real.logb 10 d := rfl
+lemma logDistanceScale_def (d : ℝ) : logDistanceScale d = 10 * Real.logb 10 d := by
+  dsimp [logDistanceScale]
 
 /-- Reference channel gain in dB: `beta_dB = 10 log10(beta)`. -/
 noncomputable def gainToDb (γ : ℝ) : ℝ :=
   10 * Real.logb 10 γ
 
-lemma gainToDb_def (γ : ℝ) : gainToDb γ = 10 * Real.logb 10 γ := rfl
+lemma gainToDb_def (γ : ℝ) : gainToDb γ = 10 * Real.logb 10 γ := by
+  dsimp [gainToDb]
 
 /-- Linear channel gain eq. (2): `gamma_s = (beta_s / d^{alpha_s}) * xi_s`. -/
 noncomputable def linearChannelGain (beta alpha d xi : ℝ) : ℝ :=
   (beta / d ^ alpha) * xi
 
 lemma linearChannelGain_def (beta alpha d xi : ℝ) :
-    linearChannelGain beta alpha d xi = (beta / d ^ alpha) * xi := rfl
+    linearChannelGain beta alpha d xi = (beta / d ^ alpha) * xi := by
+  dsimp [linearChannelGain]
 
 /-- Channel gain in dB eq. (3): `g_s = beta_dB - alpha_s * phi(d) + eta_s`. -/
 noncomputable def dbChannelGain (betaDb alpha d eta : ℝ) : ℝ :=
   betaDb - alpha * logDistanceScale d + eta
 
 lemma dbChannelGain_def (betaDb alpha d eta : ℝ) :
-    dbChannelGain betaDb alpha d eta = betaDb - alpha * logDistanceScale d + eta := rfl
+    dbChannelGain betaDb alpha d eta = betaDb - alpha * logDistanceScale d + eta := by
+  dsimp [dbChannelGain]
 
 /-- One-step UAV kinematic control input `(phi, psi, rho)` in eq. (4a): heading `phi`, elevation
 `psi`, and travel distance `rho`. -/
@@ -354,10 +379,12 @@ noncomputable def uavNextPos (v : EuclideanSpace ℝ (Fin 3)) (u : UavControlInp
 
 lemma uavNextPos_def (v : EuclideanSpace ℝ (Fin 3)) (u : UavControlInput) :
     uavNextPos v u = v + u.rho • pos3D (Real.cos u.phi * Real.cos u.psi)
-      (Real.sin u.phi * Real.cos u.psi) (Real.sin u.psi) := rfl
+      (Real.sin u.phi * Real.cos u.psi) (Real.sin u.psi) := by
+  have _ := u.rho
+  dsimp [uavNextPos]
 
 /-- Admissibility of a UAV control step in eq. (4a)–(4b) and eq. (13)/(16). -/
-def IsAdmissibleUavControl (rhoMax : ℝ) (u : UavControlInput) : Prop :=
+@[expose] def IsAdmissibleUavControl (rhoMax : ℝ) (u : UavControlInput) : Prop :=
   0 ≤ u.phi ∧ u.phi < 2 * Real.pi ∧
   -(Real.pi / 2) ≤ u.psi ∧ u.psi ≤ Real.pi / 2 ∧
   0 ≤ u.rho ∧ u.rho ≤ rhoMax
@@ -366,7 +393,9 @@ lemma isAdmissibleUavControl_def (rhoMax : ℝ) (u : UavControlInput) :
     IsAdmissibleUavControl rhoMax u =
       (0 ≤ u.phi ∧ u.phi < 2 * Real.pi ∧
        -(Real.pi / 2) ≤ u.psi ∧ u.psi ≤ Real.pi / 2 ∧
-       0 ≤ u.rho ∧ u.rho ≤ rhoMax) := rfl
+       0 ≤ u.rho ∧ u.rho ≤ rhoMax) := by
+  have _ := u.rho
+  dsimp [IsAdmissibleUavControl]
 
 /-- Norm of the unit spherical direction vector in eq. (4a) is `1`. -/
 @[simp]
@@ -391,11 +420,11 @@ lemma norm_uavDirectionVec (phi psi : ℝ) :
 lemma dist_uavNextPos (v : EuclideanSpace ℝ (Fin 3)) (u : UavControlInput) :
     ‖uavNextPos v u - v‖ = |u.rho| := by
   rw [uavNextPos_def, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
-    norm_uavDirectionVec, mul_one]
+    norm_uavDirectionVec u.phi u.psi, mul_one]
 
 /-- Feasibility of a discretized learning trajectory of `N_l` slots under kinematics eq. (4),
 altitude bounds `[hMin, hMax]`, and boundary conditions eq. (5) (`v[1] = x_b`, `v[N_l] = x_t`). -/
-def IsValidLearningTrajectory {N : ℕ} (hN : 0 < N) (hMin hMax rhoMax : ℝ)
+@[expose] def IsValidLearningTrajectory {N : ℕ} (hN : 0 < N) (hMin hMax rhoMax : ℝ)
     (xb xt : EuclideanSpace ℝ (Fin 3))
     (v : Fin N → EuclideanSpace ℝ (Fin 3))
     (ctrl : Fin (N - 1) → UavControlInput) : Prop :=
@@ -418,19 +447,23 @@ lemma isValidLearningTrajectory_def {N : ℕ} (hN : 0 < N) (hMin hMax rhoMax : �
        (∀ n : Fin (N - 1),
          IsAdmissibleUavControl rhoMax (ctrl n) ∧
          v ⟨n.1 + 1, Nat.add_lt_of_lt_sub n.2⟩ =
-           uavNextPos (v ⟨n.1, lt_of_lt_of_le n.2 (Nat.sub_le N 1)⟩) (ctrl n))) := rfl
+           uavNextPos (v ⟨n.1, lt_of_lt_of_le n.2 (Nat.sub_le N 1)⟩) (ctrl n))) := by
+  dsimp [IsValidLearningTrajectory]
 
 /-- Single measurement regressor vector `a_{s,i} = [-phi(d_i), 1]^T` in eq. (6). -/
 noncomputable def regressorRow (d : ℝ) : Fin 2 → ℝ :=
   ![-logDistanceScale d, 1]
 
-lemma regressorRow_def (d : ℝ) : regressorRow d = ![-logDistanceScale d, 1] := rfl
+lemma regressorRow_def (d : ℝ) : regressorRow d = ![-logDistanceScale d, 1] := by
+  dsimp [regressorRow]
 
 @[simp]
-lemma regressorRow_zero (d : ℝ) : regressorRow d 0 = -logDistanceScale d := rfl
+lemma regressorRow_zero (d : ℝ) : regressorRow d 0 = -logDistanceScale d := by
+  simp [regressorRow_def]
 
 @[simp]
-lemma regressorRow_one (d : ℝ) : regressorRow d 1 = 1 := rfl
+lemma regressorRow_one (d : ℝ) : regressorRow d 1 = 1 := by
+  simp [regressorRow_def]
 
 /-- Design matrix `A_{s,n} ∈ ℝ^{δ_{s,n} × 2}` formed from distances `d` of measurements in slot
 `n` for segment `s` in eq. (7). -/
@@ -438,11 +471,13 @@ noncomputable def slotDesignMatrix {m : ℕ} (d : Fin m → ℝ) : Matrix (Fin m
   Matrix.of fun i j ↦ regressorRow (d i) j
 
 lemma slotDesignMatrix_def {m : ℕ} (d : Fin m → ℝ) :
-    slotDesignMatrix d = Matrix.of fun i j ↦ regressorRow (d i) j := rfl
+    slotDesignMatrix d = Matrix.of fun i j ↦ regressorRow (d i) j := by
+  dsimp [slotDesignMatrix]
 
 @[simp]
 lemma slotDesignMatrix_apply {m : ℕ} (d : Fin m → ℝ) (i : Fin m) (j : Fin 2) :
-    slotDesignMatrix d i j = regressorRow (d i) j := rfl
+    slotDesignMatrix d i j = regressorRow (d i) j := by
+  simp [slotDesignMatrix_def]
 
 /-- Stacked Gram matrix `G = Ā^T Ā ∈ ℝ^{2 × 2}` accumulated over blocks `A_0, ..., A_{n-1}`. -/
 def stackedGram {N : ℕ} (rowCount : Fin N → ℕ)
@@ -453,7 +488,8 @@ def stackedGram {N : ℕ} (rowCount : Fin N → ℕ)
 lemma stackedGram_def {N : ℕ} (rowCount : Fin N → ℕ)
     (A : ∀ k : Fin N, Matrix (Fin (rowCount k)) (Fin 2) ℝ) (n : ℕ) :
     stackedGram rowCount A n =
-      ∑ k : Fin N, if k.1 < n then (A k)ᵀ * A k else 0 := rfl
+      ∑ k : Fin N, if k.1 < n then (A k)ᵀ * A k else 0 := by
+  dsimp [stackedGram]
 
 /-- Segment estimation error `e_s[n] = tr((Ā_{s,n}^T Ā_{s,n})^{-1})` in eq. (11)–(12), assigned
 `⊤` in `WithTop ℝ` when the stacked Gram matrix is not positive definite (insufficient
@@ -483,7 +519,8 @@ noncomputable def slotErrorImprovement {m : ℕ} (G : Matrix (Fin 2) (Fin 2) ℝ
 
 lemma slotErrorImprovement_def {m : ℕ} (G : Matrix (Fin 2) (Fin 2) ℝ)
     (A : Matrix (Fin m) (Fin 2) ℝ) :
-    slotErrorImprovement G A = (G⁻¹ * Aᵀ * (1 + A * G⁻¹ * Aᵀ)⁻¹ * A * G⁻¹).trace := rfl
+    slotErrorImprovement G A = (G⁻¹ * Aᵀ * (1 + A * G⁻¹ * Aᵀ)⁻¹ * A * G⁻¹).trace := by
+  dsimp [slotErrorImprovement]
 
 /-- Total weighted estimation error objective `e_LoS[N_l] + kappa * e_NLoS[N_l]` in eq. (13a). -/
 noncomputable def totalLearningObjective (kappa : ℝ)
@@ -493,25 +530,28 @@ noncomputable def totalLearningObjective (kappa : ℝ)
 lemma totalLearningObjective_def (kappa : ℝ)
     (GLos GNlos : Matrix (Fin 2) (Fin 2) ℝ) :
     totalLearningObjective kappa GLos GNlos =
-      segmentError GLos + (kappa : ℝ) * segmentError GNlos := rfl
+      segmentError GLos + (kappa : ℝ) * segmentError GNlos := by
+  dsimp [totalLearningObjective]
 
 /-- Feasibility of a binary TDMA schedule `Q` in eq. (20)–(21). -/
-def IsValidBinarySchedule {K Nc : ℕ} (Q : Fin K → Fin Nc → ℝ) : Prop :=
+@[expose] def IsValidBinarySchedule {K Nc : ℕ} (Q : Fin K → Fin Nc → ℝ) : Prop :=
   (∀ k n, Q k n = 0 ∨ Q k n = 1) ∧
   (∀ n, ∑ k : Fin K, Q k n ≤ 1)
 
 lemma isValidBinarySchedule_def {K Nc : ℕ} (Q : Fin K → Fin Nc → ℝ) :
     IsValidBinarySchedule Q =
-      ((∀ k n, Q k n = 0 ∨ Q k n = 1) ∧ (∀ n, ∑ k : Fin K, Q k n ≤ 1)) := rfl
+      ((∀ k n, Q k n = 0 ∨ Q k n = 1) ∧ (∀ n, ∑ k : Fin K, Q k n ≤ 1)) := by
+  dsimp [IsValidBinarySchedule]
 
 /-- Feasibility of a continuous-relaxed TDMA schedule `Q` in eq. (20) and eq. (29c). -/
-def IsValidRelaxedSchedule {K Nc : ℕ} (Q : Fin K → Fin Nc → ℝ) : Prop :=
+@[expose] def IsValidRelaxedSchedule {K Nc : ℕ} (Q : Fin K → Fin Nc → ℝ) : Prop :=
   (∀ k n, 0 ≤ Q k n ∧ Q k n ≤ 1) ∧
   (∀ n, ∑ k : Fin K, Q k n ≤ 1)
 
 lemma isValidRelaxedSchedule_def {K Nc : ℕ} (Q : Fin K → Fin Nc → ℝ) :
     IsValidRelaxedSchedule Q =
-      ((∀ k n, 0 ≤ Q k n ∧ Q k n ≤ 1) ∧ (∀ n, ∑ k : Fin K, Q k n ≤ 1)) := rfl
+      ((∀ k n, 0 ≤ Q k n ∧ Q k n ≤ 1) ∧ (∀ n, ∑ k : Fin K, Q k n ≤ 1)) := by
+  dsimp [IsValidRelaxedSchedule]
 
 lemma IsValidBinarySchedule.toRelaxed {K Nc : ℕ} {Q : Fin K → Fin Nc → ℝ}
     (hQ : IsValidBinarySchedule Q) : IsValidRelaxedSchedule Q := by
@@ -522,7 +562,7 @@ lemma IsValidBinarySchedule.toRelaxed {K Nc : ℕ} {Q : Fin K → Fin Nc → ℝ
 
 /-- Feasibility of a fixed-altitude horizontal communication trajectory `(X, z)` in eq. (24b)–(24d)
 (`‖v[n] - v[n-1]‖ ≤ rhoMax`, `v[0] = v[N_c - 1]`, `hMin ≤ z ≤ hMax`). -/
-def IsValidCommTrajectory {Nc : ℕ} (hNc : 0 < Nc) (hMin hMax rhoMax : ℝ)
+@[expose] def IsValidCommTrajectory {Nc : ℕ} (hNc : 0 < Nc) (hMin hMax rhoMax : ℝ)
     (X : Fin Nc → EuclideanSpace ℝ (Fin 2)) (z : ℝ) : Prop :=
   hMin ≤ z ∧ z ≤ hMax ∧
   X ⟨0, hNc⟩ = X ⟨Nc - 1, Nat.sub_lt hNc zero_lt_one⟩ ∧
@@ -537,7 +577,8 @@ lemma isValidCommTrajectory_def {Nc : ℕ} (hNc : 0 < Nc) (hMin hMax rhoMax : �
        X ⟨0, hNc⟩ = X ⟨Nc - 1, Nat.sub_lt hNc zero_lt_one⟩ ∧
        ∀ n : Fin (Nc - 1),
          ‖X ⟨n.1 + 1, Nat.add_lt_of_lt_sub n.2⟩ -
-           X ⟨n.1, lt_of_lt_of_le n.2 (Nat.sub_le Nc 1)⟩‖ ≤ rhoMax) := rfl
+           X ⟨n.1, lt_of_lt_of_le n.2 (Nat.sub_le Nc 1)⟩‖ ≤ rhoMax) := by
+  dsimp [IsValidCommTrajectory]
 
 /-- Local logistic LoS probability model parameters `{a_k, b_k}` for a ground node in eq. (25). -/
 @[ext]
@@ -554,7 +595,9 @@ noncomputable def losProb (c : LoSModelCoeffs) (theta : ℝ) : ℝ :=
   (1 + Real.exp (-c.a * theta + c.b))⁻¹
 
 lemma losProb_def (c : LoSModelCoeffs) (theta : ℝ) :
-    losProb c theta = (1 + Real.exp (-c.a * theta + c.b))⁻¹ := rfl
+    losProb c theta = (1 + Real.exp (-c.a * theta + c.b))⁻¹ := by
+  have _ := c.a
+  dsimp [losProb]
 
 lemma losProb_pos (c : LoSModelCoeffs) (theta : ℝ) : 0 < losProb c theta := by
   rw [losProb_def]
@@ -566,11 +609,12 @@ lemma losProb_lt_one (c : LoSModelCoeffs) (theta : ℝ) : losProb c theta < 1 :=
   linarith [Real.exp_pos (-c.a * theta + c.b)]
 
 /-- Ground-projected squared distance `r_k^2 = ‖x_UAV - u_k_xy‖^2`. -/
-noncomputable def horizDistSq (xUav uNode : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] noncomputable def horizDistSq (xUav uNode : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ‖xUav - uNode‖ ^ 2
 
 lemma horizDistSq_def (xUav uNode : EuclideanSpace ℝ (Fin 2)) :
-    horizDistSq xUav uNode = ‖xUav - uNode‖ ^ 2 := rfl
+    horizDistSq xUav uNode = ‖xUav - uNode‖ ^ 2 := by
+  dsimp [horizDistSq]
 
 lemma horizDistSq_nonneg (xUav uNode : EuclideanSpace ℝ (Fin 2)) :
     0 ≤ horizDistSq xUav uNode :=
@@ -580,7 +624,8 @@ lemma horizDistSq_nonneg (xUav uNode : EuclideanSpace ℝ (Fin 2)) :
 noncomputable def dist3DFromHoriz (z r : ℝ) : ℝ :=
   Real.sqrt (z ^ 2 + r ^ 2)
 
-lemma dist3DFromHoriz_def (z r : ℝ) : dist3DFromHoriz z r = Real.sqrt (z ^ 2 + r ^ 2) := rfl
+lemma dist3DFromHoriz_def (z r : ℝ) : dist3DFromHoriz z r = Real.sqrt (z ^ 2 + r ^ 2) := by
+  dsimp [dist3DFromHoriz]
 
 lemma dist3DFromHoriz_pos {z r : ℝ} (hz : 0 < z) : 0 < dist3DFromHoriz z r := by
   rw [dist3DFromHoriz_def]
@@ -592,7 +637,8 @@ noncomputable def elevationAngle (z r : ℝ) : ℝ :=
   if r = 0 then Real.pi / 2 else Real.arctan (z / r)
 
 lemma elevationAngle_def (z r : ℝ) :
-    elevationAngle z r = if r = 0 then Real.pi / 2 else Real.arctan (z / r) := rfl
+    elevationAngle z r = if r = 0 then Real.pi / 2 else Real.arctan (z / r) := by
+  dsimp [elevationAngle]
 
 @[simp]
 lemma elevationAngle_zero (z : ℝ) : elevationAngle z 0 = Real.pi / 2 :=
@@ -625,7 +671,10 @@ lemma avgChannelGain_def (p : ChannelModelParams) (c : LoSModelCoeffs) (d theta 
     avgChannelGain p c d theta =
       ((d ^ ((p.alphaRatio - 1) * p.los.alpha) - p.betaRatio) /
         (1 + Real.exp (-c.a * theta + c.b)) + p.betaRatio) *
-        (p.los.beta / d ^ p.nlos.alpha) := rfl
+        (p.los.beta / d ^ p.nlos.alpha) := by
+  have _ := p.los
+  have _ := c.a
+  dsimp [avgChannelGain]
 
 /-- Slot throughput upper bound eq. (28): `C_k^{up}[n] = log2(1 + P * E[gamma_k[n]] / sigma^2)`.
 -/
@@ -633,15 +682,17 @@ noncomputable def slotThroughputUp (P noiseVar avgGain : ℝ) : ℝ :=
   Real.logb 2 (1 + P * avgGain / noiseVar)
 
 lemma slotThroughputUp_def (P noiseVar avgGain : ℝ) :
-    slotThroughputUp P noiseVar avgGain = Real.logb 2 (1 + P * avgGain / noiseVar) := rfl
+    slotThroughputUp P noiseVar avgGain = Real.logb 2 (1 + P * avgGain / noiseVar) := by
+  dsimp [slotThroughputUp]
 
 /-- Average throughput upper bound of user `k` eq. (27): `(1 / N_c) * ∑ n, q[n] * C_k^{up}[n]`.
 -/
-noncomputable def avgUserThroughputUp {Nc : ℕ} (q cUp : Fin Nc → ℝ) : ℝ :=
+@[expose] noncomputable def avgUserThroughputUp {Nc : ℕ} (q cUp : Fin Nc → ℝ) : ℝ :=
   (∑ n : Fin Nc, q n * cUp n) / (Nc : ℝ)
 
 lemma avgUserThroughputUp_def {Nc : ℕ} (q cUp : Fin Nc → ℝ) :
-    avgUserThroughputUp q cUp = (∑ n : Fin Nc, q n * cUp n) / (Nc : ℝ) := rfl
+    avgUserThroughputUp q cUp = (∑ n : Fin Nc, q n * cUp n) / (Nc : ℝ) := by
+  dsimp [avgUserThroughputUp]
 
 /-- Slot average channel gain for node `k` at horizontal UAV position `x`, altitude `z`, and
 channel/LoS model `(p, c)`. -/
@@ -654,7 +705,10 @@ lemma nodeSlotAvgGain_def (p : ChannelModelParams) (c : LoSModelCoeffs)
     (uNode xUav : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     nodeSlotAvgGain p c uNode xUav z =
       avgChannelGain p c (dist3DFromHoriz z ‖xUav - uNode‖)
-        (elevationAngle z ‖xUav - uNode‖) := rfl
+        (elevationAngle z ‖xUav - uNode‖) := by
+  have _ := p.los
+  have _ := c.a
+  dsimp [nodeSlotAvgGain]
 
 /-- Slot throughput upper bound `C_k^{up}(x, z)` at horizontal position `x` and altitude `z`. -/
 noncomputable def nodeSlotThroughputUp (p : ChannelModelParams) (c : LoSModelCoeffs)
@@ -664,7 +718,10 @@ noncomputable def nodeSlotThroughputUp (p : ChannelModelParams) (c : LoSModelCoe
 lemma nodeSlotThroughputUp_def (p : ChannelModelParams) (c : LoSModelCoeffs)
     (P noiseVar : ℝ) (uNode xUav : EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     nodeSlotThroughputUp p c P noiseVar uNode xUav z =
-      slotThroughputUp P noiseVar (nodeSlotAvgGain p c uNode xUav z) := rfl
+      slotThroughputUp P noiseVar (nodeSlotAvgGain p c uNode xUav z) := by
+  have _ := p.los
+  have _ := c.a
+  dsimp [nodeSlotThroughputUp]
 
 /-- Worst-case user throughput upper bound `min_k C_k^{up}` across `K` ground users (when `K > 0`).
 -/
@@ -682,7 +739,9 @@ lemma minUserThroughputUp_def {K Nc : ℕ} (hK : 0 < K) (p : ChannelModelParams)
       let _ : Nonempty (Fin K) := ⟨⟨0, hK⟩⟩
       Finset.univ.inf' Finset.univ_nonempty fun k ↦
         avgUserThroughputUp (Q k)
-          (fun n ↦ nodeSlotThroughputUp p (c k) P noiseVar (u k) (X n) z) := rfl
+          (fun n ↦ nodeSlotThroughputUp p (c k) P noiseVar (u k) (X n) z) := by
+  have _ := p.los
+  dsimp [minUserThroughputUp]
 
 lemma minUserThroughputUp_le_iff {K Nc : ℕ} (hK : 0 < K) (p : ChannelModelParams)
     (c : Fin K → LoSModelCoeffs) (P noiseVar : ℝ) (u : Fin K → EuclideanSpace ℝ (Fin 2))
@@ -703,16 +762,19 @@ noncomputable def auxThroughput (p : ChannelModelParams) (P noiseVar z f w l : �
 lemma auxThroughput_def (p : ChannelModelParams) (P noiseVar z f w l : ℝ) :
     auxThroughput p P noiseVar z f w l =
       Real.logb 2 (1 + (1 / (w * (1 + f)) + p.betaRatio) *
-        (P * p.los.beta / (noiseVar * (z ^ 2 + l) ^ (p.nlos.alpha / 2)))) := rfl
+        (P * p.los.beta / (noiseVar * (z ^ 2 + l) ^ (p.nlos.alpha / 2)))) := by
+  have _ := p.los
+  dsimp [auxThroughput]
 
 /-- Feasibility predicate for the map-compressed relaxed joint problem eq. (29). -/
-def IsFeasibleRelaxedComm {K Nc : ℕ} (hNc : 0 < Nc) (hMin hMax rhoMax : ℝ)
+@[expose] def IsFeasibleRelaxedComm {K Nc : ℕ} (hNc : 0 < Nc) (hMin hMax rhoMax : ℝ)
     (Q : Fin K → Fin Nc → ℝ) (X : Fin Nc → EuclideanSpace ℝ (Fin 2)) (z : ℝ) : Prop :=
   IsValidRelaxedSchedule Q ∧ IsValidCommTrajectory hNc hMin hMax rhoMax X z
 
 lemma isFeasibleRelaxedComm_def {K Nc : ℕ} (hNc : 0 < Nc) (hMin hMax rhoMax : ℝ)
     (Q : Fin K → Fin Nc → ℝ) (X : Fin Nc → EuclideanSpace ℝ (Fin 2)) (z : ℝ) :
     IsFeasibleRelaxedComm hNc hMin hMax rhoMax Q X z =
-      (IsValidRelaxedSchedule Q ∧ IsValidCommTrajectory hNc hMin hMax rhoMax X z) := rfl
+      (IsValidRelaxedSchedule Q ∧ IsValidCommTrajectory hNc hMin hMax rhoMax X z) := by
+  dsimp [IsFeasibleRelaxedComm]
 
 end Papers.arxiv_1806_05165

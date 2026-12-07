@@ -16,7 +16,7 @@ public import Papers.arxiv_1805_04966.PathPartitions
 # The Figure 2 Tree (`fig2Tree`) and Caption Discrepancy
 
 This module formalizes the 10-vertex non-path tree `fig2Tree` from Section 4.1 (Figure 2,
-`main.tex:405-437`) of `arXiv:1805.04966v1`, computes its exterior major vertices, terminal
+`main.tex:405-437`) of `arXiv:1805.04966v2`, computes its exterior major vertices, terminal
 degrees, minimum terminal distances, $\varsigma(T) = 2$, and $\dim_2(T) = 4$, proves that the
 caption's 5-part partition `fig2CaptionPartition` is a $2$-partition generator, and constructs the
 4-part $2$-partition generator `fig2WitnessPartition` showing
@@ -43,7 +43,7 @@ $\mathrm{pd}_2(T) = 4 < 5 = \dim_2(T) + 1$.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`), Section 4.1:
+Corresponds to `main.tex` (`arXiv:1805.04966v2`), Section 4.1:
 * Figure 2 (`main.tex:405-437, 633`): `fig2Tree` and its invariants.
 
 ## Formalization notes

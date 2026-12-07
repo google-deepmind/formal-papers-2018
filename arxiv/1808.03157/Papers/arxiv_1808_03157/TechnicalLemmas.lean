@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: David Conlon, "The Ramsey number
    of books", Advances in Combinatorics 2019:3, 12 pp. (DOI: 10.19086/aic.10808),
-   arXiv:1808.03157v2 (updated 23 October 2019; published 30 October 2019),
+   arXiv:1808.03157v3 (updated 23 October 2019; published 30 October 2019),
    https://arxiv.org/abs/1808.03157. Original paper copyright (c) 2019 D. Conlon,
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Extremal Optimization Inequalities for Book Ramsey Numbers
 
 This module formalizes Subsection 2.3 ("Some technical lemmas") of David Conlon,
-*The Ramsey number of books* (`arXiv:1808.03157v2`), together with Lovász's convex real extension
+*The Ramsey number of books* (`arXiv:1808.03157v3`), together with Lovász's convex real extension
 of the binomial coefficient and the summed and scaled specializations invoked in Section 3 of
 the paper. All declarations are proved unconditionally under standard Lean axioms.
 

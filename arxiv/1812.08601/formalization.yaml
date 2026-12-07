@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1812.08601"
     source_category: "arxiv"
     arxiv: "1812.08601"
+    arxiv_version: "v2"
     submitted_date: "2018-12-20"
     updated_date: "2019-09-25"
 

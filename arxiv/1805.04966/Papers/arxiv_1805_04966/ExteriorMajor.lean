@@ -21,7 +21,7 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 This module formalizes the exterior-major-vertex upper bound for connected graphs, the exact
 $k$-dimensionality characterization for non-path trees, the $O(n)$ linear-time algorithm computing
 $\varsigma(T)$ on finite trees, and the concrete 19-vertex benchmark graph from Section 3 of
-`arXiv:1805.04966v1`.
+`arXiv:1805.04966v2`.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ $\varsigma(T)$ on finite trees, and the concrete 19-vertex benchmark graph from 
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:1805.04966v1`, Section 3):
+Corresponds to `main.tex` (`arXiv:1805.04966v2`, Section 3):
 * Figure 1 (`main.tex:203-265`): `fig1AdjList`, `fig1Graph`, `exteriorMajorSet_fig1Graph`,
   `globalVarsigma_fig1Graph`.
 * Theorem 12 (`main.tex:270-272`): `minDistinguishingCard_le_globalVarsigma`.
