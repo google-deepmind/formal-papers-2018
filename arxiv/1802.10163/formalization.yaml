@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1802.10163"
+  description: "Lean 4 formalization of the graph-theoretical results of arxiv:1802.10163."
+  authors:
+    - "Niels Richard Hansen"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Markov equivalence of marginalized local independence graphs"
+    authors:
+      - "Søren Wengel Mogensen"
+      - "Niels Richard Hansen"
+    id: "arxiv:1802.10163"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "participated"
+    year: 2018
+    url: "https://arxiv.org/abs/1802.10163v2"
+    source_category: "arxiv"
+    arxiv: "1802.10163"
+    arxiv_version: "v2"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude Fable 5.2"
+  notes: "Lean code written by an AI coding agent directed by one of the authors of the paper."
+
+status:
+  scope: "Graph-theoretical results of Sections 2-5 and of Sections C, D and F of the supplementary material. The probabilistic parts (local independence, Section B, Proposition E.1), Section A and the examples are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_1802_10163.DMG.muSep_latentProjection_iff"
+      file: "Papers/arxiv_1802_10163/LatentProjection.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.algStep_output"
+      file: "Papers/arxiv_1802_10163/Marginalization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.indepModel_addBi_of_potentialSiblings"
+      file: "Papers/arxiv_1802_10163/PotentialSiblings.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.indepModel_addDir_of_potentialParent"
+      file: "Papers/arxiv_1802_10163/PotentialParents.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.markovEquiv_maximalGraph"
+      file: "Papers/arxiv_1802_10163/Maximal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.IsMaximal.markovEquiv_delDir_iff"
+      file: "Papers/arxiv_1802_10163/EdgeRemoval.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.IsMaximal.markovEquiv_delBi_iff"
+      file: "Papers/arxiv_1802_10163/EdgeRemoval.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.IsMaximal.mem_dashed_iff"
+      file: "Papers/arxiv_1802_10163/DMEG.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.exists_forall_muSep_iff_mSep_unrolled"
+      file: "Papers/arxiv_1802_10163/Unrolled.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.muSep_iff_undirSep_augmented"
+      file: "Papers/arxiv_1802_10163/AugmentedGraph.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Proposition 3.13: algorithm steps are not applied to loops at the eliminated node (repairs a gap in the termination argument). Lemma C.3: large enough T is uniform in A, B, C on a finite node set. Proposition D.4: Richardson's augmentation criterion is proved directly, in a walk formulation. See README.md, Formalization Notes."
+
+review:
+  status: "agent-reviewed"
