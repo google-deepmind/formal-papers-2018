@@ -111,6 +111,7 @@ private lemma alphaInvF_cEta :
     rw [← cancel_epi (ε E.functor), h0, ε_η]
   have hcomp : (η (FZ₁ ⋙ DrinfeldCenter.map E)).homF = E.functor.map (cEta FZ₁) ≫ η E.functor := by
     rw [Functor.OplaxMonoidal.comp_η, DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.map_map_homF]
+    -- Rewrite `(η (DrinfeldCenter.map E)).homF` using local abbreviation `ηM`.
     change E.functor.map (cEta FZ₁) ≫ ηM = _
     rw [hηMap]
   rw [hcomp] at h1
@@ -144,6 +145,7 @@ private lemma alphaInvF_cDelta (u v : V) :
   have hcomp : (δ (FZ₁ ⋙ DrinfeldCenter.map E) u v).homF =
       E.functor.map (cDelta FZ₁ u v) ≫ δ E.functor fu₁ fv₁ := by
     rw [Functor.OplaxMonoidal.comp_δ, DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.map_map_homF]
+    -- Rewrite `(δ (DrinfeldCenter.map E) _ _).homF` using local abbreviation `δM`.
     change E.functor.map (cDelta FZ₁ u v) ≫ δM = _
     rw [hδMap]
   rw [hcomp] at h1
@@ -199,6 +201,7 @@ private lemma alphaInvF_comm_halfBraid (v : V) (a : T₁) :
     have hhb : (ua ▷ x) ≫ (cHalfBraid FZ₁ v (E.inverse.obj (E.functor.obj a))).hom ≫
           (x ◁ uia) = (cHalfBraid FZ₁ v a).hom := by
       rw [cHalfBraid_natural_T_assoc, ← whiskerLeft_comp, hhi, whiskerLeft_id, Category.comp_id]
+    -- Express the half-braiding via local `x`, `ua`, `uia` abbreviations.
     change (E.functor.map ua ▷ E.functor.obj x) ≫
         μ E.functor (E.inverse.obj (E.functor.obj a)) x ≫
         E.functor.map (cHalfBraid FZ₁ v (E.inverse.obj (E.functor.obj a))).hom ≫
@@ -258,6 +261,7 @@ noncomputable def centerQuotientMapVFunctor :
   map_id a := by
     let a' := CenterQuotient.to FZ₁ adj₁ a
     apply qMateSymm_injective FZ₂ adj₂
+    -- Unfold `centerQuotientMapVFunctor.map` as `qMapHom` under `qMateSymm`.
     change qMateSymm FZ₂ adj₂
           (eId V (CenterQuotient.of FZ₁ adj₁ a') ≫ qMapHom adj₁ adj₂ E α a' a') =
       qMateSymm FZ₂ adj₂ (eId V (CenterQuotient.of FZ₂ adj₂ (E.functor.obj a')))
@@ -276,6 +280,7 @@ noncomputable def centerQuotientMapVFunctor :
     let u := CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b'
     let w := CenterQuotient.of FZ₁ adj₁ b' ⟶[V] CenterQuotient.of FZ₁ adj₁ c'
     apply qMateSymm_injective FZ₂ adj₂
+    -- Unfold `centerQuotientMapVFunctor.map` as `qMapHom` under `qMateSymm`.
     change qMateSymm FZ₂ adj₂ (eComp V (CenterQuotient.of FZ₁ adj₁ a')
           (CenterQuotient.of FZ₁ adj₁ b') (CenterQuotient.of FZ₁ adj₁ c') ≫
           qMapHom adj₁ adj₂ E α a' c') =
@@ -356,6 +361,7 @@ private lemma qForgetHom_tensorHom {T : Type uT₁} [Category.{vT₁} T] [Monoid
   rw [← ForgetEnrichment.homOf_homTo V (qForgetHom FZ adj f ⊗ₘ qForgetHom FZ adj g),
     ← ForgetEnrichment.homOf_homTo V (qForgetHom FZ adj (f ⊗ₘ g))]
   congr 1
+  -- Unfold `tensorHom` on `ForgetEnrichment` in terms of `homToOf` and `qTensorHom`.
   change (λ_ (𝟙_ V)).inv ≫
       (homToOf (qForgetHom FZ adj f) ⊗ₘ homToOf (qForgetHom FZ adj g)) ≫
       qTensorHom FZ adj a b c d =
@@ -465,6 +471,7 @@ noncomputable def centerQuotientMap :
     let iau : fu₂ ⟶ E.functor.obj fu₁ := alphaInvF E α u
     let iaw : fw₂ ⟶ E.functor.obj fw₁ := alphaInvF E α w
     apply qMateSymm_injective FZ₂ adj₂
+    -- Unfold `vTensorHom`, `toVFunctor.map`, and `vTensorIso` in terms of `qMapHom`/`qForgetHom`.
     change qMateSymm FZ₂ adj₂ (qTensorHom FZ₁ adj₁ a' c' b' d' ≫
           qMapHom adj₁ adj₂ E α (a' ⊗ b') (c' ⊗ d') ≫
           ePostComp (V := V) (CenterQuotient.of FZ₂ adj₂ (E.functor.obj (a' ⊗ b')))
@@ -609,6 +616,246 @@ noncomputable def centerQuotientMap :
 
 end QuotientMap
 
+omit [BraidedCategory V] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxBraided]
+  [IsIso (η FZ₂)] in
+private lemma centerQuotientEquiv_unit_hom_nat (E : T₁ ≌ T₂) [E.functor.Monoidal]
+    [E.inverse.Monoidal] [E.IsMonoidal]
+    (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) (α' : FZ₂ ⋙ DrinfeldCenter.map E.symm ≅ FZ₁)
+    (hα'_inv_comp : ∀ v : V,
+      alphaInvF E.symm α' v ≫ E.inverse.map (alphaInvF E α v) =
+        E.unitIso.hom.app ((centerForgetComp FZ₁).obj v))
+    (a' b' : T₁) :
+    𝟙 (CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b') ≫
+      ePostComp (V := V) (CenterQuotient.of FZ₁ adj₁ a')
+        (qHomToV FZ₁ adj₁ (E.unitIso.hom.app b')) =
+    (qMapHom adj₁ adj₂ E α a' b' ≫
+        qMapHom adj₂ adj₁ E.symm α' (E.functor.obj a') (E.functor.obj b')) ≫
+      ePreComp (V := V) (qHomToV FZ₁ adj₁ (E.unitIso.hom.app a'))
+        (CenterQuotient.of FZ₁ adj₁ (E.inverse.obj (E.functor.obj b'))) := by
+  let u := CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b'
+  apply qMateSymm_injective FZ₁ adj₁
+  dsimp only [Functor.id_obj, Functor.comp_obj]
+  rw [qMateSymm_comp_ePostComp, qMateSymm_id,
+    qMateSymm_comp_ePreComp, qMateSymm_comp_qMapHom, qMateSymm_qMapHom]
+  dsimp only [Equivalence.symm_functor]
+  rw [E.inverse.map_comp, E.inverse.map_comp]
+  have hμ : (E.inverse.obj (E.functor.obj a') ◁
+        E.inverse.map (alphaInvF E α u)) ≫
+      μ E.inverse (E.functor.obj a')
+        (E.functor.obj ((centerForgetComp FZ₁).obj u)) =
+    μ E.inverse (E.functor.obj a') ((centerForgetComp FZ₂).obj u) ≫
+      E.inverse.map (E.functor.obj a' ◁ alphaInvF E α u) := by
+    rw [← id_tensorHom _, ← E.inverse.map_id _, μ_natural E.inverse, id_tensorHom]
+  let ua : a' ⟶ E.inverse.obj (E.functor.obj a') := E.unitIso.hom.app a'
+  let uu : (centerForgetComp FZ₁).obj u ⟶
+      E.inverse.obj (E.functor.obj ((centerForgetComp FZ₁).obj u)) :=
+    E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)
+  rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα'_inv_comp u]
+  -- Rewrite unit components as local abbreviations `ua` and `uu`.
+  change qCounit FZ₁ adj₁ a' b' ≫ E.unitIso.hom.app b' =
+    (ua ▷ (centerForgetComp FZ₁).obj u) ≫
+    (E.inverse.obj (E.functor.obj a') ◁ uu) ≫ _
+  rw [← tensorHom_def_assoc ua uu]
+  have huM : (E.unitIso.hom.app a' ⊗ₘ
+        E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)) ≫
+      μ E.inverse (E.functor.obj a')
+        (E.functor.obj ((centerForgetComp FZ₁).obj u)) ≫
+      E.inverse.map (μ E.functor a' ((centerForgetComp FZ₁).obj u)) =
+    E.unitIso.hom.app (a' ⊗ (centerForgetComp FZ₁).obj u) := by
+    rw [← cancel_mono (E.inverse.map
+        (δ E.functor a' ((centerForgetComp FZ₁).obj u))),
+      Category.assoc, Category.assoc, ← E.inverse.map_comp, μ_δ,
+      E.inverse.map_id, Category.comp_id]
+    exact (E.unitIso_hom_app_tensor_comp_inverse_map_δ_functor a' _).symm
+  rw [reassoc_of% huM]
+  exact E.unitIso.hom.naturality (qCounit FZ₁ adj₁ a' b')
+
+omit [BraidedCategory V] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxBraided]
+  [IsIso (η FZ₂)] in
+private lemma centerQuotientEquiv_unit_inv_nat (E : T₁ ≌ T₂) [E.functor.Monoidal]
+    [E.inverse.Monoidal] [E.IsMonoidal]
+    (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) (α' : FZ₂ ⋙ DrinfeldCenter.map E.symm ≅ FZ₁)
+    (hα'_inv_comp : ∀ v : V,
+      alphaInvF E.symm α' v ≫ E.inverse.map (alphaInvF E α v) =
+        E.unitIso.hom.app ((centerForgetComp FZ₁).obj v))
+    (a' b' : T₁) :
+    (qMapHom adj₁ adj₂ E α a' b' ≫
+        qMapHom adj₂ adj₁ E.symm α' (E.functor.obj a') (E.functor.obj b')) ≫
+      ePostComp (V := V) (CenterQuotient.of FZ₁ adj₁ (E.inverse.obj (E.functor.obj a')))
+        (qHomToV FZ₁ adj₁ (E.unitIso.inv.app b')) =
+    𝟙 (CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b') ≫
+      ePreComp (V := V) (qHomToV FZ₁ adj₁ (E.unitIso.inv.app a'))
+        (CenterQuotient.of FZ₁ adj₁ b') := by
+  let u := CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b'
+  apply qMateSymm_injective FZ₁ adj₁
+  dsimp only [Functor.id_obj, Functor.comp_obj]
+  rw [qMateSymm_comp_ePostComp, qMateSymm_comp_qMapHom,
+    qMateSymm_qMapHom, qMateSymm_comp_ePreComp, qMateSymm_id]
+  dsimp only [Equivalence.symm_functor]
+  rw [E.inverse.map_comp, E.inverse.map_comp]
+  have hμ : (E.inverse.obj (E.functor.obj a') ◁
+        E.inverse.map (alphaInvF E α u)) ≫
+      μ E.inverse (E.functor.obj a')
+        (E.functor.obj ((centerForgetComp FZ₁).obj u)) =
+    μ E.inverse (E.functor.obj a') ((centerForgetComp FZ₂).obj u) ≫
+      E.inverse.map (E.functor.obj a' ◁ alphaInvF E α u) := by
+    rw [← id_tensorHom _, ← E.inverse.map_id _, μ_natural E.inverse, id_tensorHom]
+  let ua : a' ⟶ E.inverse.obj (E.functor.obj a') := E.unitIso.hom.app a'
+  let uu : (centerForgetComp FZ₁).obj u ⟶
+      E.inverse.obj (E.functor.obj ((centerForgetComp FZ₁).obj u)) :=
+    E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)
+  rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα'_inv_comp u]
+  rw [← cancel_epi (ua ▷ (centerForgetComp FZ₁).obj u),
+    ← comp_whiskerRight_assoc, Iso.hom_inv_id_app]
+  dsimp only [Functor.id_obj]
+  rw [id_whiskerRight, Category.id_comp, Category.assoc, Category.assoc]
+  -- Rewrite unit components as local abbreviations `ua` and `uu`.
+  change (ua ▷ (centerForgetComp FZ₁).obj u) ≫
+      (E.inverse.obj (E.functor.obj a') ◁ uu) ≫ _ = _
+  rw [← tensorHom_def_assoc ua uu]
+  have huM : (E.unitIso.hom.app a' ⊗ₘ
+        E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)) ≫
+      μ E.inverse (E.functor.obj a')
+        (E.functor.obj ((centerForgetComp FZ₁).obj u)) ≫
+      E.inverse.map (μ E.functor a' ((centerForgetComp FZ₁).obj u)) =
+    E.unitIso.hom.app (a' ⊗ (centerForgetComp FZ₁).obj u) := by
+    rw [← cancel_mono (E.inverse.map
+        (δ E.functor a' ((centerForgetComp FZ₁).obj u))),
+      Category.assoc, Category.assoc, ← E.inverse.map_comp, μ_δ,
+      E.inverse.map_id, Category.comp_id]
+    exact (E.unitIso_hom_app_tensor_comp_inverse_map_δ_functor a' _).symm
+  simp only [Category.assoc]
+  rw [reassoc_of% huM]
+  have hnat : E.unitIso.hom.app (a' ⊗ (centerForgetComp FZ₁).obj u) ≫
+        E.inverse.map (E.functor.map (qCounit FZ₁ adj₁ a' b')) =
+      qCounit FZ₁ adj₁ a' b' ≫ E.unitIso.hom.app b' :=
+    (E.unitIso.hom.naturality (qCounit FZ₁ adj₁ a' b')).symm
+  rw [reassoc_of% hnat, Iso.hom_inv_id_app]
+  dsimp only [Functor.id_obj]
+  exact Category.comp_id _
+
+omit [BraidedCategory V] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxBraided]
+  [IsIso (η FZ₂)] in
+private lemma centerQuotientEquiv_counit_hom_nat (E : T₁ ≌ T₂) [E.functor.Monoidal]
+    [E.inverse.Monoidal] [E.IsMonoidal]
+    (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) (α' : FZ₂ ⋙ DrinfeldCenter.map E.symm ≅ FZ₁)
+    (hα_inv_comp : ∀ v : V,
+      alphaInvF E α v ≫ E.functor.map (alphaInvF E.symm α' v) =
+        E.counitIso.inv.app ((centerForgetComp FZ₂).obj v))
+    (a' b' : T₂) :
+    (qMapHom adj₂ adj₁ E.symm α' a' b' ≫
+        qMapHom adj₁ adj₂ E α (E.symm.functor.obj a') (E.symm.functor.obj b')) ≫
+      ePostComp (V := V) (CenterQuotient.of FZ₂ adj₂ (E.functor.obj (E.inverse.obj a')))
+        (qHomToV FZ₂ adj₂ (E.counitIso.hom.app b')) =
+    𝟙 (CenterQuotient.of FZ₂ adj₂ a' ⟶[V] CenterQuotient.of FZ₂ adj₂ b') ≫
+      ePreComp (V := V) (qHomToV FZ₂ adj₂ (E.counitIso.hom.app a'))
+        (CenterQuotient.of FZ₂ adj₂ b') := by
+  let u := CenterQuotient.of FZ₂ adj₂ a' ⟶[V] CenterQuotient.of FZ₂ adj₂ b'
+  apply qMateSymm_injective FZ₂ adj₂
+  dsimp only [Functor.id_obj, Functor.comp_obj]
+  rw [qMateSymm_comp_ePostComp, qMateSymm_comp_qMapHom,
+    qMateSymm_qMapHom, qMateSymm_comp_ePreComp, qMateSymm_id,
+    E.functor.map_comp, E.functor.map_comp]
+  dsimp only [Equivalence.symm_functor]
+  let α'u : (centerForgetComp FZ₁).obj u ⟶
+      E.inverse.obj ((centerForgetComp FZ₂).obj u) := alphaInvF E.symm α' u
+  have hμ : (E.functor.obj (E.inverse.obj a') ◁ E.functor.map α'u) ≫
+      μ E.functor (E.inverse.obj a')
+        (E.inverse.obj ((centerForgetComp FZ₂).obj u)) =
+    μ E.functor (E.inverse.obj a') ((centerForgetComp FZ₁).obj u) ≫
+      E.functor.map (E.inverse.obj a' ◁ α'u) := by
+    rw [← id_tensorHom _, ← E.functor.map_id _, μ_natural E.functor, id_tensorHom]
+  let ca : a' ⟶ E.functor.obj (E.inverse.obj a') := E.counitIso.inv.app a'
+  let cu : (centerForgetComp FZ₂).obj u ⟶
+      E.functor.obj (E.inverse.obj ((centerForgetComp FZ₂).obj u)) :=
+    E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)
+  rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα_inv_comp u]
+  rw [← cancel_epi (ca ▷ (centerForgetComp FZ₂).obj u),
+    ← comp_whiskerRight_assoc, Iso.inv_hom_id_app]
+  dsimp only [Functor.id_obj]
+  rw [id_whiskerRight, Category.id_comp, Category.assoc, Category.assoc]
+  -- Rewrite counit-inverse components as local abbreviations `ca` and `cu`.
+  change (ca ▷ (centerForgetComp FZ₂).obj u) ≫
+      (E.functor.obj (E.inverse.obj a') ◁ cu) ≫ _ = _
+  rw [← tensorHom_def_assoc ca cu]
+  have hcM : (E.counitIso.inv.app a' ⊗ₘ
+        E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)) ≫
+      μ E.functor (E.inverse.obj a')
+        (E.inverse.obj ((centerForgetComp FZ₂).obj u)) ≫
+      E.functor.map (μ E.inverse a' ((centerForgetComp FZ₂).obj u)) =
+    E.counitIso.inv.app (a' ⊗ (centerForgetComp FZ₂).obj u) := by
+    rw [← cancel_mono (E.counitIso.hom.app _), Category.assoc, Category.assoc,
+      Iso.inv_hom_id_app,
+      E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor a' _,
+      μ_δ_assoc, tensorHom_comp_tensorHom, Iso.inv_hom_id_app,
+      Iso.inv_hom_id_app, id_tensorHom_id]
+    rfl
+  simp only [Category.assoc]
+  rw [reassoc_of% hcM]
+  have hnat : E.counitIso.inv.app (a' ⊗ (centerForgetComp FZ₂).obj u) ≫
+        E.functor.map (E.inverse.map (qCounit FZ₂ adj₂ a' b')) =
+      qCounit FZ₂ adj₂ a' b' ≫ E.counitIso.inv.app b' :=
+    (E.counitIso.inv.naturality (qCounit FZ₂ adj₂ a' b')).symm
+  rw [reassoc_of% hnat, Iso.inv_hom_id_app]
+  dsimp only [Functor.id_obj]
+  exact Category.comp_id _
+
+omit [BraidedCategory V] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxBraided]
+  [IsIso (η FZ₂)] in
+private lemma centerQuotientEquiv_counit_inv_nat (E : T₁ ≌ T₂) [E.functor.Monoidal]
+    [E.inverse.Monoidal] [E.IsMonoidal]
+    (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) (α' : FZ₂ ⋙ DrinfeldCenter.map E.symm ≅ FZ₁)
+    (hα_inv_comp : ∀ v : V,
+      alphaInvF E α v ≫ E.functor.map (alphaInvF E.symm α' v) =
+        E.counitIso.inv.app ((centerForgetComp FZ₂).obj v))
+    (a' b' : T₂) :
+    𝟙 (CenterQuotient.of FZ₂ adj₂ a' ⟶[V] CenterQuotient.of FZ₂ adj₂ b') ≫
+      ePostComp (V := V) (CenterQuotient.of FZ₂ adj₂ a')
+        (qHomToV FZ₂ adj₂ (E.counitIso.inv.app b')) =
+    (qMapHom adj₂ adj₁ E.symm α' a' b' ≫
+        qMapHom adj₁ adj₂ E α (E.symm.functor.obj a') (E.symm.functor.obj b')) ≫
+      ePreComp (V := V) (qHomToV FZ₂ adj₂ (E.counitIso.inv.app a'))
+        (CenterQuotient.of FZ₂ adj₂ (E.functor.obj (E.inverse.obj b'))) := by
+  let u := CenterQuotient.of FZ₂ adj₂ a' ⟶[V] CenterQuotient.of FZ₂ adj₂ b'
+  apply qMateSymm_injective FZ₂ adj₂
+  dsimp only [Functor.id_obj, Functor.comp_obj]
+  rw [qMateSymm_comp_ePostComp, qMateSymm_id,
+    qMateSymm_comp_ePreComp, qMateSymm_comp_qMapHom, qMateSymm_qMapHom,
+    E.functor.map_comp, E.functor.map_comp]
+  dsimp only [Equivalence.symm_functor]
+  let α'u : (centerForgetComp FZ₁).obj u ⟶
+      E.inverse.obj ((centerForgetComp FZ₂).obj u) := alphaInvF E.symm α' u
+  have hμ : (E.functor.obj (E.inverse.obj a') ◁ E.functor.map α'u) ≫
+      μ E.functor (E.inverse.obj a')
+        (E.inverse.obj ((centerForgetComp FZ₂).obj u)) =
+    μ E.functor (E.inverse.obj a') ((centerForgetComp FZ₁).obj u) ≫
+      E.functor.map (E.inverse.obj a' ◁ α'u) := by
+    rw [← id_tensorHom _, ← E.functor.map_id _, μ_natural E.functor, id_tensorHom]
+  let ca : a' ⟶ E.functor.obj (E.inverse.obj a') := E.counitIso.inv.app a'
+  let cu : (centerForgetComp FZ₂).obj u ⟶
+      E.functor.obj (E.inverse.obj ((centerForgetComp FZ₂).obj u)) :=
+    E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)
+  rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα_inv_comp u]
+  -- Rewrite counit-inverse components as local abbreviations `ca` and `cu`.
+  change qCounit FZ₂ adj₂ a' b' ≫ E.counitIso.inv.app b' =
+    (ca ▷ (centerForgetComp FZ₂).obj u) ≫
+    (E.functor.obj (E.inverse.obj a') ◁ cu) ≫ _
+  rw [← tensorHom_def_assoc ca cu]
+  have hcM : (E.counitIso.inv.app a' ⊗ₘ
+        E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)) ≫
+      μ E.functor (E.inverse.obj a')
+        (E.inverse.obj ((centerForgetComp FZ₂).obj u)) ≫
+      E.functor.map (μ E.inverse a' ((centerForgetComp FZ₂).obj u)) =
+    E.counitIso.inv.app (a' ⊗ (centerForgetComp FZ₂).obj u) := by
+    rw [← cancel_mono (E.counitIso.hom.app _), Category.assoc, Category.assoc,
+      Iso.inv_hom_id_app,
+      E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor a' _,
+      μ_δ_assoc, tensorHom_comp_tensorHom, Iso.inv_hom_id_app,
+      Iso.inv_hom_id_app, id_tensorHom_id]
+    rfl
+  rw [reassoc_of% hcM]
+  exact E.counitIso.inv.naturality (qCounit FZ₂ adj₂ a' b')
+
 /-- Reverse well-definedness: a strong monoidal equivalence `E : T₁ ≌ T₂` and an oplax monoidal
 natural isomorphism `α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂` induce a `V`-monoidal equivalence
 `VMonoidalEquivalence V (CenterQuotient FZ₁ adj₁) (CenterQuotient FZ₂ adj₂)`. -/
@@ -646,6 +893,7 @@ noncomputable def centerQuotientEquiv (E : T₁ ≌ T₂) [E.functor.Monoidal]
     intro v
     have hα'_hom : alphaHomF E.symm α' v =
         E.inverse.map (alphaInvF E α v) ≫ E.unitIso.inv.app ((centerForgetComp FZ₁).obj v) := by
+      -- Unfold `α'.hom.app v` along the composition of natural isomorphisms.
       change ((DrinfeldCenter.map E.symm).map (α.inv.app v) ≫
           𝟙 _ ≫ (DrinfeldCenter.mapSymmCompIso E).hom.app (FZ₁.obj v) ≫ 𝟙 _).homF = _
       simp only [Category.id_comp, Category.comp_id, DrinfeldCenter.Hom.homF_comp,
@@ -699,106 +947,15 @@ noncomputable def centerQuotientEquiv (E : T₁ ≌ T₂) [E.functor.Monoidal]
             { hom :=
                 { app := fun a =>
                     qHomToV FZ₁ adj₁ (E.unitIso.hom.app (CenterQuotient.to FZ₁ adj₁ a))
-                  naturality := fun a b => by
-                    let a' := CenterQuotient.to FZ₁ adj₁ a
-                    let b' := CenterQuotient.to FZ₁ adj₁ b
-                    let u := CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b'
-                    apply qMateSymm_injective FZ₁ adj₁
-                    change qMateSymm FZ₁ adj₁ (𝟙 u ≫
-                          ePostComp (V := V) (CenterQuotient.of FZ₁ adj₁ a')
-                            (qHomToV FZ₁ adj₁ (E.unitIso.hom.app b'))) =
-                      qMateSymm FZ₁ adj₁ ((qMapHom adj₁ adj₂ E α a' b' ≫
-                          qMapHom adj₂ adj₁ E.symm α' (E.functor.obj a') (E.functor.obj b')) ≫
-                        ePreComp (V := V) (qHomToV FZ₁ adj₁ (E.unitIso.hom.app a')) _)
-                    rw [qMateSymm_comp_ePostComp, qMateSymm_id,
-                      qMateSymm_comp_ePreComp, qMateSymm_comp_qMapHom, qMateSymm_qMapHom]
-                    dsimp only [Equivalence.symm_functor]
-                    rw [E.inverse.map_comp, E.inverse.map_comp]
-                    have hμ : (E.inverse.obj (E.functor.obj a') ◁
-                          E.inverse.map (alphaInvF E α u)) ≫
-                        μ E.inverse (E.functor.obj a')
-                          (E.functor.obj ((centerForgetComp FZ₁).obj u)) =
-                      μ E.inverse (E.functor.obj a') ((centerForgetComp FZ₂).obj u) ≫
-                        E.inverse.map (E.functor.obj a' ◁ alphaInvF E α u) := by
-                      rw [← id_tensorHom _, ← E.inverse.map_id _, μ_natural E.inverse, id_tensorHom]
-                    let ua : a' ⟶ E.inverse.obj (E.functor.obj a') := E.unitIso.hom.app a'
-                    let uu : (centerForgetComp FZ₁).obj u ⟶
-                        E.inverse.obj (E.functor.obj ((centerForgetComp FZ₁).obj u)) :=
-                      E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)
-                    rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα'_inv_comp u]
-                    change qCounit FZ₁ adj₁ a' b' ≫ E.unitIso.hom.app b' =
-                      (ua ▷ (centerForgetComp FZ₁).obj u) ≫
-                      (E.inverse.obj (E.functor.obj a') ◁ uu) ≫ _
-                    rw [← tensorHom_def_assoc ua uu]
-                    have huM : (E.unitIso.hom.app a' ⊗ₘ
-                          E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)) ≫
-                        μ E.inverse (E.functor.obj a')
-                          (E.functor.obj ((centerForgetComp FZ₁).obj u)) ≫
-                        E.inverse.map (μ E.functor a' ((centerForgetComp FZ₁).obj u)) =
-                      E.unitIso.hom.app (a' ⊗ (centerForgetComp FZ₁).obj u) := by
-                      rw [← cancel_mono (E.inverse.map
-                          (δ E.functor a' ((centerForgetComp FZ₁).obj u))),
-                        Category.assoc, Category.assoc, ← E.inverse.map_comp, μ_δ,
-                        E.inverse.map_id, Category.comp_id]
-                      exact (E.unitIso_hom_app_tensor_comp_inverse_map_δ_functor a' _).symm
-                    rw [reassoc_of% huM]
-                    exact E.unitIso.hom.naturality (qCounit FZ₁ adj₁ a' b') }
+                  naturality := fun a b =>
+                    centerQuotientEquiv_unit_hom_nat adj₁ adj₂ E α α' hα'_inv_comp
+                      (CenterQuotient.to FZ₁ adj₁ a) (CenterQuotient.to FZ₁ adj₁ b) }
               inv :=
                 { app := fun a =>
                     qHomToV FZ₁ adj₁ (E.unitIso.inv.app (CenterQuotient.to FZ₁ adj₁ a))
-                  naturality := fun a b => by
-                    let a' := CenterQuotient.to FZ₁ adj₁ a
-                    let b' := CenterQuotient.to FZ₁ adj₁ b
-                    let u := CenterQuotient.of FZ₁ adj₁ a' ⟶[V] CenterQuotient.of FZ₁ adj₁ b'
-                    apply qMateSymm_injective FZ₁ adj₁
-                    change qMateSymm FZ₁ adj₁ ((qMapHom adj₁ adj₂ E α a' b' ≫
-                          qMapHom adj₂ adj₁ E.symm α' (E.functor.obj a') (E.functor.obj b')) ≫
-                        ePostComp (V := V) _ (qHomToV FZ₁ adj₁ (E.unitIso.inv.app b'))) =
-                      qMateSymm FZ₁ adj₁ (𝟙 u ≫ ePreComp (V := V)
-                        (qHomToV FZ₁ adj₁ (E.unitIso.inv.app a')) (CenterQuotient.of FZ₁ adj₁ b'))
-                    rw [qMateSymm_comp_ePostComp, qMateSymm_comp_qMapHom,
-                      qMateSymm_qMapHom, qMateSymm_comp_ePreComp, qMateSymm_id]
-                    dsimp only [Equivalence.symm_functor]
-                    rw [E.inverse.map_comp, E.inverse.map_comp]
-                    have hμ : (E.inverse.obj (E.functor.obj a') ◁
-                          E.inverse.map (alphaInvF E α u)) ≫
-                        μ E.inverse (E.functor.obj a')
-                          (E.functor.obj ((centerForgetComp FZ₁).obj u)) =
-                      μ E.inverse (E.functor.obj a') ((centerForgetComp FZ₂).obj u) ≫
-                        E.inverse.map (E.functor.obj a' ◁ alphaInvF E α u) := by
-                      rw [← id_tensorHom _, ← E.inverse.map_id _, μ_natural E.inverse, id_tensorHom]
-                    let ua : a' ⟶ E.inverse.obj (E.functor.obj a') := E.unitIso.hom.app a'
-                    let uu : (centerForgetComp FZ₁).obj u ⟶
-                        E.inverse.obj (E.functor.obj ((centerForgetComp FZ₁).obj u)) :=
-                      E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)
-                    rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα'_inv_comp u]
-                    rw [← cancel_epi (ua ▷ (centerForgetComp FZ₁).obj u),
-                      ← comp_whiskerRight_assoc, Iso.hom_inv_id_app]
-                    dsimp only [Functor.id_obj]
-                    rw [id_whiskerRight, Category.id_comp, Category.assoc, Category.assoc]
-                    change (ua ▷ (centerForgetComp FZ₁).obj u) ≫
-                        (E.inverse.obj (E.functor.obj a') ◁ uu) ≫ _ = _
-                    rw [← tensorHom_def_assoc ua uu]
-                    have huM : (E.unitIso.hom.app a' ⊗ₘ
-                          E.unitIso.hom.app ((centerForgetComp FZ₁).obj u)) ≫
-                        μ E.inverse (E.functor.obj a')
-                          (E.functor.obj ((centerForgetComp FZ₁).obj u)) ≫
-                        E.inverse.map (μ E.functor a' ((centerForgetComp FZ₁).obj u)) =
-                      E.unitIso.hom.app (a' ⊗ (centerForgetComp FZ₁).obj u) := by
-                      rw [← cancel_mono (E.inverse.map
-                          (δ E.functor a' ((centerForgetComp FZ₁).obj u))),
-                        Category.assoc, Category.assoc, ← E.inverse.map_comp, μ_δ,
-                        E.inverse.map_id, Category.comp_id]
-                      exact (E.unitIso_hom_app_tensor_comp_inverse_map_δ_functor a' _).symm
-                    simp only [Category.assoc]
-                    rw [reassoc_of% huM]
-                    have hnat : E.unitIso.hom.app (a' ⊗ (centerForgetComp FZ₁).obj u) ≫
-                          E.inverse.map (E.functor.map (qCounit FZ₁ adj₁ a' b')) =
-                        qCounit FZ₁ adj₁ a' b' ≫ E.unitIso.hom.app b' :=
-                      (E.unitIso.hom.naturality (qCounit FZ₁ adj₁ a' b')).symm
-                    rw [reassoc_of% hnat, Iso.hom_inv_id_app]
-                    dsimp only [Functor.id_obj]
-                    exact Category.comp_id _ }
+                  naturality := fun a b =>
+                    centerQuotientEquiv_unit_inv_nat adj₁ adj₂ E α α' hα'_inv_comp
+                      (CenterQuotient.to FZ₁ adj₁ a) (CenterQuotient.to FZ₁ adj₁ b) }
               hom_inv_id := by
                 ext a
                 let a' := CenterQuotient.to FZ₁ adj₁ a
@@ -841,110 +998,15 @@ noncomputable def centerQuotientEquiv (E : T₁ ≌ T₂) [E.functor.Monoidal]
             { hom :=
                 { app := fun b =>
                     qHomToV FZ₂ adj₂ (E.counitIso.hom.app (CenterQuotient.to FZ₂ adj₂ b))
-                  naturality := fun a b => by
-                    let a' := CenterQuotient.to FZ₂ adj₂ a
-                    let b' := CenterQuotient.to FZ₂ adj₂ b
-                    let u := CenterQuotient.of FZ₂ adj₂ a' ⟶[V] CenterQuotient.of FZ₂ adj₂ b'
-                    apply qMateSymm_injective FZ₂ adj₂
-                    change qMateSymm FZ₂ adj₂ ((qMapHom adj₂ adj₁ E.symm α' a' b' ≫
-                          qMapHom adj₁ adj₂ E α (E.symm.functor.obj a') (E.symm.functor.obj b')) ≫
-                        ePostComp (V := V) _ (qHomToV FZ₂ adj₂ (E.counitIso.hom.app b'))) =
-                      qMateSymm FZ₂ adj₂ (𝟙 u ≫ ePreComp (V := V)
-                        (qHomToV FZ₂ adj₂ (E.counitIso.hom.app a')) (CenterQuotient.of FZ₂ adj₂ b'))
-                    rw [qMateSymm_comp_ePostComp, qMateSymm_comp_qMapHom,
-                      qMateSymm_qMapHom, qMateSymm_comp_ePreComp, qMateSymm_id,
-                      E.functor.map_comp, E.functor.map_comp]
-                    dsimp only [Equivalence.symm_functor]
-                    let α'u : (centerForgetComp FZ₁).obj u ⟶
-                        E.inverse.obj ((centerForgetComp FZ₂).obj u) := alphaInvF E.symm α' u
-                    have hμ : (E.functor.obj (E.inverse.obj a') ◁ E.functor.map α'u) ≫
-                        μ E.functor (E.inverse.obj a')
-                          (E.inverse.obj ((centerForgetComp FZ₂).obj u)) =
-                      μ E.functor (E.inverse.obj a') ((centerForgetComp FZ₁).obj u) ≫
-                        E.functor.map (E.inverse.obj a' ◁ α'u) := by
-                      rw [← id_tensorHom _, ← E.functor.map_id _, μ_natural E.functor, id_tensorHom]
-                    let ca : a' ⟶ E.functor.obj (E.inverse.obj a') := E.counitIso.inv.app a'
-                    let cu : (centerForgetComp FZ₂).obj u ⟶
-                        E.functor.obj (E.inverse.obj ((centerForgetComp FZ₂).obj u)) :=
-                      E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)
-                    rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα_inv_comp u]
-                    rw [← cancel_epi (ca ▷ (centerForgetComp FZ₂).obj u),
-                      ← comp_whiskerRight_assoc, Iso.inv_hom_id_app]
-                    dsimp only [Functor.id_obj]
-                    rw [id_whiskerRight, Category.id_comp, Category.assoc, Category.assoc]
-                    change (ca ▷ (centerForgetComp FZ₂).obj u) ≫
-                        (E.functor.obj (E.inverse.obj a') ◁ cu) ≫ _ = _
-                    rw [← tensorHom_def_assoc ca cu]
-                    have hcM : (E.counitIso.inv.app a' ⊗ₘ
-                          E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)) ≫
-                        μ E.functor (E.inverse.obj a')
-                          (E.inverse.obj ((centerForgetComp FZ₂).obj u)) ≫
-                        E.functor.map (μ E.inverse a' ((centerForgetComp FZ₂).obj u)) =
-                      E.counitIso.inv.app (a' ⊗ (centerForgetComp FZ₂).obj u) := by
-                      rw [← cancel_mono (E.counitIso.hom.app _), Category.assoc, Category.assoc,
-                        Iso.inv_hom_id_app,
-                        E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor a' _,
-                        μ_δ_assoc, tensorHom_comp_tensorHom, Iso.inv_hom_id_app,
-                        Iso.inv_hom_id_app, id_tensorHom_id]
-                      rfl
-                    simp only [Category.assoc]
-                    rw [reassoc_of% hcM]
-                    have hnat : E.counitIso.inv.app (a' ⊗ (centerForgetComp FZ₂).obj u) ≫
-                          E.functor.map (E.inverse.map (qCounit FZ₂ adj₂ a' b')) =
-                        qCounit FZ₂ adj₂ a' b' ≫ E.counitIso.inv.app b' :=
-                      (E.counitIso.inv.naturality (qCounit FZ₂ adj₂ a' b')).symm
-                    rw [reassoc_of% hnat, Iso.inv_hom_id_app]
-                    dsimp only [Functor.id_obj]
-                    exact Category.comp_id _ }
+                  naturality := fun a b =>
+                    centerQuotientEquiv_counit_hom_nat adj₁ adj₂ E α α' hα_inv_comp
+                      (CenterQuotient.to FZ₂ adj₂ a) (CenterQuotient.to FZ₂ adj₂ b) }
               inv :=
                 { app := fun b =>
                     qHomToV FZ₂ adj₂ (E.counitIso.inv.app (CenterQuotient.to FZ₂ adj₂ b))
-                  naturality := fun a b => by
-                    let a' := CenterQuotient.to FZ₂ adj₂ a
-                    let b' := CenterQuotient.to FZ₂ adj₂ b
-                    let u := CenterQuotient.of FZ₂ adj₂ a' ⟶[V] CenterQuotient.of FZ₂ adj₂ b'
-                    apply qMateSymm_injective FZ₂ adj₂
-                    change qMateSymm FZ₂ adj₂ (𝟙 u ≫
-                          ePostComp (V := V) (CenterQuotient.of FZ₂ adj₂ a')
-                            (qHomToV FZ₂ adj₂ (E.counitIso.inv.app b'))) =
-                      qMateSymm FZ₂ adj₂ ((qMapHom adj₂ adj₁ E.symm α' a' b' ≫
-                          qMapHom adj₁ adj₂ E α (E.symm.functor.obj a') (E.symm.functor.obj b')) ≫
-                        ePreComp (V := V) (qHomToV FZ₂ adj₂ (E.counitIso.inv.app a')) _)
-                    rw [qMateSymm_comp_ePostComp, qMateSymm_id,
-                      qMateSymm_comp_ePreComp, qMateSymm_comp_qMapHom, qMateSymm_qMapHom,
-                      E.functor.map_comp, E.functor.map_comp]
-                    dsimp only [Equivalence.symm_functor]
-                    let α'u : (centerForgetComp FZ₁).obj u ⟶
-                        E.inverse.obj ((centerForgetComp FZ₂).obj u) := alphaInvF E.symm α' u
-                    have hμ : (E.functor.obj (E.inverse.obj a') ◁ E.functor.map α'u) ≫
-                        μ E.functor (E.inverse.obj a')
-                          (E.inverse.obj ((centerForgetComp FZ₂).obj u)) =
-                      μ E.functor (E.inverse.obj a') ((centerForgetComp FZ₁).obj u) ≫
-                        E.functor.map (E.inverse.obj a' ◁ α'u) := by
-                      rw [← id_tensorHom _, ← E.functor.map_id _, μ_natural E.functor, id_tensorHom]
-                    let ca : a' ⟶ E.functor.obj (E.inverse.obj a') := E.counitIso.inv.app a'
-                    let cu : (centerForgetComp FZ₂).obj u ⟶
-                        E.functor.obj (E.inverse.obj ((centerForgetComp FZ₂).obj u)) :=
-                      E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)
-                    rw [← reassoc_of% hμ, ← whiskerLeft_comp_assoc, hα_inv_comp u]
-                    change qCounit FZ₂ adj₂ a' b' ≫ E.counitIso.inv.app b' =
-                      (ca ▷ (centerForgetComp FZ₂).obj u) ≫
-                      (E.functor.obj (E.inverse.obj a') ◁ cu) ≫ _
-                    rw [← tensorHom_def_assoc ca cu]
-                    have hcM : (E.counitIso.inv.app a' ⊗ₘ
-                          E.counitIso.inv.app ((centerForgetComp FZ₂).obj u)) ≫
-                        μ E.functor (E.inverse.obj a')
-                          (E.inverse.obj ((centerForgetComp FZ₂).obj u)) ≫
-                        E.functor.map (μ E.inverse a' ((centerForgetComp FZ₂).obj u)) =
-                      E.counitIso.inv.app (a' ⊗ (centerForgetComp FZ₂).obj u) := by
-                      rw [← cancel_mono (E.counitIso.hom.app _), Category.assoc, Category.assoc,
-                        Iso.inv_hom_id_app,
-                        E.functor_map_μ_inverse_comp_counitIso_hom_app_tensor a' _,
-                        μ_δ_assoc, tensorHom_comp_tensorHom, Iso.inv_hom_id_app,
-                        Iso.inv_hom_id_app, id_tensorHom_id]
-                      rfl
-                    rw [reassoc_of% hcM]
-                    exact E.counitIso.inv.naturality (qCounit FZ₂ adj₂ a' b') }
+                  naturality := fun a b =>
+                    centerQuotientEquiv_counit_inv_nat adj₁ adj₂ E α α' hα_inv_comp
+                      (CenterQuotient.to FZ₂ adj₂ a) (CenterQuotient.to FZ₂ adj₂ b) }
               hom_inv_id := by
                 ext b
                 let b' := CenterQuotient.to FZ₂ adj₂ b
@@ -966,6 +1028,7 @@ noncomputable def centerQuotientEquiv (E : T₁ ≌ T₂) [E.functor.Monoidal]
                 ← cancel_mono (ε E.functor), Category.assoc, Category.assoc, Category.assoc, η_ε,
                 Category.comp_id, ← E.functor.map_comp, ε_η, E.functor.map_id]
               have hnat := E.counitIso.hom.naturality (ε E.functor)
+              -- Unfold functor composition in `E.counitIso.hom.naturality (ε E.functor)`.
               change E.functor.map (E.inverse.map (ε E.functor)) ≫
                   E.counitIso.hom.app (E.functor.obj (𝟙_ T₁)) =
                 E.counitIso.hom.app (𝟙_ T₂) ≫ ε E.functor at hnat

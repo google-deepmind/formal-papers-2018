@@ -38,8 +38,7 @@ This file formalizes Section 3 of Morrison–Penneys–Plavnik (arXiv:1809.09782
 
 universe vV uV vM uM vN uN vP uP uC uD
 
-open CategoryTheory
-open CategoryTheory.MonoidalCategory
+open CategoryTheory CategoryTheory.MonoidalCategory
 
 namespace Papers.arxiv_1809_09782
 
@@ -259,7 +258,7 @@ def oplaxRightModuleOfAdj (L : C → (V ⥤ ForgetEnrichment V C))
           adjUnit adj (ForgetEnrichment.to V au_v) w) ≫
           eComp V a' (ForgetEnrichment.to V au_v) (ForgetEnrichment.to V au_v_w) := by
       rw [tensorHom_ePreComp_eComp, adjUnit_ePostComp_adjMateSymm]
-    change (α_ u v w).hom ≫
+    change (α_ u v w).hom ≫ -- unfold adjunction mate/unit
         (adjUnit adj a' u ⊗ₘ
           (adjUnit adj (ForgetEnrichment.to V au) v ⊗ₘ adjUnit adj (ForgetEnrichment.to V au_v) w) ≫
             eComp V (ForgetEnrichment.to V au) (ForgetEnrichment.to V au_v)
@@ -347,7 +346,7 @@ lemma oplaxUnit_isIso_with_inv_eta (L : C → (V ⥤ ForgetEnrichment V C))
   constructor
   · apply adjMate_injective adj
     rw [adjMate_comp_right, adjMate_id]
-    change adjMate adj (adjMateSymm adj (eId V a')) ≫
+    change adjMate adj (adjMateSymm adj (eId V a')) ≫ -- unfold adjunction mate/unit
         ePostComp (V := V) a' (adjUnit adj a' (𝟙_ V)) = adjUnit adj a' (𝟙_ V)
     rw [adjMate_adjMateSymm]
     simp only [ePostComp]
@@ -360,7 +359,7 @@ lemma oplaxUnit_isIso_with_inv_eta (L : C → (V ⥤ ForgetEnrichment V C))
     rw [hlr, Iso.inv_hom_id_assoc]
   · apply forgetEnrichment_hom_ext (V := V)
     rw [ForgetEnrichment.homTo_comp, ForgetEnrichment.homTo_id]
-    change ((λ_ (𝟙_ V)).inv ≫ (adjUnit adj a' (𝟙_ V) ⊗ₘ
+    change ((λ_ (𝟙_ V)).inv ≫ (adjUnit adj a' (𝟙_ V) ⊗ₘ -- unfold adjunction mate/unit
         ForgetEnrichment.homTo V (adjMateSymm adj (eId V a')))) ≫
         eComp V a' (ForgetEnrichment.to V ((L a').obj (𝟙_ V))) a' = eId V a'
     rw [Category.assoc, tensorHom_def, Category.assoc]
@@ -423,7 +422,7 @@ noncomputable def oplaxRightModuleOfAdjEquiv
       (fun {m₁ m₂} f v => by
         apply adjMate_injective adj₂
         rw [adjMate_comp_right, adjMate_comp_right]
-        change adjMate adj₂
+        change adjMate adj₂ -- unfold adjunction mate/unit
               (adjMateSymm adj₂ (adjUnit adj₂ (ForgetEnrichment.to V m₂) v ≫
                 ePreComp (V := V) (ForgetEnrichment.homTo V f) _)) ≫
             ePostComp (V := V) (ForgetEnrichment.to V m₁)
@@ -443,7 +442,7 @@ noncomputable def oplaxRightModuleOfAdjEquiv
         apply adjMate_injective adj₂
         rw [← Category.assoc, adjMate_comp_right, adjMate_comp_right, adjMate_comp_right,
           Category.assoc]
-        change adjMate adj₂ ((iso m').hom.app (u ⊗ v)) ≫
+        change adjMate adj₂ ((iso m').hom.app (u ⊗ v)) ≫ -- unfold adjunction mate/unit
             ePostComp (V := V) m' (ForgetEnrichment.homTo V
               (adjMateSymm adj₁ ((adjUnit adj₁ m' u ⊗ₘ
                 adjUnit adj₁ (ForgetEnrichment.to V mu₁) v) ≫
@@ -467,7 +466,7 @@ noncomputable def oplaxRightModuleOfAdjEquiv
         let m' := ForgetEnrichment.to V m
         apply adjMate_injective adj₂
         rw [adjMate_comp_right]
-        change adjMate adj₂ ((iso m').hom.app (𝟙_ V)) ≫
+        change adjMate adj₂ ((iso m').hom.app (𝟙_ V)) ≫ -- unfold adjunction mate/unit
             ePostComp (V := V) m' (ForgetEnrichment.homTo V (adjMateSymm adj₁ (eId V m'))) =
           adjMate adj₂ (adjMateSymm adj₂ (eId V m'))
         rw [hhom, adjUnit_ePostComp_adjMateSymm, adjMate_adjMateSymm])
@@ -654,7 +653,7 @@ def enrichedFunctorOfLaxModule
     (fun a => by
       let a' := EnrichedOfOplax.to V a
       apply modMateSymm_injective adj_N
-      change modMateSymm adj_N (modMate adj_M (oplaxUnit (V := V) a') ≫
+      change modMateSymm adj_N (modMate adj_M (oplaxUnit (V := V) a') ≫ -- unfold oplax-module mate
           modMate adj_N (F.laxitor a' ((R_M a').obj a') ≫
             F.toFunctor.map (modCounit adj_M a' a'))) =
         modMateSymm adj_N (modMate adj_N (oplaxUnit (V := V) (F.toFunctor.obj a')))
@@ -666,7 +665,7 @@ def enrichedFunctorOfLaxModule
       let b' := EnrichedOfOplax.to V b
       let c' := EnrichedOfOplax.to V c
       apply modMateSymm_injective adj_N
-      change modMateSymm adj_N
+      change modMateSymm adj_N -- unfold oplax-module mate
           (modMate adj_M (oplaxAssoc (V := V) a' ((R_M a').obj b') ((R_M b').obj c') ≫
               actWhiskerRight (V := V) (modCounit adj_M a' b') ((R_M b').obj c') ≫
               modCounit adj_M b' c') ≫
@@ -711,7 +710,7 @@ lemma enrichedFunctorOfLaxModule_comp
   let a' := EnrichedOfOplax.to V a
   let b' := EnrichedOfOplax.to V b
   apply modMateSymm_injective adj_P
-  change modMateSymm adj_P (modMate adj_P
+  change modMateSymm adj_P (modMate adj_P -- unfold oplax-module mate
       ((G.laxitor (F.toFunctor.obj a') ((R_M a').obj b') ≫
           G.toFunctor.map (F.laxitor a' ((R_M a').obj b'))) ≫
         G.toFunctor.map (F.toFunctor.map (modCounit adj_M a' b')))) =
@@ -738,6 +737,7 @@ noncomputable def enrichedOfOplaxEquiv
           (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) F a b ≫
         @EnrichedFunctor.map V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂)
           (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) G a b = 𝟙 _ := fun a b => by
+    -- Unfold definitional equality for rewriting.
     change @EnrichedFunctor.map V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁)
         (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) F a b ≫
       @EnrichedFunctor.map V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂)
@@ -746,7 +746,7 @@ noncomputable def enrichedOfOplaxEquiv
         (EnrichedOfOplax.of V ((LaxModuleFunctor.id V M).toFunctor.obj (EnrichedOfOplax.to V b))) =
       𝟙 _
     rw [← enrichedFunctorOfLaxModule_comp]
-    apply modMateSymm_injective adj₁
+    apply modMateSymm_injective adj₁ -- unfold oplax-module mate
     change modMateSymm adj₁ (modMate adj₁ ((𝟙 _ ≫ 𝟙 _) ≫ modCounit adj₁ _ _)) =
       modMateSymm adj₁ (𝟙 _)
     rw [modMateSymm_modMate, modMateSymm_id, Category.id_comp, Category.id_comp]
@@ -755,6 +755,7 @@ noncomputable def enrichedOfOplaxEquiv
           (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) G a b ≫
         @EnrichedFunctor.map V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁)
           (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) F a b = 𝟙 _ := fun a b => by
+    -- Unfold definitional equality for rewriting.
     change @EnrichedFunctor.map V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂)
         (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) G a b ≫
       @EnrichedFunctor.map V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁)
@@ -763,7 +764,7 @@ noncomputable def enrichedOfOplaxEquiv
         (EnrichedOfOplax.of V ((LaxModuleFunctor.id V M).toFunctor.obj (EnrichedOfOplax.to V b))) =
       𝟙 _
     rw [← enrichedFunctorOfLaxModule_comp]
-    apply modMateSymm_injective adj₂
+    apply modMateSymm_injective adj₂ -- unfold oplax-module mate
     change modMateSymm adj₂ (modMate adj₂ ((𝟙 _ ≫ 𝟙 _) ≫ modCounit adj₂ _ _)) =
       modMateSymm adj₂ (𝟙 _)
     rw [modMateSymm_modMate, modMateSymm_id, Category.id_comp, Category.id_comp]
@@ -779,7 +780,7 @@ noncomputable def enrichedOfOplaxEquiv
         (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) _ _
         (fun a => @eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) a)
         (fun a b => by
-          change 𝟙 _ ≫ @ePostComp V _ _ (EnrichedOfOplax V M)
+          change 𝟙 _ ≫ @ePostComp V _ _ (EnrichedOfOplax V M) -- unfold `ePostComp`/`ePreComp`
               (enrichedOfOplaxRightModule R₁ adj₁) a b b
               (@eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) b) =
             (@EnrichedFunctor.map V _ _ _ (enrichedOfOplaxRightModule R₁ adj₁) _
@@ -793,7 +794,7 @@ noncomputable def enrichedOfOplaxEquiv
       (@VNatTrans.mk V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁)
         (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) _ _
         (fun a => @eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₁ adj₁) a)
-        (fun a b => by
+        (fun a b => by -- unfold definitional equality
           change (@EnrichedFunctor.map V _ _ _ (enrichedOfOplaxRightModule R₁ adj₁) _
                 (enrichedOfOplaxRightModule R₂ adj₂) F a b ≫
               @EnrichedFunctor.map V _ _ _ (enrichedOfOplaxRightModule R₂ adj₂) _
@@ -815,7 +816,7 @@ noncomputable def enrichedOfOplaxEquiv
       (@VNatTrans.mk V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂)
         (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) _ _
         (fun a => @eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) a)
-        (fun a b => by
+        (fun a b => by -- unfold definitional equality
           change (@EnrichedFunctor.map V _ _ _ (enrichedOfOplaxRightModule R₂ adj₂) _
                 (enrichedOfOplaxRightModule R₁ adj₁) G a b ≫
               @EnrichedFunctor.map V _ _ _ (enrichedOfOplaxRightModule R₁ adj₁) _
@@ -830,7 +831,7 @@ noncomputable def enrichedOfOplaxEquiv
         (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) _ _
         (fun a => @eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) a)
         (fun a b => by
-          change 𝟙 _ ≫ @ePostComp V _ _ (EnrichedOfOplax V M)
+          change 𝟙 _ ≫ @ePostComp V _ _ (EnrichedOfOplax V M) -- unfold `ePostComp`/`ePreComp`
               (enrichedOfOplaxRightModule R₂ adj₂) a b b
               (@eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R₂ adj₂) b) =
             (@EnrichedFunctor.map V _ _ _ (enrichedOfOplaxRightModule R₂ adj₂) _
@@ -856,7 +857,7 @@ lemma oplaxHomToV_id (R : M → (M ⥤ V))
     (adj : ∀ a : M, actFunctor (V := V) a ⊣ R a) (x : M) :
     oplaxHomToV R adj (𝟙 x) =
       @eId V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R adj)
-        (EnrichedOfOplax.of V x) := by
+        (EnrichedOfOplax.of V x) := by -- unfold oplax-module mate
   change modMate adj (oplaxUnit (V := V) x ≫ 𝟙 x) = modMate adj (oplaxUnit (V := V) x)
   rw [Category.comp_id]
 
@@ -866,7 +867,7 @@ lemma oplaxHomToV_comp (R : M → (M ⥤ V))
         @eComp V _ _ (EnrichedOfOplax V M) (enrichedOfOplaxRightModule R adj)
           (EnrichedOfOplax.of V x) (EnrichedOfOplax.of V y) (EnrichedOfOplax.of V z) =
       oplaxHomToV R adj (f ≫ g) := by
-  apply modMateSymm_injective adj
+  apply modMateSymm_injective adj -- unfold oplax-module mate
   change modMateSymm adj ((λ_ (𝟙_ V)).inv ≫ (oplaxHomToV R adj f ⊗ₘ oplaxHomToV R adj g) ≫
       modMate adj (oplaxAssoc (V := V) x ((R x).obj y) ((R y).obj z) ≫
         actWhiskerRight (V := V) (modCounit adj x y) ((R y).obj z) ≫ modCounit adj y z)) =
@@ -884,7 +885,7 @@ lemma ePostComp_oplaxHomToV (R : M → (M ⥤ V))
         (EnrichedOfOplax.of V x) (EnrichedOfOplax.of V y) (EnrichedOfOplax.of V z)
         (oplaxHomToV R adj f) =
       (R x).map f := by
-  apply modMateSymm_injective adj
+  apply modMateSymm_injective adj -- unfold oplax-module mate
   change modMateSymm adj ((ρ_ ((R x).obj y)).inv ≫ ((R x).obj y ◁ oplaxHomToV R adj f) ≫
       modMate adj (oplaxAssoc (V := V) x ((R x).obj y) ((R y).obj z) ≫
         actWhiskerRight (V := V) (modCounit adj x y) ((R y).obj z) ≫ modCounit adj y z)) =
@@ -903,7 +904,7 @@ lemma ePreComp_oplaxHomToV (R : M → (M ⥤ V))
         (EnrichedOfOplax.of V x) (EnrichedOfOplax.of V y) (oplaxHomToV R adj f)
         (EnrichedOfOplax.of V z) =
       modMate adj (actWhiskerRight (V := V) f ((R y).obj z) ≫ modCounit adj y z) := by
-  apply modMateSymm_injective adj
+  apply modMateSymm_injective adj -- unfold oplax-module mate
   change modMateSymm adj ((λ_ ((R y).obj z)).inv ≫ (oplaxHomToV R adj f ▷ (R y).obj z) ≫
       modMate adj (oplaxAssoc (V := V) x ((R x).obj y) ((R y).obj z) ≫
         actWhiskerRight (V := V) (modCounit adj x y) ((R y).obj z) ≫ modCounit adj y z)) =
@@ -941,6 +942,7 @@ noncomputable def vEquivOfOplaxEquiv
         let b' := EnrichedOfOplax.to V b
         let ηa : a' ⟶ G.toFunctor.obj (F.toFunctor.obj a') := eqv.unitIso.hom.app a'
         let ηb : b' ⟶ G.toFunctor.obj (F.toFunctor.obj b') := eqv.unitIso.hom.app b'
+        -- Unfold `ePostComp`/`ePreComp` enriched composition.
         change 𝟙 _ ≫ @ePostComp V _ _ (EnrichedOfOplax V M) instM (EnrichedOfOplax.of V a')
             (EnrichedOfOplax.of V b') (EnrichedOfOplax.of V (G.toFunctor.obj (F.toFunctor.obj b')))
             (oplaxHomToV R_M adj_M ηb) =
@@ -954,7 +956,7 @@ noncomputable def vEquivOfOplaxEquiv
           ePostComp_oplaxHomToV, ePreComp_oplaxHomToV]
         apply modMateSymm_injective adj_M
         let ηa' : a' ⟶ (F.comp G).toFunctor.obj a' := eqv.unitIso.hom.app a'
-        change modMateSymm adj_M ((R_M a').map ηb) =
+        change modMateSymm adj_M ((R_M a').map ηb) = -- unfold oplax-module mate
           modMateSymm adj_M (modMate adj_M ((F.comp G).laxitor a' ((R_M a').obj b') ≫
               (F.comp G).toFunctor.map (modCounit adj_M a' b')) ≫
             modMate adj_M (actWhiskerRight (V := V) ηa'
@@ -982,6 +984,7 @@ noncomputable def vEquivOfOplaxEquiv
         let b' := EnrichedOfOplax.to V b
         let εa : F.toFunctor.obj (G.toFunctor.obj a') ⟶ a' := eqv.counitIso.hom.app a'
         let εb : F.toFunctor.obj (G.toFunctor.obj b') ⟶ b' := eqv.counitIso.hom.app b'
+        -- Unfold definitional equality for rewriting.
         change (eG.map a b ≫ eF.map (EnrichedOfOplax.of V (G.toFunctor.obj a'))
               (EnrichedOfOplax.of V (G.toFunctor.obj b'))) ≫
             @ePostComp V _ _ (EnrichedOfOplax V N) instN
@@ -995,6 +998,7 @@ noncomputable def vEquivOfOplaxEquiv
           ePostComp_oplaxHomToV, ePreComp_oplaxHomToV]
         apply modMateSymm_injective adj_N
         let εb' : (G.comp F).toFunctor.obj b' ⟶ b' := eqv.counitIso.hom.app b'
+        -- Unfold oplax-module mate and `EnrichedOfOplax` structure.
         change modMateSymm adj_N (modMate adj_N ((G.comp F).laxitor a' ((R_N a').obj b') ≫
               (G.comp F).toFunctor.map (modCounit adj_N a' b')) ≫
             (R_N ((G.comp F).toFunctor.obj a')).map εb') =
@@ -1095,7 +1099,7 @@ noncomputable def moduleToForgetEquiv {M : Type uM} [Category.{vM} M] [OplaxRigh
       map_id := fun a => by
         let a' := EnrichedOfOplax.to V (ForgetEnrichment.to V a)
         dsimp only
-        rw [ForgetEnrichment.homTo_id]
+        rw [ForgetEnrichment.homTo_id] -- unfold oplax-module mate
         change inv (oplaxUnit (V := V) a') ≫ modMateSymm adj (modMate adj (oplaxUnit (V := V) a')) =
           𝟙 a'
         rw [modMateSymm_modMate, IsIso.inv_hom_id]
@@ -1117,7 +1121,7 @@ noncomputable def moduleToForgetEquiv {M : Type uM} [Category.{vM} M] [OplaxRigh
               (inv (oplaxUnit (V := V) b') ≫
               modMateSymm adj (ForgetEnrichment.homTo V g))) := by
           rw [← oplaxHomToV_comp, ← hf, ← hg, ForgetEnrichment.homTo_comp, Category.assoc]
-          rfl
+          rfl -- unfold oplax-module mate
         change inv (oplaxUnit (V := V) a') ≫ modMateSymm adj (ForgetEnrichment.homTo V (f ≫ g)) =
           (inv (oplaxUnit (V := V) a') ≫ modMateSymm adj (ForgetEnrichment.homTo V f)) ≫
             inv (oplaxUnit (V := V) b') ≫ modMateSymm adj (ForgetEnrichment.homTo V g)
@@ -1125,7 +1129,7 @@ noncomputable def moduleToForgetEquiv {M : Type uM} [Category.{vM} M] [OplaxRigh
         simp only [oplaxHomToV, modMateSymm_modMate, IsIso.inv_hom_id_assoc] }
   { functor := F, inverse := G
     unitIso := NatIso.ofComponents (fun a => Iso.refl a) (fun {a b} f => by
-      change f ≫ 𝟙 b =
+      change f ≫ 𝟙 b = -- unfold oplax-module mate
         𝟙 a ≫ inv (oplaxUnit (V := V) a) ≫ modMateSymm adj (modMate adj (oplaxUnit (V := V) a ≫ f))
       rw [Category.comp_id, Category.id_comp, modMateSymm_modMate, IsIso.inv_hom_id_assoc])
     counitIso := NatIso.ofComponents (fun a => Iso.refl a) (fun {a b} g => by
@@ -1134,14 +1138,14 @@ noncomputable def moduleToForgetEquiv {M : Type uM} [Category.{vM} M] [OplaxRigh
         (ForgetEnrichment.to V a) (ForgetEnrichment.to V b)
         (oplaxHomToV R adj (inv (oplaxUnit (V := V) a') ≫
           modMateSymm adj (ForgetEnrichment.homTo V g)))
-      change g' ≫ 𝟙 b = 𝟙 a ≫ g
+      change g' ≫ 𝟙 b = 𝟙 a ≫ g -- unfold definitional equality
       rw [Category.comp_id, Category.id_comp]
       apply forgetEnrichment_hom_ext (V := V)
-      change oplaxHomToV R adj (inv (oplaxUnit (V := V) a') ≫
+      change oplaxHomToV R adj (inv (oplaxUnit (V := V) a') ≫ -- unfold oplax-module mate
           modMateSymm adj (ForgetEnrichment.homTo V g)) = ForgetEnrichment.homTo V g
       simp only [oplaxHomToV, IsIso.hom_inv_id_assoc, modMate_modMateSymm])
     functor_unitIso_comp := fun a => by
-      change F.map (𝟙 a) ≫ 𝟙 (F.obj a) = 𝟙 (F.obj a)
+      change F.map (𝟙 a) ≫ 𝟙 (F.obj a) = 𝟙 (F.obj a) -- unfold definitional equality
       rw [F.map_id, Category.comp_id] }
 
 /-- Section 3.3: For a strongly unital oplax right `V`-module `M` with right adjoints `R`, the
@@ -1168,7 +1172,7 @@ noncomputable def enrichedOfOplaxLeftAdj {M : Type uM} [Category.{vM} M] [OplaxR
       inv (oplaxUnit (V := V) x') ≫ modMateSymm adj (ForgetEnrichment.homTo V g)
     have hg : ForgetEnrichment.homTo V g = oplaxHomToV R adj g' := by
       simp [g', oplaxHomToV]
-    change (R a').map g' ≫ 𝟙 _ =
+    change (R a').map g' ≫ 𝟙 _ = -- unfold `ePostComp`/`ePreComp`
       𝟙 _ ≫ @ePostComp V _ _ (EnrichedOfOplax V M) instC a
         (ForgetEnrichment.to V x) (ForgetEnrichment.to V y) (ForgetEnrichment.homTo V g)
     rw [Category.comp_id, Category.id_comp, hg]
@@ -1214,6 +1218,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
       Functor.associator_hom_app, Functor.associator_inv_app, Functor.rightUnitor_inv_app,
       CategoryTheory.Equivalence.toAdjunction_unit, CategoryTheory.Equivalence.unit,
       moduleToForgetEquiv, CategoryTheory.Functor.map_id, Category.comp_id]
+    -- Unfold definitional equality for rewriting.
     change ((adj a).unit.app v ≫ 𝟙 _ ≫ (R a).map (𝟙 ((actFunctor (V := V) a).obj v)) ≫ 𝟙 _) ≫
         𝟙 _ = (adj a).unit.app v
     rw [Category.comp_id, Category.comp_id, Category.id_comp]
@@ -1221,7 +1226,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
   have hmate_eq : ∀ (a b : M) (v : V) (k : actObj (V := V) a v ⟶ b),
       adjMate adj0 (a := EnrichedOfOplax.of V a) (eqv.functor.map k) = modMate adj k := by
     intro a b v k
-    change adjUnit adj0 (EnrichedOfOplax.of V a) v ≫
+    change adjUnit adj0 (EnrichedOfOplax.of V a) v ≫ -- unfold adjunction mate/unit
         @ePostComp V _ _ (EnrichedOfOplax V M) instC (EnrichedOfOplax.of V a)
           (EnrichedOfOplax.of V (actObj (V := V) a v)) (EnrichedOfOplax.of V b)
           (oplaxHomToV R adj k) = _
@@ -1238,7 +1243,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
             (b := ForgetEnrichment.of V (EnrichedOfOplax.of V (actObj (V := V) m₂ v)))
             (@actWhiskerRight V _ _ _ _ inst0 (eqv.functor.obj m₁) (eqv.functor.obj m₂)
               (eqv.functor.map f) v) = modMate adj (actWhiskerRight (V := V) f v) := by
-          change adjMate adj0
+          change adjMate adj0 -- unfold adjunction mate/unit
               (b := ForgetEnrichment.of V (EnrichedOfOplax.of V (actObj (V := V) m₂ v)))
               (adjMateSymm adj0
                 (b := ForgetEnrichment.of V (EnrichedOfOplax.of V (actObj (V := V) m₂ v)))
@@ -1250,7 +1255,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
           rw [adjMate_adjMateSymm, hunit0, ePreComp_oplaxHomToV]
           apply modMateSymm_injective adj
           let u₂ : v ⟶ (R m₂).obj (actObj (V := V) m₂ v) := (adj m₂).unit.app v
-          change modMateSymm adj (u₂ ≫ modMate adj
+          change modMateSymm adj (u₂ ≫ modMate adj -- unfold oplax-module mate
               (actWhiskerRight (V := V) f ((R m₂).obj (actObj (V := V) m₂ v)) ≫
                 modCounit adj m₂ (actObj (V := V) m₂ v))) =
             modMateSymm adj (modMate adj (actWhiskerRight (V := V) f v))
@@ -1273,7 +1278,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
             adjMate adj0 (a := EnrichedOfOplax.of V m) (v := u ⊗ v)
               (b := ForgetEnrichment.of V (EnrichedOfOplax.of V muv))
               (@oplaxAssoc V _ _ _ _ inst0 (eqv.functor.obj m) u v) := by
-          change modMate adj (oplaxAssoc (V := V) m u v) =
+          change modMate adj (oplaxAssoc (V := V) m u v) = -- unfold oplax-module mate
             adjMate adj0 (b := ForgetEnrichment.of V (EnrichedOfOplax.of V muv))
               (adjMateSymm adj0 (b := ForgetEnrichment.of V (EnrichedOfOplax.of V muv))
                 ((adjUnit adj0 (EnrichedOfOplax.of V m) u ⊗ₘ
@@ -1285,6 +1290,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
           apply modMateSymm_injective adj
           let u₁ : u ⟶ (R m).obj (actObj (V := V) m u) := (adj m).unit.app u
           let u₂ : v ⟶ (R (actObj (V := V) m u)).obj muv := (adj (actObj (V := V) m u)).unit.app v
+          -- Unfold oplax-module mate and `EnrichedOfOplax` structure.
           change modMateSymm adj (modMate adj (oplaxAssoc (V := V) m u v)) =
             modMateSymm adj ((u₁ ⊗ₘ u₂) ≫ modMate adj
               (oplaxAssoc (V := V) m ((R m).obj (actObj (V := V) m u))
@@ -1314,7 +1320,7 @@ noncomputable def roundTripOplaxModule {M : Type uM} [Category.{vM} M] [OplaxRig
             adjMate adj0 (a := EnrichedOfOplax.of V m) (v := 𝟙_ V)
               (b := ForgetEnrichment.of V (EnrichedOfOplax.of V m))
               (@oplaxUnit V _ _ _ _ inst0 (eqv.functor.obj m)) := by
-          change modMate adj (oplaxUnit (V := V) m) =
+          change modMate adj (oplaxUnit (V := V) m) = -- unfold oplax-module mate
             adjMate adj0 (b := ForgetEnrichment.of V (EnrichedOfOplax.of V m))
               (adjMateSymm adj0 (b := ForgetEnrichment.of V (EnrichedOfOplax.of V m))
                 (@eId V _ _ (EnrichedOfOplax V M) instC (EnrichedOfOplax.of V m)))
@@ -1345,7 +1351,7 @@ lemma oplaxRightModuleOfAdj_hasRightAdjoints {C : Type uC} [EnrichedCategory V C
       @actFunctor V _ _ (ForgetEnrichment V C) _ (oplaxRightModuleOfAdj L adj) a :=
     NatIso.ofComponents (fun v => Iso.refl ((L (ForgetEnrichment.to V a)).obj v))
       (fun g => by
-        change (L (ForgetEnrichment.to V a)).map g ≫ 𝟙 _ =
+        change (L (ForgetEnrichment.to V a)).map g ≫ 𝟙 _ = -- unfold definitional equality
           𝟙 _ ≫ (L (ForgetEnrichment.to V a)).map g
         simp)
   exact ⟨(adj (ForgetEnrichment.to V a)).ofNatIsoLeft iso⟩
@@ -1371,7 +1377,7 @@ noncomputable def roundTripEnriched {C : Type uC} [EnrichedCategory V C]
     (adj (ForgetEnrichment.to V a)).ofNatIsoLeft
       (NatIso.ofComponents (fun v => Iso.refl ((L (ForgetEnrichment.to V a)).obj v))
         (fun g => by
-          change (L (ForgetEnrichment.to V a)).map g ≫ 𝟙 _ =
+          change (L (ForgetEnrichment.to V a)).map g ≫ 𝟙 _ = -- unfold definitional equality
             𝟙 _ ≫ (L (ForgetEnrichment.to V a)).map g
           simp))
   let inst0 := enrichedOfOplaxRightModule R0 adj0
@@ -1385,6 +1391,7 @@ noncomputable def roundTripEnriched {C : Type uC} [EnrichedCategory V C]
   have hid : ∀ a : C,
       @eId V _ _ (EnrichedOfOplax V (ForgetEnrichment V C)) inst0
         (EnrichedOfOplax.of V (ForgetEnrichment.of V a)) = eId V a := fun a => by
+    -- Unfold oplax-module mate and `EnrichedOfOplax` structure.
     change modMate adj0 (a := ForgetEnrichment.of V a) (b := ForgetEnrichment.of V a)
         (v := 𝟙_ V) (adjMateSymm adj (eId V a)) = eId V a
     rw [hmodMate0, adjMate_adjMateSymm]
@@ -1397,8 +1404,8 @@ noncomputable def roundTripEnriched {C : Type uC} [EnrichedCategory V C]
     have hcou0 : ∀ (x y : C),
         modCounit adj0 (ForgetEnrichment.of V x) (ForgetEnrichment.of V y) =
           (adj x).counit.app (ForgetEnrichment.of V y) := fun x y => by
-      change 𝟙 _ ≫ (adj x).counit.app (ForgetEnrichment.of V y) = _
-      exact Category.id_comp _
+      change 𝟙 _ ≫ (adj x).counit.app (ForgetEnrichment.of V y) = _ -- unfold `ForgetEnrichment` hom
+      exact Category.id_comp _ -- unfold oplax-module mate
     change modMate adj0 (a := ForgetEnrichment.of V a) (b := ForgetEnrichment.of V c)
         (v := (a ⟶[V] b) ⊗ (b ⟶[V] c))
         (oplaxAssoc (V := V) (ForgetEnrichment.of V a) (a ⟶[V] b) (b ⟶[V] c) ≫
@@ -1408,11 +1415,11 @@ noncomputable def roundTripEnriched {C : Type uC} [EnrichedCategory V C]
     rw [hmodMate0, hcou0, hcou0]
     let cou_ab : ab ⟶ ForgetEnrichment.of V b := (adj a).counit.app (ForgetEnrichment.of V b)
     let cou_bc : (L b).obj (b ⟶[V] c) ⟶ ForgetEnrichment.of V c :=
-      (adj b).counit.app (ForgetEnrichment.of V c)
+      (adj b).counit.app (ForgetEnrichment.of V c) -- unfold oplax-module mate
     change adjMate adj (oplaxAssoc (V := V) (ForgetEnrichment.of V a) (a ⟶[V] b) (b ⟶[V] c) ≫
         actWhiskerRight (V := V) cou_ab (b ⟶[V] c) ≫ cou_bc) = eComp V a b c
     rw [← Category.assoc, adjMate_comp_right, adjMate_comp_right, Category.assoc]
-    change adjMate adj (adjMateSymm adj
+    change adjMate adj (adjMateSymm adj -- unfold adjunction mate/unit
           ((adjUnit adj a (a ⟶[V] b) ⊗ₘ adjUnit adj (ForgetEnrichment.to V ab) (b ⟶[V] c)) ≫
             eComp V a (ForgetEnrichment.to V ab) _)) ≫
         ePostComp (V := V) a (ForgetEnrichment.homTo V
@@ -1462,22 +1469,20 @@ noncomputable def roundTripEnriched {C : Type uC} [EnrichedCategory V C]
     { functor := F0, inverse := G0
       unitIso :=
         { hom := ⟨fun a => eId V a, fun a b => by
-            change 𝟙 _ ≫ ePostComp (V := V) a (eId V b) =
-              (𝟙 _ ≫ 𝟙 _) ≫ ePreComp (V := V) (eId V a) b
-            simp⟩
+            change 𝟙 _ ≫ ePostComp (V := V) a (eId V b) = -- unfold `ePostComp`/`ePreComp`
+              (𝟙 _ ≫ 𝟙 _) ≫ ePreComp (V := V) (eId V a) b; simp⟩
           inv := ⟨fun a => eId V a, fun a b => by
-            change (𝟙 _ ≫ 𝟙 _) ≫ ePostComp (V := V) a (eId V b) =
-              𝟙 _ ≫ ePreComp (V := V) (eId V a) b
-            simp⟩
+            change (𝟙 _ ≫ 𝟙 _) ≫ ePostComp (V := V) a (eId V b) = -- unfold `ePostComp`/`ePreComp`
+              𝟙 _ ≫ ePreComp (V := V) (eId V a) b; simp⟩
           hom_inv_id := by ext a; exact VNatIso.eId_comp_eId a
           inv_hom_id := by ext a; exact VNatIso.eId_comp_eId a }
       counitIso :=
-        { hom := ⟨fun a => @eId V _ _ _ inst0 a, fun a b => by
+        { hom := ⟨fun a => @eId V _ _ _ inst0 a, fun a b => by -- unfold `ePostComp`/`ePreComp`
             change (𝟙 _ ≫ 𝟙 _) ≫ @ePostComp V _ _ _ inst0 a b b (@eId V _ _ _ inst0 b) =
               𝟙 _ ≫ @ePreComp V _ _ _ inst0 a a (@eId V _ _ _ inst0 a) b
             rw [@ePostComp_eId V _ _ _ inst0, @ePreComp_eId V _ _ _ inst0,
               Category.id_comp, Category.id_comp]⟩
-          inv := ⟨fun a => @eId V _ _ _ inst0 a, fun a b => by
+          inv := ⟨fun a => @eId V _ _ _ inst0 a, fun a b => by -- unfold `ePostComp`/`ePreComp`
             change 𝟙 _ ≫ @ePostComp V _ _ _ inst0 a b b (@eId V _ _ _ inst0 b) =
               (𝟙 _ ≫ 𝟙 _) ≫ @ePreComp V _ _ _ inst0 a a (@eId V _ _ _ inst0 a) b
             rw [@ePostComp_eId V _ _ _ inst0, @ePreComp_eId V _ _ _ inst0,
@@ -1487,9 +1492,6 @@ noncomputable def roundTripEnriched {C : Type uC} [EnrichedCategory V C]
   exact @VEquivalence.trans V _ _ C _ (EnrichedOfOplax V (ForgetEnrichment V C)) inst0
     (EnrichedOfOplax V (ForgetEnrichment V C)) (enrichedOfOplaxRightModule R' adj')
     e0 (enrichedOfOplaxEquiv R0 R' adj0 adj')
-
 end RoundTrips
-
 end
-
 end Papers.arxiv_1809_09782

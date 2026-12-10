@@ -14,7 +14,7 @@ Complete, `sorry`-free Lean 4 formalization of Scott Morrison, David Penneys, an
 | :--- | :--- | :--- |
 | Def. 2.2–2.3, Rem. 2.4 (Oplax right `V`-modules & lax module functors) | `OplaxRightModule`, `LaxModuleFunctor`, `OplaxModuleEquivalence` | `OplaxModule.lean` |
 | Sec. 2.2–2.3 (`V`-categories, `V`-functors, `V`-natural transformations, `V`-adjunctions) | `VNatTrans`, `VNatIso`, `VEquivalence`, `VAdjunction`, `vRepFunctor` | `EnrichedBasics.lean` |
-| Sec. 3 (Prop. 3.1–3.10: `C^V` as oplax right `V`-module; `M ↦ M^{op}` / `EnrichedOfOplax`) | `oplaxRightModuleOfAdj`, `EnrichedOfOplax`, `enrichedOfOplax_vEquivalence` | `EnrichedOplaxEquiv.lean` |
+| Sec. 3 (Prop. 3.1–3.10: `C^V` as oplax right `V`-module; `M ↦ M^{op}` / `EnrichedOfOplax`) | `oplaxRightModuleOfAdj`, `EnrichedOfOplax`, `enrichedOfOplaxEquiv` | `EnrichedOplaxEquiv.lean` |
 | Lem. 4.1, **Thm. 1.4** (`thm:OplaxVMod`) | `laxModuleFunctorOfEnriched`, `oplaxVModCorrespondence` | `TensoredStrongEquiv.lean` |
 | Lem. 4.3–4.4, **Thm. 4.5**, Cor. 4.6 (Tensored `V`-functors & lifting to `V`-adjunctions) | `IsTensoredVFunctor`, `mate_adjTheta`, `vAdjunction_iff_isTensoredVFunctor_and_unit_vNatural`, `vAdjunction_iff_isTensoredVFunctor_of_tensored` | `TensoredStrongEquiv.lean` |
 | Lem. 4.7, Prop. 4.8–4.10, Cor. 4.11, **Thm. 1.5** (`thm:StrongVMod`) | `vhatOplaxRightModuleEquiv`, `leftVFunctorOfStrong`, `vAdjunctionOfStrong`, `strongVModCorrespondence` | `StrongModulesEquiv.lean` |

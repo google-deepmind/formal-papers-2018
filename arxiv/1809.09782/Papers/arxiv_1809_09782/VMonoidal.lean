@@ -159,27 +159,29 @@ def ofRightHalfBraiding (X : T) (e : ∀ a : T, a ⊗ X ≅ X ⊗ a)
 
 /-- The right half-braiding `e_{a, X} : a ⊗ X ≅ X ⊗ a` of an object `X : DrinfeldCenter T`. -/
 @[expose] def halfBraiding (X : DrinfeldCenter T) (a : T) :
-    a ⊗ X.toCenter.1 ≅ X.toCenter.1 ⊗ a :=
-  (X.toCenter.2.β a).symm
+    a ⊗ X.toCenter.fst ≅ X.toCenter.fst ⊗ a :=
+  (X.toCenter.snd.β a).symm
 
 @[reassoc]
 lemma halfBraiding_naturality (X : DrinfeldCenter T) {a b : T} (f : a ⟶ b) :
-    (f ▷ X.toCenter.1) ≫ (X.halfBraiding b).hom = (X.halfBraiding a).hom ≫ (X.toCenter.1 ◁ f) := by
+    (f ▷ X.toCenter.fst) ≫ (X.halfBraiding b).hom =
+      (X.halfBraiding a).hom ≫ (X.toCenter.fst ◁ f) := by
   dsimp only [halfBraiding, Iso.symm_hom]
   rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
-  exact (X.toCenter.2.naturality f).symm
+  exact (X.toCenter.snd.naturality f).symm
 
 @[reassoc]
 lemma halfBraiding_monoidal (X : DrinfeldCenter T) (a b : T) :
     (X.halfBraiding (a ⊗ b)).hom =
-      (α_ a b X.toCenter.1).hom ≫ (a ◁ (X.halfBraiding b).hom) ≫
-        (α_ a X.toCenter.1 b).inv ≫ ((X.halfBraiding a).hom ▷ b) ≫ (α_ X.toCenter.1 a b).hom := by
+      (α_ a b X.toCenter.fst).hom ≫ (a ◁ (X.halfBraiding b).hom) ≫
+        (α_ a X.toCenter.fst b).inv ≫ ((X.halfBraiding a).hom ▷ b) ≫
+        (α_ X.toCenter.fst a b).hom := by
   dsimp only [halfBraiding, Iso.symm_hom]
-  apply (cancel_epi (X.toCenter.2.β (a ⊗ b)).hom).mp
-  rw [Iso.hom_inv_id, X.toCenter.2.monoidal a b]
-  have h1 : a ◁ (X.toCenter.2.β b).hom ≫ a ◁ (X.toCenter.2.β b).inv = 𝟙 _ := by
+  apply (cancel_epi (X.toCenter.snd.β (a ⊗ b)).hom).mp
+  rw [Iso.hom_inv_id, X.toCenter.snd.monoidal a b]
+  have h1 : a ◁ (X.toCenter.snd.β b).hom ≫ a ◁ (X.toCenter.snd.β b).inv = 𝟙 _ := by
     rw [← whiskerLeft_comp, Iso.hom_inv_id, whiskerLeft_id]
-  have h2 : (X.toCenter.2.β a).hom ▷ b ≫ (X.toCenter.2.β a).inv ▷ b = 𝟙 _ := by
+  have h2 : (X.toCenter.snd.β a).hom ▷ b ≫ (X.toCenter.snd.β a).inv ▷ b = 𝟙 _ := by
     rw [← comp_whiskerRight, Iso.hom_inv_id, id_whiskerRight]
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc,
     reassoc_of% h1, reassoc_of% h2, Iso.inv_hom_id]
@@ -237,6 +239,7 @@ noncomputable instance : BraidedCategory (DrinfeldCenter T) where
   braiding_naturality_left f Z :=
     hom_ext (BraidedCategory.braiding_inv_naturality_left f.toCenterHom Z.toCenter)
   hexagon_forward X Y Z := hom_ext (by
+    -- Unfold `DrinfeldCenter` associator and braiding to underlying `Center T` morphisms.
     change (α_ X.toCenter Y.toCenter Z.toCenter).hom ≫
         (β_ (Y.toCenter ⊗ Z.toCenter) X.toCenter).inv ≫
         (α_ Y.toCenter Z.toCenter X.toCenter).hom =
@@ -246,6 +249,7 @@ noncomputable instance : BraidedCategory (DrinfeldCenter T) where
     rw [BraidedCategory.braiding_tensor_left_inv]
     simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id, Category.comp_id])
   hexagon_reverse X Y Z := hom_ext (by
+    -- Unfold `DrinfeldCenter` associator and braiding to underlying `Center T` morphisms.
     change (α_ X.toCenter Y.toCenter Z.toCenter).inv ≫
         (β_ Z.toCenter (X.toCenter ⊗ Y.toCenter)).inv ≫
         (α_ Z.toCenter X.toCenter Y.toCenter).inv =
@@ -270,15 +274,16 @@ noncomputable instance : BraidedCategory (DrinfeldCenter T) where
     (ρ_ X).hom.toCenterHom = (ρ_ X.toCenter).hom := rfl
 
 @[simp] lemma braiding_hom_f (X Y : DrinfeldCenter T) :
-    (β_ X Y).hom.toCenterHom.f = (Y.halfBraiding X.toCenter.1).hom := by
-  change (Center.braiding Y.toCenter X.toCenter).inv.f = (Y.toCenter.2.β X.toCenter.1).inv
+    (β_ X Y).hom.toCenterHom.f = (Y.halfBraiding X.toCenter.fst).hom := by
+  -- Unfold `DrinfeldCenter` braiding and `halfBraiding` to `Center.braiding`.
+  change (Center.braiding Y.toCenter X.toCenter).inv.f = (Y.toCenter.snd.β X.toCenter.fst).inv
   simp [Center.braiding]
 
 variable (T) in
 /-- The strict-monoidal forgetful functor `Z(T) ⥤ T`. -/
 @[expose, simps]
 def forget : DrinfeldCenter T ⥤ T where
-  obj X := X.toCenter.1
+  obj X := X.toCenter.fst
   map f := f.toCenterHom.f
 
 noncomputable instance : (forget T).Monoidal :=
@@ -287,18 +292,20 @@ noncomputable instance : (forget T).Monoidal :=
         { hom := 𝟙 (𝟙_ T), inv := 𝟙 (𝟙_ T)
           hom_inv_id := Category.id_comp _, inv_hom_id := Category.id_comp _ }
       μIso := fun X Y =>
-        { hom := 𝟙 (X.toCenter.1 ⊗ Y.toCenter.1), inv := 𝟙 (X.toCenter.1 ⊗ Y.toCenter.1)
+        { hom := 𝟙 (X.toCenter.fst ⊗ Y.toCenter.fst), inv := 𝟙 (X.toCenter.fst ⊗ Y.toCenter.fst)
           hom_inv_id := Category.id_comp _, inv_hom_id := Category.id_comp _ }
       μIso_hom_natural_left := fun _ _ => by dsimp [forget]; simp
       μIso_hom_natural_right := fun _ _ => by dsimp [forget]; simp
       associativity := fun _ _ _ => by dsimp [forget]; simp
       left_unitality := fun X => by
-        change (λ_ X.toCenter.1).hom =
-          𝟙 (𝟙_ T) ▷ X.toCenter.1 ≫ 𝟙 (𝟙_ T ⊗ X.toCenter.1) ≫ (λ_ X.toCenter.1).hom
+        -- Unfold `forget` and `CoreMonoidal` identity unit/tensorators.
+        change (λ_ X.toCenter.fst).hom =
+          𝟙 (𝟙_ T) ▷ X.toCenter.fst ≫ 𝟙 (𝟙_ T ⊗ X.toCenter.fst) ≫ (λ_ X.toCenter.fst).hom
         rw [id_whiskerRight, Category.id_comp, Category.id_comp]
       right_unitality := fun X => by
-        change (ρ_ X.toCenter.1).hom =
-          X.toCenter.1 ◁ 𝟙 (𝟙_ T) ≫ 𝟙 (X.toCenter.1 ⊗ 𝟙_ T) ≫ (ρ_ X.toCenter.1).hom
+        -- Unfold `forget` and `CoreMonoidal` identity unit/tensorators.
+        change (ρ_ X.toCenter.fst).hom =
+          X.toCenter.fst ◁ 𝟙 (𝟙_ T) ≫ 𝟙 (X.toCenter.fst ⊗ 𝟙_ T) ≫ (ρ_ X.toCenter.fst).hom
         rw [whiskerLeft_id, Category.id_comp, Category.id_comp] }
 
 @[simp] lemma forget_ε : ε (forget T) = 𝟙 _ := rfl
@@ -440,6 +447,7 @@ lemma vForgetTensorHom_comp {C : Type uC} [EnrichedCategory V C] [VMonoidalCateg
   let u₂ : 𝟙_ V ⟶ (b' ⟶[V] c') := ForgetEnrichment.homTo V f₂
   let v₁ : 𝟙_ V ⟶ (d' ⟶[V] e') := ForgetEnrichment.homTo V g₁
   let v₂ : 𝟙_ V ⟶ (e' ⟶[V] f') := ForgetEnrichment.homTo V g₂
+  -- Rewrite via `let`-abbreviations for the underlying hom-objects and `homTo` morphisms.
   change (λ_ (𝟙_ V)).inv ≫
       (((λ_ (𝟙_ V)).inv ≫ (u₁ ⊗ₘ u₂) ≫ eComp V a' b' c') ⊗ₘ
         ((λ_ (𝟙_ V)).inv ≫ (v₁ ⊗ₘ v₂) ≫ eComp V d' e' f')) ≫ vTensorHom a' c' d' f' =
@@ -650,6 +658,7 @@ instance vMonoidalForgetMonoidal {C : Type uC} [EnrichedCategory V C] [VMonoidal
       (ForgetEnrichment.to V c) (ForgetEnrichment.to V d)
     have h1 : ∀ x : ForgetEnrichment V C, ForgetEnrichment.homTo V (𝟙 x) =
         eId V (ForgetEnrichment.to V x) := fun x => ForgetEnrichment.homTo_id V x
+    -- Unfold `MonoidalCategory` whiskering and associators in `ForgetEnrichment V C`.
     change vForgetTensorHom (vAssociator _ _ _).hom (𝟙 d) ≫ (vAssociator _ _ _).hom ≫
         vForgetTensorHom (𝟙 a) (vAssociator _ _ _).hom =
       (vAssociator _ _ _).hom ≫ (vAssociator _ _ _).hom
@@ -660,6 +669,7 @@ instance vMonoidalForgetMonoidal {C : Type uC} [EnrichedCategory V C] [VMonoidal
     have ht := vTriangle (V := V) (ForgetEnrichment.to V a) (ForgetEnrichment.to V b)
     have h1 : ∀ x : ForgetEnrichment V C, ForgetEnrichment.homTo V (𝟙 x) =
         eId V (ForgetEnrichment.to V x) := fun x => ForgetEnrichment.homTo_id V x
+    -- Unfold `MonoidalCategory` whiskering, associator, and unitors in `ForgetEnrichment V C`.
     change (vAssociator _ _ _).hom ≫ vForgetTensorHom (𝟙 a) (vLeftUnitor _).hom =
       vForgetTensorHom (vRightUnitor _).hom (𝟙 b)
     dsimp only [vForgetTensorHom]
@@ -682,6 +692,7 @@ lemma forgetEnrichment_homTo_whiskerLeft {C : Type uC} [EnrichedCategory V C]
       (λ_ (𝟙_ V)).inv ≫ (eId V (ForgetEnrichment.to V a) ⊗ₘ ForgetEnrichment.homTo V f) ≫
         vTensorHom (ForgetEnrichment.to V a) (ForgetEnrichment.to V a)
           (ForgetEnrichment.to V b) (ForgetEnrichment.to V c) := by
+      -- Unfold `a ◁ f` in `vMonoidalForgetMonoidal` to `vForgetTensorHom (𝟙 a) f`.
       change ForgetEnrichment.homTo V (vForgetTensorHom (V := V) (𝟙 a) f) = _
       dsimp only [vForgetTensorHom]
       rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]
@@ -693,6 +704,7 @@ lemma forgetEnrichment_homTo_whiskerRight {C : Type uC} [EnrichedCategory V C]
       (λ_ (𝟙_ V)).inv ≫ (ForgetEnrichment.homTo V f ⊗ₘ eId V (ForgetEnrichment.to V c)) ≫
         vTensorHom (ForgetEnrichment.to V a) (ForgetEnrichment.to V b)
           (ForgetEnrichment.to V c) (ForgetEnrichment.to V c) := by
+  -- Unfold `f ▷ c` in `vMonoidalForgetMonoidal` to `vForgetTensorHom f (𝟙 c)`.
   change ForgetEnrichment.homTo V (vForgetTensorHom (V := V) f (𝟙 c)) = _
   dsimp only [vForgetTensorHom]
   rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]
@@ -785,6 +797,547 @@ definitional `hom` and `inv` via `curry'`. -/
     rw [(vhatForgetEquiv V).functor.map_comp, (vhatForgetEquiv V).functor.map_id]
     exact (congrArg₂ (· ≫ ·) (uncurry'_curry' e.inv) (uncurry'_curry' e.hom)).trans e.inv_hom_id)
 
+private lemma vhatVMonoidal_vTensorHom_comp (a b c d e f : V) :
+    (vhatTensorHom a b d e ⊗ₘ vhatTensorHom b c e f) ≫ eComp V (a ⊗ d) (b ⊗ e) (c ⊗ f) =
+    (α_ ((ihom a).obj b) ((ihom d).obj e) ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
+      ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
+        ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
+        (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
+      (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
+      (eComp V a b c ⊗ₘ eComp V d e f) ≫ vhatTensorHom a c d f := by
+  apply uncurry_injective
+  -- Unfold self-enriched `eComp` and hom-objects to `MonoidalClosed.comp` and `ihom`.
+  change uncurry ((vhatTensorHom a b d e ⊗ₘ vhatTensorHom b c e f) ≫
+      MonoidalClosed.comp (a ⊗ d) (b ⊗ e) (c ⊗ f)) =
+    uncurry ((α_ ((ihom a).obj b) ((ihom d).obj e) ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
+      ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
+        ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
+        (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
+      (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
+      (MonoidalClosed.comp a b c ⊗ₘ MonoidalClosed.comp d e f) ≫ vhatTensorHom a c d f)
+  rw [uncurry_tensor_monoidalClosed_comp, uncurry_vhatTensorHom, uncurry_vhatTensorHom]
+  have hR : uncurry ((α_ ((ihom a).obj b) ((ihom d).obj e)
+          ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
+        ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
+          ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
+          (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
+        (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
+        (MonoidalClosed.comp a b c ⊗ₘ MonoidalClosed.comp d e f) ≫ vhatTensorHom a c d f) =
+      ((a ⊗ d) ◁ ((α_ ((ihom a).obj b) ((ihom d).obj e)
+          ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
+        ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
+          ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
+          (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
+        (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv)) ≫
+      (α_ (a ⊗ d) ((ihom a).obj b ⊗ (ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
+      (((α_ a d ((ihom a).obj b ⊗ (ihom b).obj c)).hom ≫
+        (a ◁ (β_ d ((ihom a).obj b ⊗ (ihom b).obj c)).hom) ≫
+        (α_ a ((ihom a).obj b ⊗ (ihom b).obj c) d).inv ≫
+        (((α_ a ((ihom a).obj b) ((ihom b).obj c)).inv ≫
+          ((ihom.ev a).app b ▷ (ihom b).obj c) ≫ (ihom.ev b).app c) ▷ d)) ▷
+        ((ihom d).obj e ⊗ (ihom e).obj f)) ≫
+      (α_ c d ((ihom d).obj e ⊗ (ihom e).obj f)).hom ≫
+      (c ◁ ((α_ d ((ihom d).obj e) ((ihom e).obj f)).inv ≫
+        ((ihom.ev d).app e ▷ (ihom e).obj f) ≫ (ihom.ev e).app f)) := by
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_left,
+      uncurry_natural_left, uncurry_vhatTensorHom]
+    simp only [whiskerLeft_comp, Category.assoc]
+    congr 1; congr 1; congr 1
+    rw [tensorHom_def, whiskerLeft_comp_assoc, associator_inv_naturality_right_assoc,
+      associator_inv_naturality_middle_assoc, whisker_exchange_assoc,
+      ← comp_whiskerRight_assoc, associator_naturality_right_assoc,
+      ← whiskerLeft_comp_assoc a, braiding_naturality_right, whiskerLeft_comp_assoc a,
+      associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
+      ← uncurry_eq, uncurry_monoidalClosed_comp]
+    dsimp only [Functor.id_obj]
+    rw [associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq,
+      uncurry_monoidalClosed_comp]
+    simp only [whiskerLeft_comp]
+  rw [hR]
+  -- Both sides evaluate `ev_a, ev_b, ev_d, ev_e` in the same order after braiding `d` past
+  -- `[a,b]`, `d` past `[b,c]`, and `[d,e]` past `[b,c]`. We normalize both sides via naturality
+  -- of `β` and hexagon identities!
+  have hLHS : (α_ (a ⊗ d) ((ihom a).obj b ⊗ (ihom d).obj e)
+          ((ihom b).obj c ⊗ (ihom e).obj f)).inv ≫
+        (((α_ (a ⊗ d) ((ihom a).obj b) ((ihom d).obj e)).inv ≫
+          (((α_ a d ((ihom a).obj b)).hom ≫ (a ◁ (β_ d ((ihom a).obj b)).hom) ≫
+            (α_ a ((ihom a).obj b) d).inv ≫ ((ihom.ev a).app b ▷ d)) ▷ (ihom d).obj e) ≫
+          (α_ b d ((ihom d).obj e)).hom ≫ (b ◁ (ihom.ev d).app e)) ▷
+          ((ihom b).obj c ⊗ (ihom e).obj f)) ≫
+        (α_ (b ⊗ e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
+        (((α_ b e ((ihom b).obj c)).hom ≫ (b ◁ (β_ e ((ihom b).obj c)).hom) ≫
+          (α_ b ((ihom b).obj c) e).inv ≫ ((ihom.ev b).app c ▷ e)) ▷ (ihom e).obj f) ≫
+        (α_ c e ((ihom e).obj f)).hom ≫ (c ◁ (ihom.ev e).app f) =
+      (α_ (a ⊗ d) ((ihom a).obj b ⊗ (ihom d).obj e)
+          ((ihom b).obj c ⊗ (ihom e).obj f)).inv ≫
+        (((α_ (a ⊗ d) ((ihom a).obj b) ((ihom d).obj e)).inv ≫
+          (((α_ a d ((ihom a).obj b)).hom ≫ (a ◁ (β_ d ((ihom a).obj b)).hom) ≫
+            (α_ a ((ihom a).obj b) d).inv ≫ ((ihom.ev a).app b ▷ d)) ▷ (ihom d).obj e) ≫
+          (α_ b d ((ihom d).obj e)).hom) ▷ ((ihom b).obj c ⊗ (ihom e).obj f)) ≫
+        (α_ (b ⊗ (d ⊗ (ihom d).obj e)) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
+        (((α_ b (d ⊗ (ihom d).obj e) ((ihom b).obj c)).hom ≫
+          (b ◁ (β_ (d ⊗ (ihom d).obj e) ((ihom b).obj c)).hom) ≫
+          (α_ b ((ihom b).obj c) (d ⊗ (ihom d).obj e)).inv ≫
+          ((ihom.ev b).app c ▷ (d ⊗ (ihom d).obj e))) ▷ (ihom e).obj f) ≫
+        (α_ c (d ⊗ (ihom d).obj e) ((ihom e).obj f)).hom ≫
+        (c ◁ (((ihom.ev d).app e ▷ (ihom e).obj f) ≫ (ihom.ev e).app f)) := by
+    simp only [comp_whiskerRight, Category.assoc]
+    congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1
+    dsimp only [Functor.id_obj]
+    rw [associator_inv_naturality_left_assoc]
+    congr 1
+    rw [← comp_whiskerRight_assoc, associator_naturality_middle, comp_whiskerRight_assoc]
+    congr 1
+    rw [← comp_whiskerRight_assoc, ← whiskerLeft_comp b, braiding_naturality_left,
+      whiskerLeft_comp b, comp_whiskerRight_assoc]
+    congr 1
+    rw [← comp_whiskerRight_assoc, associator_inv_naturality_right, comp_whiskerRight_assoc]
+    congr 1
+    rw [← comp_whiskerRight_assoc, whisker_exchange, comp_whiskerRight_assoc]
+    congr 1
+    rw [associator_naturality_middle_assoc, ← whiskerLeft_comp]
+  rw [hLHS, BraidedCategory.braiding_tensor_left_hom d ((ihom d).obj e) ((ihom b).obj c),
+    BraidedCategory.braiding_tensor_right_hom d ((ihom a).obj b) ((ihom b).obj c)]
+  let A := (ihom a).obj b
+  let B := (ihom b).obj c
+  let D := (ihom d).obj e
+  let E := (ihom e).obj f
+  let evA : a ⊗ A ⟶ b := (ihom.ev a).app b
+  let evB : b ⊗ B ⟶ c := (ihom.ev b).app c
+  let evD : d ⊗ D ⟶ e := (ihom.ev d).app e
+  let evE : e ⊗ E ⟶ f := (ihom.ev e).app f
+  change (α_ (a ⊗ d) (A ⊗ D) (B ⊗ E)).inv ≫ _ = _ -- fold `let` abbreviations
+  let tgt := ((a ⊗ A) ⊗ (d ⊗ (B ⊗ D))) ⊗ E
+  have hdisj :
+      𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+      (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+      ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫ 𝟙 tgt =
+      𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+      ((a ⊗ d) ◁ A ◁ (β_ D B).hom ▷ E) ⊗≫
+      (a ◁ (β_ d A).hom ▷ B) ▷ (D ⊗ E) ⊗≫ 𝟙 tgt := by
+    calc 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+          (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+          ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫ 𝟙 tgt
+        = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+          (((a ◁ (β_ d A).hom) ▷ ((D ⊗ B) ⊗ E)) ≫
+            ((a ⊗ (A ⊗ d)) ◁ ((β_ D B).hom ▷ E))) ⊗≫ 𝟙 tgt := by monoidal
+      _ = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+          (((a ⊗ (d ⊗ A)) ◁ ((β_ D B).hom ▷ E)) ≫
+            ((a ◁ (β_ d A).hom) ▷ ((B ⊗ D) ⊗ E))) ⊗≫ 𝟙 tgt := by rw [← whisker_exchange]
+      _ = _ := by monoidal
+  have hLHS_clean :
+      (α_ (a ⊗ d) (A ⊗ D) (B ⊗ E)).inv ≫
+        (((α_ (a ⊗ d) A D).inv ≫
+          (((α_ a d A).hom ≫ (a ◁ (β_ d A).hom) ≫ (α_ a A d).inv ≫ (evA ▷ d)) ▷ D) ≫
+          (α_ b d D).hom) ▷ (B ⊗ E)) ≫
+        (α_ (b ⊗ (d ⊗ D)) B E).inv ≫
+        (((α_ b (d ⊗ D) B).hom ≫
+          (b ◁ ((α_ d D B).hom ≫ (d ◁ (β_ D B).hom) ≫ (α_ d B D).inv ≫
+            ((β_ d B).hom ▷ D) ≫ (α_ B d D).hom)) ≫
+          (α_ b B (d ⊗ D)).inv ≫ (evB ▷ (d ⊗ D))) ▷ E) ≫
+        (α_ c (d ⊗ D) E).hom ≫ (c ◁ ((evD ▷ E) ≫ evE)) =
+      𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+      (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+      ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+      ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+      ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
+      c ◁ ((evD ▷ E) ≫ evE) := by
+    let src1 := (((a ⊗ A) ⊗ d) ⊗ D) ⊗ (B ⊗ E)
+    let tgt1 := (c ⊗ (d ⊗ D)) ⊗ E
+    have hmid1 :
+        𝟙 src1 ⊗≫
+        (((evA ▷ d) ▷ D) ▷ (B ⊗ E)) ⊗≫
+        (b ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+        (b ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+        (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1 =
+        𝟙 src1 ⊗≫
+        ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+        ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+        ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫ 𝟙 tgt1 := by
+      calc 𝟙 src1 ⊗≫
+            (((evA ▷ d) ▷ D) ▷ (B ⊗ E)) ⊗≫
+            (b ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+            (b ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+            (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1
+          = 𝟙 src1 ⊗≫
+            (evA ▷ ((d ⊗ (D ⊗ B)) ⊗ E) ≫
+              b ◁ (((d ◁ (β_ D B).hom) ≫ (α_ d B D).inv ≫
+                ((β_ d B).hom ▷ D)) ▷ E)) ⊗≫
+              (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1 := by monoidal
+        _ = 𝟙 src1 ⊗≫
+            (((a ⊗ A) ◁ (((d ◁ (β_ D B).hom) ≫ (α_ d B D).inv ≫
+                ((β_ d B).hom ▷ D)) ▷ E)) ≫
+              evA ▷ (((B ⊗ d) ⊗ D) ⊗ E)) ⊗≫
+              (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1 := by rw [← whisker_exchange]
+        _ = _ := by monoidal
+    calc _ = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+            (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+            (𝟙 src1 ⊗≫
+              (((evA ▷ d) ▷ D) ▷ (B ⊗ E)) ⊗≫
+              (b ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+              (b ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+              (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1) ⊗≫
+            c ◁ ((evD ▷ E) ≫ evE) := by monoidal
+      _ = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+            (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+            (𝟙 src1 ⊗≫
+              ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+              ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+              ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫ 𝟙 tgt1) ⊗≫
+            c ◁ ((evD ▷ E) ≫ evE) := by rw [hmid1]
+      _ = _ := by monoidal
+  have hRHS_clean :
+      ((a ⊗ d) ◁ ((α_ A D (B ⊗ E)).hom ≫
+        (A ◁ ((α_ D B E).inv ≫ ((β_ D B).hom ▷ E) ≫ (α_ B D E).hom)) ≫
+        (α_ A B (D ⊗ E)).inv)) ≫
+      (α_ (a ⊗ d) (A ⊗ B) (D ⊗ E)).inv ≫
+      (((α_ a d (A ⊗ B)).hom ≫
+        (a ◁ ((α_ d A B).inv ≫ ((β_ d A).hom ▷ B) ≫ (α_ A d B).hom ≫
+          (A ◁ (β_ d B).hom) ≫ (α_ A B d).inv)) ≫
+        (α_ a (A ⊗ B) d).inv ≫
+        (((α_ a A B).inv ≫ (evA ▷ B) ≫ evB) ▷ d)) ▷ (D ⊗ E)) ≫
+      (α_ c d (D ⊗ E)).hom ≫
+      (c ◁ ((α_ d D E).inv ≫ (evD ▷ E) ≫ evE)) =
+      𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+      ((a ⊗ d) ◁ A ◁ (β_ D B).hom ▷ E) ⊗≫
+      (a ◁ (β_ d A).hom ▷ B) ▷ (D ⊗ E) ⊗≫
+      ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+      ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
+      c ◁ ((evD ▷ E) ≫ evE) := by monoidal
+  rw [hLHS_clean, hRHS_clean]
+  calc 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+        (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+        ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
+        ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+        ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
+        c ◁ ((evD ▷ E) ≫ evE)
+      = (𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+          (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
+          ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫ 𝟙 tgt) ⊗≫
+        ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+        ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
+        c ◁ ((evD ▷ E) ≫ evE) := by monoidal
+    _ = (𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
+          ((a ⊗ d) ◁ A ◁ (β_ D B).hom ▷ E) ⊗≫
+          (a ◁ (β_ d A).hom ▷ B) ▷ (D ⊗ E) ⊗≫ 𝟙 tgt) ⊗≫
+        ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
+        ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
+        c ◁ ((evD ▷ E) ≫ evE) := by rw [hdisj]
+    _ = _ := by monoidal
+
+private lemma vhatVMonoidal_vAssociator_naturality (a₁ b₁ c₁ a₂ b₂ c₂ : V) :
+    (vhatTensorHom a₁ a₂ b₁ b₂ ▷ (ihom c₁).obj c₂) ≫
+      vhatTensorHom (a₁ ⊗ b₁) (a₂ ⊗ b₂) c₁ c₂ ≫
+      ePostComp (V := V) ((a₁ ⊗ b₁) ⊗ c₁)
+        (ForgetEnrichment.homTo V (vhatIsoOfIso (α_ a₂ b₂ c₂)).hom) =
+    (α_ ((ihom a₁).obj a₂) ((ihom b₁).obj b₂) ((ihom c₁).obj c₂)).hom ≫
+      ((ihom a₁).obj a₂ ◁ vhatTensorHom b₁ b₂ c₁ c₂) ≫
+      vhatTensorHom a₁ a₂ (b₁ ⊗ c₁) (b₂ ⊗ c₂) ≫
+      ePreComp (V := V) (ForgetEnrichment.homTo V (vhatIsoOfIso (α_ a₁ b₁ c₁)).hom)
+        (a₂ ⊗ (b₂ ⊗ c₂)) := by
+  apply uncurry_injective
+  let A := (ihom a₁).obj a₂
+  let B := (ihom b₁).obj b₂
+  let C := (ihom c₁).obj c₂
+  let evA : a₁ ⊗ A ⟶ a₂ := (ihom.ev a₁).app a₂
+  let evB : b₁ ⊗ B ⟶ b₂ := (ihom.ev b₁).app b₂
+  let evC : c₁ ⊗ C ⟶ c₂ := (ihom.ev c₁).app c₂
+  have hL : uncurry ((vhatTensorHom a₁ a₂ b₁ b₂ ▷ C) ≫
+        vhatTensorHom (a₁ ⊗ b₁) (a₂ ⊗ b₂) c₁ c₂ ≫
+        ePostComp (V := V) ((a₁ ⊗ b₁) ⊗ c₁) (curry' (α_ a₂ b₂ c₂).hom)) =
+      𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
+      ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
+      (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
+      (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
+      a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫
+      a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫
+      (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by
+    rw [uncurry_natural_left, uncurry_comp_ePostComp_vhat, uncurry_vhatTensorHom,
+      uncurry'_curry']
+    have h1 : (((a₁ ⊗ b₁) ⊗ c₁) ◁ (vhatTensorHom a₁ a₂ b₁ b₂ ▷ C)) ≫
+          (α_ ((a₁ ⊗ b₁) ⊗ c₁) ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂)) C).inv ≫
+          (((α_ (a₁ ⊗ b₁) c₁ ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂))).hom ≫
+            ((a₁ ⊗ b₁) ◁ (β_ c₁ ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂))).hom) ≫
+            (α_ (a₁ ⊗ b₁) ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂)) c₁).inv ≫
+            ((ihom.ev (a₁ ⊗ b₁)).app (a₂ ⊗ b₂) ▷ c₁)) ▷ C) =
+        (α_ ((a₁ ⊗ b₁) ⊗ c₁) (A ⊗ B) C).inv ≫
+          (((α_ (a₁ ⊗ b₁) c₁ (A ⊗ B)).hom ≫
+            ((a₁ ⊗ b₁) ◁ (β_ c₁ (A ⊗ B)).hom) ≫
+            (α_ (a₁ ⊗ b₁) (A ⊗ B) c₁).inv ≫
+            (uncurry (vhatTensorHom a₁ a₂ b₁ b₂) ▷ c₁)) ▷ C) := by
+      rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
+        associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
+        braiding_naturality_right, whiskerLeft_comp_assoc,
+        associator_inv_naturality_middle_assoc, ← comp_whiskerRight, ← uncurry_eq]
+    simp only [Category.assoc]
+    rw [reassoc_of% h1, uncurry_vhatTensorHom, BraidedCategory.braiding_tensor_right_hom c₁ A B]
+    let tgt := ((((a₂ ⊗ b₁) ⊗ B) ⊗ c₁) ⊗ C)
+    have hdisj :
+        𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+        ((a₁ ⊗ b₁) ◁ A ◁ (β_ c₁ B).hom) ▷ C ⊗≫
+        (a₁ ◁ (β_ b₁ A).hom) ▷ B ▷ c₁ ▷ C ⊗≫
+        (evA ▷ b₁) ▷ B ▷ c₁ ▷ C ⊗≫ 𝟙 tgt =
+        𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+        (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
+        (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
+        a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫ 𝟙 tgt := by
+      calc 𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+            ((a₁ ⊗ b₁) ◁ A ◁ (β_ c₁ B).hom) ▷ C ⊗≫
+            (a₁ ◁ (β_ b₁ A).hom) ▷ B ▷ c₁ ▷ C ⊗≫
+            (evA ▷ b₁) ▷ B ▷ c₁ ▷ C ⊗≫ 𝟙 tgt
+          = 𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+            (((a₁ ⊗ (b₁ ⊗ A)) ◁ ((β_ c₁ B).hom ▷ C)) ≫
+              ((((a₁ ◁ (β_ b₁ A).hom) ≫ (α_ a₁ A b₁).inv ≫ (evA ▷ b₁)) ▷
+                ((B ⊗ c₁) ⊗ C)))) ⊗≫ 𝟙 tgt := by monoidal
+        _ = 𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+            (((((a₁ ◁ (β_ b₁ A).hom) ≫ (α_ a₁ A b₁).inv ≫ (evA ▷ b₁)) ▷
+                ((c₁ ⊗ B) ⊗ C))) ≫
+              ((a₂ ⊗ b₁) ◁ ((β_ c₁ B).hom ▷ C))) ⊗≫ 𝟙 tgt := by
+            rw [whisker_exchange]
+        _ = _ := by monoidal
+    calc _ = 𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
+            ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
+            (𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+              ((a₁ ⊗ b₁) ◁ A ◁ (β_ c₁ B).hom) ▷ C ⊗≫
+              (a₁ ◁ (β_ b₁ A).hom) ▷ B ▷ c₁ ▷ C ⊗≫
+              (evA ▷ b₁) ▷ B ▷ c₁ ▷ C ⊗≫ 𝟙 tgt) ⊗≫
+            a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫ (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by monoidal
+      _ = 𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
+            ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
+            (𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
+              (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
+              (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
+              a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫ 𝟙 tgt) ⊗≫
+            a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫ (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by rw [hdisj]
+      _ = _ := by monoidal
+  have hR : uncurry ((α_ A B C).hom ≫ (A ◁ vhatTensorHom b₁ b₂ c₁ c₂) ≫
+        vhatTensorHom a₁ a₂ (b₁ ⊗ c₁) (b₂ ⊗ c₂) ≫
+        ePreComp (V := V) (curry' (α_ a₁ b₁ c₁).hom) (a₂ ⊗ (b₂ ⊗ c₂))) =
+      𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
+      ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
+      (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
+      (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
+      a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫
+      a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫
+      (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by
+    have hpre : ∀ {X : V} (k : X ⟶ (ihom (a₁ ⊗ (b₁ ⊗ c₁))).obj (a₂ ⊗ (b₂ ⊗ c₂))),
+        uncurry (k ≫ ePreComp (V := V) (curry' (α_ a₁ b₁ c₁).hom) (a₂ ⊗ (b₂ ⊗ c₂))) =
+        ((α_ a₁ b₁ c₁).hom ▷ X) ≫ uncurry k := by
+      intro X k
+      dsimp only [ePreComp]
+      -- Unfold self-enriched `eComp` to `MonoidalClosed.comp`.
+      change uncurry (k ≫ (λ_ _).inv ≫ (curry' (α_ a₁ b₁ c₁).hom ▷ _) ≫
+          MonoidalClosed.comp ((a₁ ⊗ b₁) ⊗ c₁) (a₁ ⊗ (b₁ ⊗ c₁)) (a₂ ⊗ (b₂ ⊗ c₂))) = _
+      rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_left,
+        uncurry_monoidalClosed_comp, associator_inv_naturality_middle_assoc,
+        ← comp_whiskerRight_assoc, ← uncurry_eq, uncurry_curry'_eq]
+      let Z := (ihom (a₁ ⊗ (b₁ ⊗ c₁))).obj (a₂ ⊗ (b₂ ⊗ c₂))
+      have hco : (((a₁ ⊗ b₁) ⊗ c₁) ◁ (λ_ Z).inv) ≫
+            (α_ ((a₁ ⊗ b₁) ⊗ c₁) (𝟙_ V) Z).inv ≫
+            (((ρ_ ((a₁ ⊗ b₁) ⊗ c₁)).hom ≫ (α_ a₁ b₁ c₁).hom) ▷ Z) =
+          (α_ a₁ b₁ c₁).hom ▷ Z := by
+        rw [comp_whiskerRight]
+        have h1 : (((a₁ ⊗ b₁) ⊗ c₁) ◁ (λ_ Z).inv) ≫
+              (α_ ((a₁ ⊗ b₁) ⊗ c₁) (𝟙_ V) Z).inv ≫
+              ((ρ_ ((a₁ ⊗ b₁) ⊗ c₁)).hom ▷ Z) = 𝟙 _ := by monoidal
+        rw [reassoc_of% h1]
+      rw [reassoc_of% hco, whisker_exchange_assoc ((α_ a₁ b₁ c₁).hom) k, ← uncurry_eq]
+    rw [← Category.assoc _ (vhatTensorHom a₁ a₂ (b₁ ⊗ c₁) (b₂ ⊗ c₂)),
+      ← Category.assoc (α_ A B C).hom, hpre, uncurry_natural_left, uncurry_natural_left,
+      uncurry_vhatTensorHom]
+    have h1 : ((a₁ ⊗ (b₁ ⊗ c₁)) ◁ (A ◁ vhatTensorHom b₁ b₂ c₁ c₂)) ≫
+          (α_ (a₁ ⊗ (b₁ ⊗ c₁)) A ((ihom (b₁ ⊗ c₁)).obj (b₂ ⊗ c₂))).inv ≫
+          (((α_ a₁ (b₁ ⊗ c₁) A).hom ≫ (a₁ ◁ (β_ (b₁ ⊗ c₁) A).hom) ≫
+            (α_ a₁ A (b₁ ⊗ c₁)).inv ≫ (evA ▷ (b₁ ⊗ c₁))) ▷ ((ihom (b₁ ⊗ c₁)).obj (b₂ ⊗ c₂))) ≫
+          (α_ a₂ (b₁ ⊗ c₁) ((ihom (b₁ ⊗ c₁)).obj (b₂ ⊗ c₂))).hom ≫
+          (a₂ ◁ (ihom.ev (b₁ ⊗ c₁)).app (b₂ ⊗ c₂)) =
+        (α_ (a₁ ⊗ (b₁ ⊗ c₁)) A (B ⊗ C)).inv ≫
+          (((α_ a₁ (b₁ ⊗ c₁) A).hom ≫ (a₁ ◁ (β_ (b₁ ⊗ c₁) A).hom) ≫
+            (α_ a₁ A (b₁ ⊗ c₁)).inv ≫ (evA ▷ (b₁ ⊗ c₁))) ▷ (B ⊗ C)) ≫
+          (α_ a₂ (b₁ ⊗ c₁) (B ⊗ C)).hom ≫
+          (a₂ ◁ uncurry (vhatTensorHom b₁ b₂ c₁ c₂)) := by
+      rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+        associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq]
+    rw [h1, uncurry_vhatTensorHom, BraidedCategory.braiding_tensor_left_hom b₁ c₁ A]
+    monoidal
+  exact hL.trans hR.symm
+
+private lemma vhatVMonoidal_vLeftUnitor_naturality (a b : V) :
+    (λ_ ((ihom a).obj b)).inv ≫ (eId V (𝟙_ V) ▷ (ihom a).obj b) ≫
+      vhatTensorHom (𝟙_ V) (𝟙_ V) a b ≫
+      ePostComp (V := V) (𝟙_ V ⊗ a) (ForgetEnrichment.homTo V (vhatIsoOfIso (λ_ b)).hom) =
+    ePreComp (V := V) (ForgetEnrichment.homTo V (vhatIsoOfIso (λ_ a)).hom) b := by
+  apply uncurry_injective
+  let A := (ihom a).obj b
+  let evA : a ⊗ A ⟶ b := (ihom.ev a).app b
+  have hL : uncurry ((λ_ A).inv ≫ (eId V (𝟙_ V) ▷ A) ≫ vhatTensorHom (𝟙_ V) (𝟙_ V) a b ≫
+        ePostComp (V := V) (𝟙_ V ⊗ a) (curry' (λ_ b).hom)) =
+      ((λ_ a).hom ▷ A) ≫ evA := by
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_comp_ePostComp_vhat,
+      uncurry_vhatTensorHom, uncurry'_curry']
+    have h1 : ((𝟙_ V ⊗ a) ◁ (MonoidalClosed.id (𝟙_ V) ▷ A)) ≫
+          (α_ (𝟙_ V ⊗ a) ((ihom (𝟙_ V)).obj (𝟙_ V)) A).inv ≫
+          (((α_ (𝟙_ V) a ((ihom (𝟙_ V)).obj (𝟙_ V))).hom ≫
+            (𝟙_ V ◁ (β_ a ((ihom (𝟙_ V)).obj (𝟙_ V))).hom) ≫
+            (α_ (𝟙_ V) ((ihom (𝟙_ V)).obj (𝟙_ V)) a).inv ≫
+            ((ihom.ev (𝟙_ V)).app (𝟙_ V) ▷ a)) ▷ A) =
+        (α_ (𝟙_ V ⊗ a) (𝟙_ V) A).inv ≫
+          (((α_ (𝟙_ V) a (𝟙_ V)).hom ≫ (𝟙_ V ◁ (β_ a (𝟙_ V)).hom) ≫
+            (α_ (𝟙_ V) (𝟙_ V) a).inv ≫ ((ρ_ (𝟙_ V)).hom ▷ a)) ▷ A) := by
+      rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
+        associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
+        braiding_naturality_right, whiskerLeft_comp_assoc,
+        associator_inv_naturality_middle_assoc, ← comp_whiskerRight, ← uncurry_eq,
+        uncurry_monoidalClosed_id]
+    -- Unfold self-enriched `eId V (𝟙_ V)` to `MonoidalClosed.id (𝟙_ V)`.
+    change ((𝟙_ V ⊗ a) ◁ (λ_ A).inv) ≫ ((𝟙_ V ⊗ a) ◁ (MonoidalClosed.id (𝟙_ V) ▷ A)) ≫ _ = _
+    simp only [Category.assoc]
+    rw [reassoc_of% h1, braiding_tensorUnit_right a, leftUnitor_naturality evA]
+    monoidal
+  have hR : uncurry (ePreComp (V := V) (curry' (λ_ a).hom) b) = ((λ_ a).hom ▷ A) ≫ evA := by
+    dsimp only [ePreComp]
+    -- Unfold self-enriched `eComp` to `MonoidalClosed.comp`.
+    change uncurry ((λ_ A).inv ≫ (curry' (λ_ a).hom ▷ A) ≫
+        MonoidalClosed.comp (𝟙_ V ⊗ a) a b) = _
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_monoidalClosed_comp,
+      associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc, ← uncurry_eq,
+      uncurry_curry'_eq]
+    monoidal
+  exact hL.trans hR.symm
+
+private lemma vhatVMonoidal_vRightUnitor_naturality (a b : V) :
+    (ρ_ ((ihom a).obj b)).inv ≫ ((ihom a).obj b ◁ eId V (𝟙_ V)) ≫
+      vhatTensorHom a b (𝟙_ V) (𝟙_ V) ≫
+      ePostComp (V := V) (a ⊗ 𝟙_ V) (ForgetEnrichment.homTo V (vhatIsoOfIso (ρ_ b)).hom) =
+    ePreComp (V := V) (ForgetEnrichment.homTo V (vhatIsoOfIso (ρ_ a)).hom) b := by
+  apply uncurry_injective
+  let A := (ihom a).obj b
+  let evA : a ⊗ A ⟶ b := (ihom.ev a).app b
+  have hL : uncurry ((ρ_ A).inv ≫ (A ◁ eId V (𝟙_ V)) ≫ vhatTensorHom a b (𝟙_ V) (𝟙_ V) ≫
+        ePostComp (V := V) (a ⊗ 𝟙_ V) (curry' (ρ_ b).hom)) =
+      ((ρ_ a).hom ▷ A) ≫ evA := by
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_comp_ePostComp_vhat,
+      uncurry_vhatTensorHom, uncurry'_curry']
+    have h1 : ((a ⊗ 𝟙_ V) ◁ (A ◁ MonoidalClosed.id (𝟙_ V))) ≫
+          (α_ (a ⊗ 𝟙_ V) A ((ihom (𝟙_ V)).obj (𝟙_ V))).inv ≫
+          (((α_ a (𝟙_ V) A).hom ≫ (a ◁ (β_ (𝟙_ V) A).hom) ≫
+            (α_ a A (𝟙_ V)).inv ≫ (evA ▷ 𝟙_ V)) ▷ ((ihom (𝟙_ V)).obj (𝟙_ V))) ≫
+          (α_ b (𝟙_ V) ((ihom (𝟙_ V)).obj (𝟙_ V))).hom ≫
+          (b ◁ (ihom.ev (𝟙_ V)).app (𝟙_ V)) =
+        (α_ (a ⊗ 𝟙_ V) A (𝟙_ V)).inv ≫
+          (((α_ a (𝟙_ V) A).hom ≫ (a ◁ (β_ (𝟙_ V) A).hom) ≫
+            (α_ a A (𝟙_ V)).inv ≫ (evA ▷ 𝟙_ V)) ▷ 𝟙_ V) ≫
+          (α_ b (𝟙_ V) (𝟙_ V)).hom ≫ (b ◁ (ρ_ (𝟙_ V)).hom) := by
+      rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
+        associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq,
+        uncurry_monoidalClosed_id]
+    -- Unfold self-enriched `eId V (𝟙_ V)` to `MonoidalClosed.id (𝟙_ V)`.
+    change ((a ⊗ 𝟙_ V) ◁ (ρ_ A).inv) ≫ ((a ⊗ 𝟙_ V) ◁ (A ◁ MonoidalClosed.id (𝟙_ V))) ≫ _ = _
+    simp only [Category.assoc]
+    rw [reassoc_of% h1, braiding_tensorUnit_left A]
+    monoidal
+  have hR : uncurry (ePreComp (V := V) (curry' (ρ_ a).hom) b) = ((ρ_ a).hom ▷ A) ≫ evA := by
+    dsimp only [ePreComp]
+    -- Unfold self-enriched `eComp` to `MonoidalClosed.comp`.
+    change uncurry ((λ_ A).inv ≫ (curry' (ρ_ a).hom ▷ A) ≫
+        MonoidalClosed.comp (a ⊗ 𝟙_ V) a b) = _
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_monoidalClosed_comp,
+      associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc, ← uncurry_eq,
+      uncurry_curry'_eq]
+    monoidal
+  exact hL.trans hR.symm
+
+private lemma vhatVMonoidal_vPentagon (a b c d : V) :
+    (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+        (ForgetEnrichment.homTo V (vhatIsoOfIso (α_ a b c)).hom ⊗ₘ eId V d) ≫
+        vhatTensorHom ((a ⊗ b) ⊗ c) (a ⊗ (b ⊗ c)) d d) :
+        ForgetEnrichment.of V (((a ⊗ b) ⊗ c) ⊗ d) ⟶
+          ForgetEnrichment.of V ((a ⊗ (b ⊗ c)) ⊗ d)) ≫
+      (vhatIsoOfIso (α_ a (b ⊗ c) d)).hom ≫
+      (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+        (eId V a ⊗ₘ ForgetEnrichment.homTo V (vhatIsoOfIso (α_ b c d)).hom) ≫
+        vhatTensorHom a a ((b ⊗ c) ⊗ d) (b ⊗ (c ⊗ d))) :
+        ForgetEnrichment.of V (a ⊗ ((b ⊗ c) ⊗ d)) ⟶
+          ForgetEnrichment.of V (a ⊗ (b ⊗ (c ⊗ d)))) =
+    (vhatIsoOfIso (α_ (a ⊗ b) c d)).hom ≫ (vhatIsoOfIso (α_ a b (c ⊗ d))).hom := by
+  apply (vhatForgetEquiv V).functor.map_injective
+  simp only [CategoryTheory.Functor.map_comp]
+  have hL : (vhatForgetEquiv V).functor.map
+        (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+          (curry' (X := (a ⊗ b) ⊗ c) (α_ a b c).hom ⊗ₘ eId V d) ≫
+          vhatTensorHom ((a ⊗ b) ⊗ c) (a ⊗ (b ⊗ c)) d d) :
+          ForgetEnrichment.of V (((a ⊗ b) ⊗ c) ⊗ d) ⟶
+            ForgetEnrichment.of V ((a ⊗ (b ⊗ c)) ⊗ d)) = (α_ a b c).hom ▷ d := by
+    -- Unfold `(vhatForgetEquiv V).functor.map` to `uncurry'`.
+    change uncurry' ((λ_ (𝟙_ V)).inv ≫
+      (curry' (X := (a ⊗ b) ⊗ c) (α_ a b c).hom ⊗ₘ eId V d) ≫
+      vhatTensorHom ((a ⊗ b) ⊗ c) (a ⊗ (b ⊗ c)) d d) = (α_ a b c).hom ▷ d
+    rw [← curry'_id_eq_eId d, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
+      tensorHom_id]
+  have hR : (vhatForgetEquiv V).functor.map
+        (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+          (eId V a ⊗ₘ curry' (X := (b ⊗ c) ⊗ d) (α_ b c d).hom) ≫
+          vhatTensorHom a a ((b ⊗ c) ⊗ d) (b ⊗ (c ⊗ d))) :
+          ForgetEnrichment.of V (a ⊗ ((b ⊗ c) ⊗ d)) ⟶
+            ForgetEnrichment.of V (a ⊗ (b ⊗ (c ⊗ d)))) = a ◁ (α_ b c d).hom := by
+    -- Unfold `(vhatForgetEquiv V).functor.map` to `uncurry'`.
+    change uncurry' ((λ_ (𝟙_ V)).inv ≫
+      (eId V a ⊗ₘ curry' (X := (b ⊗ c) ⊗ d) (α_ b c d).hom) ≫
+      vhatTensorHom a a ((b ⊗ c) ⊗ d) (b ⊗ (c ⊗ d))) = a ◁ (α_ b c d).hom
+    rw [← curry'_id_eq_eId a, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
+      id_tensorHom]
+  have hA : ∀ x y z : V, (vhatForgetEquiv V).functor.map (vhatIsoOfIso (α_ x y z)).hom =
+      (α_ x y z).hom := fun x y z => uncurry'_curry' (α_ x y z).hom
+  have hto : ∀ {x y : V} (e : x ≅ y),
+      ForgetEnrichment.homTo V (vhatIsoOfIso e).hom = curry' (X := x) e.hom := fun _ =>
+    ForgetEnrichment.homTo_homOf V _
+  rw [hto, hto, hL, hR, hA, hA, hA]
+  exact pentagon a b c d
+
+private lemma vhatVMonoidal_vTriangle (a b : V) :
+    (vhatIsoOfIso (α_ a (𝟙_ V) b)).hom ≫
+      (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+        (eId V a ⊗ₘ ForgetEnrichment.homTo V (vhatIsoOfIso (λ_ b)).hom) ≫
+        vhatTensorHom a a (𝟙_ V ⊗ b) b) :
+        ForgetEnrichment.of V (a ⊗ (𝟙_ V ⊗ b)) ⟶ ForgetEnrichment.of V (a ⊗ b)) =
+    (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+      (ForgetEnrichment.homTo V (vhatIsoOfIso (ρ_ a)).hom ⊗ₘ eId V b) ≫
+      vhatTensorHom (a ⊗ 𝟙_ V) a b b) :
+      ForgetEnrichment.of V ((a ⊗ 𝟙_ V) ⊗ b) ⟶ ForgetEnrichment.of V (a ⊗ b)) := by
+  apply (vhatForgetEquiv V).functor.map_injective
+  simp only [CategoryTheory.Functor.map_comp]
+  have hL : (vhatForgetEquiv V).functor.map
+        (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+          (eId V a ⊗ₘ curry' (X := 𝟙_ V ⊗ b) (λ_ b).hom) ≫
+          vhatTensorHom a a (𝟙_ V ⊗ b) b) :
+          ForgetEnrichment.of V (a ⊗ (𝟙_ V ⊗ b)) ⟶ ForgetEnrichment.of V (a ⊗ b)) =
+      a ◁ (λ_ b).hom := by
+    -- Unfold `(vhatForgetEquiv V).functor.map` to `uncurry'`.
+    change uncurry' ((λ_ (𝟙_ V)).inv ≫
+      (eId V a ⊗ₘ curry' (X := 𝟙_ V ⊗ b) (λ_ b).hom) ≫
+      vhatTensorHom a a (𝟙_ V ⊗ b) b) = a ◁ (λ_ b).hom
+    rw [← curry'_id_eq_eId a, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
+      id_tensorHom]
+  have hR : (vhatForgetEquiv V).functor.map
+        (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
+          (curry' (X := a ⊗ 𝟙_ V) (ρ_ a).hom ⊗ₘ eId V b) ≫
+          vhatTensorHom (a ⊗ 𝟙_ V) a b b) :
+          ForgetEnrichment.of V ((a ⊗ 𝟙_ V) ⊗ b) ⟶ ForgetEnrichment.of V (a ⊗ b)) =
+      (ρ_ a).hom ▷ b := by
+    -- Unfold `(vhatForgetEquiv V).functor.map` to `uncurry'`.
+    change uncurry' ((λ_ (𝟙_ V)).inv ≫
+      (curry' (X := a ⊗ 𝟙_ V) (ρ_ a).hom ⊗ₘ eId V b) ≫
+      vhatTensorHom (a ⊗ 𝟙_ V) a b b) = (ρ_ a).hom ▷ b
+    rw [← curry'_id_eq_eId b, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
+      tensorHom_id]
+  have hA : (vhatForgetEquiv V).functor.map (vhatIsoOfIso (α_ a (𝟙_ V) b)).hom =
+      (α_ a (𝟙_ V) b).hom := uncurry'_curry' (α_ a (𝟙_ V) b).hom
+  have hto : ∀ {x y : V} (e : x ≅ y),
+      ForgetEnrichment.homTo V (vhatIsoOfIso e).hom = curry' (X := x) e.hom := fun _ =>
+    ForgetEnrichment.homTo_homOf V _
+  rw [hto, hto, hL, hR, hA]
+  exact triangle a b
+
 /-- Example 6.2 (`ex:SelfEnrichedVMonoidal`): When `V` is braided monoidal closed, the
 self-enriched category `V̂` is a `V`-monoidal category. -/
 @[expose, instance_reducible]
@@ -796,489 +1349,16 @@ noncomputable def vhatVMonoidal : VMonoidalCategory V V where
     have h := vhatForgetEquiv_inverse_map_tensorHom (V := V) (𝟙 a) (𝟙 b)
     rw [curry'_id_eq_eId, curry'_id_eq_eId, tensorHom_id, id_whiskerRight, curry'_id_eq_eId] at h
     exact h
-  vTensorHom_comp a b c d e f := by
-    apply uncurry_injective
-    change uncurry ((vhatTensorHom a b d e ⊗ₘ vhatTensorHom b c e f) ≫
-        MonoidalClosed.comp (a ⊗ d) (b ⊗ e) (c ⊗ f)) =
-      uncurry ((α_ ((ihom a).obj b) ((ihom d).obj e) ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
-        ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
-          ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
-          (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
-        (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
-        (MonoidalClosed.comp a b c ⊗ₘ MonoidalClosed.comp d e f) ≫ vhatTensorHom a c d f)
-    rw [uncurry_tensor_monoidalClosed_comp, uncurry_vhatTensorHom, uncurry_vhatTensorHom]
-    have hR : uncurry ((α_ ((ihom a).obj b) ((ihom d).obj e)
-            ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
-          ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
-            ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
-            (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
-          (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
-          (MonoidalClosed.comp a b c ⊗ₘ MonoidalClosed.comp d e f) ≫ vhatTensorHom a c d f) =
-        ((a ⊗ d) ◁ ((α_ ((ihom a).obj b) ((ihom d).obj e)
-            ((ihom b).obj c ⊗ (ihom e).obj f)).hom ≫
-          ((ihom a).obj b ◁ ((α_ ((ihom d).obj e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
-            ((β_ ((ihom d).obj e) ((ihom b).obj c)).hom ▷ (ihom e).obj f) ≫
-            (α_ ((ihom b).obj c) ((ihom d).obj e) ((ihom e).obj f)).hom)) ≫
-          (α_ ((ihom a).obj b) ((ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv)) ≫
-        (α_ (a ⊗ d) ((ihom a).obj b ⊗ (ihom b).obj c) ((ihom d).obj e ⊗ (ihom e).obj f)).inv ≫
-        (((α_ a d ((ihom a).obj b ⊗ (ihom b).obj c)).hom ≫
-          (a ◁ (β_ d ((ihom a).obj b ⊗ (ihom b).obj c)).hom) ≫
-          (α_ a ((ihom a).obj b ⊗ (ihom b).obj c) d).inv ≫
-          (((α_ a ((ihom a).obj b) ((ihom b).obj c)).inv ≫
-            ((ihom.ev a).app b ▷ (ihom b).obj c) ≫ (ihom.ev b).app c) ▷ d)) ▷
-          ((ihom d).obj e ⊗ (ihom e).obj f)) ≫
-        (α_ c d ((ihom d).obj e ⊗ (ihom e).obj f)).hom ≫
-        (c ◁ ((α_ d ((ihom d).obj e) ((ihom e).obj f)).inv ≫
-          ((ihom.ev d).app e ▷ (ihom e).obj f) ≫ (ihom.ev e).app f)) := by
-      rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_left,
-        uncurry_natural_left, uncurry_vhatTensorHom]
-      simp only [whiskerLeft_comp, Category.assoc]
-      congr 1; congr 1; congr 1
-      rw [tensorHom_def, whiskerLeft_comp_assoc, associator_inv_naturality_right_assoc,
-        associator_inv_naturality_middle_assoc, whisker_exchange_assoc,
-        ← comp_whiskerRight_assoc, associator_naturality_right_assoc,
-        ← whiskerLeft_comp_assoc a, braiding_naturality_right, whiskerLeft_comp_assoc a,
-        associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
-        ← uncurry_eq, uncurry_monoidalClosed_comp]
-      dsimp only [Functor.id_obj]
-      rw [associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq,
-        uncurry_monoidalClosed_comp]
-      simp only [whiskerLeft_comp]
-    rw [hR]
-    -- Both sides evaluate `ev_a, ev_b, ev_d, ev_e` in the same order after braiding `d` past
-    -- `[a,b]`, `d` past `[b,c]`, and `[d,e]` past `[b,c]`. We normalize both sides via naturality
-    -- of `β` and hexagon identities!
-    have hLHS : (α_ (a ⊗ d) ((ihom a).obj b ⊗ (ihom d).obj e)
-            ((ihom b).obj c ⊗ (ihom e).obj f)).inv ≫
-          (((α_ (a ⊗ d) ((ihom a).obj b) ((ihom d).obj e)).inv ≫
-            (((α_ a d ((ihom a).obj b)).hom ≫ (a ◁ (β_ d ((ihom a).obj b)).hom) ≫
-              (α_ a ((ihom a).obj b) d).inv ≫ ((ihom.ev a).app b ▷ d)) ▷ (ihom d).obj e) ≫
-            (α_ b d ((ihom d).obj e)).hom ≫ (b ◁ (ihom.ev d).app e)) ▷
-            ((ihom b).obj c ⊗ (ihom e).obj f)) ≫
-          (α_ (b ⊗ e) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
-          (((α_ b e ((ihom b).obj c)).hom ≫ (b ◁ (β_ e ((ihom b).obj c)).hom) ≫
-            (α_ b ((ihom b).obj c) e).inv ≫ ((ihom.ev b).app c ▷ e)) ▷ (ihom e).obj f) ≫
-          (α_ c e ((ihom e).obj f)).hom ≫ (c ◁ (ihom.ev e).app f) =
-        (α_ (a ⊗ d) ((ihom a).obj b ⊗ (ihom d).obj e)
-            ((ihom b).obj c ⊗ (ihom e).obj f)).inv ≫
-          (((α_ (a ⊗ d) ((ihom a).obj b) ((ihom d).obj e)).inv ≫
-            (((α_ a d ((ihom a).obj b)).hom ≫ (a ◁ (β_ d ((ihom a).obj b)).hom) ≫
-              (α_ a ((ihom a).obj b) d).inv ≫ ((ihom.ev a).app b ▷ d)) ▷ (ihom d).obj e) ≫
-            (α_ b d ((ihom d).obj e)).hom) ▷ ((ihom b).obj c ⊗ (ihom e).obj f)) ≫
-          (α_ (b ⊗ (d ⊗ (ihom d).obj e)) ((ihom b).obj c) ((ihom e).obj f)).inv ≫
-          (((α_ b (d ⊗ (ihom d).obj e) ((ihom b).obj c)).hom ≫
-            (b ◁ (β_ (d ⊗ (ihom d).obj e) ((ihom b).obj c)).hom) ≫
-            (α_ b ((ihom b).obj c) (d ⊗ (ihom d).obj e)).inv ≫
-            ((ihom.ev b).app c ▷ (d ⊗ (ihom d).obj e))) ▷ (ihom e).obj f) ≫
-          (α_ c (d ⊗ (ihom d).obj e) ((ihom e).obj f)).hom ≫
-          (c ◁ (((ihom.ev d).app e ▷ (ihom e).obj f) ≫ (ihom.ev e).app f)) := by
-      simp only [comp_whiskerRight, Category.assoc]
-      congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1
-      dsimp only [Functor.id_obj]
-      rw [associator_inv_naturality_left_assoc]
-      congr 1
-      rw [← comp_whiskerRight_assoc, associator_naturality_middle, comp_whiskerRight_assoc]
-      congr 1
-      rw [← comp_whiskerRight_assoc, ← whiskerLeft_comp b, braiding_naturality_left,
-        whiskerLeft_comp b, comp_whiskerRight_assoc]
-      congr 1
-      rw [← comp_whiskerRight_assoc, associator_inv_naturality_right, comp_whiskerRight_assoc]
-      congr 1
-      rw [← comp_whiskerRight_assoc, whisker_exchange, comp_whiskerRight_assoc]
-      congr 1
-      rw [associator_naturality_middle_assoc, ← whiskerLeft_comp]
-    rw [hLHS, BraidedCategory.braiding_tensor_left_hom d ((ihom d).obj e) ((ihom b).obj c),
-      BraidedCategory.braiding_tensor_right_hom d ((ihom a).obj b) ((ihom b).obj c)]
-    let A := (ihom a).obj b
-    let B := (ihom b).obj c
-    let D := (ihom d).obj e
-    let E := (ihom e).obj f
-    let evA : a ⊗ A ⟶ b := (ihom.ev a).app b
-    let evB : b ⊗ B ⟶ c := (ihom.ev b).app c
-    let evD : d ⊗ D ⟶ e := (ihom.ev d).app e
-    let evE : e ⊗ E ⟶ f := (ihom.ev e).app f
-    change (α_ (a ⊗ d) (A ⊗ D) (B ⊗ E)).inv ≫ _ = _
-    let tgt := ((a ⊗ A) ⊗ (d ⊗ (B ⊗ D))) ⊗ E
-    have hdisj :
-        𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-        (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-        ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫ 𝟙 tgt =
-        𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-        ((a ⊗ d) ◁ A ◁ (β_ D B).hom ▷ E) ⊗≫
-        (a ◁ (β_ d A).hom ▷ B) ▷ (D ⊗ E) ⊗≫ 𝟙 tgt := by
-      calc 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-            (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-            ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫ 𝟙 tgt
-          = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-            (((a ◁ (β_ d A).hom) ▷ ((D ⊗ B) ⊗ E)) ≫
-              ((a ⊗ (A ⊗ d)) ◁ ((β_ D B).hom ▷ E))) ⊗≫ 𝟙 tgt := by monoidal
-        _ = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-            (((a ⊗ (d ⊗ A)) ◁ ((β_ D B).hom ▷ E)) ≫
-              ((a ◁ (β_ d A).hom) ▷ ((B ⊗ D) ⊗ E))) ⊗≫ 𝟙 tgt := by rw [← whisker_exchange]
-        _ = _ := by monoidal
-    have hLHS_clean :
-        (α_ (a ⊗ d) (A ⊗ D) (B ⊗ E)).inv ≫
-          (((α_ (a ⊗ d) A D).inv ≫
-            (((α_ a d A).hom ≫ (a ◁ (β_ d A).hom) ≫ (α_ a A d).inv ≫ (evA ▷ d)) ▷ D) ≫
-            (α_ b d D).hom) ▷ (B ⊗ E)) ≫
-          (α_ (b ⊗ (d ⊗ D)) B E).inv ≫
-          (((α_ b (d ⊗ D) B).hom ≫
-            (b ◁ ((α_ d D B).hom ≫ (d ◁ (β_ D B).hom) ≫ (α_ d B D).inv ≫
-              ((β_ d B).hom ▷ D) ≫ (α_ B d D).hom)) ≫
-            (α_ b B (d ⊗ D)).inv ≫ (evB ▷ (d ⊗ D))) ▷ E) ≫
-          (α_ c (d ⊗ D) E).hom ≫ (c ◁ ((evD ▷ E) ≫ evE)) =
-        𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-        (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-        ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-        ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-        ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
-        c ◁ ((evD ▷ E) ≫ evE) := by
-      let src1 := (((a ⊗ A) ⊗ d) ⊗ D) ⊗ (B ⊗ E)
-      let tgt1 := (c ⊗ (d ⊗ D)) ⊗ E
-      have hmid1 :
-          𝟙 src1 ⊗≫
-          (((evA ▷ d) ▷ D) ▷ (B ⊗ E)) ⊗≫
-          (b ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-          (b ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-          (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1 =
-          𝟙 src1 ⊗≫
-          ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-          ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-          ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫ 𝟙 tgt1 := by
-        calc 𝟙 src1 ⊗≫
-              (((evA ▷ d) ▷ D) ▷ (B ⊗ E)) ⊗≫
-              (b ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-              (b ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-              (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1
-            = 𝟙 src1 ⊗≫
-              (evA ▷ ((d ⊗ (D ⊗ B)) ⊗ E) ≫
-                b ◁ (((d ◁ (β_ D B).hom) ≫ (α_ d B D).inv ≫
-                  ((β_ d B).hom ▷ D)) ▷ E)) ⊗≫
-                (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1 := by monoidal
-          _ = 𝟙 src1 ⊗≫
-              (((a ⊗ A) ◁ (((d ◁ (β_ D B).hom) ≫ (α_ d B D).inv ≫
-                  ((β_ d B).hom ▷ D)) ▷ E)) ≫
-                evA ▷ (((B ⊗ d) ⊗ D) ⊗ E)) ⊗≫
-                (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1 := by rw [← whisker_exchange]
-          _ = _ := by monoidal
-      calc _ = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-              (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-              (𝟙 src1 ⊗≫
-                (((evA ▷ d) ▷ D) ▷ (B ⊗ E)) ⊗≫
-                (b ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-                (b ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-                (evB ▷ (d ⊗ D)) ▷ E ⊗≫ 𝟙 tgt1) ⊗≫
-              c ◁ ((evD ▷ E) ≫ evE) := by monoidal
-        _ = 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-              (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-              (𝟙 src1 ⊗≫
-                ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-                ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-                ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫ 𝟙 tgt1) ⊗≫
-              c ◁ ((evD ▷ E) ≫ evE) := by rw [hmid1]
-        _ = _ := by monoidal
-    have hRHS_clean :
-        ((a ⊗ d) ◁ ((α_ A D (B ⊗ E)).hom ≫
-          (A ◁ ((α_ D B E).inv ≫ ((β_ D B).hom ▷ E) ≫ (α_ B D E).hom)) ≫
-          (α_ A B (D ⊗ E)).inv)) ≫
-        (α_ (a ⊗ d) (A ⊗ B) (D ⊗ E)).inv ≫
-        (((α_ a d (A ⊗ B)).hom ≫
-          (a ◁ ((α_ d A B).inv ≫ ((β_ d A).hom ▷ B) ≫ (α_ A d B).hom ≫
-            (A ◁ (β_ d B).hom) ≫ (α_ A B d).inv)) ≫
-          (α_ a (A ⊗ B) d).inv ≫
-          (((α_ a A B).inv ≫ (evA ▷ B) ≫ evB) ▷ d)) ▷ (D ⊗ E)) ≫
-        (α_ c d (D ⊗ E)).hom ≫
-        (c ◁ ((α_ d D E).inv ≫ (evD ▷ E) ≫ evE)) =
-        𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-        ((a ⊗ d) ◁ A ◁ (β_ D B).hom ▷ E) ⊗≫
-        (a ◁ (β_ d A).hom ▷ B) ▷ (D ⊗ E) ⊗≫
-        ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-        ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
-        c ◁ ((evD ▷ E) ≫ evE) := by monoidal
-    rw [hLHS_clean, hRHS_clean]
-    calc 𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-          (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-          ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫
-          ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-          ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
-          c ◁ ((evD ▷ E) ≫ evE)
-        = (𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-            (a ◁ (β_ d A).hom) ▷ D ▷ (B ⊗ E) ⊗≫
-            ((a ⊗ A) ◁ d ◁ (β_ D B).hom) ▷ E ⊗≫ 𝟙 tgt) ⊗≫
-          ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-          ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
-          c ◁ ((evD ▷ E) ≫ evE) := by monoidal
-      _ = (𝟙 ((a ⊗ d) ⊗ ((A ⊗ D) ⊗ (B ⊗ E))) ⊗≫
-            ((a ⊗ d) ◁ A ◁ (β_ D B).hom ▷ E) ⊗≫
-            (a ◁ (β_ d A).hom ▷ B) ▷ (D ⊗ E) ⊗≫ 𝟙 tgt) ⊗≫
-          ((a ⊗ A) ◁ (β_ d B).hom ▷ D) ▷ E ⊗≫
-          ((evA ▷ B) ≫ evB) ▷ (d ⊗ D) ▷ E ⊗≫
-          c ◁ ((evD ▷ E) ≫ evE) := by rw [hdisj]
-      _ = _ := by monoidal
+  vTensorHom_comp a b c d e f := by exact vhatVMonoidal_vTensorHom_comp a b c d e f
   vAssociator a b c := vhatIsoOfIso (α_ a b c)
   vLeftUnitor a := vhatIsoOfIso (λ_ a)
   vRightUnitor a := vhatIsoOfIso (ρ_ a)
   vAssociator_naturality a₁ b₁ c₁ a₂ b₂ c₂ := by
-    apply uncurry_injective
-    let A := (ihom a₁).obj a₂
-    let B := (ihom b₁).obj b₂
-    let C := (ihom c₁).obj c₂
-    let evA : a₁ ⊗ A ⟶ a₂ := (ihom.ev a₁).app a₂
-    let evB : b₁ ⊗ B ⟶ b₂ := (ihom.ev b₁).app b₂
-    let evC : c₁ ⊗ C ⟶ c₂ := (ihom.ev c₁).app c₂
-    have hL : uncurry ((vhatTensorHom a₁ a₂ b₁ b₂ ▷ C) ≫
-          vhatTensorHom (a₁ ⊗ b₁) (a₂ ⊗ b₂) c₁ c₂ ≫
-          ePostComp (V := V) ((a₁ ⊗ b₁) ⊗ c₁) (curry' (α_ a₂ b₂ c₂).hom)) =
-        𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
-        ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
-        (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
-        (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
-        a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫
-        a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫
-        (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by
-      rw [uncurry_natural_left, uncurry_comp_ePostComp_vhat, uncurry_vhatTensorHom,
-        uncurry'_curry']
-      have h1 : (((a₁ ⊗ b₁) ⊗ c₁) ◁ (vhatTensorHom a₁ a₂ b₁ b₂ ▷ C)) ≫
-            (α_ ((a₁ ⊗ b₁) ⊗ c₁) ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂)) C).inv ≫
-            (((α_ (a₁ ⊗ b₁) c₁ ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂))).hom ≫
-              ((a₁ ⊗ b₁) ◁ (β_ c₁ ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂))).hom) ≫
-              (α_ (a₁ ⊗ b₁) ((ihom (a₁ ⊗ b₁)).obj (a₂ ⊗ b₂)) c₁).inv ≫
-              ((ihom.ev (a₁ ⊗ b₁)).app (a₂ ⊗ b₂) ▷ c₁)) ▷ C) =
-          (α_ ((a₁ ⊗ b₁) ⊗ c₁) (A ⊗ B) C).inv ≫
-            (((α_ (a₁ ⊗ b₁) c₁ (A ⊗ B)).hom ≫
-              ((a₁ ⊗ b₁) ◁ (β_ c₁ (A ⊗ B)).hom) ≫
-              (α_ (a₁ ⊗ b₁) (A ⊗ B) c₁).inv ≫
-              (uncurry (vhatTensorHom a₁ a₂ b₁ b₂) ▷ c₁)) ▷ C) := by
-        rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
-          associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
-          braiding_naturality_right, whiskerLeft_comp_assoc,
-          associator_inv_naturality_middle_assoc, ← comp_whiskerRight, ← uncurry_eq]
-      simp only [Category.assoc]
-      rw [reassoc_of% h1, uncurry_vhatTensorHom, BraidedCategory.braiding_tensor_right_hom c₁ A B]
-      let tgt := ((((a₂ ⊗ b₁) ⊗ B) ⊗ c₁) ⊗ C)
-      have hdisj :
-          𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-          ((a₁ ⊗ b₁) ◁ A ◁ (β_ c₁ B).hom) ▷ C ⊗≫
-          (a₁ ◁ (β_ b₁ A).hom) ▷ B ▷ c₁ ▷ C ⊗≫
-          (evA ▷ b₁) ▷ B ▷ c₁ ▷ C ⊗≫ 𝟙 tgt =
-          𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-          (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
-          (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
-          a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫ 𝟙 tgt := by
-        calc 𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-              ((a₁ ⊗ b₁) ◁ A ◁ (β_ c₁ B).hom) ▷ C ⊗≫
-              (a₁ ◁ (β_ b₁ A).hom) ▷ B ▷ c₁ ▷ C ⊗≫
-              (evA ▷ b₁) ▷ B ▷ c₁ ▷ C ⊗≫ 𝟙 tgt
-            = 𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-              (((a₁ ⊗ (b₁ ⊗ A)) ◁ ((β_ c₁ B).hom ▷ C)) ≫
-                ((((a₁ ◁ (β_ b₁ A).hom) ≫ (α_ a₁ A b₁).inv ≫ (evA ▷ b₁)) ▷
-                  ((B ⊗ c₁) ⊗ C)))) ⊗≫ 𝟙 tgt := by monoidal
-          _ = 𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-              (((((a₁ ◁ (β_ b₁ A).hom) ≫ (α_ a₁ A b₁).inv ≫ (evA ▷ b₁)) ▷
-                  ((c₁ ⊗ B) ⊗ C))) ≫
-                ((a₂ ⊗ b₁) ◁ ((β_ c₁ B).hom ▷ C))) ⊗≫ 𝟙 tgt := by
-              rw [whisker_exchange]
-          _ = _ := by monoidal
-      calc _ = 𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
-              ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
-              (𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-                ((a₁ ⊗ b₁) ◁ A ◁ (β_ c₁ B).hom) ▷ C ⊗≫
-                (a₁ ◁ (β_ b₁ A).hom) ▷ B ▷ c₁ ▷ C ⊗≫
-                (evA ▷ b₁) ▷ B ▷ c₁ ▷ C ⊗≫ 𝟙 tgt) ⊗≫
-              a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫ (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by monoidal
-        _ = 𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
-              ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
-              (𝟙 (((a₁ ⊗ b₁) ⊗ (A ⊗ (c₁ ⊗ B))) ⊗ C) ⊗≫
-                (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
-                (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
-                a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫ 𝟙 tgt) ⊗≫
-              a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫ (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by rw [hdisj]
-        _ = _ := by monoidal
-    have hR : uncurry ((α_ A B C).hom ≫ (A ◁ vhatTensorHom b₁ b₂ c₁ c₂) ≫
-          vhatTensorHom a₁ a₂ (b₁ ⊗ c₁) (b₂ ⊗ c₂) ≫
-          ePreComp (V := V) (curry' (α_ a₁ b₁ c₁).hom) (a₂ ⊗ (b₂ ⊗ c₂))) =
-        𝟙 (((a₁ ⊗ b₁) ⊗ c₁) ⊗ ((A ⊗ B) ⊗ C)) ⊗≫
-        ((a₁ ⊗ b₁) ◁ (β_ c₁ A).hom) ▷ B ▷ C ⊗≫
-        (a₁ ◁ (β_ b₁ A).hom) ▷ c₁ ▷ B ▷ C ⊗≫
-        (evA ▷ b₁) ▷ c₁ ▷ B ▷ C ⊗≫
-        a₂ ◁ (b₁ ◁ (β_ c₁ B).hom) ▷ C ⊗≫
-        a₂ ◁ (evB ▷ c₁) ▷ C ⊗≫
-        (a₂ ⊗ b₂) ◁ evC ⊗≫ (α_ a₂ b₂ c₂).hom := by
-      have hpre : ∀ {X : V} (k : X ⟶ (ihom (a₁ ⊗ (b₁ ⊗ c₁))).obj (a₂ ⊗ (b₂ ⊗ c₂))),
-          uncurry (k ≫ ePreComp (V := V) (curry' (α_ a₁ b₁ c₁).hom) (a₂ ⊗ (b₂ ⊗ c₂))) =
-          ((α_ a₁ b₁ c₁).hom ▷ X) ≫ uncurry k := by
-        intro X k
-        dsimp only [ePreComp]
-        change uncurry (k ≫ (λ_ _).inv ≫ (curry' (α_ a₁ b₁ c₁).hom ▷ _) ≫
-            MonoidalClosed.comp ((a₁ ⊗ b₁) ⊗ c₁) (a₁ ⊗ (b₁ ⊗ c₁)) (a₂ ⊗ (b₂ ⊗ c₂))) = _
-        rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_left,
-          uncurry_monoidalClosed_comp, associator_inv_naturality_middle_assoc,
-          ← comp_whiskerRight_assoc, ← uncurry_eq, uncurry_curry'_eq]
-        let Z := (ihom (a₁ ⊗ (b₁ ⊗ c₁))).obj (a₂ ⊗ (b₂ ⊗ c₂))
-        have hco : (((a₁ ⊗ b₁) ⊗ c₁) ◁ (λ_ Z).inv) ≫
-              (α_ ((a₁ ⊗ b₁) ⊗ c₁) (𝟙_ V) Z).inv ≫
-              (((ρ_ ((a₁ ⊗ b₁) ⊗ c₁)).hom ≫ (α_ a₁ b₁ c₁).hom) ▷ Z) =
-            (α_ a₁ b₁ c₁).hom ▷ Z := by
-          rw [comp_whiskerRight]
-          have h1 : (((a₁ ⊗ b₁) ⊗ c₁) ◁ (λ_ Z).inv) ≫
-                (α_ ((a₁ ⊗ b₁) ⊗ c₁) (𝟙_ V) Z).inv ≫
-                ((ρ_ ((a₁ ⊗ b₁) ⊗ c₁)).hom ▷ Z) = 𝟙 _ := by monoidal
-          rw [reassoc_of% h1]
-        rw [reassoc_of% hco, whisker_exchange_assoc ((α_ a₁ b₁ c₁).hom) k, ← uncurry_eq]
-      rw [← Category.assoc _ (vhatTensorHom a₁ a₂ (b₁ ⊗ c₁) (b₂ ⊗ c₂)),
-        ← Category.assoc (α_ A B C).hom, hpre, uncurry_natural_left, uncurry_natural_left,
-        uncurry_vhatTensorHom]
-      have h1 : ((a₁ ⊗ (b₁ ⊗ c₁)) ◁ (A ◁ vhatTensorHom b₁ b₂ c₁ c₂)) ≫
-            (α_ (a₁ ⊗ (b₁ ⊗ c₁)) A ((ihom (b₁ ⊗ c₁)).obj (b₂ ⊗ c₂))).inv ≫
-            (((α_ a₁ (b₁ ⊗ c₁) A).hom ≫ (a₁ ◁ (β_ (b₁ ⊗ c₁) A).hom) ≫
-              (α_ a₁ A (b₁ ⊗ c₁)).inv ≫ (evA ▷ (b₁ ⊗ c₁))) ▷ ((ihom (b₁ ⊗ c₁)).obj (b₂ ⊗ c₂))) ≫
-            (α_ a₂ (b₁ ⊗ c₁) ((ihom (b₁ ⊗ c₁)).obj (b₂ ⊗ c₂))).hom ≫
-            (a₂ ◁ (ihom.ev (b₁ ⊗ c₁)).app (b₂ ⊗ c₂)) =
-          (α_ (a₁ ⊗ (b₁ ⊗ c₁)) A (B ⊗ C)).inv ≫
-            (((α_ a₁ (b₁ ⊗ c₁) A).hom ≫ (a₁ ◁ (β_ (b₁ ⊗ c₁) A).hom) ≫
-              (α_ a₁ A (b₁ ⊗ c₁)).inv ≫ (evA ▷ (b₁ ⊗ c₁))) ▷ (B ⊗ C)) ≫
-            (α_ a₂ (b₁ ⊗ c₁) (B ⊗ C)).hom ≫
-            (a₂ ◁ uncurry (vhatTensorHom b₁ b₂ c₁ c₂)) := by
-        rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
-          associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq]
-      rw [h1, uncurry_vhatTensorHom, BraidedCategory.braiding_tensor_left_hom b₁ c₁ A]
-      monoidal
-    exact hL.trans hR.symm
-  vLeftUnitor_naturality a b := by
-    apply uncurry_injective
-    let A := (ihom a).obj b
-    let evA : a ⊗ A ⟶ b := (ihom.ev a).app b
-    have hL : uncurry ((λ_ A).inv ≫ (eId V (𝟙_ V) ▷ A) ≫ vhatTensorHom (𝟙_ V) (𝟙_ V) a b ≫
-          ePostComp (V := V) (𝟙_ V ⊗ a) (curry' (λ_ b).hom)) =
-        ((λ_ a).hom ▷ A) ≫ evA := by
-      rw [uncurry_natural_left, uncurry_natural_left, uncurry_comp_ePostComp_vhat,
-        uncurry_vhatTensorHom, uncurry'_curry']
-      have h1 : ((𝟙_ V ⊗ a) ◁ (MonoidalClosed.id (𝟙_ V) ▷ A)) ≫
-            (α_ (𝟙_ V ⊗ a) ((ihom (𝟙_ V)).obj (𝟙_ V)) A).inv ≫
-            (((α_ (𝟙_ V) a ((ihom (𝟙_ V)).obj (𝟙_ V))).hom ≫
-              (𝟙_ V ◁ (β_ a ((ihom (𝟙_ V)).obj (𝟙_ V))).hom) ≫
-              (α_ (𝟙_ V) ((ihom (𝟙_ V)).obj (𝟙_ V)) a).inv ≫
-              ((ihom.ev (𝟙_ V)).app (𝟙_ V) ▷ a)) ▷ A) =
-          (α_ (𝟙_ V ⊗ a) (𝟙_ V) A).inv ≫
-            (((α_ (𝟙_ V) a (𝟙_ V)).hom ≫ (𝟙_ V ◁ (β_ a (𝟙_ V)).hom) ≫
-              (α_ (𝟙_ V) (𝟙_ V) a).inv ≫ ((ρ_ (𝟙_ V)).hom ▷ a)) ▷ A) := by
-        rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
-          associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
-          braiding_naturality_right, whiskerLeft_comp_assoc,
-          associator_inv_naturality_middle_assoc, ← comp_whiskerRight, ← uncurry_eq,
-          uncurry_monoidalClosed_id]
-      change ((𝟙_ V ⊗ a) ◁ (λ_ A).inv) ≫ ((𝟙_ V ⊗ a) ◁ (MonoidalClosed.id (𝟙_ V) ▷ A)) ≫ _ = _
-      simp only [Category.assoc]
-      rw [reassoc_of% h1, braiding_tensorUnit_right a, leftUnitor_naturality evA]
-      monoidal
-    have hR : uncurry (ePreComp (V := V) (curry' (λ_ a).hom) b) = ((λ_ a).hom ▷ A) ≫ evA := by
-      dsimp only [ePreComp]
-      change uncurry ((λ_ A).inv ≫ (curry' (λ_ a).hom ▷ A) ≫
-          MonoidalClosed.comp (𝟙_ V ⊗ a) a b) = _
-      rw [uncurry_natural_left, uncurry_natural_left, uncurry_monoidalClosed_comp,
-        associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc, ← uncurry_eq,
-        uncurry_curry'_eq]
-      monoidal
-    exact hL.trans hR.symm
-  vRightUnitor_naturality a b := by
-    apply uncurry_injective
-    let A := (ihom a).obj b
-    let evA : a ⊗ A ⟶ b := (ihom.ev a).app b
-    have hL : uncurry ((ρ_ A).inv ≫ (A ◁ eId V (𝟙_ V)) ≫ vhatTensorHom a b (𝟙_ V) (𝟙_ V) ≫
-          ePostComp (V := V) (a ⊗ 𝟙_ V) (curry' (ρ_ b).hom)) =
-        ((ρ_ a).hom ▷ A) ≫ evA := by
-      rw [uncurry_natural_left, uncurry_natural_left, uncurry_comp_ePostComp_vhat,
-        uncurry_vhatTensorHom, uncurry'_curry']
-      have h1 : ((a ⊗ 𝟙_ V) ◁ (A ◁ MonoidalClosed.id (𝟙_ V))) ≫
-            (α_ (a ⊗ 𝟙_ V) A ((ihom (𝟙_ V)).obj (𝟙_ V))).inv ≫
-            (((α_ a (𝟙_ V) A).hom ≫ (a ◁ (β_ (𝟙_ V) A).hom) ≫
-              (α_ a A (𝟙_ V)).inv ≫ (evA ▷ 𝟙_ V)) ▷ ((ihom (𝟙_ V)).obj (𝟙_ V))) ≫
-            (α_ b (𝟙_ V) ((ihom (𝟙_ V)).obj (𝟙_ V))).hom ≫
-            (b ◁ (ihom.ev (𝟙_ V)).app (𝟙_ V)) =
-          (α_ (a ⊗ 𝟙_ V) A (𝟙_ V)).inv ≫
-            (((α_ a (𝟙_ V) A).hom ≫ (a ◁ (β_ (𝟙_ V) A).hom) ≫
-              (α_ a A (𝟙_ V)).inv ≫ (evA ▷ 𝟙_ V)) ▷ 𝟙_ V) ≫
-            (α_ b (𝟙_ V) (𝟙_ V)).hom ≫ (b ◁ (ρ_ (𝟙_ V)).hom) := by
-        rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc,
-          associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq,
-          uncurry_monoidalClosed_id]
-      change ((a ⊗ 𝟙_ V) ◁ (ρ_ A).inv) ≫ ((a ⊗ 𝟙_ V) ◁ (A ◁ MonoidalClosed.id (𝟙_ V))) ≫ _ = _
-      simp only [Category.assoc]
-      rw [reassoc_of% h1, braiding_tensorUnit_left A]
-      monoidal
-    have hR : uncurry (ePreComp (V := V) (curry' (ρ_ a).hom) b) = ((ρ_ a).hom ▷ A) ≫ evA := by
-      dsimp only [ePreComp]
-      change uncurry ((λ_ A).inv ≫ (curry' (ρ_ a).hom ▷ A) ≫
-          MonoidalClosed.comp (a ⊗ 𝟙_ V) a b) = _
-      rw [uncurry_natural_left, uncurry_natural_left, uncurry_monoidalClosed_comp,
-        associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc, ← uncurry_eq,
-        uncurry_curry'_eq]
-      monoidal
-    exact hL.trans hR.symm
-  vPentagon a b c d := by
-    apply (vhatForgetEquiv V).functor.map_injective
-    simp only [CategoryTheory.Functor.map_comp]
-    have hL : (vhatForgetEquiv V).functor.map
-          (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
-            (curry' (X := (a ⊗ b) ⊗ c) (α_ a b c).hom ⊗ₘ eId V d) ≫
-            vhatTensorHom ((a ⊗ b) ⊗ c) (a ⊗ (b ⊗ c)) d d) :
-            ForgetEnrichment.of V (((a ⊗ b) ⊗ c) ⊗ d) ⟶
-              ForgetEnrichment.of V ((a ⊗ (b ⊗ c)) ⊗ d)) = (α_ a b c).hom ▷ d := by
-      change uncurry' ((λ_ (𝟙_ V)).inv ≫
-        (curry' (X := (a ⊗ b) ⊗ c) (α_ a b c).hom ⊗ₘ eId V d) ≫
-        vhatTensorHom ((a ⊗ b) ⊗ c) (a ⊗ (b ⊗ c)) d d) = (α_ a b c).hom ▷ d
-      rw [← curry'_id_eq_eId d, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
-        tensorHom_id]
-    have hR : (vhatForgetEquiv V).functor.map
-          (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
-            (eId V a ⊗ₘ curry' (X := (b ⊗ c) ⊗ d) (α_ b c d).hom) ≫
-            vhatTensorHom a a ((b ⊗ c) ⊗ d) (b ⊗ (c ⊗ d))) :
-            ForgetEnrichment.of V (a ⊗ ((b ⊗ c) ⊗ d)) ⟶
-              ForgetEnrichment.of V (a ⊗ (b ⊗ (c ⊗ d)))) = a ◁ (α_ b c d).hom := by
-      change uncurry' ((λ_ (𝟙_ V)).inv ≫
-        (eId V a ⊗ₘ curry' (X := (b ⊗ c) ⊗ d) (α_ b c d).hom) ≫
-        vhatTensorHom a a ((b ⊗ c) ⊗ d) (b ⊗ (c ⊗ d))) = a ◁ (α_ b c d).hom
-      rw [← curry'_id_eq_eId a, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
-        id_tensorHom]
-    have hA : ∀ x y z : V, (vhatForgetEquiv V).functor.map (vhatIsoOfIso (α_ x y z)).hom =
-        (α_ x y z).hom := fun x y z => uncurry'_curry' (α_ x y z).hom
-    have hto : ∀ {x y : V} (e : x ≅ y),
-        ForgetEnrichment.homTo V (vhatIsoOfIso e).hom = curry' (X := x) e.hom := fun _ =>
-      ForgetEnrichment.homTo_homOf V _
-    rw [hto, hto, hL, hR, hA, hA, hA]
-    exact pentagon a b c d
-  vTriangle a b := by
-    apply (vhatForgetEquiv V).functor.map_injective
-    simp only [CategoryTheory.Functor.map_comp]
-    have hL : (vhatForgetEquiv V).functor.map
-          (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
-            (eId V a ⊗ₘ curry' (X := 𝟙_ V ⊗ b) (λ_ b).hom) ≫
-            vhatTensorHom a a (𝟙_ V ⊗ b) b) :
-            ForgetEnrichment.of V (a ⊗ (𝟙_ V ⊗ b)) ⟶ ForgetEnrichment.of V (a ⊗ b)) =
-        a ◁ (λ_ b).hom := by
-      change uncurry' ((λ_ (𝟙_ V)).inv ≫
-        (eId V a ⊗ₘ curry' (X := 𝟙_ V ⊗ b) (λ_ b).hom) ≫
-        vhatTensorHom a a (𝟙_ V ⊗ b) b) = a ◁ (λ_ b).hom
-      rw [← curry'_id_eq_eId a, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
-        id_tensorHom]
-    have hR : (vhatForgetEquiv V).functor.map
-          (ForgetEnrichment.homOf V ((λ_ (𝟙_ V)).inv ≫
-            (curry' (X := a ⊗ 𝟙_ V) (ρ_ a).hom ⊗ₘ eId V b) ≫
-            vhatTensorHom (a ⊗ 𝟙_ V) a b b) :
-            ForgetEnrichment.of V ((a ⊗ 𝟙_ V) ⊗ b) ⟶ ForgetEnrichment.of V (a ⊗ b)) =
-        (ρ_ a).hom ▷ b := by
-      change uncurry' ((λ_ (𝟙_ V)).inv ≫
-        (curry' (X := a ⊗ 𝟙_ V) (ρ_ a).hom ⊗ₘ eId V b) ≫
-        vhatTensorHom (a ⊗ 𝟙_ V) a b b) = (ρ_ a).hom ▷ b
-      rw [← curry'_id_eq_eId b, vhatForgetEquiv_inverse_map_tensorHom, uncurry'_curry',
-        tensorHom_id]
-    have hA : (vhatForgetEquiv V).functor.map (vhatIsoOfIso (α_ a (𝟙_ V) b)).hom =
-        (α_ a (𝟙_ V) b).hom := uncurry'_curry' (α_ a (𝟙_ V) b).hom
-    have hto : ∀ {x y : V} (e : x ≅ y),
-        ForgetEnrichment.homTo V (vhatIsoOfIso e).hom = curry' (X := x) e.hom := fun _ =>
-      ForgetEnrichment.homTo_homOf V _
-    rw [hto, hto, hL, hR, hA]
-    exact triangle a b
+    exact vhatVMonoidal_vAssociator_naturality a₁ b₁ c₁ a₂ b₂ c₂
+  vLeftUnitor_naturality a b := by exact vhatVMonoidal_vLeftUnitor_naturality a b
+  vRightUnitor_naturality a b := by exact vhatVMonoidal_vRightUnitor_naturality a b
+  vPentagon a b c d := by exact vhatVMonoidal_vPentagon a b c d
+  vTriangle a b := by exact vhatVMonoidal_vTriangle a b
 
 /-- The identification `vhatForgetEquiv V : ForgetEnrichment V V ≌ V` is strict monoidal
 when `V̂` is equipped with `vhatVMonoidal`. -/
@@ -1297,6 +1377,7 @@ noncomputable def vhatForgetEquivFunctorMonoidal :
         have h := vhatForgetEquiv_inverse_map_tensorHom (V := V)
           (uncurry' (ForgetEnrichment.homTo V f)) (𝟙 (ForgetEnrichment.to V Y))
         rw [curry'_uncurry'] at h
+        -- Unfold `vTensorHom` in `vhatVMonoidal` to `vhatTensorHom`.
         change _ = uncurry' ((λ_ (𝟙_ V)).inv ≫
           (ForgetEnrichment.homTo V f ⊗ₘ curry' (𝟙 (ForgetEnrichment.to V Y))) ≫
           vhatTensorHom _ _ _ _)
@@ -1308,6 +1389,7 @@ noncomputable def vhatForgetEquivFunctorMonoidal :
         have h := vhatForgetEquiv_inverse_map_tensorHom (V := V)
           (𝟙 (ForgetEnrichment.to V X)) (uncurry' (ForgetEnrichment.homTo V g))
         rw [curry'_uncurry'] at h
+        -- Unfold `vTensorHom` in `vhatVMonoidal` to `vhatTensorHom`.
         change _ = uncurry' ((λ_ (𝟙_ V)).inv ≫
           (curry' (𝟙 (ForgetEnrichment.to V X)) ⊗ₘ ForgetEnrichment.homTo V g) ≫
           vhatTensorHom _ _ _ _)

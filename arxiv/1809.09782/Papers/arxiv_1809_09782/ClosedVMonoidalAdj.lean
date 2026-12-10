@@ -44,17 +44,18 @@ variable {T : Type uT} [Category.{vT} T] [MonoidalCategory T]
 half-braidings `e_{a, X} : a ⊗ X ≅ X ⊗ a`. -/
 @[expose]
 def DrinfeldCenter.homOfRightHalfBraiding {X Y : DrinfeldCenter T}
-    (f : X.toCenter.1 ⟶ Y.toCenter.1)
+    (f : X.toCenter.fst ⟶ Y.toCenter.fst)
     (hf : ∀ a : T, (a ◁ f) ≫ (Y.halfBraiding a).hom = (X.halfBraiding a).hom ≫ (f ▷ a)) :
     X ⟶ Y :=
   ⟨⟨f, fun a => by
+    -- Unfold `halfBraiding` (`(Center.HalfBraiding.β a).symm`) to invert the commutation equation.
     change (f ▷ a) ≫ (Y.halfBraiding a).inv = (X.halfBraiding a).inv ≫ (a ◁ f)
     rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
     exact (hf a).symm⟩⟩
 
 @[simp]
 lemma DrinfeldCenter.homOfRightHalfBraiding_f {X Y : DrinfeldCenter T}
-    (f : X.toCenter.1 ⟶ Y.toCenter.1)
+    (f : X.toCenter.fst ⟶ Y.toCenter.fst)
     (hf : ∀ a : T, (a ◁ f) ≫ (Y.halfBraiding a).hom = (X.halfBraiding a).hom ≫ (f ▷ a)) :
     (DrinfeldCenter.homOfRightHalfBraiding f hf).toCenterHom.f = f := rfl
 
@@ -67,10 +68,10 @@ lemma DrinfeldCenter.tensorUnit_halfBraiding_hom (a : T) :
 
 lemma DrinfeldCenter.tensorObj_halfBraiding_hom (X Y : DrinfeldCenter T) (a : T) :
     ((X ⊗ Y).halfBraiding a).hom =
-      (α_ a X.toCenter.1 Y.toCenter.1).inv ≫ ((X.halfBraiding a).hom ▷ Y.toCenter.1) ≫
-        (α_ X.toCenter.1 a Y.toCenter.1).hom ≫ (X.toCenter.1 ◁ (Y.halfBraiding a).hom) ≫
-        (α_ X.toCenter.1 Y.toCenter.1 a).inv := by
-  change ((X.toCenter ⊗ Y.toCenter).2.β a).inv = _
+      (α_ a X.toCenter.fst Y.toCenter.fst).inv ≫ ((X.halfBraiding a).hom ▷ Y.toCenter.fst) ≫
+        (α_ X.toCenter.fst a Y.toCenter.fst).hom ≫ (X.toCenter.fst ◁ (Y.halfBraiding a).hom) ≫
+        (α_ X.toCenter.fst Y.toCenter.fst a).inv := by
+  change ((X.toCenter ⊗ Y.toCenter).snd.β a).inv = _ -- unfold `DrinfeldCenter.halfBraiding`
   rw [Center.tensor_β]
   simp only [Iso.trans_inv, whiskerLeftIso_inv, whiskerRightIso_inv, Iso.symm_inv, Category.assoc]
   rfl
@@ -81,52 +82,6 @@ section EnrichedHelpers
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
 variable {C : Type uC} [EnrichedCategory V C] [VMonoidalCategory V C]
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-/-- Typed `ForgetEnrichment.homTo V` wrapper for clean rewriting under `implicit` transparency. -/
-@[expose]
-def homToOf {a b : C} (f : ForgetEnrichment.of V a ⟶ ForgetEnrichment.of V b) :
-    𝟙_ V ⟶ (a ⟶[V] b) :=
-  ForgetEnrichment.homTo V f
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-lemma homToOf_comp {a b c : C}
-    (f : ForgetEnrichment.of V a ⟶ ForgetEnrichment.of V b)
-    (g : ForgetEnrichment.of V b ⟶ ForgetEnrichment.of V c) :
-    homToOf (f ≫ g) = (λ_ (𝟙_ V)).inv ≫ (homToOf f ⊗ₘ homToOf g) ≫ eComp V a b c :=
-  (ForgetEnrichment.homTo_comp (W := V) f g).trans (Category.assoc _ _ _)
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-lemma homToOf_id (a : C) : homToOf (𝟙 (ForgetEnrichment.of V a)) = eId V a :=
-  ForgetEnrichment.homTo_id (W := V) (ForgetEnrichment.of V a)
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-@[reassoc]
-lemma ePostComp_homToOf_comp {a b c d : C}
-    (f : ForgetEnrichment.of V b ⟶ ForgetEnrichment.of V c)
-    (g : ForgetEnrichment.of V c ⟶ ForgetEnrichment.of V d) :
-    ePostComp (V := V) a (homToOf f) ≫ ePostComp (V := V) a (homToOf g) =
-      ePostComp (V := V) a (homToOf (f ≫ g)) := by
-  rw [homToOf_comp, ePostComp_comp]
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-@[reassoc]
-lemma ePreComp_homToOf_comp {a b c d : C}
-    (f : ForgetEnrichment.of V a ⟶ ForgetEnrichment.of V b)
-    (g : ForgetEnrichment.of V b ⟶ ForgetEnrichment.of V c) :
-    ePreComp (V := V) (homToOf g) d ≫ ePreComp (V := V) (homToOf f) d =
-      ePreComp (V := V) (homToOf (f ≫ g)) d := by
-  rw [homToOf_comp, ePreComp_comp]
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-lemma ePreComp_homToOf_id (a b : C) :
-    ePreComp (V := V) (homToOf (𝟙 (ForgetEnrichment.of V a))) b = 𝟙 (a ⟶[V] b) := by
-  rw [homToOf_id, ePreComp_eId]
-
-omit [BraidedCategory V] [VMonoidalCategory V C] in
-lemma ePostComp_homToOf_id (a b : C) :
-    ePostComp (V := V) a (homToOf (𝟙 (ForgetEnrichment.of V b))) = 𝟙 (a ⟶[V] b) := by
-  rw [homToOf_id, ePostComp_eId]
 
 omit [BraidedCategory V] [VMonoidalCategory V C] in
 @[reassoc]
@@ -213,24 +168,12 @@ lemma vAdjunction_ePostComp_unitApp_comp_homIso_inv {D : Type uD} [EnrichedCateg
           ((L.obj b ⟶[V] L.obj (R.obj (L.obj b))) ◁ adj.counitApp (L.obj b)) := by
       rw [hlu, tensorHom_def, rightUnitor_inv_naturality_assoc]
     rw [reassoc_of% h1]
-    change adj.unitApp b ≫ L.map b (R.obj (L.obj b)) ≫
+    change adj.unitApp b ≫ L.map b (R.obj (L.obj b)) ≫ -- unfold `ePostComp`/`ePreComp`
       ePostComp (V := V) (L.obj b) (adj.counitApp (L.obj b)) = eId V (L.obj b)
     rw [← adj.homIso_inv_eq]
     dsimp only [VAdjunction.unitApp]
     rw [Category.assoc, Iso.hom_inv_id, Category.comp_id]
   rw [hcomp, ePostComp_eId, Category.comp_id]
-
-/-- Typed wrapper for `(vTensorLeft V a).map b c`. -/
-@[expose]
-def vTensorLeftMap (a b c : C) :
-    (b ⟶[V] c) ⟶ (VMonoidalCategory.vTensorObj V a b ⟶[V] VMonoidalCategory.vTensorObj V a c) :=
-  (vTensorLeft V a).map b c
-
-/-- Typed wrapper for `(vTensorRight V a).map b c`. -/
-@[expose]
-def vTensorRightMap (a b c : C) :
-    (b ⟶[V] c) ⟶ (VMonoidalCategory.vTensorObj V b a ⟶[V] VMonoidalCategory.vTensorObj V c a) :=
-  (vTensorRight V a).map b c
 
 lemma homToOf_tensorHom {a₁ a₂ b₁ b₂ : C}
     (f : ForgetEnrichment.of V a₁ ⟶ ForgetEnrichment.of V a₂)
@@ -238,7 +181,7 @@ lemma homToOf_tensorHom {a₁ a₂ b₁ b₂ : C}
     homToOf (a := VMonoidalCategory.vTensorObj V a₁ b₁)
       (b := VMonoidalCategory.vTensorObj V a₂ b₂) (f ⊗ₘ g) =
       (λ_ (𝟙_ V)).inv ≫ (homToOf f ⊗ₘ homToOf g) ≫ VMonoidalCategory.vTensorHom a₁ a₂ b₁ b₂ := by
-  change ForgetEnrichment.homTo V (vForgetTensorHom (V := V) f g) = _
+  change ForgetEnrichment.homTo V (vForgetTensorHom (V := V) f g) = _ -- unfold `vForgetTensorHom`
   dsimp only [vForgetTensorHom]
   exact ForgetEnrichment.homTo_homOf V _
 
@@ -247,6 +190,7 @@ lemma homToOf_whiskerLeft (a : C) {b₁ b₂ : C}
     homToOf (a := VMonoidalCategory.vTensorObj V a b₁)
       (b := VMonoidalCategory.vTensorObj V a b₂) (ForgetEnrichment.of V a ◁ f) =
       homToOf f ≫ vTensorLeftMap a b₁ b₂ := by
+  -- Unfold `ForgetEnrichment` monoidal tensor action.
   change ForgetEnrichment.homTo V (vForgetTensorHom (V := V) (𝟙 (ForgetEnrichment.of V a)) f) =
     homToOf f ≫ (λ_ (b₁ ⟶[V] b₂)).inv ≫ (eId V a ▷ (b₁ ⟶[V] b₂)) ≫
       VMonoidalCategory.vTensorHom a a b₁ b₂
@@ -261,6 +205,7 @@ lemma homToOf_whiskerRight {a₁ a₂ : C}
       (b := VMonoidalCategory.vTensorObj V a₂ b) (f ▷ ForgetEnrichment.of V b) =
       homToOf f ≫ vTensorRightMap b a₁ a₂ := by
   have hlu : (λ_ (𝟙_ V)).inv = (ρ_ (𝟙_ V)).inv := by monoidal
+  -- Unfold `ForgetEnrichment` monoidal tensor action.
   change ForgetEnrichment.homTo V (vForgetTensorHom (V := V) f (𝟙 (ForgetEnrichment.of V b))) =
     homToOf f ≫ (ρ_ (a₁ ⟶[V] a₂)).inv ≫ ((a₁ ⟶[V] a₂) ◁ eId V b) ≫
       VMonoidalCategory.vTensorHom a₁ a₂ b b
@@ -555,7 +500,7 @@ noncomputable def rightClosedRepFunctorIso (a : C) {R : EnrichedFunctor V C C}
           (VMonoidalCategory.vTensorObj V (VMonoidalCategory.vUnit V) a ⟶[V] c) ⟶
             (VMonoidalCategory.vUnit V ⟶[V] R.obj c) :=
         fun c => (adj.homIso (VMonoidalCategory.vUnit V) c).hom
-      change ePostComp (V := V) a (ForgetEnrichment.homTo V f) ≫
+      change ePostComp (V := V) a (ForgetEnrichment.homTo V f) ≫ -- unfold `ePostComp`/`ePreComp`
           (ePreComp (V := V)
             (ForgetEnrichment.homTo V (VMonoidalCategory.vLeftUnitor (V := V) a).hom) b₂' ≫
             e2 b₂') =
@@ -578,6 +523,7 @@ noncomputable def rightClosedRepFunctorIso (a : C) {R : EnrichedFunctor V C C}
         let g : 𝟙_ V ⟶ (b₁' ⟶[V] b₂') := ForgetEnrichment.homTo V f
         have hfg : ForgetEnrichment.homTo V (R.forget.map f) = g ≫ R.map b₁' b₂' :=
           homTo_enrichedFunctor_forget_map R f
+        -- Unfold enriched composition `eComp` and identity `eId`.
         change ((ρ_ _).inv ≫ (_ ◁ g) ≫ eComp V ((vTensorRight V a).obj (VMonoidalCategory.vUnit V))
             b₁' b₂') ≫ (adj.homIso (VMonoidalCategory.vUnit V) b₂').hom =
           (adj.homIso (VMonoidalCategory.vUnit V) b₁').hom ≫
@@ -667,7 +613,7 @@ lemma closed_adjL_unit_eq (a : C) {R : EnrichedFunctor V C C}
           ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) a).inv) afv) := by
     have hinv := closed_repFunctorIso_inv_app a hL
       ((F ⋙ tensorLeft (ForgetEnrichment.of V a)).obj v)
-    change (closedAdjL adj1 a hL).unit.app v = _
+    change (closedAdjL adj1 a hL).unit.app v = _ -- unfold closed-adjunction unit
     rw [heq0]
     exact congrArg (fun k => adj1.unit.app v ≫
       (repFunctor V C (VMonoidalCategory.vUnit V)).map (hL'.unit.app (F.obj v)) ≫ k) hinv
@@ -678,6 +624,7 @@ lemma closed_adjL_unit_eq (a : C) {R : EnrichedFunctor V C C}
   have hc : ePostComp (V := V) (VMonoidalCategory.vUnit V) (hL.unitApp fv) ≫ hinv =
       vTensorLeftMap a (VMonoidalCategory.vUnit V) fv :=
     vAdjunction_ePostComp_unitApp_comp_homIso_inv hL (VMonoidalCategory.vUnit V) fv
+  -- Unfold `adj1Unit`/`adj1Mate` adjunction definition.
   change adj1Unit adj1 v ≫ ePostComp (V := V) (VMonoidalCategory.vUnit V) (hL.unitApp fv) ≫
       (hinv ≫ ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) a).inv) afv) = _
   rw [← Category.assoc (ePostComp _ _), hc]
@@ -694,7 +641,7 @@ lemma closed_adjL_unit_tensor_eq (a : C) {R : EnrichedFunctor V C C}
         ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) a).inv)
           (VMonoidalCategory.vTensorObj V a (ForgetEnrichment.to V (F.obj v))) := by
   rw [closed_adjL_unit_eq adj1 a hL v]
-  change adj1Unit adj1 v ≫
+  change adj1Unit adj1 v ≫ -- unfold `adj1` unit/mate
       ((λ_ _).inv ≫ (eId V a ▷ _) ≫ VMonoidalCategory.vTensorHom _ _ _ _) ≫ _ = _
   rw [← Category.assoc, leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc,
     Category.assoc, Category.assoc]
@@ -745,6 +692,7 @@ lemma rightClosed_adjR_unit_eq (a : C) {R : EnrichedFunctor V C C}
   have hc : ePostComp (V := V) (VMonoidalCategory.vUnit V) (hR.unitApp fv) ≫ hinv =
       vTensorRightMap a (VMonoidalCategory.vUnit V) fv :=
     vAdjunction_ePostComp_unitApp_comp_homIso_inv hR (VMonoidalCategory.vUnit V) fv
+  -- Unfold `adj1Unit`/`adj1Mate` adjunction definition.
   change adj1Unit adj1 v ≫ ePostComp (V := V) (VMonoidalCategory.vUnit V) (hR.unitApp fv) ≫
       (hinv ≫ ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a).inv) fva) = _
   rw [← Category.assoc (ePostComp _ _), hc]
@@ -760,7 +708,7 @@ lemma rightClosed_adjR_unit_tensor_eq (a : C) {R : EnrichedFunctor V C C}
         ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a).inv)
           (VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V (F.obj v)) a) := by
   rw [rightClosed_adjR_unit_eq adj1 a hR v]
-  change adj1Unit adj1 v ≫
+  change adj1Unit adj1 v ≫ -- unfold `adj1` unit/mate
       ((ρ_ _).inv ≫ (_ ◁ eId V a) ≫ VMonoidalCategory.vTensorHom _ _ _ _) ≫ _ = _
   rw [← Category.assoc, rightUnitor_inv_naturality_assoc, ← tensorHom_def_assoc,
     Category.assoc, Category.assoc]
@@ -781,7 +729,7 @@ lemma closed_adjL_homEquiv_whiskerLeft (a : C) {R : EnrichedFunctor V C C}
   let af : ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a fv) ⟶
       ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a b) :=
     ForgetEnrichment.of V a ◁ f'
-  change adjLUnit adj1 a hL v ≫ ePostComp (V := V) a (homToOf af) =
+  change adjLUnit adj1 a hL v ≫ ePostComp (V := V) a (homToOf af) = -- unfold `adj1` unit/mate
     (adj1Unit adj1 v ≫ ePostComp (V := V) (VMonoidalCategory.vUnit V) (homToOf f')) ≫
       vTensorLeftMap a (VMonoidalCategory.vUnit V) b ≫
       ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) a).inv)
@@ -816,7 +764,7 @@ lemma rightClosed_adjR_homEquiv_whiskerRight (a : C) {R : EnrichedFunctor V C C}
   let fa : ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V fv a) ⟶
       ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V b a) :=
     f' ▷ ForgetEnrichment.of V a
-  change adjRUnit adj1 a hR v ≫ ePostComp (V := V) a (homToOf fa) =
+  change adjRUnit adj1 a hR v ≫ ePostComp (V := V) a (homToOf fa) = -- unfold `adj1` unit/mate
     (adj1Unit adj1 v ≫ ePostComp (V := V) (VMonoidalCategory.vUnit V) (homToOf f')) ≫
       vTensorRightMap a (VMonoidalCategory.vUnit V) b ≫
       ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a).inv)
@@ -853,6 +801,7 @@ lemma closed_adjL_unit_comp_whiskerRight {a b : C}
   let u := VMonoidalCategory.vUnit (V := V) (C := C)
   let fw : ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a fv) ⟶
       ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V b fv) := f ▷ F.obj v
+  -- Unfold closed-adjunction `adjLUnit`/`adjRUnit` data.
   change adjLUnit adj1 a hLa v ≫ ePostComp (V := V) a (homToOf fw) = _
   rw [closed_adjL_unit_tensor_eq adj1 a hLa v, closed_adjL_unit_tensor_eq adj1 b hLb v]
   simp only [Category.assoc]
@@ -867,6 +816,7 @@ lemma closed_adjL_unit_comp_whiskerRight {a b : C}
       ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V b u) := f ▷ ForgetEnrichment.of V u
   have hpre : (VMonoidalCategory.vRightUnitor (V := V) a).inv ≫ fu =
       f ≫ (VMonoidalCategory.vRightUnitor (V := V) b).inv := by
+    -- Unfold `ForgetEnrichment` morphism definition.
     change (ρ_ (ForgetEnrichment.of V a)).inv ≫ (f ▷ 𝟙_ (ForgetEnrichment V C)) =
       f ≫ (ρ_ (ForgetEnrichment.of V b)).inv
     exact (rightUnitor_inv_naturality f).symm
@@ -895,6 +845,7 @@ lemma rightClosed_adjR_unit_comp_whiskerLeft {a b : C}
   let u := VMonoidalCategory.vUnit (V := V) (C := C)
   let fw : ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V fv a) ⟶
       ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V fv b) := F.obj v ◁ f
+  -- Unfold closed-adjunction `adjLUnit`/`adjRUnit` data.
   change adjRUnit adj1 a hRa v ≫ ePostComp (V := V) a (homToOf fw) = _
   rw [rightClosed_adjR_unit_tensor_eq adj1 a hRa v, rightClosed_adjR_unit_tensor_eq adj1 b hRb v]
   simp only [Category.assoc]
@@ -909,6 +860,7 @@ lemma rightClosed_adjR_unit_comp_whiskerLeft {a b : C}
       ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V u b) := ForgetEnrichment.of V u ◁ f
   have hpre : (VMonoidalCategory.vLeftUnitor (V := V) a).inv ≫ fu =
       f ≫ (VMonoidalCategory.vLeftUnitor (V := V) b).inv := by
+    -- Unfold `ForgetEnrichment` morphism definition.
     change (λ_ (ForgetEnrichment.of V a)).inv ≫ (𝟙_ (ForgetEnrichment V C) ◁ f) =
       f ≫ (λ_ (ForgetEnrichment.of V b)).inv
     exact (leftUnitor_inv_naturality f).symm
@@ -971,6 +923,7 @@ lemma closed_adjL_unit_tensor (a b : C)
   have hpre : (VMonoidalCategory.vRightUnitor (V := V) (VMonoidalCategory.vTensorObj V a b)).inv ≫
       (VMonoidalCategory.vAssociator (V := V) a b u).hom =
       ForgetEnrichment.of V a ◁ (VMonoidalCategory.vRightUnitor (V := V) b).inv := by
+    -- Unfold `ForgetEnrichment` morphism definition.
     change (ρ_ (ForgetEnrichment.of V a ⊗ ForgetEnrichment.of V b)).inv ≫
         (α_ (ForgetEnrichment.of V a) (ForgetEnrichment.of V b) (𝟙_ (ForgetEnrichment V C))).hom =
       ForgetEnrichment.of V a ◁ (ρ_ (ForgetEnrichment.of V b)).inv
@@ -994,7 +947,7 @@ lemma closed_adjL_unit_tensor (a b : C)
   have hg : (λ_ v).inv ≫ (eId V a ⊗ₘ g) ≫
       VMonoidalCategory.vTensorHom a a b (VMonoidalCategory.vTensorObj V b fv) =
       g ≫ vTensorLeftMap a b (VMonoidalCategory.vTensorObj V b fv) := by
-    change (λ_ v).inv ≫ (eId V a ⊗ₘ g) ≫ _ =
+    change (λ_ v).inv ≫ (eId V a ⊗ₘ g) ≫ _ = -- unfold enriched `eComp`/`eId`
       g ≫ (λ_ _).inv ≫ (eId V a ▷ _) ≫ _
     rw [leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc]
   simpa only [g, Category.assoc] using hg
@@ -1043,6 +996,7 @@ lemma rightClosed_adjR_to_closed_adjL_middle (a b : C)
       exact homToOf_tensorHom (𝟙 (ForgetEnrichment.of V a))
         (VMonoidalCategory.vLeftUnitor (V := V) b).inv
     rw [hpre', vTensorHom_ePreComp_tensorHom, ePreComp_eId, Category.comp_id]
+    -- Unfold `adj1Unit`/`adj1Mate` adjunction definition.
     change (ρ_ v).inv ≫ (adj1Unit adj1 v ⊗ₘ eId V b) ≫ VMonoidalCategory.vTensorHom u fv b b ≫
       ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) b).inv)
         (VMonoidalCategory.vTensorObj V fv b) ≫
@@ -1068,6 +1022,7 @@ lemma rightClosed_adjR_to_closed_adjL_middle (a b : C)
       exact homToOf_tensorHom (VMonoidalCategory.vRightUnitor (V := V) a).inv
         (𝟙 (ForgetEnrichment.of V b))
     rw [hpre', vTensorHom_ePreComp_tensorHom, ePreComp_eId, Category.comp_id]
+    -- Unfold `adj1Unit`/`adj1Mate` adjunction definition.
     change (λ_ v).inv ≫ (eId V a ⊗ₘ adj1Unit adj1 v) ≫ VMonoidalCategory.vTensorHom a a u fv ≫
       ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) a).inv)
         (VMonoidalCategory.vTensorObj V a fv) ≫
@@ -1143,6 +1098,7 @@ lemma rightClosed_adjR_to_closed_adjL_middle (a b : C)
     rw [reassoc_of% htri]
   rw [reassoc_of% hcoh, ePreComp_homToOf_comp]
   have htri : wL ≫ (VMonoidalCategory.vAssociator (V := V) a u b).inv = wR := by
+    -- Unfold `ForgetEnrichment` morphism definition.
     change (ForgetEnrichment.of V a ◁ (λ_ (ForgetEnrichment.of V b)).inv) ≫
         (α_ (ForgetEnrichment.of V a) (𝟙_ (ForgetEnrichment V C)) (ForgetEnrichment.of V b)).inv =
       (ρ_ (ForgetEnrichment.of V a)).inv ▷ ForgetEnrichment.of V b
@@ -1189,6 +1145,7 @@ lemma rightClosed_adjR_unit_tensor (a b : C)
       exact homToOf_tensorHom (VMonoidalCategory.vLeftUnitor (V := V) a).inv
         (𝟙 (ForgetEnrichment.of V b))
     rw [hpre', vTensorHom_ePreComp_tensorHom, ePreComp_eId, Category.comp_id]
+    -- Unfold `adj1Unit`/`adj1Mate` adjunction definition.
     change (ρ_ v).inv ≫ (adj1Unit adj1 v ⊗ₘ eId V a) ≫ VMonoidalCategory.vTensorHom u fv a a ≫
       ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a).inv)
         (VMonoidalCategory.vTensorObj V fv a) ≫
@@ -1227,6 +1184,7 @@ lemma rightClosed_adjR_unit_tensor (a b : C)
   rw [reassoc_of% hcoh, ← id_tensorHom, tensorHom_comp_tensorHom_assoc, Category.comp_id,
     Category.assoc (λ_ (𝟙_ V)).inv, VMonoidalCategory.vTensorHom_id, ePreComp_homToOf_comp]
   congr 4
+  -- Unfold `ForgetEnrichment` morphism definition.
   change ((λ_ (ForgetEnrichment.of V a)).inv ▷ ForgetEnrichment.of V b) ≫
       (α_ (𝟙_ (ForgetEnrichment V C)) (ForgetEnrichment.of V a) (ForgetEnrichment.of V b)).hom =
     (λ_ (ForgetEnrichment.of V a ⊗ ForgetEnrichment.of V b)).inv

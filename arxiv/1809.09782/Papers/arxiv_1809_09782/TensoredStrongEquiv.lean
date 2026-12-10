@@ -115,7 +115,7 @@ noncomputable def laxModuleFunctorOfEnriched
     let c₂' := ForgetEnrichment.to V c₂
     apply adjMate_injective adj_D (a := F.obj c₁')
     rw [adjMate_comp_right, adjMate_comp_right]
-    change adjMate adj_D (b := (L_D (F.obj c₂')).obj v)
+    change adjMate adj_D (b := (L_D (F.obj c₂')).obj v) -- unfold adjunction mate/unit
           (adjMateSymm adj_D (b := (L_D (F.obj c₂')).obj v)
             (adjUnit adj_D (F.obj c₂') v ≫
               ePreComp (V := V) (ForgetEnrichment.homTo V f ≫ F.map c₁' c₂') _)) ≫
@@ -131,6 +131,7 @@ noncomputable def laxModuleFunctorOfEnriched
               (ForgetEnrichment.to V ((L_C c₂').obj v)))
     rw [adjMate_adjMateSymm, adjMate_adjMateSymm, Category.assoc, ePreComp_ePostComp,
       reassoc_of% (adjUnit_ePostComp_adjMateSymm adj_D _), Category.assoc, Category.assoc]
+    -- Unfold enriched adjunction mate/unit definition.
     change adjUnit adj_C c₂' v ≫ F.map c₂' (ForgetEnrichment.to V ((L_C c₂').obj v)) ≫
         ePreComp (V := V) (ForgetEnrichment.homTo V f ≫ F.map c₁' c₂')
           (F.obj (ForgetEnrichment.to V ((L_C c₂').obj v))) =
@@ -144,10 +145,11 @@ noncomputable def laxModuleFunctorOfEnriched
   · intro c v₁ v₂ g
     let c' := ForgetEnrichment.to V c
     apply adjMate_injective adj_D (a := F.obj c')
+    -- Unfold `enrichedLaxitor` definition.
     change adjMate adj_D ((L_D (F.obj c')).map g ≫ enrichedLaxitor L_C adj_C L_D adj_D F c v₂) =
       adjMate adj_D (enrichedLaxitor L_C adj_C L_D adj_D F c v₁ ≫ F.forget.map ((L_C c').map g))
     rw [adjMate_comp_left, adjMate_comp_right]
-    change g ≫ adjMate adj_D (b := F.forget.obj ((L_C c').obj v₂))
+    change g ≫ adjMate adj_D (b := F.forget.obj ((L_C c').obj v₂)) -- unfold adjunction mate/unit
           (adjMateSymm adj_D (b := F.forget.obj ((L_C c').obj v₂))
             (adjUnit adj_C c' v₂ ≫ F.map c' (ForgetEnrichment.to V ((L_C c').obj v₂)))) =
       adjMate adj_D (b := F.forget.obj ((L_C c').obj v₁))
@@ -156,6 +158,7 @@ noncomputable def laxModuleFunctorOfEnriched
         ePostComp (V := V) (F.obj c')
           (ForgetEnrichment.homTo V ((L_C c').map g) ≫ F.map _ _)
     rw [adjMate_adjMateSymm, adjMate_adjMateSymm, Category.assoc]
+    -- Unfold enriched adjunction mate/unit definition.
     change g ≫ adjUnit adj_C c' v₂ ≫ F.map c' (ForgetEnrichment.to V ((L_C c').obj v₂)) =
       adjUnit adj_C c' v₁ ≫ F.map c' (ForgetEnrichment.to V ((L_C c').obj v₁)) ≫
         ePostComp (V := V) (F.obj c') (ForgetEnrichment.homTo V ((L_C c').map g) ≫
@@ -170,7 +173,7 @@ noncomputable def laxModuleFunctorOfEnriched
     apply adjMate_injective adj_D (a := F.obj c')
     rw [adjMate_comp_right, ← Category.assoc, adjMate_comp_right, adjMate_comp_right,
       Category.assoc]
-    change adjMate adj_D (b := F.forget.obj ((L_C c').obj (u ⊗ v)))
+    change adjMate adj_D (b := F.forget.obj ((L_C c').obj (u ⊗ v))) -- unfold adjunction mate/unit
           (adjMateSymm adj_D (b := F.forget.obj ((L_C c').obj (u ⊗ v)))
             (adjUnit adj_C c' (u ⊗ v) ≫
               F.map c' (ForgetEnrichment.to V ((L_C c').obj (u ⊗ v))))) ≫
@@ -204,7 +207,7 @@ noncomputable def laxModuleFunctorOfEnriched
     let c' := ForgetEnrichment.to V c
     apply adjMate_injective adj_D (a := F.obj c')
     rw [adjMate_comp_right]
-    change adjMate adj_D (b := F.forget.obj ((L_C c').obj (𝟙_ V)))
+    change adjMate adj_D (b := F.forget.obj ((L_C c').obj (𝟙_ V))) -- unfold adjunction mate/unit
           (adjMateSymm adj_D (b := F.forget.obj ((L_C c').obj (𝟙_ V)))
             (adjUnit adj_C c' (𝟙_ V) ≫ F.map c' (ForgetEnrichment.to V ((L_C c').obj (𝟙_ V))))) ≫
         ePostComp (V := V) (F.obj c')
@@ -212,6 +215,7 @@ noncomputable def laxModuleFunctorOfEnriched
       adjMate adj_D (b := F.forget.obj c)
         (adjMateSymm adj_D (b := F.forget.obj c) (eId V (F.obj c')))
     rw [adjMate_adjMateSymm, adjMate_adjMateSymm, Category.assoc]
+    -- Unfold enriched adjunction mate/unit definition.
     change adjUnit adj_C c' (𝟙_ V) ≫ F.map c' (ForgetEnrichment.to V ((L_C c').obj (𝟙_ V))) ≫
         ePostComp (V := V) (F.obj c') (ForgetEnrichment.homTo V (adjMateSymm adj_C (eId V c')) ≫
           F.map (ForgetEnrichment.to V ((L_C c').obj (𝟙_ V))) c') = eId V (F.obj c')
@@ -306,7 +310,7 @@ lemma enrichedLaxitor_natTrans
   let cv := ForgetEnrichment.to V ((L_C c').obj v)
   apply adjMate_injective adj_D (a := F.obj c')
   rw [adjMate_comp_right, adjMate_comp_right]
-  change adjMate adj_D (adjMateSymm adj_D
+  change adjMate adj_D (adjMateSymm adj_D -- unfold adjunction mate/unit
         (adjUnit adj_D (G.obj c') v ≫ ePreComp (V := V) (σ.app c') _)) ≫
       ePostComp (V := V) (F.obj c')
         (ForgetEnrichment.homTo V (enrichedLaxitor L_C adj_C L_D adj_D G c v)) =
@@ -479,12 +483,12 @@ noncomputable def oplaxTensoredToMod.{w, u₁, v₁} {V : Type u₁} [Category.{
     StronglyUnitalOplaxVMod.{w, u₁, v₁} V :=
   { carrier := ForgetEnrichment V X.carrier
     cat := inferInstance
-    mod := oplaxRightModuleOfAdj (chooseLeftAdj X.isOplaxTensored).1
-      (chooseLeftAdj X.isOplaxTensored).2
+    mod := oplaxRightModuleOfAdj (chooseLeftAdj X.isOplaxTensored).fst
+      (chooseLeftAdj X.isOplaxTensored).snd
     isStronglyUnital := oplaxRightModuleOfAdj_isStronglyUnital
-      (chooseLeftAdj X.isOplaxTensored).1 (chooseLeftAdj X.isOplaxTensored).2
+      (chooseLeftAdj X.isOplaxTensored).fst (chooseLeftAdj X.isOplaxTensored).snd
     hasRightAdjoints := oplaxRightModuleOfAdj_hasRightAdjoints
-      (chooseLeftAdj X.isOplaxTensored).1 (chooseLeftAdj X.isOplaxTensored).2 }
+      (chooseLeftAdj X.isOplaxTensored).fst (chooseLeftAdj X.isOplaxTensored).snd }
 
 /-- Inverse map on bundled structures for Theorem 1.4: `M ↦ EnrichedOfOplax V M`. -/
 @[expose]
@@ -492,33 +496,33 @@ noncomputable def oplaxModToTensored.{w, u₁, v₁} {V : Type u₁} [Category.{
     [MonoidalCategory V] (Y : StronglyUnitalOplaxVMod.{w, u₁, v₁} V) :
     OplaxTensoredVCat.{w, u₁, v₁} V :=
   { carrier := EnrichedOfOplax V Y.carrier
-    enriched := enrichedOfOplaxRightModule (chooseRightAdj Y.hasRightAdjoints).1
-      (chooseRightAdj Y.hasRightAdjoints).2
+    enriched := enrichedOfOplaxRightModule (chooseRightAdj Y.hasRightAdjoints).fst
+      (chooseRightAdj Y.hasRightAdjoints).snd
     isOplaxTensored := enrichedOfOplax_isOplaxTensored
-      (chooseRightAdj Y.hasRightAdjoints).1 (chooseRightAdj Y.hasRightAdjoints).2 }
+      (chooseRightAdj Y.hasRightAdjoints).fst (chooseRightAdj Y.hasRightAdjoints).snd }
 
 /-- Theorem 1.4 (`thm:OplaxVMod`): For any monoidal category `V`, there is a bijective
 correspondence between equivalence classes of oplax tensored `V`-categories and equivalence
 classes of strongly unital oplax right `V`-modules whose action functors `m ◁ -` admit right
 adjoint. -/
-noncomputable def oplaxVModCorrespondence.{w, u₁, v₁} (V : Type u₁) [Category.{v₁} V]
+noncomputable def oplaxVModCorrespondence (V : Type uV) [Category.{vV} V]
     [MonoidalCategory V] :
-    Quotient (OplaxTensoredVCat.setoid.{w, u₁, v₁} V) ≃
-      Quotient (StronglyUnitalOplaxVMod.setoid.{w, u₁, v₁} V) where
+    Quotient (OplaxTensoredVCat.setoid.{uC, uV, vV} V) ≃
+      Quotient (StronglyUnitalOplaxVMod.setoid.{uC, uV, vV} V) where
   toFun := Quotient.lift (fun X => Quotient.mk _ (oplaxTensoredToMod X)) (fun X₁ X₂ ⟨e⟩ =>
     Quotient.sound ⟨oplaxEquivOfVEquiv
-      (chooseLeftAdj X₁.isOplaxTensored).1 (chooseLeftAdj X₁.isOplaxTensored).2
-      (chooseLeftAdj X₂.isOplaxTensored).1 (chooseLeftAdj X₂.isOplaxTensored).2 e⟩)
+      (chooseLeftAdj X₁.isOplaxTensored).fst (chooseLeftAdj X₁.isOplaxTensored).snd
+      (chooseLeftAdj X₂.isOplaxTensored).fst (chooseLeftAdj X₂.isOplaxTensored).snd e⟩)
   invFun := Quotient.lift (fun Y => Quotient.mk _ (oplaxModToTensored Y)) (fun Y₁ Y₂ ⟨e⟩ =>
     Quotient.sound ⟨vEquivOfOplaxEquiv
-      (chooseRightAdj Y₁.hasRightAdjoints).1 (chooseRightAdj Y₁.hasRightAdjoints).2
-      (chooseRightAdj Y₂.hasRightAdjoints).1 (chooseRightAdj Y₂.hasRightAdjoints).2 e⟩)
+      (chooseRightAdj Y₁.hasRightAdjoints).fst (chooseRightAdj Y₁.hasRightAdjoints).snd
+      (chooseRightAdj Y₂.hasRightAdjoints).fst (chooseRightAdj Y₂.hasRightAdjoints).snd e⟩)
   left_inv := by
     refine Quotient.ind (fun X => Quotient.sound ?_)
-    let L := (chooseLeftAdj X.isOplaxTensored).1
-    let adj := (chooseLeftAdj X.isOplaxTensored).2
-    let R' := (chooseRightAdj (oplaxTensoredToMod X).hasRightAdjoints).1
-    let adj' := (chooseRightAdj (oplaxTensoredToMod X).hasRightAdjoints).2
+    let L := (chooseLeftAdj X.isOplaxTensored).fst
+    let adj := (chooseLeftAdj X.isOplaxTensored).snd
+    let R' := (chooseRightAdj (oplaxTensoredToMod X).hasRightAdjoints).fst
+    let adj' := (chooseRightAdj (oplaxTensoredToMod X).hasRightAdjoints).snd
     exact ⟨@VEquivalence.symm V _ _ X.carrier X.enriched
       (EnrichedOfOplax V (ForgetEnrichment V X.carrier))
       (@enrichedOfOplaxRightModule V _ _ (ForgetEnrichment V X.carrier) _
@@ -526,10 +530,10 @@ noncomputable def oplaxVModCorrespondence.{w, u₁, v₁} (V : Type u₁) [Categ
       (roundTripEnriched L adj R' adj')⟩
   right_inv := by
     refine Quotient.ind (fun Y => Quotient.sound ?_)
-    let R := (chooseRightAdj Y.hasRightAdjoints).1
-    let adj := (chooseRightAdj Y.hasRightAdjoints).2
-    let L' := (chooseLeftAdj (oplaxModToTensored Y).isOplaxTensored).1
-    let adj' := (chooseLeftAdj (oplaxModToTensored Y).isOplaxTensored).2
+    let R := (chooseRightAdj Y.hasRightAdjoints).fst
+    let adj := (chooseRightAdj Y.hasRightAdjoints).snd
+    let L' := (chooseLeftAdj (oplaxModToTensored Y).isOplaxTensored).fst
+    let adj' := (chooseLeftAdj (oplaxModToTensored Y).isOplaxTensored).snd
     let hE := enrichedOfOplaxRightModule R adj
     exact ⟨@OplaxModuleEquivalence.symm V _ _ Y.carrier Y.cat Y.mod
       (ForgetEnrichment V (EnrichedOfOplax V Y.carrier))
@@ -572,7 +576,7 @@ lemma laxitor_comp_map_counit
   let couD : (L_D (F.obj a)).obj (F.obj a ⟶[V] F.obj b) ⟶ ForgetEnrichment.of V (F.obj b) :=
     (adj_D (F.obj a)).counit.app (ForgetEnrichment.of V (F.obj b))
   apply adjMate_injective adj_D (a := F.obj a)
-  change adjMate adj_D (enrichedLaxitor L_C adj_C L_D adj_D F
+  change adjMate adj_D (enrichedLaxitor L_C adj_C L_D adj_D F -- unfold `enrichedLaxitor`
         (ForgetEnrichment.of V a) (a ⟶[V] b) ≫ F.forget.map couC) =
     adjMate adj_D ((L_D (F.obj a)).map (F.map a b) ≫ couD)
   rw [adjMate_comp_right, adjMate_comp_left]
@@ -583,7 +587,7 @@ lemma laxitor_comp_map_counit
     (adj_C a).right_triangle_components (ForgetEnrichment.of V b)
   rw [htriD, Category.comp_id]
   have hF := adjMate_enrichedLaxitor L_C adj_C L_D adj_D F (ForgetEnrichment.of V a) (a ⟶[V] b)
-  change adjMate adj_D (enrichedLaxitor L_C adj_C L_D adj_D F
+  change adjMate adj_D (enrichedLaxitor L_C adj_C L_D adj_D F -- unfold `enrichedLaxitor`
       (ForgetEnrichment.of V a) (a ⟶[V] b)) ≫
       ePostComp (V := V) (F.obj a) (ForgetEnrichment.homTo V couC ≫
         F.map (ForgetEnrichment.to V ((L_C a).obj (a ⟶[V] b))) b) = F.map a b
@@ -615,10 +619,11 @@ lemma mate_adjKappa
   let couV : ForgetEnrichment.of V (L.obj (R.obj d)) ⟶ ForgetEnrichment.of V d :=
     uadj.counit.app (ForgetEnrichment.of V d)
   have hstep1 := laxitor_comp_map_counit L_C adj_C L_D adj_D L a (R.obj d)
-  change adjKappa uadj a d =
+  change adjKappa uadj a d = -- unfold `enrichedLaxitor`
     adjMate adj_D (enrichedLaxitor L_C adj_C L_D adj_D L
       (ForgetEnrichment.of V a) (a ⟶[V] R.obj d) ≫ L.forget.map couC ≫ couV)
   rw [← Category.assoc, hstep1]
+  -- Unfold `adjTheta`/`adjKappa` mate definition.
   change adjKappa uadj a d = adjMate adj_D (((L_D (L.obj a)).map (L.map a (R.obj d)) ≫ couD) ≫ couV)
   rw [Category.assoc, adjMate_comp_left, adjMate_comp_right]
   have htriD : adjMate adj_D couD = 𝟙 (L.obj a ⟶[V] L.obj (R.obj d)) :=
@@ -634,7 +639,7 @@ def VAdjunction.unitVNatTrans
     VNatTrans (EnrichedFunctor.id V C) (L.comp V R) where
   app a := vadj.unitApp a
   naturality a b := by
-    change 𝟙 (a ⟶[V] b) ≫ ePostComp (V := V) a (vadj.unitApp b) =
+    change 𝟙 (a ⟶[V] b) ≫ ePostComp (V := V) a (vadj.unitApp b) = -- unfold adjunction mate/unit
       (L.map a b ≫ R.map (L.obj a) (L.obj b)) ≫
         ePreComp (V := V) (vadj.unitApp a) (R.obj (L.obj b))
     rw [Category.id_comp, Category.assoc, ← vadj.homIso_hom_eq a (L.obj b)]
@@ -728,7 +733,7 @@ lemma mate_adjTheta
         (ForgetEnrichment.of V a) (ForgetEnrichment.of V (R.obj (L.obj a))) ηa v ≫ μR := by
     rw [← hstep1, Category.assoc, Category.assoc, ← CategoryTheory.Functor.map_comp,
       IsIso.hom_inv_id, CategoryTheory.Functor.map_id, Category.comp_id]
-  change adjTheta uadj a d =
+  change adjTheta uadj a d = -- unfold `adjTheta`/`adjKappa`
     adjMate adj_C (uadj.unit.app ((L_C a).obj v) ≫ R.forget.map (inv μL) ≫ R.forget.map couD)
   rw [← Category.assoc, hcancel, Category.assoc, hstep2]
   have hexch : @actWhiskerRight V _ _ (ForgetEnrichment V C) _ (oplaxRightModuleOfAdj L_C adj_C)
@@ -741,17 +746,18 @@ lemma mate_adjTheta
     @act_exchange V _ _ (ForgetEnrichment V C) _ (oplaxRightModuleOfAdj L_C adj_C)
       (ForgetEnrichment.of V a) (ForgetEnrichment.of V (R.obj (L.obj a)))
       v (R.obj (L.obj a) ⟶[V] R.obj d) ηa (R.map (L.obj a) d)
-  change adjTheta uadj a d = adjMate adj_C
+  change adjTheta uadj a d = adjMate adj_C -- unfold `adjTheta`/`adjKappa`
     (@actWhiskerRight V _ _ (ForgetEnrichment V C) _ (oplaxRightModuleOfAdj L_C adj_C)
         (ForgetEnrichment.of V a) (ForgetEnrichment.of V (R.obj (L.obj a))) ηa v ≫
       (L_C (R.obj (L.obj a))).map (R.map (L.obj a) d) ≫ couC)
   rw [← Category.assoc, hexch, Category.assoc]
+  -- Unfold `adjTheta`/`adjKappa` mate definition.
   change adjTheta uadj a d = adjMate adj_C ((L_C a).map (R.map (L.obj a) d) ≫
     @actWhiskerRight V _ _ (ForgetEnrichment V C) _ (oplaxRightModuleOfAdj L_C adj_C)
       (ForgetEnrichment.of V a) (ForgetEnrichment.of V (R.obj (L.obj a))) ηa
       (R.obj (L.obj a) ⟶[V] R.obj d) ≫ couC)
   rw [adjMate_comp_left, adjMate_comp_right]
-  change adjTheta uadj a d =
+  change adjTheta uadj a d = -- unfold `adjTheta`/`adjKappa`
     R.map (L.obj a) d ≫ adjMate adj_C (adjMateSymm adj_C
       (adjUnit adj_C (R.obj (L.obj a)) (R.obj (L.obj a) ⟶[V] R.obj d) ≫
         ePreComp (V := V) (ForgetEnrichment.homTo V ηa) _)) ≫
@@ -835,6 +841,7 @@ lemma isTensoredVFunctor_of_vAdjunction
         (congrArg (fun x => adjMate adj_C x ≫ (vadj.homIso a' (L.obj av')).inv) h0)
     rw [h1, adjMate_eq, VAdjunction.toForgetAdjunction_unit_app, Category.assoc]
     have hnat_u := vadj.unitVNatTrans.naturality a' av'
+    -- Unfold enriched adjunction mate/unit definition.
     change 𝟙 (a' ⟶[V] av') ≫ ePostComp (V := V) a' (vadj.unitApp av') =
       (L.map a' av' ≫ R.map (L.obj a') (L.obj av')) ≫
         ePreComp (V := V) (vadj.unitApp a') (R.obj (L.obj av')) at hnat_u
@@ -883,6 +890,7 @@ noncomputable def vAdjunctionOfTensored
       intro v₁ v₂ g f
       have := hμ_iso v₁
       have := hμ_iso v₂
+      -- Unfold enriched adjunction mate/unit definition.
       change adjMate adj_C (uadj.homEquiv ((L_C a).obj v₁) (ForgetEnrichment.of V d)
           (inv (μ v₁) ≫ adjMateSymm adj_D (g ≫ f))) =
         g ≫ adjMate adj_C (uadj.homEquiv ((L_C a).obj v₂) (ForgetEnrichment.of V d)
@@ -916,6 +924,7 @@ noncomputable def vAdjunctionOfTensored
         apply adjMate_injective adj_D (a := L.obj a)
         rw [adjMate_adjMateSymm]
         exact ((adj_D (L.obj a)).right_triangle_components (ForgetEnrichment.of V d)).symm
+      -- Unfold enriched adjunction mate/unit definition.
       change adjMate adj_C (uadj.unit.app ((L_C a).obj (L.obj a ⟶[V] d)) ≫
           R.forget.map (inv (μ (L.obj a ⟶[V] d)) ≫
             adjMateSymm adj_D (a := L.obj a) (b := ForgetEnrichment.of V d)
@@ -930,7 +939,7 @@ noncomputable def vAdjunctionOfTensored
         apply adjMate_injective adj_C (a := a)
         rw [adjMate_adjMateSymm]
         exact ((adj_C a).right_triangle_components (ForgetEnrichment.of V (R.obj d))).symm
-      change adjMate adj_D (μ (a ⟶[V] R.obj d) ≫
+      change adjMate adj_D (μ (a ⟶[V] R.obj d) ≫ -- unfold adjunction mate/unit
           L.forget.map (adjMateSymm adj_C (a := a) (b := ForgetEnrichment.of V (R.obj d))
             (𝟙 (a ⟶[V] R.obj d))) ≫
           uadj.counit.app (ForgetEnrichment.of V d)) = _
@@ -946,7 +955,7 @@ noncomputable def vAdjunctionOfTensored
         _ = eqv _ (adjKappa uadj a d ≫ 𝟙 _) := (hnat _ _).symm
         _ = eqv _ ((eqv _).symm (𝟙 _)) := by rw [Category.comp_id, hκ]
         _ = 𝟙 _ := (eqv _).apply_symm_apply (𝟙 _)
-  exact promoteToVAdjunction uadj (fun a d => (hinv a d).1) (fun a d => (hinv a d).2)
+  exact promoteToVAdjunction uadj (fun a d => (hinv a d).left) (fun a d => (hinv a d).right)
 
 /-- Theorem 4.5 (`thm:LiftToVAdjunction`, sharp biconditional): Given `V`-functors `L : C → D`
 and `R : D → C` between oplax tensored `V`-categories with an underlying adjunction
@@ -966,13 +975,15 @@ theorem vAdjunction_iff_isTensoredVFunctor_and_unit_vNatural
     := by
   constructor
   · intro h
-    let vadj := promoteToVAdjunction uadj (fun a d => (h a d).1) (fun a d => (h a d).2)
+    let vadj := promoteToVAdjunction uadj (fun a d => (h a d).left) (fun a d => (h a d).right)
     refine ⟨isTensoredVFunctor_of_vAdjunction L_C adj_C L_D adj_D vadj, vadj.unitVNatTrans, ?_⟩
     intro a
     let ηa : 𝟙_ V ⟶ (a ⟶[V] R.obj (L.obj a)) :=
       ForgetEnrichment.homTo V (uadj.unit.app (ForgetEnrichment.of V a))
+    -- Unfold `vadj.unitVNatTrans.app` to `eId ≫ adjTheta`.
     change eId V (L.obj a) ≫ adjTheta uadj a (L.obj a) = ηa
     simp only [adjTheta, EnrichedFunctor.map_id_assoc, ePreComp]
+    -- Unfold `ePreComp` and `L.comp V R` to compose `ηa` with `eId`.
     change eId V (R.obj (L.obj a)) ≫ (λ_ (R.obj (L.obj a) ⟶[V] R.obj (L.obj a))).inv ≫
         (ηa ▷ (R.obj (L.obj a) ⟶[V] R.obj (L.obj a))) ≫
         eComp V a (R.obj (L.obj a)) (R.obj (L.obj a)) = ηa
@@ -998,8 +1009,8 @@ theorem vAdjunction_iff_isTensoredVFunctor_of_tensored [MonoidalClosed V]
         adjTheta uadj a d ≫ adjKappa uadj a d = 𝟙 _ ∧
           adjKappa uadj a d ≫ adjTheta uadj a d = 𝟙 _) ↔
       IsTensoredVFunctor
-        (chooseLeftAdj hC.isOplaxTensored).1 (chooseLeftAdj hC.isOplaxTensored).2
-        (chooseLeftAdj hD.isOplaxTensored).1 (chooseLeftAdj hD.isOplaxTensored).2 L ∧
+        (chooseLeftAdj hC.isOplaxTensored).fst (chooseLeftAdj hC.isOplaxTensored).snd
+        (chooseLeftAdj hD.isOplaxTensored).fst (chooseLeftAdj hD.isOplaxTensored).snd L ∧
         ∃ η : VNatTrans (EnrichedFunctor.id V C) (L.comp V R),
           ∀ a : C, η.app a = ForgetEnrichment.homTo V (uadj.unit.app (ForgetEnrichment.of V a)) :=
   vAdjunction_iff_isTensoredVFunctor_and_unit_vNatural _ _ _ _ uadj

@@ -120,12 +120,14 @@ def underlyingAdjOfVRepVAdj {C : Type uC} [EnrichedCategory V C] {a : C}
           left_inv := fun f => by
             apply forgetEnrichment_hom_ext (V := V)
             let f' : 𝟙_ V ⟶ (L.obj v ⟶[V] ForgetEnrichment.to V b) := ForgetEnrichment.homTo V f
+            -- Unfold currying and `ForgetEnrichment` hom definition.
             change curry' (uncurry' (f' ≫ (vadj.homIso v (ForgetEnrichment.to V b)).hom)) ≫
               (vadj.homIso v (ForgetEnrichment.to V b)).inv = f'
             rw [curry'_uncurry', Category.assoc, Iso.hom_inv_id, Category.comp_id]
           right_inv := fun g => by
             let g' : 𝟙_ V ⟶ (ihom v).obj ((vRepFunctor V C a).obj (ForgetEnrichment.to V b)) :=
               curry' g
+            -- Unfold currying and `ForgetEnrichment` hom definition.
             change uncurry' ((g' ≫ (vadj.homIso v (ForgetEnrichment.to V b)).inv) ≫
               (vadj.homIso v (ForgetEnrichment.to V b)).hom) = g
             rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -133,6 +135,7 @@ def underlyingAdjOfVRepVAdj {C : Type uC} [EnrichedCategory V C] {a : C}
       homEquiv_naturality_left_symm := fun {v₁ v₂ b} f g => by
         apply forgetEnrichment_hom_ext (V := V)
         let g' : v₂ ⟶ (vRepFunctor V C a).obj (ForgetEnrichment.to V b) := g
+        -- Unfold currying and `ForgetEnrichment` hom definition.
         change curry' (f ≫ g') ≫ (vadj.homIso v₁ (ForgetEnrichment.to V b)).inv =
           ((λ_ (𝟙_ V)).inv ≫
             ((curry' f ≫ L.map v₁ v₂) ⊗ₘ
@@ -155,7 +158,7 @@ def underlyingAdjOfVRepVAdj {C : Type uC} [EnrichedCategory V C] {a : C}
               eComp V (L.obj v) (ForgetEnrichment.to V b₁) (ForgetEnrichment.to V b₂) := by
           have hc := ForgetEnrichment.homTo_comp V f g
           exact hc.trans (Category.assoc _ _ _)
-        change uncurry' ((ForgetEnrichment.homTo V (f ≫ g) :
+        change uncurry' ((ForgetEnrichment.homTo V (f ≫ g) : -- unfold currying/`ForgetEnrichment`
               𝟙_ V ⟶ (L.obj v ⟶[V] ForgetEnrichment.to V b₂)) ≫
             (vadj.homIso v (ForgetEnrichment.to V b₂)).hom) =
           uncurry' (f' ≫ (vadj.homIso v (ForgetEnrichment.to V b₁)).hom) ≫ pg
@@ -169,6 +172,7 @@ def underlyingAdjOfVRepVAdj {C : Type uC} [EnrichedCategory V C] {a : C}
               (ForgetEnrichment.to V b₁) (ForgetEnrichment.to V b₂) := by
           apply uncurry'_injective
           rw [uncurry'_curry']
+          -- Unfold `ePostComp`/`ePreComp` enriched composition.
           change ePostComp (V := V) a g' = uncurry' (g' ≫ curry (eComp V a _ _))
           simp only [ePostComp, MonoidalClosed.uncurry', uncurry_natural_left, uncurry_curry]
         rw [curry'_uncurry', hg] at hcur
@@ -180,6 +184,7 @@ lemma adjUnit_underlyingAdjOfVRepVAdj {C : Type uC} [EnrichedCategory V C] {a : 
     {L : EnrichedFunctor V V C} (vadj : VAdjunction L (vRepFunctor V C a)) (v : V) :
     ((underlyingAdjOfVRepVAdj vadj).unit.app v : v ⟶ (a ⟶[V] L.obj v)) =
       uncurry' (vadj.unitApp v) := by
+  -- Unfold currying and `ForgetEnrichment` hom definition.
   change uncurry' (ForgetEnrichment.homTo V (𝟙 (ForgetEnrichment.of V (L.obj v))) ≫
       (vadj.homIso v (L.obj v)).hom) = uncurry' (eId V (L.obj v) ≫ (vadj.homIso v (L.obj v)).hom)
   rw [ForgetEnrichment.homTo_id]; rfl
@@ -200,10 +205,11 @@ def vhatLeftAdj (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [MonoidalCl
 lemma adjUnit_vhatLeftAdj (u v : V) :
     adjUnit (vhatLeftAdj V) u v = (ihom.coev u).app v := by
   apply uncurry_injective
+  -- Unfold `MonoidalClosed` self-enriched composition.
   change uncurry ((underlyingAdjOfVRepVAdj (tensorLeftVAdj V u)).unit.app v) =
     uncurry ((ihom.coev u).app v)
   rw [adjUnit_underlyingAdjOfVRepVAdj, VAdjunction.unitApp]
-  change uncurry (uncurry' (MonoidalClosed.id (u ⊗ v) ≫
+  change uncurry (uncurry' (MonoidalClosed.id (u ⊗ v) ≫ -- unfold `MonoidalClosed` self-enrichment
       curry (curry ((α_ u v _).inv ≫ (ihom.ev (u ⊗ v)).app (u ⊗ v))))) =
     uncurry ((ihom.coev u).app v)
   rw [uncurry_ihom_coev, uncurry_uncurry', uncurry_natural_left, uncurry_natural_left,
@@ -221,9 +227,10 @@ lemma adjMate_vhatLeftAdj {u v : V} {w : ForgetEnrichment V V}
   have hf : adjMate (vhatLeftAdj V) (a := u) (b := w) f =
       adjUnit (vhatLeftAdj V) u v ≫ ePostComp (V := V) u (ForgetEnrichment.homTo V f') :=
     adjMate_eq (vhatLeftAdj V) f
-  change uncurry (adjMate (vhatLeftAdj V) (a := u) (b := w) f) =
+  change uncurry (adjMate (vhatLeftAdj V) (a := u) (b := w) f) = -- unfold adjunction mate/unit
     uncurry (curry (uncurry' (ForgetEnrichment.homTo V f')))
   rw [hf, uncurry_curry, adjUnit_vhatLeftAdj]
+  -- Unfold `ePostComp`/`ePreComp` enriched composition.
   change uncurry ((ihom.coev u).app v ≫ ePostComp (V := V) u (ForgetEnrichment.homTo V f')) = _
   rw [uncurry_comp_ePostComp_vhat, uncurry_ihom_coev]
   exact Category.id_comp _
@@ -280,7 +287,7 @@ def vhatOplaxRightModuleEquiv (V : Type uV) [Category.{vV} V] [MonoidalCategory 
         (congrArg uncurry (adjUnit_vhatLeftAdj m₂' v)).trans (uncurry_ihom_coev m₂' v)
       exact hpre.trans ((congrArg (uncurry' (ForgetEnrichment.homTo V f) ▷ v ≫ ·) hu).trans
         (Category.comp_id _))
-    change uncurry' (ForgetEnrichment.homTo V f) ▷ v ≫ 𝟙 _ =
+    change uncurry' (ForgetEnrichment.homTo V f) ▷ v ≫ 𝟙 _ = -- unfold currying/`ForgetEnrichment`
       𝟙 _ ≫ uncurry' (X := m₁' ⊗ v) (ForgetEnrichment.homTo V
         (adjMateSymm (vhatLeftAdj V) (a := m₁') (b := (vhatLeftFunctor V m₂').obj v)
           (adjUnit (vhatLeftAdj V) m₂' v ≫
@@ -288,11 +295,11 @@ def vhatOplaxRightModuleEquiv (V : Type uV) [Category.{vV} V] [MonoidalCategory 
     exact (Category.comp_id _).trans
       ((hm.trans hrhs).symm.trans (Category.id_comp _).symm)
   · intro m v₁ v₂ g
-    change ForgetEnrichment.to V m ◁ g ≫ 𝟙 _ =
+    change ForgetEnrichment.to V m ◁ g ≫ 𝟙 _ = -- unfold currying/`ForgetEnrichment`
       𝟙 _ ≫ uncurry' (ForgetEnrichment.homTo V
         ((vhatLeftFunctor V (ForgetEnrichment.to V m)).map g))
     rw [Category.comp_id, Category.id_comp]
-    change ForgetEnrichment.to V m ◁ g =
+    change ForgetEnrichment.to V m ◁ g = -- unfold currying/`ForgetEnrichment`
       uncurry' (curry' g ≫ curry ((α_ (ForgetEnrichment.to V m) v₁ _).hom ≫
         ForgetEnrichment.to V m ◁ (ihom.ev v₁).app v₂))
     rw [MonoidalClosed.uncurry', uncurry_natural_left, uncurry_curry]
@@ -337,10 +344,12 @@ def vhatOplaxRightModuleEquiv (V : Type uV) [Category.{vV} V] [MonoidalCategory 
         uncurry_ihom_coev (m' ⊗ u) v
       exact (congrArg uncurry heq).trans (hcomp.trans (by
         rw [h1, h2]
+        -- Unfold definitional equality for rewriting.
         change (α_ m' u v).inv ≫ 𝟙 (m' ⊗ u) ▷ v ≫ 𝟙 ((m' ⊗ u) ⊗ v) = (α_ m' u v).inv
         rw [id_whiskerRight, Category.comp_id, Category.comp_id]))
     have hrhs : (α_ m' u v).inv ≫ 𝟙 (m' ⊗ u) ▷ v ≫ 𝟙 ((m' ⊗ u) ⊗ v) = (α_ m' u v).inv := by
       rw [id_whiskerRight, Category.comp_id, Category.comp_id]
+    -- Unfold enriched adjunction mate/unit definition.
     change 𝟙 _ ≫ uncurry' (X := m' ⊗ (u ⊗ v)) (ForgetEnrichment.homTo V
         (adjMateSymm (vhatLeftAdj V) (a := m') (b := ForgetEnrichment.of V ((m' ⊗ u) ⊗ v))
           (((adjUnit (vhatLeftAdj V) m' u : u ⟶ (ihom m').obj (m' ⊗ u)) ⊗ₘ
@@ -352,7 +361,7 @@ def vhatOplaxRightModuleEquiv (V : Type uV) [Category.{vV} V] [MonoidalCategory 
     let m' := ForgetEnrichment.to V m
     have hm := uncurry'_homTo_adjMateSymm_vhatLeftAdj (u := m') (v := 𝟙_ V) (w := m)
       (MonoidalClosed.id m')
-    change 𝟙 _ ≫ uncurry' (X := m' ⊗ 𝟙_ V) (ForgetEnrichment.homTo V
+    change 𝟙 _ ≫ uncurry' (X := m' ⊗ 𝟙_ V) (ForgetEnrichment.homTo V -- unfold adjunction mate/unit
         (adjMateSymm (vhatLeftAdj V) (a := m') (b := m) (MonoidalClosed.id m'))) =
       (ρ_ m').hom
     exact (Category.id_comp _).trans (hm.trans (uncurry_monoidalClosed_id m'))
@@ -379,7 +388,7 @@ lemma uncurry_comp_vadj_hom {C : Type uC} [EnrichedCategory V C] {a : C}
       (uncurry' (vadj.unitApp u) : u ⟶ (a ⟶[V] L.obj u)) :=
     adjUnit_underlyingAdjOfVRepVAdj vadj u
   refine (congrArg (uncurry' (vadj.unitApp u) ▷ v ≫ ·) hcur).trans ?_
-  change ((uncurry' (vadj.unitApp u) : u ⟶ (a ⟶[V] L.obj u)) ▷ v) ≫
+  change ((uncurry' (vadj.unitApp u) : u ⟶ (a ⟶[V] L.obj u)) ▷ v) ≫ -- unfold adjunction mate/unit
       (a ⟶[V] L.obj u) ◁ f ≫ eComp V a (L.obj u) b = _
   rw [← Category.assoc, hten, hu]; rfl
 
@@ -414,6 +423,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
         let m : v ⟶ ((LV a).obj u ⟶[V] ForgetEnrichment.to V b) :=
           adjMate adj_C (a := (LV a).obj u) (b := b) f
         rw [adjMate_adjMateSymm, adjMate_adjMateSymm]
+        -- Unfold currying and `ForgetEnrichment` hom definition.
         change curry (uncurry (m ≫ ((vadj a).homIso u (ForgetEnrichment.to V b)).hom)) ≫
           ((vadj a).homIso u (ForgetEnrichment.to V b)).inv = m
         rw [curry_uncurry, Category.assoc, Iso.hom_inv_id, Category.comp_id]
@@ -422,6 +432,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
         let k : v ⟶ (ihom u).obj ((vRepFunctor V C a).obj (ForgetEnrichment.to V b)) :=
           curry (adjMate adj_C (a := a) (b := b) g)
         rw [adjMate_adjMateSymm, adjMate_adjMateSymm]
+        -- Unfold enriched adjunction mate/unit definition.
         change uncurry ((k ≫ ((vadj a).homIso u (ForgetEnrichment.to V b)).inv) ≫
           ((vadj a).homIso u (ForgetEnrichment.to V b)).hom) = adjMate adj_C (a := a) (b := b) g
         rw [Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -434,6 +445,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
           ePostComp (V := V) ((LV a).obj u) (ForgetEnrichment.homTo V h) :=
       adjMate_comp_right adj_C f h
     apply adjMate_injective adj_C (a := a)
+    -- Unfold enriched adjunction mate/unit definition.
     change adjMate adj_C (adjMateSymm adj_C (a := a) (b := b₂) (v := u ⊗ v)
         (uncurry (adjMate adj_C (a := (LV a).obj u) (b := b₂) (f ≫ h) ≫
           ((vadj a).homIso u (ForgetEnrichment.to V b₂)).hom))) =
@@ -465,6 +477,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
         (vRepFunctor V C a).map (ForgetEnrichment.to V b₁) (ForgetEnrichment.to V b₂))
     refine (congrArg uncurry hmid).trans (hpost.trans ?_)
     congr 1
+    -- Unfold `ePostComp`/`ePreComp` enriched composition.
     change uncurry' (ForgetEnrichment.homTo V h ≫ curry (eComp V a _ _)) =
       ePostComp (V := V) a (ForgetEnrichment.homTo V h)
     simp only [ePostComp, MonoidalClosed.uncurry', uncurry_natural_left, uncurry_curry]
@@ -474,6 +487,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
     have hid : adjMate adj_C (a := (LV a).obj u) (b := (L_C ((LV a).obj u)).obj v)
         (𝟙 ((L_C ((LV a).obj u)).obj v)) = adjUnit adj_C ((LV a).obj u) v :=
       adjMate_id adj_C ((LV a).obj u) v
+    -- Unfold enriched adjunction mate/unit definition.
     change adjMateSymm adj_C (a := a) (b := (L_C ((LV a).obj u)).obj v) (v := u ⊗ v)
         (uncurry (adjMate adj_C (a := (LV a).obj u) (b := (L_C ((LV a).obj u)).obj v)
             (𝟙 ((L_C ((LV a).obj u)).obj v)) ≫
@@ -490,6 +504,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
     have hid : adjMate adj_C (a := a) (b := (L_C a).obj (u ⊗ v))
         (𝟙 ((L_C a).obj (u ⊗ v))) = adjUnit adj_C a (u ⊗ v) :=
       adjMate_id adj_C a (u ⊗ v)
+    -- Unfold enriched adjunction mate/unit definition.
     change adjMateSymm adj_C (a := (LV a).obj u) (b := (L_C a).obj (u ⊗ v)) (v := v)
         (curry (adjMate adj_C (a := a) (b := (L_C a).obj (u ⊗ v)) (𝟙 ((L_C a).obj (u ⊗ v)))) ≫
           ((vadj a).homIso u ((LV a).obj (u ⊗ v))).inv) =
@@ -551,6 +566,7 @@ lemma oplaxAssoc_comp_laxitor_leftVAdj {C : Type uC} [EnrichedCategory V C]
       have hcoh : u ◁ (ρ_ v).inv ≫ (α_ u v (𝟙_ V)).inv ≫ (ρ_ (u ⊗ v)).hom = 𝟙 (u ⊗ v) := by
         monoidal
       rw [reassoc_of% hcoh]
+    -- Unfold currying and `ForgetEnrichment` hom definition.
     change curry uuv ≫ ((vadj a).homIso u ((LV a).obj (u ⊗ v))).inv =
       coev_uv ≫ (LV a).map u (u ⊗ v)
     exact (congrArg (· ≫ ((vadj a).homIso u ((LV a).obj (u ⊗ v))).inv) hcur).trans hstep3'
@@ -586,7 +602,7 @@ lemma laxitor_leftVAdj_comp_oplaxAssoc {C : Type uC} [EnrichedCategory V C]
     isTensoredVFunctor_of_vAdjunction (vhatLeftFunctor V) (vhatLeftAdj V) L_C adj_C (vadj a)
       (ForgetEnrichment.of V u) v
   have hα : α = inv μ := (@IsIso.eq_inv_of_inv_hom_id _ _ _ _ μ hμ_iso α h1).symm.symm
-  change μ ≫ α = 𝟙 _
+  change μ ≫ α = 𝟙 _ -- unfold `IsIso`/`IsEquivalence` goal
   rw [hα, IsIso.hom_inv_id]
 
 /-- Proposition 4.8 (`prop:AlphaIsInvertible`): If `C` is a tensored `V`-category, then for ANY
@@ -641,7 +657,7 @@ noncomputable def leftVFunctorOfStrong (R : M → (M ⥤ V))
           actWhiskerLeft (V := V) a ((ihom.ev u).app v))
     map_id := fun u => by
       apply modMateSymm_injective adj
-      change modMateSymm adj (MonoidalClosed.id u ≫
+      change modMateSymm adj (MonoidalClosed.id u ≫ -- unfold oplax-module mate
           modMate adj (inv (oplaxAssoc (V := V) a u ((ihom u).obj u)) ≫
             actWhiskerLeft (V := V) a ((ihom.ev u).app u))) =
         modMateSymm adj (modMate adj (oplaxUnit (V := V) (actObj (V := V) a u)))
@@ -660,7 +676,7 @@ noncomputable def leftVFunctorOfStrong (R : M → (M ⥤ V))
       let uv := (ihom u).obj v
       let vw := (ihom v).obj w
       let uw := (ihom u).obj w
-      change modMateSymm adj (MonoidalClosed.comp u v w ≫
+      change modMateSymm adj (MonoidalClosed.comp u v w ≫ -- unfold oplax-module mate
           modMate adj (inv (oplaxAssoc (V := V) a u uw) ≫
             actWhiskerLeft (V := V) a ((ihom.ev u).app w))) =
         modMateSymm adj
@@ -751,7 +767,7 @@ noncomputable def leftVFunctorOfStrongForgetIso (R : M → (M ⥤ V))
       actFunctor (V := V) a := by
   letI := enrichedOfOplaxRightModule R adj
   refine NatIso.ofComponents (fun v => Iso.refl (actObj (V := V) a v)) (fun {u v} f => ?_)
-  change (inv (oplaxUnit (V := V) (actObj (V := V) a u)) ≫
+  change (inv (oplaxUnit (V := V) (actObj (V := V) a u)) ≫ -- unfold oplax-module mate
       modMateSymm adj (curry' f ≫ modMate adj (inv (oplaxAssoc (V := V) a u ((ihom u).obj v)) ≫
         actWhiskerLeft (V := V) a ((ihom.ev u).app v)))) ≫ 𝟙 _ =
     𝟙 _ ≫ actWhiskerLeft (V := V) a f
@@ -782,6 +798,7 @@ lemma adjUnit_enrichedOfOplaxLeftAdj (R : M → (M ⥤ V))
     Functor.associator_hom_app, Functor.associator_inv_app, Functor.rightUnitor_inv_app,
     CategoryTheory.Equivalence.toAdjunction_unit, CategoryTheory.Equivalence.unit,
     moduleToForgetEquiv, CategoryTheory.Functor.map_id, Category.comp_id]
+  -- Unfold definitional equality for rewriting.
   change ((adj a).unit.app v ≫ 𝟙 _ ≫ (R a).map (𝟙 ((actFunctor (V := V) a).obj v)) ≫ 𝟙 _) ≫
       𝟙 _ = (adj a).unit.app v
   rw [Category.comp_id, Category.comp_id, Category.id_comp]
@@ -800,7 +817,7 @@ lemma adjMate_enrichedOfOplaxLeftAdj (R : M → (M ⥤ V))
       ((moduleToForgetEquiv R adj).functor.obj b)
       ((moduleToForgetEquiv R adj).functor.map k) = modMate adj k := by
   let instC := enrichedOfOplaxRightModule R adj
-  change @adjUnit V _ _ (EnrichedOfOplax V M) instC
+  change @adjUnit V _ _ (EnrichedOfOplax V M) instC -- unfold adjunction mate/unit
       (fun x => actFunctor (V := V) (EnrichedOfOplax.to V x) ⋙ (moduleToForgetEquiv R adj).functor)
       (enrichedOfOplaxLeftAdj R adj) (EnrichedOfOplax.of V a) v ≫
       @ePostComp V _ _ (EnrichedOfOplax V M) instC (EnrichedOfOplax.of V a)
@@ -833,7 +850,7 @@ lemma laxitor_leftVFunctorOfStrong_eq_inv_oplaxAssoc (R : M → (M ⥤ V))
   have h2 := adjMate_enrichedOfOplaxLeftAdj R adj (inv (oplaxAssoc (V := V) a u v))
   refine h1.trans (Eq.trans ?_ h2.symm)
   apply modMateSymm_injective adj
-  change modMateSymm adj (adjUnit (vhatLeftAdj V) u v ≫
+  change modMateSymm adj (adjUnit (vhatLeftAdj V) u v ≫ -- unfold oplax-module mate
       modMate adj (@inv _ _ _ _ (oplaxAssoc (V := V) (M := M) a u ((ihom u).obj (u ⊗ v)))
           (OplaxRightModule.IsStrong.isIso_oplaxAssoc a u _) ≫
         actWhiskerLeft (V := V) a ((ihom.ev u).app (u ⊗ v)))) =
@@ -869,7 +886,7 @@ lemma leftVFunctorOfStrong_isTensoredVFunctor (R : M → (M ⥤ V))
   dsimp only
   intro u v
   have heq := laxitor_leftVFunctorOfStrong_eq_inv_oplaxAssoc R adj a (ForgetEnrichment.to V u) v
-  change @IsIso _ (@categoryForgetEnrichment _ V _ _ instC) _ _
+  change @IsIso _ (@categoryForgetEnrichment _ V _ _ instC) _ _ -- unfold `enrichedLaxitor`
     (@enrichedLaxitor V _ _ V _ (EnrichedOfOplax V M) instC
       (vhatLeftFunctor V) (vhatLeftAdj V) _ _ (leftVFunctorOfStrong R adj a)
       (ForgetEnrichment.of V (ForgetEnrichment.to V u)) v)
@@ -896,12 +913,12 @@ noncomputable def underlyingAdjOfStrong (R : M → (M ⥤ V))
           left_inv := fun f => by
             let k : actObj (V := V) a (ForgetEnrichment.to V u) ⟶
                 EnrichedOfOplax.to V (ForgetEnrichment.to V b) := eqvM.inverse.map f
-            change eqvM.functor.map (modMateSymm adj
+            change eqvM.functor.map (modMateSymm adj -- unfold oplax-module mate
               (uncurry' (X := ForgetEnrichment.to V u)
                 (curry' (X := ForgetEnrichment.to V u) (modMate adj k)))) = f
             rw [uncurry'_curry', modMateSymm_modMate]
             apply forgetEnrichment_hom_ext (V := V)
-            change oplaxHomToV R adj (inv (oplaxUnit (V := V) _) ≫
+            change oplaxHomToV R adj (inv (oplaxUnit (V := V) _) ≫ -- unfold oplax-module mate
               modMateSymm adj (ForgetEnrichment.homTo V f)) = ForgetEnrichment.homTo V f
             simp only [oplaxHomToV, IsIso.hom_inv_id_assoc, modMate_modMateSymm]
           right_inv := fun g => by
@@ -912,9 +929,10 @@ noncomputable def underlyingAdjOfStrong (R : M → (M ⥤ V))
             let k : actObj (V := V) a (ForgetEnrichment.to V u) ⟶
                 EnrichedOfOplax.to V (ForgetEnrichment.to V b) := modMateSymm adj ug
             have hinv_k : eqvM.inverse.map (eqvM.functor.map k) = k := by
+              -- Unfold oplax-module mate and `EnrichedOfOplax` structure.
               change inv (oplaxUnit (V := V) _) ≫ modMateSymm adj (oplaxHomToV R adj k) = k
               simp only [oplaxHomToV, modMateSymm_modMate, IsIso.inv_hom_id_assoc]
-            change curry' (X := ForgetEnrichment.to V u)
+            change curry' (X := ForgetEnrichment.to V u) -- unfold oplax-module mate
               (modMate adj (eqvM.inverse.map (eqvM.functor.map k))) = ForgetEnrichment.homTo V g
             exact (congrArg (fun x => curry' (X := ForgetEnrichment.to V u) (modMate adj x))
               hinv_k).trans
@@ -924,7 +942,7 @@ noncomputable def underlyingAdjOfStrong (R : M → (M ⥤ V))
         have hfun_inv : ∀ {x y : ForgetEnrichment V (EnrichedOfOplax V M)} (h : x ⟶ y),
             eqvM.functor.map (eqvM.inverse.map h) = h := fun h => by
           apply forgetEnrichment_hom_ext (V := V)
-          change oplaxHomToV R adj (inv (oplaxUnit (V := V) _) ≫
+          change oplaxHomToV R adj (inv (oplaxUnit (V := V) _) ≫ -- unfold oplax-module mate
             modMateSymm adj (ForgetEnrichment.homTo V h)) = ForgetEnrichment.homTo V h
           simp only [oplaxHomToV, IsIso.hom_inv_id_assoc, modMate_modMateSymm]
         have hf : eqvM.inverse.map ((leftVFunctorOfStrong R adj a).forget.map f) =
@@ -934,8 +952,10 @@ noncomputable def underlyingAdjOfStrong (R : M → (M ⥤ V))
           have hfi :
               (vhatForgetEquiv V).inverse.map (uncurry' (ForgetEnrichment.homTo V f)) = f := by
             apply forgetEnrichment_hom_ext (V := V)
+            -- Unfold currying and `ForgetEnrichment` hom definition.
             change curry' (uncurry' (ForgetEnrichment.homTo V f)) = ForgetEnrichment.homTo V f
             rw [curry'_uncurry']
+          -- Unfold currying and `ForgetEnrichment` hom definition.
           change eqvM.inverse.map ((leftVFunctorOfStrong R adj a).forget.map
               ((vhatForgetEquiv V).inverse.map (uncurry' (ForgetEnrichment.homTo V f)))) ≫
               𝟙 _ = 𝟙 _ ≫ actWhiskerLeft (V := V) a (uncurry' (ForgetEnrichment.homTo V f)) at hiso
@@ -965,7 +985,7 @@ noncomputable def underlyingAdjOfStrong (R : M → (M ⥤ V))
               modMateSymm adj (uncurry' (X := ForgetEnrichment.to V u₂)
                 (ForgetEnrichment.homTo V g)) :=
           (congrArg (modMateSymm adj) hfg).trans (modMateSymm_comp_left adj _ _)
-        change eqvM.functor.map (modMateSymm adj
+        change eqvM.functor.map (modMateSymm adj -- unfold oplax-module mate
             (uncurry' (X := ForgetEnrichment.to V u₁) (ForgetEnrichment.homTo V (f ≫ g)))) =
           (leftVFunctorOfStrong R adj a).forget.map f ≫
             eqvM.functor.map (modMateSymm adj
@@ -990,15 +1010,16 @@ noncomputable def underlyingAdjOfStrong (R : M → (M ⥤ V))
             simp [g', eqvM, moduleToForgetEquiv, oplaxHomToV]
           apply uncurry'_injective
           rw [uncurry'_curry']
-          change (R a).map g' =
+          change (R a).map g' = -- unfold currying/`ForgetEnrichment`
             uncurry' (ForgetEnrichment.homTo V g ≫ curry (@eComp V _ _ (EnrichedOfOplax V M) instE
               (EnrichedOfOplax.of V a) (ForgetEnrichment.to V b₁) (ForgetEnrichment.to V b₂)))
           rw [MonoidalClosed.uncurry', uncurry_natural_left, uncurry_curry]
-          change (R a).map g' =
+          change (R a).map g' = -- unfold `ePostComp`/`ePreComp`
             @ePostComp V _ _ (EnrichedOfOplax V M) instE (EnrichedOfOplax.of V a)
               (ForgetEnrichment.to V b₁) (ForgetEnrichment.to V b₂) (ForgetEnrichment.homTo V g)
           rw [hg]
           exact (ePostComp_oplaxHomToV R adj g').symm
+        -- Unfold oplax-module mate and `EnrichedOfOplax` structure.
         change curry' (X := ForgetEnrichment.to V u) (modMate adj (eqvM.inverse.map (f ≫ g))) =
           ((λ_ (𝟙_ V)).inv ≫
             (curry' (X := ForgetEnrichment.to V u) (modMate adj f') ⊗ₘ
@@ -1070,6 +1091,7 @@ noncomputable def underlyingAdjOfStrongUnitVNatTrans (R : M → (M ⥤ V))
       have htriL : actWhiskerLeft (V := V) a ηu ≫
           modCounit adj a (actObj (V := V) a u) = 𝟙 (actObj (V := V) a u) :=
         (adj a).left_triangle_components u
+      -- Unfold oplax-module mate and `EnrichedOfOplax` structure.
       change actWhiskerLeft (V := V) a ((ihom.ev u).app v) ≫ modMateSymm adj ηv =
         actWhiskerLeft (V := V) a (ηu ⊗ₘ mapUV) ≫
           modMateSymm adj (modMate adj (oplaxAssoc (V := V) a ((R a).obj (actObj (V := V) a u))
@@ -1173,14 +1195,14 @@ noncomputable def tensoredToStrongMod.{w, u₁, v₁} {V : Type u₁} [Category.
     StrongVMod.{w, u₁, v₁} V :=
   { carrier := ForgetEnrichment V X.carrier
     cat := inferInstance
-    mod := oplaxRightModuleOfAdj (chooseLeftAdj X.isTensored.isOplaxTensored).1
-      (chooseLeftAdj X.isTensored.isOplaxTensored).2
+    mod := oplaxRightModuleOfAdj (chooseLeftAdj X.isTensored.isOplaxTensored).fst
+      (chooseLeftAdj X.isTensored.isOplaxTensored).snd
     isStrong := oplaxRightModuleOfAdj_isStrong_of_tensored X.isTensored
-      (chooseLeftAdj X.isTensored.isOplaxTensored).1
-      (chooseLeftAdj X.isTensored.isOplaxTensored).2
+      (chooseLeftAdj X.isTensored.isOplaxTensored).fst
+      (chooseLeftAdj X.isTensored.isOplaxTensored).snd
     hasRightAdjoints := oplaxRightModuleOfAdj_hasRightAdjoints
-      (chooseLeftAdj X.isTensored.isOplaxTensored).1
-      (chooseLeftAdj X.isTensored.isOplaxTensored).2 }
+      (chooseLeftAdj X.isTensored.isOplaxTensored).fst
+      (chooseLeftAdj X.isTensored.isOplaxTensored).snd }
 
 /-- Inverse map on bundled structures for Theorem 1.5: `M ↦ EnrichedOfOplax V M`. -/
 @[expose]
@@ -1188,34 +1210,34 @@ noncomputable def strongModToTensored.{w, u₁, v₁} {V : Type u₁} [Category.
     [MonoidalCategory V] [MonoidalClosed V] (Y : StrongVMod.{w, u₁, v₁} V) :
     TensoredVCat.{w, u₁, v₁} V :=
   { carrier := EnrichedOfOplax V Y.carrier
-    enriched := enrichedOfOplaxRightModule (chooseRightAdj Y.hasRightAdjoints).1
-      (chooseRightAdj Y.hasRightAdjoints).2
+    enriched := enrichedOfOplaxRightModule (chooseRightAdj Y.hasRightAdjoints).fst
+      (chooseRightAdj Y.hasRightAdjoints).snd
     isTensored := enrichedOfOplax_isTensored_of_isStrong
-      (chooseRightAdj Y.hasRightAdjoints).1 (chooseRightAdj Y.hasRightAdjoints).2 }
+      (chooseRightAdj Y.hasRightAdjoints).fst (chooseRightAdj Y.hasRightAdjoints).snd }
 
 /-- Theorem 1.5 (`thm:StrongVMod`): For any closed monoidal category `V`, there is a bijective
 correspondence between equivalence classes of tensored `V`-categories and equivalence classes of
 strong right `V`-modules whose action functors `m ◁ -` admit right adjoints. -/
-noncomputable def strongVModCorrespondence.{w, u₁, v₁} (V : Type u₁) [Category.{v₁} V]
+noncomputable def strongVModCorrespondence (V : Type uV) [Category.{vV} V]
     [MonoidalCategory V] [MonoidalClosed V] :
-    Quotient (TensoredVCat.setoid.{w, u₁, v₁} V) ≃
-      Quotient (StrongVMod.setoid.{w, u₁, v₁} V) where
+    Quotient (TensoredVCat.setoid.{uC, uV, vV} V) ≃
+      Quotient (StrongVMod.setoid.{uC, uV, vV} V) where
   toFun := Quotient.lift (fun X => Quotient.mk _ (tensoredToStrongMod X)) (fun X₁ X₂ ⟨e⟩ =>
     Quotient.sound ⟨oplaxEquivOfVEquiv
-      (chooseLeftAdj X₁.isTensored.isOplaxTensored).1
-      (chooseLeftAdj X₁.isTensored.isOplaxTensored).2
-      (chooseLeftAdj X₂.isTensored.isOplaxTensored).1
-      (chooseLeftAdj X₂.isTensored.isOplaxTensored).2 e⟩)
+      (chooseLeftAdj X₁.isTensored.isOplaxTensored).fst
+      (chooseLeftAdj X₁.isTensored.isOplaxTensored).snd
+      (chooseLeftAdj X₂.isTensored.isOplaxTensored).fst
+      (chooseLeftAdj X₂.isTensored.isOplaxTensored).snd e⟩)
   invFun := Quotient.lift (fun Y => Quotient.mk _ (strongModToTensored Y)) (fun Y₁ Y₂ ⟨e⟩ =>
     Quotient.sound ⟨vEquivOfOplaxEquiv
-      (chooseRightAdj Y₁.hasRightAdjoints).1 (chooseRightAdj Y₁.hasRightAdjoints).2
-      (chooseRightAdj Y₂.hasRightAdjoints).1 (chooseRightAdj Y₂.hasRightAdjoints).2 e⟩)
+      (chooseRightAdj Y₁.hasRightAdjoints).fst (chooseRightAdj Y₁.hasRightAdjoints).snd
+      (chooseRightAdj Y₂.hasRightAdjoints).fst (chooseRightAdj Y₂.hasRightAdjoints).snd e⟩)
   left_inv := by
     refine Quotient.ind (fun X => Quotient.sound ?_)
-    let L := (chooseLeftAdj X.isTensored.isOplaxTensored).1
-    let adj := (chooseLeftAdj X.isTensored.isOplaxTensored).2
-    let R' := (chooseRightAdj (tensoredToStrongMod X).hasRightAdjoints).1
-    let adj' := (chooseRightAdj (tensoredToStrongMod X).hasRightAdjoints).2
+    let L := (chooseLeftAdj X.isTensored.isOplaxTensored).fst
+    let adj := (chooseLeftAdj X.isTensored.isOplaxTensored).snd
+    let R' := (chooseRightAdj (tensoredToStrongMod X).hasRightAdjoints).fst
+    let adj' := (chooseRightAdj (tensoredToStrongMod X).hasRightAdjoints).snd
     exact ⟨@VEquivalence.symm V _ _ X.carrier X.enriched
       (EnrichedOfOplax V (ForgetEnrichment V X.carrier))
       (@enrichedOfOplaxRightModule V _ _ (ForgetEnrichment V X.carrier) _
@@ -1223,10 +1245,10 @@ noncomputable def strongVModCorrespondence.{w, u₁, v₁} (V : Type u₁) [Cate
       (roundTripEnriched L adj R' adj')⟩
   right_inv := by
     refine Quotient.ind (fun Y => Quotient.sound ?_)
-    let R := (chooseRightAdj Y.hasRightAdjoints).1
-    let adj := (chooseRightAdj Y.hasRightAdjoints).2
-    let L' := (chooseLeftAdj (strongModToTensored Y).isTensored.isOplaxTensored).1
-    let adj' := (chooseLeftAdj (strongModToTensored Y).isTensored.isOplaxTensored).2
+    let R := (chooseRightAdj Y.hasRightAdjoints).fst
+    let adj := (chooseRightAdj Y.hasRightAdjoints).snd
+    let L' := (chooseLeftAdj (strongModToTensored Y).isTensored.isOplaxTensored).fst
+    let adj' := (chooseLeftAdj (strongModToTensored Y).isTensored.isOplaxTensored).snd
     let hE := enrichedOfOplaxRightModule R adj
     exact ⟨@OplaxModuleEquivalence.symm V _ _ Y.carrier Y.cat Y.mod
       (ForgetEnrichment V (EnrichedOfOplax V Y.carrier))

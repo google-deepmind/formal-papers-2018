@@ -72,6 +72,7 @@ lemma completionMkHom_id (a : C) (u : V) :
   apply forgetEnrichment_hom_ext (V := V)
   apply uncurry'_injective (X := u)
   rw [uncurry'_homTo_completionMkHom, ForgetEnrichment.homTo_id, ForgetEnrichment.homTo_id]
+  -- Unfold `ForgetEnrichment.homTo` of `𝟙` as `eId V`.
   change (λ_ u).inv ≫ (eId V a ⊗ₘ 𝟙 u) = uncurry' (X := u) (eId V (Completion.mk a u))
   rw [tensorHom_id]
   exact (uncurry'_eId_completion (Completion.mk a u)).symm
@@ -89,6 +90,7 @@ lemma completionMkHom_comp {a b c : C} {u v w : V}
     ForgetEnrichment.homTo_comp]
   let h₁ : 𝟙_ V ⟶ (a ⟶[V] b) := ForgetEnrichment.homTo V f₁
   let h₂ : 𝟙_ V ⟶ (b ⟶[V] c) := ForgetEnrichment.homTo V f₂
+  -- Rewrite the goal using local abbreviations `h₁` and `h₂` for `homTo V f₁`, `homTo V f₂`.
   change ((λ_ u).inv ≫ (h₁ ⊗ₘ g₁)) ≫
       ((a ⟶[V] b) ◁ ((λ_ v).inv ≫ (h₂ ⊗ₘ g₂))) ≫
       (α_ (a ⟶[V] b) (b ⟶[V] c) w).inv ≫ (eComp V a b c ▷ w) =
@@ -140,6 +142,7 @@ lemma uncurry_ePostComp_completionMkHom (x : Completion V C) {b c : C} {v w : V}
   let h : 𝟙_ V ⟶ (b ⟶[V] c) := ForgetEnrichment.homTo V f
   let K := Completion.mk b v ⟶[V] Completion.mk c w
   let k : 𝟙_ V ⟶ K := ForgetEnrichment.homTo V (completionMkHom f g)
+  -- Unfold `ePostComp` using local abbreviations `H`, `K`, and `k`.
   change uncurry (A := x.act)
       ((ρ_ H).inv ≫ (H ◁ k) ≫ eComp V x (Completion.mk b v) (Completion.mk c w)) = _
   rw [uncurry_natural_left, uncurry_natural_left, uncurry_eComp_completion]
@@ -198,6 +201,7 @@ lemma uncurry_ePreComp_completionMkHom {a b : C} {u v : V}
   let h : 𝟙_ V ⟶ (a ⟶[V] b) := ForgetEnrichment.homTo V f
   let K := Completion.mk a u ⟶[V] Completion.mk b v
   let k : 𝟙_ V ⟶ K := ForgetEnrichment.homTo V (completionMkHom f g)
+  -- Unfold `ePreComp` using local abbreviations `H`, `K`, and `k`.
   change uncurry (A := u)
       ((λ_ H).inv ≫ (k ▷ H) ≫ eComp V (Completion.mk a u) (Completion.mk b v) y) = _
   rw [uncurry_natural_left, uncurry_natural_left, uncurry_eComp_completion]
@@ -427,6 +431,7 @@ lemma completionVTensorHom_mkHom {a₁ a₂ b₁ b₂ : C} {u₁ u₂ v₁ v₂ 
   rw [reassoc_of% hswap]
   have hf12 : ForgetEnrichment.homTo V (f₁ ⊗ₘ f₂) =
       (λ_ (𝟙_ V)).inv ≫ (h₁ ⊗ₘ h₂) ≫ VMonoidalCategory.vTensorHom a₁ a₂ b₁ b₂ := by
+    -- Unfold `f₁ ⊗ₘ f₂` in `ForgetEnrichment V C` as `vForgetTensorHom f₁ f₂`.
     change ForgetEnrichment.homTo V (vForgetTensorHom f₁ f₂) = _
     dsimp only [vForgetTensorHom]
     rw [ForgetEnrichment.homTo_homOf]
@@ -445,19 +450,35 @@ lemma completionVTensorHom_mkHom {a₁ a₂ b₁ b₂ : C} {u₁ u₂ v₁ v₂ 
     _ = (λ_ (u₁ ⊗ v₁)).inv ≫ (ForgetEnrichment.homTo V (f₁ ⊗ₘ f₂) ⊗ₘ g₁ ⊗ₘ g₂) := by
         rw [hf12, ← tensorHom_id (λ_ (𝟙_ V)).inv, tensorHom_comp_tensorHom, Category.id_comp]
 
-/-- Braided interchange law for `completionVTensorHom` (Definition 8.1). -/
-lemma completionVTensorHom_comp (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C) :
-    (completionVTensorHom x₁ x₂ y₁ y₂ ⊗ₘ completionVTensorHom x₂ x₃ y₂ y₃) ≫
-      eComp V (Completion.mk (VMonoidalCategory.vTensorObj V x₁.obj y₁.obj) (x₁.act ⊗ y₁.act))
-        (Completion.mk (VMonoidalCategory.vTensorObj V x₂.obj y₂.obj) (x₂.act ⊗ y₂.act))
-        (Completion.mk (VMonoidalCategory.vTensorObj V x₃.obj y₃.obj) (x₃.act ⊗ y₃.act)) =
-    (α_ (x₁ ⟶[V] x₂) (y₁ ⟶[V] y₂) ((x₂ ⟶[V] x₃) ⊗ (y₂ ⟶[V] y₃))).hom ≫
-      ((x₁ ⟶[V] x₂) ◁ ((α_ (y₁ ⟶[V] y₂) (x₂ ⟶[V] x₃) (y₂ ⟶[V] y₃)).inv ≫
-        ((β_ (y₁ ⟶[V] y₂) (x₂ ⟶[V] x₃)).hom ▷ (y₂ ⟶[V] y₃)) ≫
-        (α_ (x₂ ⟶[V] x₃) (y₁ ⟶[V] y₂) (y₂ ⟶[V] y₃)).hom)) ≫
-      (α_ (x₁ ⟶[V] x₂) (x₂ ⟶[V] x₃) ((y₁ ⟶[V] y₂) ⊗ (y₂ ⟶[V] y₃))).inv ≫
-      (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃) ≫ completionVTensorHom x₁ x₃ y₁ y₃ := by
-  apply uncurry_injective (A := x₁.act ⊗ y₁.act)
+private lemma completionVTensorHom_comp_lhs (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C) :
+    let a := x₁.obj; let b := x₂.obj; let c := x₃.obj
+    let d := y₁.obj; let e := y₂.obj; let f := y₃.obj
+    let u := x₁.act; let v := x₂.act; let w := x₃.act
+    let r := y₁.act; let s := y₂.act; let t := y₃.act
+    let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+    let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+    let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+    let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+    let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+    let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+    let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+    let T₁ := VMonoidalCategory.vTensorHom (V := V) a b d e
+    let T₂ := VMonoidalCategory.vTensorHom (V := V) b c e f
+    uncurry (A := u ⊗ r) ((completionVTensorHom x₁ x₂ y₁ y₂ ⊗ₘ
+        completionVTensorHom x₂ x₃ y₂ y₃) ≫
+        eComp V (Completion.mk (VMonoidalCategory.vTensorObj V a d) (u ⊗ r))
+          (Completion.mk (VMonoidalCategory.vTensorObj V b e) (v ⊗ s))
+          (Completion.mk (VMonoidalCategory.vTensorObj V c f) (w ⊗ t))) =
+      𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+      (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+      ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+      (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
+      ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+      ((A ⊗ D) ◁ (evH₂ ⊗ₘ evK₂)) ⊗≫
+      ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
+      ((((T₁ ⊗ₘ T₂) ≫ eComp V (VMonoidalCategory.vTensorObj V a d)
+        (VMonoidalCategory.vTensorObj V b e) (VMonoidalCategory.vTensorObj V c f))) ▷ (w ⊗ t)) := by
+  dsimp only
   let a := x₁.obj; let b := x₂.obj; let c := x₃.obj
   let d := y₁.obj; let e := y₂.obj; let f := y₃.obj
   let u := x₁.act; let v := x₂.act; let w := x₃.act
@@ -471,82 +492,73 @@ lemma completionVTensorHom_comp (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C)
   let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
   let T₁ := VMonoidalCategory.vTensorHom (V := V) a b d e
   let T₂ := VMonoidalCategory.vTensorHom (V := V) b c e f
-  let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
-  let uL : (u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂)) ⟶ (VMonoidalCategory.vTensorObj V a d ⟶[V]
-      VMonoidalCategory.vTensorObj V c f) ⊗ (w ⊗ t) :=
-    uncurry (A := u ⊗ r) ((completionVTensorHom x₁ x₂ y₁ y₂ ⊗ₘ
-      completionVTensorHom x₂ x₃ y₂ y₃) ≫
-      eComp V (Completion.mk (VMonoidalCategory.vTensorObj V a d) (u ⊗ r))
-        (Completion.mk (VMonoidalCategory.vTensorObj V b e) (v ⊗ s))
-        (Completion.mk (VMonoidalCategory.vTensorObj V c f) (w ⊗ t)))
-  let uR : (u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂)) ⟶ (VMonoidalCategory.vTensorObj V a d ⟶[V]
-      VMonoidalCategory.vTensorObj V c f) ⊗ (w ⊗ t) :=
+  rw [uncurry_natural_left, uncurry_eComp_completion]
+  dsimp only [Completion.obj, Completion.act]
+  rw [tensorHom_def (completionVTensorHom x₁ x₂ y₁ y₂) (completionVTensorHom x₂ x₃ y₂ y₃),
+    whiskerLeft_comp, Category.assoc, associator_inv_naturality_right_assoc,
+    whisker_exchange_assoc]
+  dsimp only [Functor.id_obj]
+  rw [associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
+    ← uncurry_eq, uncurry_completionVTensorHom,
+    associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc,
+    ← uncurry_eq, uncurry_completionVTensorHom]
+  have hpushT1 :
+      (T₁ ▷ (v ⊗ s)) ▷ (H₂ ⊗ K₂) ≫ (α_ _ (v ⊗ s) (H₂ ⊗ K₂)).hom ≫
+        ((VMonoidalCategory.vTensorObj V a d ⟶[V] VMonoidalCategory.vTensorObj V b e) ◁
+          ((α_ (v ⊗ s) H₂ K₂).inv ≫
+          (((α_ v s H₂).hom ≫ (v ◁ (β_ s H₂).hom) ≫ (α_ v H₂ s).inv ≫ (evH₂ ▷ s)) ▷ K₂) ≫
+          (α_ (B ⊗ w) s K₂).hom ≫ ((B ⊗ w) ◁ evK₂) ≫
+          (α_ B w (E ⊗ t)).hom ≫
+          (B ◁ ((α_ w E t).inv ≫ ((β_ E w).inv ▷ t) ≫ (α_ E w t).hom)) ≫
+          (α_ B E (w ⊗ t)).inv ≫ (T₂ ▷ (w ⊗ t)))) ≫
+        (α_ _ _ (w ⊗ t)).inv ≫ (eComp V _ _ _ ▷ (w ⊗ t)) =
+      (α_ (A ⊗ D) (v ⊗ s) (H₂ ⊗ K₂)).hom ≫
+        ((A ⊗ D) ◁ ((α_ (v ⊗ s) H₂ K₂).inv ≫
+          (((α_ v s H₂).hom ≫ (v ◁ (β_ s H₂).hom) ≫ (α_ v H₂ s).inv ≫ (evH₂ ▷ s)) ▷ K₂) ≫
+          (α_ (B ⊗ w) s K₂).hom ≫ ((B ⊗ w) ◁ evK₂) ≫
+          (α_ B w (E ⊗ t)).hom ≫
+          (B ◁ ((α_ w E t).inv ≫ ((β_ E w).inv ▷ t) ≫ (α_ E w t).hom)) ≫
+          (α_ B E (w ⊗ t)).inv)) ≫
+        (α_ (A ⊗ D) (B ⊗ E) (w ⊗ t)).inv ≫
+        (((T₁ ⊗ₘ T₂) ≫ eComp V _ _ _) ▷ (w ⊗ t)) := by
+    rw [associator_naturality_left_assoc, ← whisker_exchange_assoc]
+    simp only [whiskerLeft_comp, Category.assoc]
+    rw [associator_inv_naturality_left_assoc, associator_inv_naturality_middle_assoc,
+      ← comp_whiskerRight_assoc, ← tensorHom_def' T₁ T₂, ← comp_whiskerRight]
+  calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+          ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+          (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
+          ((T₁ ▷ (v ⊗ s)) ▷ (H₂ ⊗ K₂) ≫ (α_ _ (v ⊗ s) (H₂ ⊗ K₂)).hom ≫
+            ((VMonoidalCategory.vTensorObj V a d ⟶[V] VMonoidalCategory.vTensorObj V b e) ◁
+              ((α_ (v ⊗ s) H₂ K₂).inv ≫
+              (((α_ v s H₂).hom ≫ (v ◁ (β_ s H₂).hom) ≫ (α_ v H₂ s).inv ≫ (evH₂ ▷ s)) ▷ K₂) ≫
+              (α_ (B ⊗ w) s K₂).hom ≫ ((B ⊗ w) ◁ evK₂) ≫
+              (α_ B w (E ⊗ t)).hom ≫
+              (B ◁ ((α_ w E t).inv ≫ ((β_ E w).inv ▷ t) ≫ (α_ E w t).hom)) ≫
+              (α_ B E (w ⊗ t)).inv ≫ (T₂ ▷ (w ⊗ t)))) ≫
+            (α_ _ _ (w ⊗ t)).inv ≫ (eComp V _ _ _ ▷ (w ⊗ t))) := by
+        rw [tensorHom_def evH₁ evK₁]; monoidal
+    _ = _ := by rw [hpushT1, tensorHom_def evH₂ evK₂]; monoidal
+
+private lemma completionVTensorHom_comp_rhs (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C) :
+    let a := x₁.obj; let b := x₂.obj; let c := x₃.obj
+    let d := y₁.obj; let e := y₂.obj; let f := y₃.obj
+    let u := x₁.act; let v := x₂.act; let w := x₃.act
+    let r := y₁.act; let s := y₂.act; let t := y₃.act
+    let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+    let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+    let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+    let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+    let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+    let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+    let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+    let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
     uncurry (A := u ⊗ r)
-      ((α_ H₁ K₁ (H₂ ⊗ K₂)).hom ≫
-        (H₁ ◁ ((α_ K₁ H₂ K₂).inv ≫ ((β_ K₁ H₂).hom ▷ K₂) ≫ (α_ H₂ K₁ K₂).hom)) ≫
-        (α_ H₁ H₂ (K₁ ⊗ K₂)).inv ≫
-        (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃) ≫ completionVTensorHom x₁ x₃ y₁ y₃)
-  change uL = uR
-  have hL : uL =
-      𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-      (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-      ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-      (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
-      ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-      ((A ⊗ D) ◁ (evH₂ ⊗ₘ evK₂)) ⊗≫
-      ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
-      ((((T₁ ⊗ₘ T₂) ≫ eComp V (VMonoidalCategory.vTensorObj V a d)
-        (VMonoidalCategory.vTensorObj V b e) (VMonoidalCategory.vTensorObj V c f))) ▷ (w ⊗ t)) := by
-    dsimp only [uL]
-    rw [uncurry_natural_left, uncurry_eComp_completion]
-    dsimp only [Completion.obj, Completion.act]
-    rw [tensorHom_def (completionVTensorHom x₁ x₂ y₁ y₂) (completionVTensorHom x₂ x₃ y₂ y₃),
-      whiskerLeft_comp, Category.assoc, associator_inv_naturality_right_assoc,
-      whisker_exchange_assoc]
-    dsimp only [Functor.id_obj]
-    rw [associator_naturality_right_assoc, ← whiskerLeft_comp_assoc,
-      ← uncurry_eq, uncurry_completionVTensorHom,
-      associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc,
-      ← uncurry_eq, uncurry_completionVTensorHom]
-    have hpushT1 :
-        (T₁ ▷ (v ⊗ s)) ▷ (H₂ ⊗ K₂) ≫ (α_ _ (v ⊗ s) (H₂ ⊗ K₂)).hom ≫
-          ((VMonoidalCategory.vTensorObj V a d ⟶[V] VMonoidalCategory.vTensorObj V b e) ◁
-            ((α_ (v ⊗ s) H₂ K₂).inv ≫
-            (((α_ v s H₂).hom ≫ (v ◁ (β_ s H₂).hom) ≫ (α_ v H₂ s).inv ≫ (evH₂ ▷ s)) ▷ K₂) ≫
-            (α_ (B ⊗ w) s K₂).hom ≫ ((B ⊗ w) ◁ evK₂) ≫
-            (α_ B w (E ⊗ t)).hom ≫
-            (B ◁ ((α_ w E t).inv ≫ ((β_ E w).inv ▷ t) ≫ (α_ E w t).hom)) ≫
-            (α_ B E (w ⊗ t)).inv ≫ (T₂ ▷ (w ⊗ t)))) ≫
-          (α_ _ _ (w ⊗ t)).inv ≫ (eComp V _ _ _ ▷ (w ⊗ t)) =
-        (α_ (A ⊗ D) (v ⊗ s) (H₂ ⊗ K₂)).hom ≫
-          ((A ⊗ D) ◁ ((α_ (v ⊗ s) H₂ K₂).inv ≫
-            (((α_ v s H₂).hom ≫ (v ◁ (β_ s H₂).hom) ≫ (α_ v H₂ s).inv ≫ (evH₂ ▷ s)) ▷ K₂) ≫
-            (α_ (B ⊗ w) s K₂).hom ≫ ((B ⊗ w) ◁ evK₂) ≫
-            (α_ B w (E ⊗ t)).hom ≫
-            (B ◁ ((α_ w E t).inv ≫ ((β_ E w).inv ▷ t) ≫ (α_ E w t).hom)) ≫
-            (α_ B E (w ⊗ t)).inv)) ≫
-          (α_ (A ⊗ D) (B ⊗ E) (w ⊗ t)).inv ≫
-          (((T₁ ⊗ₘ T₂) ≫ eComp V _ _ _) ▷ (w ⊗ t)) := by
-      rw [associator_naturality_left_assoc, ← whisker_exchange_assoc]
-      simp only [whiskerLeft_comp, Category.assoc]
-      rw [associator_inv_naturality_left_assoc, associator_inv_naturality_middle_assoc,
-        ← comp_whiskerRight_assoc, ← tensorHom_def' T₁ T₂, ← comp_whiskerRight]
-    calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-            (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-            ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-            (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
-            ((T₁ ▷ (v ⊗ s)) ▷ (H₂ ⊗ K₂) ≫ (α_ _ (v ⊗ s) (H₂ ⊗ K₂)).hom ≫
-              ((VMonoidalCategory.vTensorObj V a d ⟶[V] VMonoidalCategory.vTensorObj V b e) ◁
-                ((α_ (v ⊗ s) H₂ K₂).inv ≫
-                (((α_ v s H₂).hom ≫ (v ◁ (β_ s H₂).hom) ≫ (α_ v H₂ s).inv ≫ (evH₂ ▷ s)) ▷ K₂) ≫
-                (α_ (B ⊗ w) s K₂).hom ≫ ((B ⊗ w) ◁ evK₂) ≫
-                (α_ B w (E ⊗ t)).hom ≫
-                (B ◁ ((α_ w E t).inv ≫ ((β_ E w).inv ▷ t) ≫ (α_ E w t).hom)) ≫
-                (α_ B E (w ⊗ t)).inv ≫ (T₂ ▷ (w ⊗ t)))) ≫
-              (α_ _ _ (w ⊗ t)).inv ≫ (eComp V _ _ _ ▷ (w ⊗ t))) := by
-          rw [tensorHom_def evH₁ evK₁]; monoidal
-      _ = _ := by rw [hpushT1, tensorHom_def evH₂ evK₂]; monoidal
-  have hR : uR =
+        ((α_ H₁ K₁ (H₂ ⊗ K₂)).hom ≫
+          (H₁ ◁ ((α_ K₁ H₂ K₂).inv ≫ ((β_ K₁ H₂).hom ▷ K₂) ≫ (α_ H₂ K₁ K₂).hom)) ≫
+          (α_ H₁ H₂ (K₁ ⊗ K₂)).inv ≫
+          (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃) ≫ completionVTensorHom x₁ x₃ y₁ y₃) =
       𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
       ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
       (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
@@ -556,87 +568,415 @@ lemma completionVTensorHom_comp (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C)
       ((eComp V a b c ▷ w) ⊗ₘ (eComp V d e f ▷ t)) ⊗≫
       ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫
       (T₃ ▷ (w ⊗ t)) := by
-    dsimp only [uR]
-    rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_left, uncurry_natural_left,
-      uncurry_completionVTensorHom]
-    have hpushE :
-        ((u ⊗ r) ◁ (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃)) ≫
-          (α_ (u ⊗ r) ((ihom u).obj ((a ⟶[V] c) ⊗ w)) ((ihom r).obj ((d ⟶[V] f) ⊗ t))).inv ≫
-          (((α_ u r ((ihom u).obj ((a ⟶[V] c) ⊗ w))).hom ≫
-            (u ◁ (β_ r ((ihom u).obj ((a ⟶[V] c) ⊗ w))).hom) ≫
-            (α_ u ((ihom u).obj ((a ⟶[V] c) ⊗ w)) r).inv ≫
-            ((ihom.ev u).app ((a ⟶[V] c) ⊗ w) ▷ r)) ▷ ((ihom r).obj ((d ⟶[V] f) ⊗ t))) ≫
-          (α_ ((a ⟶[V] c) ⊗ w) r ((ihom r).obj ((d ⟶[V] f) ⊗ t))).hom ≫
-          (((a ⟶[V] c) ⊗ w) ◁ (ihom.ev r).app ((d ⟶[V] f) ⊗ t)) =
-        (α_ (u ⊗ r) (H₁ ⊗ H₂) (K₁ ⊗ K₂)).inv ≫
-          (((α_ u r (H₁ ⊗ H₂)).hom ≫ (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ≫
-            (α_ u (H₁ ⊗ H₂) r).inv ≫
-            (((α_ u H₁ H₂).inv ≫ (evH₁ ▷ H₂) ≫ (α_ A v H₂).hom ≫ (A ◁ evH₂) ≫
-              (α_ A B w).inv ≫ (eComp V a b c ▷ w)) ▷ r)) ▷ (K₁ ⊗ K₂)) ≫
-          (α_ ((a ⟶[V] c) ⊗ w) r (K₁ ⊗ K₂)).hom ≫
-          (((a ⟶[V] c) ⊗ w) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂) ≫
-            (α_ D s K₂).hom ≫ (D ◁ evK₂) ≫ (α_ D E t).inv ≫ (eComp V d e f ▷ t))) := by
-      change ((u ⊗ r) ◁ (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃)) ≫
-          (α_ (u ⊗ r) (x₁ ⟶[V] x₃) (y₁ ⟶[V] y₃)).inv ≫
-          (((α_ u r (x₁ ⟶[V] x₃)).hom ≫
-            (u ◁ (β_ r (x₁ ⟶[V] x₃)).hom) ≫
-            (α_ u (x₁ ⟶[V] x₃) r).inv ≫
-            ((ihom.ev u).app ((a ⟶[V] c) ⊗ w) ▷ r)) ▷ (y₁ ⟶[V] y₃)) ≫
-          (α_ ((a ⟶[V] c) ⊗ w) r (y₁ ⟶[V] y₃)).hom ≫
-          (((a ⟶[V] c) ⊗ w) ◁ (ihom.ev r).app ((d ⟶[V] f) ⊗ t)) = _
-      rw [← id_tensorHom (u ⊗ r), associator_inv_naturality_assoc, id_tensorHom,
-        tensorHom_def_assoc ((u ⊗ r) ◁ eComp V x₁ x₂ x₃) (eComp V y₁ y₂ y₃),
-        whisker_exchange_assoc]
-      dsimp only [Functor.id_obj]
-      rw [associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq,
-        uncurry_eComp_completion, ← comp_whiskerRight_assoc, associator_naturality_right_assoc,
-        ← whiskerLeft_comp_assoc, ← id_tensorHom r, braiding_naturality, tensorHom_id,
-        whiskerLeft_comp_assoc, associator_inv_naturality_middle_assoc,
-        ← comp_whiskerRight, ← uncurry_eq, uncurry_eComp_completion]
-      simp only [comp_whiskerRight, Category.assoc]
-      rfl
-    rw [reassoc_of% hpushE]
-    have hpull :
-        (((A ◁ evH₂) ≫ (α_ A B w).inv ≫ (eComp V a b c ▷ w)) ▷ r) ▷ (K₁ ⊗ K₂) ≫
-          (α_ ((a ⟶[V] c) ⊗ w) r (K₁ ⊗ K₂)).hom ≫
-          (((a ⟶[V] c) ⊗ w) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂) ≫
-            (α_ D s K₂).hom ≫ (D ◁ evK₂) ≫ (α_ D E t).inv ≫ (eComp V d e f ▷ t))) =
-        ((A ◁ evH₂) ▷ r) ▷ (K₁ ⊗ K₂) ≫
-          (α_ (A ⊗ (B ⊗ w)) r (K₁ ⊗ K₂)).hom ≫
-          ((A ⊗ (B ⊗ w)) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂))) ≫
-          ((A ⊗ (B ⊗ w)) ◁ ((α_ D s K₂).hom ≫ (D ◁ evK₂))) ≫
-          (((α_ A B w).inv ≫ (eComp V a b c ▷ w)) ⊗ₘ ((α_ D E t).inv ≫ (eComp V d e f ▷ t))) := by
-      rw [comp_whiskerRight, comp_whiskerRight_assoc,
-        associator_naturality_left_assoc]
-      simp only [whiskerLeft_comp, Category.assoc]
-      rw [← whisker_exchange_assoc, ← whisker_exchange_assoc, ← whisker_exchange_assoc,
-        ← whisker_exchange_assoc, ← whiskerLeft_comp, ← tensorHom_def]
-    calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-            ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
-            (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
-            ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
-            ((((A ◁ evH₂) ≫ (α_ A B w).inv ≫ (eComp V a b c ▷ w)) ▷ r) ▷ (K₁ ⊗ K₂) ≫
-              (α_ ((a ⟶[V] c) ⊗ w) r (K₁ ⊗ K₂)).hom ≫
-              (((a ⟶[V] c) ⊗ w) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂) ≫
-                (α_ D s K₂).hom ≫ (D ◁ evK₂) ≫ (α_ D E t).inv ≫ (eComp V d e f ▷ t)))) ⊗≫
-            ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫ (T₃ ▷ (w ⊗ t)) := by monoidal
-      _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-            ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
-            (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
-            ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
-            (((A ◁ evH₂) ▷ r) ▷ (K₁ ⊗ K₂) ≫
-              (α_ (A ⊗ (B ⊗ w)) r (K₁ ⊗ K₂)).hom ≫
-              ((A ⊗ (B ⊗ w)) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂))) ≫
-              ((A ⊗ (B ⊗ w)) ◁ ((α_ D s K₂).hom ≫ (D ◁ evK₂))) ≫
-              (((α_ A B w).inv ≫ (eComp V a b c ▷ w)) ⊗ₘ
-                ((α_ D E t).inv ≫ (eComp V d e f ▷ t)))) ⊗≫
-            ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫ (T₃ ▷ (w ⊗ t)) := by rw [hpull]
+  dsimp only
+  let a := x₁.obj; let b := x₂.obj; let c := x₃.obj
+  let d := y₁.obj; let e := y₂.obj; let f := y₃.obj
+  let u := x₁.act; let v := x₂.act; let w := x₃.act
+  let r := y₁.act; let s := y₂.act; let t := y₃.act
+  let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+  let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+  let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+  let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+  let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+  let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+  let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+  let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
+  rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_left, uncurry_natural_left,
+    uncurry_completionVTensorHom]
+  have hpushE :
+      ((u ⊗ r) ◁ (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃)) ≫
+        (α_ (u ⊗ r) ((ihom u).obj ((a ⟶[V] c) ⊗ w)) ((ihom r).obj ((d ⟶[V] f) ⊗ t))).inv ≫
+        (((α_ u r ((ihom u).obj ((a ⟶[V] c) ⊗ w))).hom ≫
+          (u ◁ (β_ r ((ihom u).obj ((a ⟶[V] c) ⊗ w))).hom) ≫
+          (α_ u ((ihom u).obj ((a ⟶[V] c) ⊗ w)) r).inv ≫
+          ((ihom.ev u).app ((a ⟶[V] c) ⊗ w) ▷ r)) ▷ ((ihom r).obj ((d ⟶[V] f) ⊗ t))) ≫
+        (α_ ((a ⟶[V] c) ⊗ w) r ((ihom r).obj ((d ⟶[V] f) ⊗ t))).hom ≫
+        (((a ⟶[V] c) ⊗ w) ◁ (ihom.ev r).app ((d ⟶[V] f) ⊗ t)) =
+      (α_ (u ⊗ r) (H₁ ⊗ H₂) (K₁ ⊗ K₂)).inv ≫
+        (((α_ u r (H₁ ⊗ H₂)).hom ≫ (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ≫
+          (α_ u (H₁ ⊗ H₂) r).inv ≫
+          (((α_ u H₁ H₂).inv ≫ (evH₁ ▷ H₂) ≫ (α_ A v H₂).hom ≫ (A ◁ evH₂) ≫
+            (α_ A B w).inv ≫ (eComp V a b c ▷ w)) ▷ r)) ▷ (K₁ ⊗ K₂)) ≫
+        (α_ ((a ⟶[V] c) ⊗ w) r (K₁ ⊗ K₂)).hom ≫
+        (((a ⟶[V] c) ⊗ w) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂) ≫
+          (α_ D s K₂).hom ≫ (D ◁ evK₂) ≫ (α_ D E t).inv ≫ (eComp V d e f ▷ t))) := by
+    -- Refold `ihom` targets back to enriched hom-objects `x₁ ⟶[V] x₃` and `y₁ ⟶[V] y₃`.
+    change ((u ⊗ r) ◁ (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃)) ≫
+        (α_ (u ⊗ r) (x₁ ⟶[V] x₃) (y₁ ⟶[V] y₃)).inv ≫
+        (((α_ u r (x₁ ⟶[V] x₃)).hom ≫
+          (u ◁ (β_ r (x₁ ⟶[V] x₃)).hom) ≫
+          (α_ u (x₁ ⟶[V] x₃) r).inv ≫
+          ((ihom.ev u).app ((a ⟶[V] c) ⊗ w) ▷ r)) ▷ (y₁ ⟶[V] y₃)) ≫
+        (α_ ((a ⟶[V] c) ⊗ w) r (y₁ ⟶[V] y₃)).hom ≫
+        (((a ⟶[V] c) ⊗ w) ◁ (ihom.ev r).app ((d ⟶[V] f) ⊗ t)) = _
+    rw [← id_tensorHom (u ⊗ r), associator_inv_naturality_assoc, id_tensorHom,
+      tensorHom_def_assoc ((u ⊗ r) ◁ eComp V x₁ x₂ x₃) (eComp V y₁ y₂ y₃),
+      whisker_exchange_assoc]
+    dsimp only [Functor.id_obj]
+    rw [associator_naturality_right_assoc, ← whiskerLeft_comp, ← uncurry_eq,
+      uncurry_eComp_completion, ← comp_whiskerRight_assoc, associator_naturality_right_assoc,
+      ← whiskerLeft_comp_assoc, ← id_tensorHom r, braiding_naturality, tensorHom_id,
+      whiskerLeft_comp_assoc, associator_inv_naturality_middle_assoc,
+      ← comp_whiskerRight, ← uncurry_eq, uncurry_eComp_completion]
+    simp only [comp_whiskerRight, Category.assoc]
+    rfl
+  rw [reassoc_of% hpushE]
+  have hpull :
+      (((A ◁ evH₂) ≫ (α_ A B w).inv ≫ (eComp V a b c ▷ w)) ▷ r) ▷ (K₁ ⊗ K₂) ≫
+        (α_ ((a ⟶[V] c) ⊗ w) r (K₁ ⊗ K₂)).hom ≫
+        (((a ⟶[V] c) ⊗ w) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂) ≫
+          (α_ D s K₂).hom ≫ (D ◁ evK₂) ≫ (α_ D E t).inv ≫ (eComp V d e f ▷ t))) =
+      ((A ◁ evH₂) ▷ r) ▷ (K₁ ⊗ K₂) ≫
+        (α_ (A ⊗ (B ⊗ w)) r (K₁ ⊗ K₂)).hom ≫
+        ((A ⊗ (B ⊗ w)) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂))) ≫
+        ((A ⊗ (B ⊗ w)) ◁ ((α_ D s K₂).hom ≫ (D ◁ evK₂))) ≫
+        (((α_ A B w).inv ≫ (eComp V a b c ▷ w)) ⊗ₘ ((α_ D E t).inv ≫ (eComp V d e f ▷ t))) := by
+    rw [comp_whiskerRight, comp_whiskerRight_assoc, associator_naturality_left_assoc]
+    simp only [whiskerLeft_comp, Category.assoc]
+    rw [← whisker_exchange_assoc, ← whisker_exchange_assoc, ← whisker_exchange_assoc,
+      ← whisker_exchange_assoc, ← whiskerLeft_comp, ← tensorHom_def]
+  calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
+          (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
+          ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
+          ((((A ◁ evH₂) ≫ (α_ A B w).inv ≫ (eComp V a b c ▷ w)) ▷ r) ▷ (K₁ ⊗ K₂) ≫
+            (α_ ((a ⟶[V] c) ⊗ w) r (K₁ ⊗ K₂)).hom ≫
+            (((a ⟶[V] c) ⊗ w) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂) ≫
+              (α_ D s K₂).hom ≫ (D ◁ evK₂) ≫ (α_ D E t).inv ≫ (eComp V d e f ▷ t)))) ⊗≫
+          ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫ (T₃ ▷ (w ⊗ t)) := by monoidal
+    _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
+          (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
+          ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
+          (((A ◁ evH₂) ▷ r) ▷ (K₁ ⊗ K₂) ≫
+            (α_ (A ⊗ (B ⊗ w)) r (K₁ ⊗ K₂)).hom ≫
+            ((A ⊗ (B ⊗ w)) ◁ ((α_ r K₁ K₂).inv ≫ (evK₁ ▷ K₂))) ≫
+            ((A ⊗ (B ⊗ w)) ◁ ((α_ D s K₂).hom ≫ (D ◁ evK₂))) ≫
+            (((α_ A B w).inv ≫ (eComp V a b c ▷ w)) ⊗ₘ
+              ((α_ D E t).inv ≫ (eComp V d e f ▷ t)))) ⊗≫
+          ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫ (T₃ ▷ (w ⊗ t)) := by rw [hpull]
+    _ = _ := by
+        rw [tensorHom_def (A ◁ evH₂) (evK₁ ▷ K₂), tensorHom_def (eComp V a b c ▷ w)
+          (eComp V d e f ▷ t), tensorHom_def ((α_ A B w).inv ≫ _) ((α_ D E t).inv ≫ _)]
+        monoidal
+
+private lemma completionVTensorHom_comp_step1 (a b c d e f : C) (u v w r s t : V) :
+    let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+    let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+    let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+    let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+    let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+    let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+    let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+    let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
+    𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+    (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+    ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+    (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
+    ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+    ((A ⊗ D) ◁ (evH₂ ⊗ₘ evK₂)) ⊗≫
+    ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
+    (((α_ A D (B ⊗ E)).hom ≫
+      (A ◁ ((α_ D B E).inv ≫ ((β_ D B).hom ▷ E) ≫ (α_ B D E).hom)) ≫
+      (α_ A B (D ⊗ E)).inv ≫
+      (eComp V a b c ⊗ₘ eComp V d e f) ≫ T₃) ▷ (w ⊗ t)) =
+    𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+    (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+    ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+    ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+    (A ◁ (((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
+      (α_ D B w).inv ≫ ((β_ D B).hom ▷ w))) ▷ (s ⊗ K₂) ⊗≫
+    ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
+    ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+    ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
+    (T₃ ▷ (w ⊗ t)) := by
+  dsimp only
+  let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+  let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+  let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+  let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+  let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+  let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+  let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+  let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
+  have hcommA :
+      𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
+      (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
+      ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+      𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) =
+      𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
+      ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+      (A ◁ (β_ D v).inv ▷ H₂) ▷ (s ⊗ K₂) ⊗≫
+      𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) := by
+    calc _ = 𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
+            (((A ◁ (β_ D v).inv) ▷ ((s ⊗ H₂) ⊗ K₂)) ≫
+              ((A ⊗ (D ⊗ v)) ◁ ((β_ s H₂).hom ▷ K₂))) ⊗≫
+            𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) := by monoidal
+      _ = 𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
+            (((A ⊗ (v ⊗ D)) ◁ ((β_ s H₂).hom ▷ K₂)) ≫
+              ((A ◁ (β_ D v).inv) ▷ ((H₂ ⊗ s) ⊗ K₂))) ⊗≫
+            𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) := by rw [← whisker_exchange]
+      _ = _ := by monoidal
+  have hcommB :
+      𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
+      ((A ⊗ (D ⊗ (B ⊗ w))) ◁ evK₂) ⊗≫
+      ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
+      (A ◁ ((β_ D B).hom ▷ E)) ▷ (w ⊗ t) ⊗≫
+      𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) =
+      𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
+      (A ◁ ((β_ D B).hom ▷ w)) ▷ (s ⊗ K₂) ⊗≫
+      ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
+      ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+      𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) := by
+    have h1 : 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
+          ((A ⊗ (D ⊗ B)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+          ((A ◁ (β_ D B).hom) ▷ ((E ⊗ w) ⊗ t)) ⊗≫
+          𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) =
+        𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
+          ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t))) ⊗≫
+          ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+          𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) := by
+      calc _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
+              (((A ⊗ (D ⊗ B)) ◁ ((β_ E w).inv ▷ t)) ≫
+                ((A ◁ (β_ D B).hom) ▷ ((E ⊗ w) ⊗ t))) ⊗≫
+              𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) := by monoidal
+        _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
+              (((A ◁ (β_ D B).hom) ▷ ((w ⊗ E) ⊗ t)) ≫
+                ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t))) ⊗≫
+              𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) := by rw [whisker_exchange]
+        _ = _ := by monoidal
+    have h2 : 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
+          ((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ⊗≫
+          ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t))) ⊗≫
+          𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) =
+        𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
+          ((A ◁ (β_ D B).hom) ▷ (w ⊗ (s ⊗ K₂))) ⊗≫
+          ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
+          𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) := by
+      calc _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
+              (((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ≫
+                ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t)))) ⊗≫
+              𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) := by monoidal
+        _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
+              (((A ◁ (β_ D B).hom) ▷ (w ⊗ (s ⊗ K₂))) ≫
+                ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂))) ⊗≫
+              𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) := by rw [whisker_exchange]
+        _ = _ := by monoidal
+    calc _ = 𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
+            ((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ⊗≫
+            (𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
+              ((A ⊗ (D ⊗ B)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+              ((A ◁ (β_ D B).hom) ▷ ((E ⊗ w) ⊗ t)) ⊗≫
+              𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t))) ⊗≫
+            𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) := by monoidal
+      _ = 𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
+            (𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
+              ((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ⊗≫
+              ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t))) ⊗≫
+              𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t)))) ⊗≫
+            ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+            𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) := by rw [h1]; monoidal
+      _ = _ := by rw [h2]; monoidal
+  calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+          ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+          (𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
+            (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
+            ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+            𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂))) ⊗≫
+          ((A ⊗ D) ◁ (evH₂ ▷ (s ⊗ K₂))) ⊗≫
+          (𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
+            ((A ⊗ (D ⊗ (B ⊗ w))) ◁ evK₂) ⊗≫
+            ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
+            (A ◁ ((β_ D B).hom ▷ E)) ▷ (w ⊗ t) ⊗≫
+            𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t))) ⊗≫
+          ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
+          (T₃ ▷ (w ⊗ t)) := by rw [tensorHom_def evH₂ evK₂]; monoidal
+    _ = _ := by rw [hcommA, hcommB]; monoidal
+
+omit [VMonoidalCategory V C] in
+private lemma completionVTensorHom_comp_natH2 (b c d e : C) (v w : V) :
+    let B := b ⟶[V] c; let D := d ⟶[V] e
+    let H₂ := (ihom v).obj (B ⊗ w)
+    let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+    ((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
+      (α_ D B w).inv ≫ ((β_ D B).hom ▷ w) =
+    (α_ v D H₂).hom ≫ (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫
+      (evH₂ ▷ D) ≫ (α_ B w D).hom ≫ (B ◁ (β_ D w).inv) ≫ (α_ B D w).inv := by
+  dsimp only
+  let B := b ⟶[V] c; let D := d ⟶[V] e
+  let H₂ := (ihom v).obj (B ⊗ w)
+  let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+  have hb := braiding_naturality_right D evH₂
+  rw [BraidedCategory.braiding_tensor_right_hom, BraidedCategory.braiding_tensor_right_hom] at hb
+  have h2 : (((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
+        (α_ D B w).inv ≫ ((β_ D B).hom ▷ w)) ≫ (α_ B D w).hom ≫ (B ◁ (β_ D w).hom) =
+      (α_ v D H₂).hom ≫ (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫ (evH₂ ▷ D) ≫
+        (α_ B w D).hom := by
+    have h3 : (D ◁ evH₂) ≫ (α_ D B w).inv ≫ ((β_ D B).hom ▷ w) ≫
+          (α_ B D w).hom ≫ (B ◁ (β_ D w).hom) =
+        (α_ D v H₂).inv ≫ ((β_ D v).hom ▷ H₂) ≫ (α_ v D H₂).hom ≫
+          (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫ (evH₂ ▷ D) ≫ (α_ B w D).hom := by
+      have h3' := congrArg (fun k => k ≫ (α_ B w D).hom) hb
+      simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using h3'
+    calc (((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
+            (α_ D B w).inv ≫ ((β_ D B).hom ▷ w)) ≫
+          (α_ B D w).hom ≫ (B ◁ (β_ D w).hom)
+        = ((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫
+            ((D ◁ evH₂) ≫ (α_ D B w).inv ≫ ((β_ D B).hom ▷ w) ≫
+              (α_ B D w).hom ≫ (B ◁ (β_ D w).hom)) := by simp only [Category.assoc]
+      _ = ((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫
+            ((α_ D v H₂).inv ≫ ((β_ D v).hom ▷ H₂) ≫ (α_ v D H₂).hom ≫
+              (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫ (evH₂ ▷ D) ≫
+              (α_ B w D).hom) := by rw [h3]
       _ = _ := by
-          rw [tensorHom_def (A ◁ evH₂) (evK₁ ▷ K₂), tensorHom_def (eComp V a b c ▷ w)
-            (eComp V d e f ▷ t), tensorHom_def ((α_ A B w).inv ≫ _) ((α_ D E t).inv ≫ _)]
-          monoidal
-  rw [hL, hR, VMonoidalCategory.vTensorHom_comp]
-  -- Push `eComp V d e f` past `(β_ (d ⟶[V] f) w).inv` on RHS
+          simp only [Iso.hom_inv_id_assoc, ← comp_whiskerRight_assoc, Iso.inv_hom_id,
+            id_whiskerRight, Category.id_comp]
+  have h4 := congrArg (fun k => k ≫ (B ◁ (β_ D w).inv) ≫ (α_ B D w).inv) h2
+  simp only [Category.assoc, ← whiskerLeft_comp_assoc, Iso.hom_inv_id, whiskerLeft_id,
+    Category.id_comp, Iso.hom_inv_id, Category.comp_id] at h4
+  exact h4
+
+omit [VMonoidalCategory V C] in
+private lemma completionVTensorHom_comp_step2_left (a b c d e f : C) (u v w r s t : V) :
+    let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+    let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+    let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+    let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+    let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+    𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+    (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+    ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+    ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+    ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
+    𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) =
+    𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+    ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
+    (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
+    ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
+    (((A ⊗ v) ⊗ H₂) ◁ (evK₁ ▷ K₂)) ⊗≫
+    𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by
+  dsimp only
+  let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+  let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+  let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+  let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+  let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+  have hnatK₁ :
+      (r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫ ((β_ r H₂).hom ▷ K₁) ≫
+        (α_ H₂ r K₁).hom ≫ (H₂ ◁ evK₁) =
+      (α_ r K₁ H₂).inv ≫ (evK₁ ▷ H₂) ≫ (α_ D s H₂).hom ≫
+        (D ◁ (β_ s H₂).hom) ≫ (α_ D H₂ s).inv ≫ ((β_ D H₂).hom ▷ s) ≫
+        (α_ H₂ D s).hom := by
+    have hb := braiding_naturality_left evK₁ H₂
+    rw [BraidedCategory.braiding_tensor_left_hom, BraidedCategory.braiding_tensor_left_hom] at hb
+    rw [Iso.eq_inv_comp]
+    simpa only [Category.assoc] using hb.symm
+  have hbr_r : (β_ r (H₁ ⊗ H₂)).hom =
+      (α_ r H₁ H₂).inv ≫ ((β_ r H₁).hom ▷ H₂) ≫ (α_ H₁ r H₂).hom ≫
+      (H₁ ◁ (β_ r H₂).hom) ≫ (α_ H₁ H₂ r).inv := BraidedCategory.braiding_tensor_right_hom r H₁ H₂
+  have h1 :
+      𝟙 (((u ⊗ H₁) ⊗ (r ⊗ K₁)) ⊗ (H₂ ⊗ K₂)) ⊗≫
+      ((evH₁ ▷ (r ⊗ K₁)) ▷ (H₂ ⊗ K₂)) ⊗≫
+      (((A ⊗ v) ◁ (evK₁ ▷ H₂)) ▷ K₂) ⊗≫
+      ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+      ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
+      𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) =
+      𝟙 (((u ⊗ H₁) ⊗ (r ⊗ K₁)) ⊗ (H₂ ⊗ K₂)) ⊗≫
+      ((evH₁ ▷ (r ⊗ K₁)) ▷ (H₂ ⊗ K₂)) ⊗≫
+      (((A ⊗ v) ◁ ((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫ ((β_ r H₂).hom ▷ K₁) ≫
+        (α_ H₂ r K₁).hom ≫ (H₂ ◁ evK₁))) ▷ K₂) ⊗≫
+      𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by
+    rw [hnatK₁]; monoidal
+  have h2 :
+      𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+      (evH₁ ▷ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+      ((A ⊗ v) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
+        ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ⊗≫
+      𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) =
+      𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+      ((u ⊗ H₁) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
+        ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ⊗≫
+      (evH₁ ▷ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) ⊗≫
+      𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) := by
+    calc _ = 𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+            ((evH₁ ▷ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ≫
+              ((A ⊗ v) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
+                ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂))) ⊗≫
+            𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) := by monoidal
+      _ = 𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+            (((u ⊗ H₁) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
+                ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ≫
+              (evH₁ ▷ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂))) ⊗≫
+            𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) := by rw [← whisker_exchange]
+      _ = _ := by monoidal
+  have h3 :
+      𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
+      (((u ◁ (β_ r H₁).hom) ▷ (K₁ ⊗ H₂)) ▷ K₂) ⊗≫
+      (((u ⊗ (H₁ ⊗ r)) ◁ (β_ K₁ H₂).hom) ▷ K₂) ⊗≫
+      𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) =
+      𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
+      (((u ⊗ (r ⊗ H₁)) ◁ (β_ K₁ H₂).hom) ▷ K₂) ⊗≫
+      (((u ◁ (β_ r H₁).hom) ▷ (H₂ ⊗ K₁)) ▷ K₂) ⊗≫
+      𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) := by
+    calc _ = 𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
+            ((((u ◁ (β_ r H₁).hom) ▷ (K₁ ⊗ H₂)) ≫
+              ((u ⊗ (H₁ ⊗ r)) ◁ (β_ K₁ H₂).hom)) ▷ K₂) ⊗≫
+            𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) := by monoidal
+      _ = 𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
+            ((((u ⊗ (r ⊗ H₁)) ◁ (β_ K₁ H₂).hom) ≫
+              ((u ◁ (β_ r H₁).hom) ▷ (H₂ ⊗ K₁))) ▷ K₂) ⊗≫
+            𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) := by rw [← whisker_exchange]
+      _ = _ := by monoidal
+  calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+          (𝟙 (((u ⊗ H₁) ⊗ (r ⊗ K₁)) ⊗ (H₂ ⊗ K₂)) ⊗≫
+            ((evH₁ ▷ (r ⊗ K₁)) ▷ (H₂ ⊗ K₂)) ⊗≫
+            (((A ⊗ v) ◁ (evK₁ ▷ H₂)) ▷ K₂) ⊗≫
+            ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+            ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
+            𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂))) := by
+        rw [tensorHom_def evH₁ evK₁]; monoidal
+    _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+          (𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+            (evH₁ ▷ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
+            ((A ⊗ v) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
+              ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ⊗≫
+            𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂))) ⊗≫
+          (((A ⊗ v) ⊗ H₂) ◁ (evK₁ ▷ K₂)) ⊗≫
+          𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by rw [h1]; monoidal
+    _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+          (𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
+            (((u ◁ (β_ r H₁).hom) ▷ (K₁ ⊗ H₂)) ▷ K₂) ⊗≫
+            (((u ⊗ (H₁ ⊗ r)) ◁ (β_ K₁ H₂).hom) ▷ K₂) ⊗≫
+            𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂)) ⊗≫
+          ((u ⊗ H₁) ◁ ((β_ r H₂).hom ▷ K₁) ▷ K₂) ⊗≫
+          (evH₁ ▷ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) ⊗≫
+          (((A ⊗ v) ⊗ H₂) ◁ (evK₁ ▷ K₂)) ⊗≫
+          𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by rw [h2]; monoidal
+    _ = _ := by rw [h3, hbr_r]; monoidal
+
+omit [VMonoidalCategory V C] in
+private lemma completionVTensorHom_comp_step2_right (a b c d e f : C) (w s t : V) :
+    let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+    let K₂ := (ihom s).obj (E ⊗ t)
+    let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+    𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
+    ((A ⊗ B) ◁ ((β_ D w).inv ▷ (s ⊗ K₂))) ⊗≫
+    ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
+    ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+    ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
+    𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) =
+    𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
+    ((A ⊗ (B ⊗ w)) ◁ (D ◁ evK₂)) ⊗≫
+    ((eComp V a b c ▷ w) ⊗ₘ (eComp V d e f ▷ t)) ⊗≫
+    ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫
+    𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) := by
+  dsimp only
+  let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+  let K₂ := (ihom s).obj (E ⊗ t)
+  let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
   have hbr_comp :
       ((eComp V a b c ▷ w) ⊗ₘ (eComp V d e f ▷ t)) ≫
         (α_ (a ⟶[V] c) w ((d ⟶[V] f) ⊗ t)).hom ≫
@@ -663,56 +1003,6 @@ lemma completionVTensorHom_comp (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C)
       tensorHom_comp_tensorHom_assoc, Category.comp_id, id_tensorHom, hmid,
       ← Category.id_comp (eComp V a b c), ← tensorHom_comp_tensorHom_assoc, id_tensorHom,
       Category.id_comp, ← tensorHom_id (eComp V d e f), associator_inv_naturality, tensorHom_id]
-  -- Key naturality 1 (on `evK₁ : r ⊗ K₁ ⟶ D ⊗ s` crossing `H₂`):
-  have hnatK₁ :
-      (r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫ ((β_ r H₂).hom ▷ K₁) ≫
-        (α_ H₂ r K₁).hom ≫ (H₂ ◁ evK₁) =
-      (α_ r K₁ H₂).inv ≫ (evK₁ ▷ H₂) ≫ (α_ D s H₂).hom ≫
-        (D ◁ (β_ s H₂).hom) ≫ (α_ D H₂ s).inv ≫ ((β_ D H₂).hom ▷ s) ≫
-        (α_ H₂ D s).hom := by
-    have hb := braiding_naturality_left evK₁ H₂
-    rw [BraidedCategory.braiding_tensor_left_hom, BraidedCategory.braiding_tensor_left_hom] at hb
-    rw [Iso.eq_inv_comp]
-    simpa only [Category.assoc] using hb.symm
-  -- Key naturality 2 (on `evH₂ : v ⊗ H₂ ⟶ B ⊗ w` crossing `D`):
-  have hnatH₂ :
-      ((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
-        (α_ D B w).inv ≫ ((β_ D B).hom ▷ w) =
-      (α_ v D H₂).hom ≫ (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫
-        (evH₂ ▷ D) ≫ (α_ B w D).hom ≫ (B ◁ (β_ D w).inv) ≫ (α_ B D w).inv := by
-    have hb := braiding_naturality_right D evH₂
-    rw [BraidedCategory.braiding_tensor_right_hom, BraidedCategory.braiding_tensor_right_hom] at hb
-    have h2 : (((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
-          (α_ D B w).inv ≫ ((β_ D B).hom ▷ w)) ≫ (α_ B D w).hom ≫ (B ◁ (β_ D w).hom) =
-        (α_ v D H₂).hom ≫ (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫ (evH₂ ▷ D) ≫
-          (α_ B w D).hom := by
-      have h3 : (D ◁ evH₂) ≫ (α_ D B w).inv ≫ ((β_ D B).hom ▷ w) ≫
-            (α_ B D w).hom ≫ (B ◁ (β_ D w).hom) =
-          (α_ D v H₂).inv ≫ ((β_ D v).hom ▷ H₂) ≫ (α_ v D H₂).hom ≫
-            (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫ (evH₂ ▷ D) ≫ (α_ B w D).hom := by
-        have h3' := congrArg (fun k => k ≫ (α_ B w D).hom) hb
-        simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using h3'
-      calc (((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
-              (α_ D B w).inv ≫ ((β_ D B).hom ▷ w)) ≫
-            (α_ B D w).hom ≫ (B ◁ (β_ D w).hom)
-          = ((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫
-              ((D ◁ evH₂) ≫ (α_ D B w).inv ≫ ((β_ D B).hom ▷ w) ≫
-                (α_ B D w).hom ≫ (B ◁ (β_ D w).hom)) := by simp only [Category.assoc]
-        _ = ((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫
-              ((α_ D v H₂).inv ≫ ((β_ D v).hom ▷ H₂) ≫ (α_ v D H₂).hom ≫
-                (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫ (evH₂ ▷ D) ≫
-                (α_ B w D).hom) := by rw [h3]
-        _ = _ := by
-            simp only [Iso.hom_inv_id_assoc, ← comp_whiskerRight_assoc, Iso.inv_hom_id,
-              id_whiskerRight, Category.id_comp]
-    have h4 := congrArg (fun k => k ≫ (B ◁ (β_ D w).inv) ≫ (α_ B D w).inv) h2
-    simp only [Category.assoc, ← whiskerLeft_comp_assoc, Iso.hom_inv_id, whiskerLeft_id,
-      Category.id_comp, Iso.hom_inv_id, Category.comp_id] at h4
-    exact h4
-  -- Expand `(β_ r (H₁ ⊗ H₂)).hom` and `(β_ (D ⊗ E) w).inv`:
-  have hbr_r : (β_ r (H₁ ⊗ H₂)).hom =
-      (α_ r H₁ H₂).inv ≫ ((β_ r H₁).hom ▷ H₂) ≫ (α_ H₁ r H₂).hom ≫
-      (H₁ ◁ (β_ r H₂).hom) ≫ (α_ H₁ H₂ r).inv := BraidedCategory.braiding_tensor_right_hom r H₁ H₂
   have hbr_DE : (β_ (D ⊗ E) w).inv =
       (α_ w D E).inv ≫ ((β_ D w).inv ▷ E) ≫ (α_ D w E).hom ≫
       (D ◁ (β_ E w).inv) ≫ (α_ D E w).inv := by
@@ -725,304 +1015,120 @@ lemma completionVTensorHom_comp (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C)
         Category.id_comp, Iso.hom_inv_id_assoc]
     rw [← Category.comp_id (β_ (D ⊗ E) w).inv, ← h, ← Category.assoc, Iso.inv_hom_id,
       Category.id_comp]
-  -- Step 1: commute `((β_ D v).inv ▷ s)` with `(β_ s H₂).hom`, and `evK₂` with `(β_ D B).hom`
-  have hstep1 :
-      𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-      (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-      ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-      (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
-      ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-      ((A ⊗ D) ◁ (evH₂ ⊗ₘ evK₂)) ⊗≫
-      ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
-      (((α_ A D (B ⊗ E)).hom ≫
-        (A ◁ ((α_ D B E).inv ≫ ((β_ D B).hom ▷ E) ≫ (α_ B D E).hom)) ≫
-        (α_ A B (D ⊗ E)).inv ≫
-        (eComp V a b c ⊗ₘ eComp V d e f) ≫ T₃) ▷ (w ⊗ t)) =
-      𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-      (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-      ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-      ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-      (A ◁ (((β_ D v).inv ▷ H₂) ≫ (α_ D v H₂).hom ≫ (D ◁ evH₂) ≫
-        (α_ D B w).inv ≫ ((β_ D B).hom ▷ w))) ▷ (s ⊗ K₂) ⊗≫
-      ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
-      ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-      ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
-      (T₃ ▷ (w ⊗ t)) := by
-    have hcommA :
-        𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
-        (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
-        ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-        𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) =
-        𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
-        ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-        (A ◁ (β_ D v).inv ▷ H₂) ▷ (s ⊗ K₂) ⊗≫
-        𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) := by
-      calc _ = 𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
-              (((A ◁ (β_ D v).inv) ▷ ((s ⊗ H₂) ⊗ K₂)) ≫
-                ((A ⊗ (D ⊗ v)) ◁ ((β_ s H₂).hom ▷ K₂))) ⊗≫
-              𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) := by monoidal
-        _ = 𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
-              (((A ⊗ (v ⊗ D)) ◁ ((β_ s H₂).hom ▷ K₂)) ≫
-                ((A ◁ (β_ D v).inv) ▷ ((H₂ ⊗ s) ⊗ K₂))) ⊗≫
-              𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂)) := by rw [← whisker_exchange]
-        _ = _ := by monoidal
-    have hcommB :
-        𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
-        ((A ⊗ (D ⊗ (B ⊗ w))) ◁ evK₂) ⊗≫
-        ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
-        (A ◁ ((β_ D B).hom ▷ E)) ▷ (w ⊗ t) ⊗≫
-        𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) =
-        𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
-        (A ◁ ((β_ D B).hom ▷ w)) ▷ (s ⊗ K₂) ⊗≫
-        ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
-        ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-        𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) := by
-      have h1 : 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
-            ((A ⊗ (D ⊗ B)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-            ((A ◁ (β_ D B).hom) ▷ ((E ⊗ w) ⊗ t)) ⊗≫
-            𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) =
-          𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
-            ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t))) ⊗≫
-            ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-            𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) := by
-        calc _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
-                (((A ⊗ (D ⊗ B)) ◁ ((β_ E w).inv ▷ t)) ≫
-                  ((A ◁ (β_ D B).hom) ▷ ((E ⊗ w) ⊗ t))) ⊗≫
-                𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) := by monoidal
-          _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
-                (((A ◁ (β_ D B).hom) ▷ ((w ⊗ E) ⊗ t)) ≫
-                  ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t))) ⊗≫
-                𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t)) := by rw [whisker_exchange]
-          _ = _ := by monoidal
-      have h2 : 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
-            ((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ⊗≫
-            ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t))) ⊗≫
-            𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) =
-          𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
-            ((A ◁ (β_ D B).hom) ▷ (w ⊗ (s ⊗ K₂))) ⊗≫
-            ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
-            𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) := by
-        calc _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
-                (((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ≫
-                  ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t)))) ⊗≫
-                𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) := by monoidal
-          _ = 𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
-                (((A ◁ (β_ D B).hom) ▷ (w ⊗ (s ⊗ K₂))) ≫
-                  ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂))) ⊗≫
-                𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t))) := by rw [whisker_exchange]
-          _ = _ := by monoidal
-      calc _ = 𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
-              ((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ⊗≫
-              (𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (E ⊗ t))) ⊗≫
-                ((A ⊗ (D ⊗ B)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-                ((A ◁ (β_ D B).hom) ▷ ((E ⊗ w) ⊗ t)) ⊗≫
-                𝟙 ((A ⊗ (B ⊗ D)) ⊗ ((E ⊗ w) ⊗ t))) ⊗≫
-              𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) := by monoidal
-        _ = 𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
-              (𝟙 ((A ⊗ (D ⊗ B)) ⊗ (w ⊗ (s ⊗ K₂))) ⊗≫
-                ((A ⊗ (D ⊗ B)) ◁ (w ◁ evK₂)) ⊗≫
-                ((A ◁ (β_ D B).hom) ▷ (w ⊗ (E ⊗ t))) ⊗≫
-                𝟙 ((A ⊗ (B ⊗ D)) ⊗ (w ⊗ (E ⊗ t)))) ⊗≫
-              ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-              𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t)) := by rw [h1]; monoidal
-        _ = _ := by rw [h2]; monoidal
-    calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+  have hcomm :
+      𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
+      (((A ⊗ B) ◁ (β_ D w).inv) ▷ (s ⊗ K₂)) ⊗≫
+      (((A ⊗ B) ⊗ (D ⊗ w)) ◁ evK₂) ⊗≫
+      𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) =
+      𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
+      (((A ⊗ B) ⊗ (w ⊗ D)) ◁ evK₂) ⊗≫
+      (((A ⊗ B) ◁ (β_ D w).inv) ▷ (E ⊗ t)) ⊗≫
+      𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) := by
+    calc _ = 𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
+            ((((A ⊗ B) ◁ (β_ D w).inv) ▷ (s ⊗ K₂)) ≫
+              (((A ⊗ B) ⊗ (D ⊗ w)) ◁ evK₂)) ⊗≫
+            𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) := by monoidal
+      _ = 𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
+            ((((A ⊗ B) ⊗ (w ⊗ D)) ◁ evK₂) ≫
+              (((A ⊗ B) ◁ (β_ D w).inv) ▷ (E ⊗ t))) ⊗≫
+            𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) := by rw [← whisker_exchange]
+      _ = _ := by monoidal
+  calc _ = 𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
+          (𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
+            (((A ⊗ B) ◁ (β_ D w).inv) ▷ (s ⊗ K₂)) ⊗≫
+            (((A ⊗ B) ⊗ (D ⊗ w)) ◁ evK₂) ⊗≫
+            𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t))) ⊗≫
+          ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+          ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
+          𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) := by monoidal
+    _ = 𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
+          ((A ⊗ (B ⊗ w)) ◁ (D ◁ evK₂)) ⊗≫
+          ((α_ (A ⊗ B) w ((D ⊗ E) ⊗ t)).hom ≫
+            ((A ⊗ B) ◁ ((α_ w (D ⊗ E) t).inv ≫ ((β_ (D ⊗ E) w).inv ▷ t) ≫
+              (α_ (D ⊗ E) w t).hom)) ≫
+            (α_ (A ⊗ B) (D ⊗ E) (w ⊗ t)).inv ≫
+            ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t))) ⊗≫
+          𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) := by rw [hcomm, hbr_DE]; monoidal
+    _ = _ := by rw [← hbr_comp]; monoidal
+
+private lemma completionVTensorHom_comp_step2 (a b c d e f : C) (u v w r s t : V) :
+    let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+    let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+    let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+    let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+    let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+    let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+    let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+    let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
+    𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+    (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
+    ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
+    ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+    (A ◁ ((α_ v D H₂).hom ≫ (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫
+      (evH₂ ▷ D) ≫ (α_ B w D).hom ≫ (B ◁ (β_ D w).inv) ≫ (α_ B D w).inv)) ▷ (s ⊗ K₂) ⊗≫
+    ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
+    ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
+    ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
+    (T₃ ▷ (w ⊗ t)) =
+    𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
+    ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
+    (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
+    ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
+    ((A ◁ evH₂) ⊗ₘ (evK₁ ▷ K₂)) ⊗≫
+    ((A ⊗ (B ⊗ w)) ◁ (D ◁ evK₂)) ⊗≫
+    ((eComp V a b c ▷ w) ⊗ₘ (eComp V d e f ▷ t)) ⊗≫
+    ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫
+    (T₃ ▷ (w ⊗ t)) := by
+  dsimp only
+  let A := a ⟶[V] b; let B := b ⟶[V] c; let D := d ⟶[V] e; let E := e ⟶[V] f
+  let H₁ := (ihom u).obj (A ⊗ v); let H₂ := (ihom v).obj (B ⊗ w)
+  let K₁ := (ihom r).obj (D ⊗ s); let K₂ := (ihom s).obj (E ⊗ t)
+  let evH₁ : u ⊗ H₁ ⟶ A ⊗ v := (ihom.ev u).app (A ⊗ v)
+  let evH₂ : v ⊗ H₂ ⟶ B ⊗ w := (ihom.ev v).app (B ⊗ w)
+  let evK₁ : r ⊗ K₁ ⟶ D ⊗ s := (ihom.ev r).app (D ⊗ s)
+  let evK₂ : s ⊗ K₂ ⟶ E ⊗ t := (ihom.ev s).app (E ⊗ t)
+  let T₃ := VMonoidalCategory.vTensorHom (V := V) a c d f
+  calc _ = (𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
             (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
             ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-            (𝟙 ((A ⊗ (v ⊗ D)) ⊗ ((s ⊗ H₂) ⊗ K₂)) ⊗≫
-              (A ◁ (β_ D v).inv ▷ s) ▷ (H₂ ⊗ K₂) ⊗≫
-              ((A ⊗ D) ◁ (v ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-              𝟙 (((A ⊗ (D ⊗ v)) ⊗ H₂) ⊗ (s ⊗ K₂))) ⊗≫
-            ((A ⊗ D) ◁ (evH₂ ▷ (s ⊗ K₂))) ⊗≫
-            (𝟙 ((A ⊗ (D ⊗ (B ⊗ w))) ⊗ (s ⊗ K₂)) ⊗≫
-              ((A ⊗ (D ⊗ (B ⊗ w))) ◁ evK₂) ⊗≫
-              ((A ⊗ D) ◁ (B ◁ (β_ E w).inv ▷ t)) ⊗≫
-              (A ◁ ((β_ D B).hom ▷ E)) ▷ (w ⊗ t) ⊗≫
-              𝟙 ((A ⊗ (B ⊗ (D ⊗ E))) ⊗ (w ⊗ t))) ⊗≫
+            ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
+            ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
+            𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂))) ⊗≫
+          ((A ◁ evH₂) ▷ ((D ⊗ s) ⊗ K₂)) ⊗≫
+          (𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
+            ((A ⊗ B) ◁ ((β_ D w).inv ▷ (s ⊗ K₂))) ⊗≫
+            ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
+            ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
             ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
-            (T₃ ▷ (w ⊗ t)) := by rw [tensorHom_def evH₂ evK₂]; monoidal
-      _ = _ := by rw [hcommA, hcommB]; monoidal
-  -- Step 2: apply `hnatH₂`, then commute `evH₂` past `evK₂`? No, apply `hnatK₁.symm` on the left
-  -- and combine `(β_ D w).inv` with `(β_ E w).inv` on the right!
-  have hstep2 :
-      𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-      (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-      ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-      ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-      (A ◁ ((α_ v D H₂).hom ≫ (v ◁ (β_ D H₂).hom) ≫ (α_ v H₂ D).inv ≫
-        (evH₂ ▷ D) ≫ (α_ B w D).hom ≫ (B ◁ (β_ D w).inv) ≫ (α_ B D w).inv)) ▷ (s ⊗ K₂) ⊗≫
-      ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
-      ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-      ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
-      (T₃ ▷ (w ⊗ t)) =
-      𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-      ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
-      (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
-      ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
-      ((A ◁ evH₂) ⊗ₘ (evK₁ ▷ K₂)) ⊗≫
-      ((A ⊗ (B ⊗ w)) ◁ (D ◁ evK₂)) ⊗≫
-      ((eComp V a b c ▷ w) ⊗ₘ (eComp V d e f ▷ t)) ⊗≫
-      ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫
-      (T₃ ▷ (w ⊗ t)) := by
-    -- Left half: rewrite `evK₁ ≫ (β_ s H₂) ≫ (β_ D H₂)` via `hnatK₁.symm`, then assemble `hbr_r`
-    have hleft :
-        𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-        (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-        ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-        ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-        ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
-        𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) =
-        𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-        ((u ⊗ r) ◁ (H₁ ◁ (β_ K₁ H₂).hom ▷ K₂)) ⊗≫
-        (u ◁ (β_ r (H₁ ⊗ H₂)).hom) ▷ (K₁ ⊗ K₂) ⊗≫
-        ((evH₁ ▷ H₂) ▷ (r ⊗ (K₁ ⊗ K₂))) ⊗≫
-        (((A ⊗ v) ⊗ H₂) ◁ (evK₁ ▷ K₂)) ⊗≫
-        𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by
-      have h1 :
-          𝟙 (((u ⊗ H₁) ⊗ (r ⊗ K₁)) ⊗ (H₂ ⊗ K₂)) ⊗≫
-          ((evH₁ ▷ (r ⊗ K₁)) ▷ (H₂ ⊗ K₂)) ⊗≫
-          (((A ⊗ v) ◁ (evK₁ ▷ H₂)) ▷ K₂) ⊗≫
-          ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-          ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
-          𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) =
-          𝟙 (((u ⊗ H₁) ⊗ (r ⊗ K₁)) ⊗ (H₂ ⊗ K₂)) ⊗≫
-          ((evH₁ ▷ (r ⊗ K₁)) ▷ (H₂ ⊗ K₂)) ⊗≫
-          (((A ⊗ v) ◁ ((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫ ((β_ r H₂).hom ▷ K₁) ≫
-            (α_ H₂ r K₁).hom ≫ (H₂ ◁ evK₁))) ▷ K₂) ⊗≫
-          𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by
-        rw [hnatK₁]; monoidal
-      have h2 :
-          𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-          (evH₁ ▷ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-          ((A ⊗ v) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
-            ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ⊗≫
-          𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) =
-          𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-          ((u ⊗ H₁) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
-            ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ⊗≫
-          (evH₁ ▷ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) ⊗≫
-          𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) := by
-        calc _ = 𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-                ((evH₁ ▷ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ≫
-                  ((A ⊗ v) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
-                    ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂))) ⊗≫
-                𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) := by monoidal
-          _ = 𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-                (((u ⊗ H₁) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
-                    ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ≫
-                  (evH₁ ▷ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂))) ⊗≫
-                𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) := by rw [← whisker_exchange]
-          _ = _ := by monoidal
-      have h3 :
-          𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
-          (((u ◁ (β_ r H₁).hom) ▷ (K₁ ⊗ H₂)) ▷ K₂) ⊗≫
-          (((u ⊗ (H₁ ⊗ r)) ◁ (β_ K₁ H₂).hom) ▷ K₂) ⊗≫
-          𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) =
-          𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
-          (((u ⊗ (r ⊗ H₁)) ◁ (β_ K₁ H₂).hom) ▷ K₂) ⊗≫
-          (((u ◁ (β_ r H₁).hom) ▷ (H₂ ⊗ K₁)) ▷ K₂) ⊗≫
-          𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) := by
-        calc _ = 𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
-                ((((u ◁ (β_ r H₁).hom) ▷ (K₁ ⊗ H₂)) ≫
-                  ((u ⊗ (H₁ ⊗ r)) ◁ (β_ K₁ H₂).hom)) ▷ K₂) ⊗≫
-                𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) := by monoidal
-          _ = 𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
-                ((((u ⊗ (r ⊗ H₁)) ◁ (β_ K₁ H₂).hom) ≫
-                  ((u ◁ (β_ r H₁).hom) ▷ (H₂ ⊗ K₁))) ▷ K₂) ⊗≫
-                𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂) := by rw [← whisker_exchange]
-          _ = _ := by monoidal
-      calc _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-              (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-              (𝟙 (((u ⊗ H₁) ⊗ (r ⊗ K₁)) ⊗ (H₂ ⊗ K₂)) ⊗≫
-                ((evH₁ ▷ (r ⊗ K₁)) ▷ (H₂ ⊗ K₂)) ⊗≫
-                (((A ⊗ v) ◁ (evK₁ ▷ H₂)) ▷ K₂) ⊗≫
-                ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-                ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
-                𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂))) := by
-            rw [tensorHom_def evH₁ evK₁]; monoidal
-        _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-              (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-              (𝟙 ((u ⊗ H₁) ⊗ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-                (evH₁ ▷ ((r ⊗ (K₁ ⊗ H₂)) ⊗ K₂)) ⊗≫
-                ((A ⊗ v) ◁ (((r ◁ (β_ K₁ H₂).hom) ≫ (α_ r H₂ K₁).inv ≫
-                  ((β_ r H₂).hom ▷ K₁) ≫ (α_ H₂ r K₁).hom) ▷ K₂)) ⊗≫
-                𝟙 ((A ⊗ v) ⊗ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂))) ⊗≫
-              (((A ⊗ v) ⊗ H₂) ◁ (evK₁ ▷ K₂)) ⊗≫
-              𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by rw [h1]; monoidal
-        _ = 𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-              (𝟙 (((u ⊗ (r ⊗ H₁)) ⊗ (K₁ ⊗ H₂)) ⊗ K₂) ⊗≫
-                (((u ◁ (β_ r H₁).hom) ▷ (K₁ ⊗ H₂)) ▷ K₂) ⊗≫
-                (((u ⊗ (H₁ ⊗ r)) ◁ (β_ K₁ H₂).hom) ▷ K₂) ⊗≫
-                𝟙 (((u ⊗ (H₁ ⊗ r)) ⊗ (H₂ ⊗ K₁)) ⊗ K₂)) ⊗≫
-              ((u ⊗ H₁) ◁ ((β_ r H₂).hom ▷ K₁) ▷ K₂) ⊗≫
-              (evH₁ ▷ ((H₂ ⊗ (r ⊗ K₁)) ⊗ K₂)) ⊗≫
-              (((A ⊗ v) ⊗ H₂) ◁ (evK₁ ▷ K₂)) ⊗≫
-              𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂)) := by rw [h2]; monoidal
-        _ = _ := by rw [h3, hbr_r]; monoidal
-    -- Right half: commute `evK₂` past `(β_ D w).inv`, assemble `hbr_DE`, then apply `hbr_comp`
-    have hright :
-        𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
-        ((A ⊗ B) ◁ ((β_ D w).inv ▷ (s ⊗ K₂))) ⊗≫
-        ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
-        ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-        ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
-        𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) =
-        𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
-        ((A ⊗ (B ⊗ w)) ◁ (D ◁ evK₂)) ⊗≫
-        ((eComp V a b c ▷ w) ⊗ₘ (eComp V d e f ▷ t)) ⊗≫
-        ((a ⟶[V] c) ◁ (β_ (d ⟶[V] f) w).inv ▷ t) ⊗≫
-        𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) := by
-      have hcomm :
-          𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
-          (((A ⊗ B) ◁ (β_ D w).inv) ▷ (s ⊗ K₂)) ⊗≫
-          (((A ⊗ B) ⊗ (D ⊗ w)) ◁ evK₂) ⊗≫
-          𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) =
-          𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
-          (((A ⊗ B) ⊗ (w ⊗ D)) ◁ evK₂) ⊗≫
-          (((A ⊗ B) ◁ (β_ D w).inv) ▷ (E ⊗ t)) ⊗≫
-          𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) := by
-        calc _ = 𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
-                ((((A ⊗ B) ◁ (β_ D w).inv) ▷ (s ⊗ K₂)) ≫
-                  (((A ⊗ B) ⊗ (D ⊗ w)) ◁ evK₂)) ⊗≫
-                𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) := by monoidal
-          _ = 𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
-                ((((A ⊗ B) ⊗ (w ⊗ D)) ◁ evK₂) ≫
-                  (((A ⊗ B) ◁ (β_ D w).inv) ▷ (E ⊗ t))) ⊗≫
-                𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t)) := by rw [← whisker_exchange]
-          _ = _ := by monoidal
-      calc _ = 𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
-              (𝟙 (((A ⊗ B) ⊗ (w ⊗ D)) ⊗ (s ⊗ K₂)) ⊗≫
-                (((A ⊗ B) ◁ (β_ D w).inv) ▷ (s ⊗ K₂)) ⊗≫
-                (((A ⊗ B) ⊗ (D ⊗ w)) ◁ evK₂) ⊗≫
-                𝟙 (((A ⊗ B) ⊗ (D ⊗ w)) ⊗ (E ⊗ t))) ⊗≫
-              ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-              ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
-              𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) := by monoidal
-        _ = 𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
-              ((A ⊗ (B ⊗ w)) ◁ (D ◁ evK₂)) ⊗≫
-              ((α_ (A ⊗ B) w ((D ⊗ E) ⊗ t)).hom ≫
-                ((A ⊗ B) ◁ ((α_ w (D ⊗ E) t).inv ≫ ((β_ (D ⊗ E) w).inv ▷ t) ≫
-                  (α_ (D ⊗ E) w t).hom)) ≫
-                (α_ (A ⊗ B) (D ⊗ E) (w ⊗ t)).inv ≫
-                ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t))) ⊗≫
-              𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t)) := by rw [hcomm, hbr_DE]; monoidal
-        _ = _ := by rw [← hbr_comp]; monoidal
-    calc _ = (𝟙 ((u ⊗ r) ⊗ ((H₁ ⊗ K₁) ⊗ (H₂ ⊗ K₂))) ⊗≫
-              (u ◁ (β_ r H₁).hom) ▷ K₁ ▷ (H₂ ⊗ K₂) ⊗≫
-              ((evH₁ ⊗ₘ evK₁) ▷ (H₂ ⊗ K₂)) ⊗≫
-              ((A ⊗ v) ◁ (D ◁ (β_ s H₂).hom) ▷ K₂) ⊗≫
-              ((A ⊗ v) ◁ ((β_ D H₂).hom ▷ s) ▷ K₂) ⊗≫
-              𝟙 (((A ⊗ v) ⊗ H₂) ⊗ ((D ⊗ s) ⊗ K₂))) ⊗≫
-            ((A ◁ evH₂) ▷ ((D ⊗ s) ⊗ K₂)) ⊗≫
-            (𝟙 ((A ⊗ (B ⊗ w)) ⊗ (D ⊗ (s ⊗ K₂))) ⊗≫
-              ((A ⊗ B) ◁ ((β_ D w).inv ▷ (s ⊗ K₂))) ⊗≫
-              ((A ⊗ (B ⊗ D)) ◁ (w ◁ evK₂)) ⊗≫
-              ((A ⊗ (B ⊗ D)) ◁ ((β_ E w).inv ▷ t)) ⊗≫
-              ((eComp V a b c ⊗ₘ eComp V d e f) ▷ (w ⊗ t)) ⊗≫
-              𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t))) ⊗≫
-            (T₃ ▷ (w ⊗ t)) := by monoidal
-      _ = _ := by rw [hleft, hright, tensorHom_def' (A ◁ evH₂) (evK₁ ▷ K₂)]; monoidal
-  exact hstep1.trans (by rw [hnatH₂]; exact hstep2)
+            𝟙 (((a ⟶[V] c) ⊗ (d ⟶[V] f)) ⊗ (w ⊗ t))) ⊗≫
+          (T₃ ▷ (w ⊗ t)) := by monoidal
+    _ = _ := by
+        rw [completionVTensorHom_comp_step2_left a b c d e f u v w r s t,
+          completionVTensorHom_comp_step2_right a b c d e f w s t,
+          tensorHom_def' (A ◁ evH₂) (evK₁ ▷ K₂)]
+        monoidal
+
+/-- Braided interchange law for `completionVTensorHom` (Definition 8.1). -/
+lemma completionVTensorHom_comp (x₁ x₂ x₃ y₁ y₂ y₃ : Completion V C) :
+    (completionVTensorHom x₁ x₂ y₁ y₂ ⊗ₘ completionVTensorHom x₂ x₃ y₂ y₃) ≫
+      eComp V (Completion.mk (VMonoidalCategory.vTensorObj V x₁.obj y₁.obj) (x₁.act ⊗ y₁.act))
+        (Completion.mk (VMonoidalCategory.vTensorObj V x₂.obj y₂.obj) (x₂.act ⊗ y₂.act))
+        (Completion.mk (VMonoidalCategory.vTensorObj V x₃.obj y₃.obj) (x₃.act ⊗ y₃.act)) =
+    (α_ (x₁ ⟶[V] x₂) (y₁ ⟶[V] y₂) ((x₂ ⟶[V] x₃) ⊗ (y₂ ⟶[V] y₃))).hom ≫
+      ((x₁ ⟶[V] x₂) ◁ ((α_ (y₁ ⟶[V] y₂) (x₂ ⟶[V] x₃) (y₂ ⟶[V] y₃)).inv ≫
+        ((β_ (y₁ ⟶[V] y₂) (x₂ ⟶[V] x₃)).hom ▷ (y₂ ⟶[V] y₃)) ≫
+        (α_ (x₂ ⟶[V] x₃) (y₁ ⟶[V] y₂) (y₂ ⟶[V] y₃)).hom)) ≫
+      (α_ (x₁ ⟶[V] x₂) (x₂ ⟶[V] x₃) ((y₁ ⟶[V] y₂) ⊗ (y₂ ⟶[V] y₃))).inv ≫
+      (eComp V x₁ x₂ x₃ ⊗ₘ eComp V y₁ y₂ y₃) ≫ completionVTensorHom x₁ x₃ y₁ y₃ := by
+  apply uncurry_injective (A := x₁.act ⊗ y₁.act)
+  refine (completionVTensorHom_comp_lhs x₁ x₂ x₃ y₁ y₂ y₃).trans
+    (Eq.trans ?_ (completionVTensorHom_comp_rhs x₁ x₂ x₃ y₁ y₂ y₃).symm)
+  rw [VMonoidalCategory.vTensorHom_comp]
+  exact (completionVTensorHom_comp_step1 x₁.obj x₂.obj x₃.obj y₁.obj y₂.obj y₃.obj
+    x₁.act x₂.act x₃.act y₁.act y₂.act y₃.act).trans <| by
+      rw [completionVTensorHom_comp_natH2 x₂.obj x₃.obj y₁.obj y₂.obj x₂.act x₃.act]
+      exact completionVTensorHom_comp_step2 x₁.obj x₂.obj x₃.obj y₁.obj y₂.obj y₃.obj
+        x₁.act x₂.act x₃.act y₁.act y₂.act y₃.act
 
 end CompletionVMonoidalDef
 

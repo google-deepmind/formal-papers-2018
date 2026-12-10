@@ -120,6 +120,7 @@ noncomputable def centerQuotientRigidCategory :
         qForgetHom FZ adj (a ◁ g) := fun {a b c} g => by
     have h := Functor.LaxMonoidal.μ_natural_right (centerQuotientForgetEquiv FZ adj).functor a g
     rw [centerQuotientForgetEquiv_μ, centerQuotientForgetEquiv_μ] at h
+    -- Unfold `CenterQuotient` functor/equivalence definition.
     change (ForgetEnrichment.of V (CenterQuotient.of FZ adj a) ◁ qForgetHom FZ adj g) ≫ 𝟙 _ =
       𝟙 _ ≫ qForgetHom FZ adj (a ◁ g) at h
     rw [Category.comp_id, Category.id_comp] at h
@@ -129,6 +130,7 @@ noncomputable def centerQuotientRigidCategory :
         qForgetHom FZ adj (f ▷ c) := fun {a b c} f => by
     have h := Functor.LaxMonoidal.μ_natural_left (centerQuotientForgetEquiv FZ adj).functor f c
     rw [centerQuotientForgetEquiv_μ, centerQuotientForgetEquiv_μ] at h
+    -- Unfold `CenterQuotient` functor/equivalence definition.
     change (qForgetHom FZ adj f ▷ ForgetEnrichment.of V (CenterQuotient.of FZ adj c)) ≫ 𝟙 _ =
       𝟙 _ ≫ qForgetHom FZ adj (f ▷ c) at h
     rw [Category.comp_id, Category.id_comp] at h
@@ -143,6 +145,7 @@ noncomputable def centerQuotientRigidCategory :
               coevaluation_evaluation' := by
                 have h1 := hWhiskL (a := a) (η_ (ᘁa) a)
                 have h2 := hWhiskR (c := a) (ε_ (ᘁa) a)
+                -- Unfold `CenterQuotient` functor/equivalence definition.
                 change (ForgetEnrichment.of V (CenterQuotient.of FZ adj a) ◁
                     qForgetHom FZ adj (η_ (ᘁa) a)) ≫
                     qForgetHom FZ adj (α_ a (ᘁa) a).inv ≫
@@ -159,7 +162,7 @@ noncomputable def centerQuotientRigidCategory :
               evaluation_coevaluation' := by
                 have h1 := hWhiskR (c := ᘁa) (η_ (ᘁa) a)
                 have h2 := hWhiskL (a := ᘁa) (ε_ (ᘁa) a)
-                change (qForgetHom FZ adj (η_ (ᘁa) a) ▷
+                change (qForgetHom FZ adj (η_ (ᘁa) a) ▷ -- unfold `CenterQuotient` data
                     ForgetEnrichment.of V (CenterQuotient.of FZ adj (ᘁa))) ≫
                     qForgetHom FZ adj (α_ (ᘁa) a (ᘁa)).hom ≫
                     (ForgetEnrichment.of V (CenterQuotient.of FZ adj (ᘁa)) ◁
@@ -181,6 +184,7 @@ noncomputable def centerQuotientRigidCategory :
               coevaluation_evaluation' := by
                 have h1 := hWhiskL (a := aᘁ) (η_ a (aᘁ))
                 have h2 := hWhiskR (c := aᘁ) (ε_ a (aᘁ))
+                -- Unfold `CenterQuotient` functor/equivalence definition.
                 change (ForgetEnrichment.of V (CenterQuotient.of FZ adj (aᘁ)) ◁
                     qForgetHom FZ adj (η_ a (aᘁ))) ≫
                     qForgetHom FZ adj (α_ (aᘁ) a (aᘁ)).inv ≫
@@ -197,7 +201,7 @@ noncomputable def centerQuotientRigidCategory :
               evaluation_coevaluation' := by
                 have h1 := hWhiskR (c := a) (η_ a (aᘁ))
                 have h2 := hWhiskL (a := a) (ε_ a (aᘁ))
-                change (qForgetHom FZ adj (η_ a (aᘁ)) ▷
+                change (qForgetHom FZ adj (η_ a (aᘁ)) ▷ -- unfold `CenterQuotient` data
                     ForgetEnrichment.of V (CenterQuotient.of FZ adj a)) ≫
                     qForgetHom FZ adj (α_ a (aᘁ) a).hom ≫
                     (ForgetEnrichment.of V (CenterQuotient.of FZ adj a) ◁
@@ -403,6 +407,7 @@ noncomputable def biclosedVMonoidalCorrespondence :
       have : (repFunctor V Y.Obj (VMonoidalCategory.vUnit V)).IsRightAdjoint := Y.hasLeftAdj
       let adjX := Adjunction.ofIsRightAdjoint (repFunctor V X.Obj (VMonoidalCategory.vUnit V))
       let adjY := Adjunction.ofIsRightAdjoint (repFunctor V Y.Obj (VMonoidalCategory.vUnit V))
+      -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
         (α : centerLiftFunctor X.biclosed adjX ⋙ DrinfeldCenter.map E ≅
           centerLiftFunctor Y.biclosed adjY), IsOplaxMonoidalNatTrans α.hom
@@ -621,6 +626,7 @@ noncomputable def rigidVMonoidalCorrespondence :
       have : (repFunctor V Y.Obj (VMonoidalCategory.vUnit V)).IsRightAdjoint := Y.hasLeftAdj
       let adjX := Adjunction.ofIsRightAdjoint (repFunctor V X.Obj (VMonoidalCategory.vUnit V))
       let adjY := Adjunction.ofIsRightAdjoint (repFunctor V Y.Obj (VMonoidalCategory.vUnit V))
+      -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
         (α : centerLiftFunctor rigid_isBiclosedVMonoidal adjX ⋙ DrinfeldCenter.map E ≅
           centerLiftFunctor rigid_isBiclosedVMonoidal adjY), IsOplaxMonoidalNatTrans α.hom
@@ -641,11 +647,12 @@ noncomputable def rigidVMonoidalCorrespondence :
       have : (centerForgetComp B.centerFunctor).IsLeftAdjoint := B.hasRightAdj
       let adjA := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
       let adjB := Adjunction.ofIsLeftAdjoint (centerForgetComp B.centerFunctor)
-      change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal)
+      change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal) -- unfold setoid equivalence relation
         (α : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ B.centerFunctor),
         IsOplaxMonoidalNatTrans α.hom at h
       rcases h with ⟨E, hE, α, hα⟩
       let : E.functor.Monoidal := hE; have := hα
+      -- Unfold `CenterQuotient` functor/equivalence definition.
       change Nonempty (VMonoidalEquivalence V (CenterQuotient A.centerFunctor adjA)
         (CenterQuotient B.centerFunctor adjB))
       exact ⟨centerQuotientEquiv adjA adjB E α⟩)
@@ -689,6 +696,7 @@ noncomputable def rigidVMonoidalCorrespondence :
         rigidBiclosedMonoidal FZ _ _ FZ _ _ _ adjFZ _ adjChosen
         CategoryTheory.Equivalence.refl inferInstance αId inferInstance
     let : BiclosedMonoidal (ForgetEnrichment V X.Obj) := rigidBiclosedMonoidal
+    -- Unfold `CenterQuotient` functor/equivalence definition.
     change Nonempty (VMonoidalEquivalence V (CenterQuotient FZ adjChosen) X.Obj)
     exact ⟨(@VMonoidalEquivalence.trans V _ _ _ X.Obj _ _ (CenterQuotient FZ adjFZ)
       (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _

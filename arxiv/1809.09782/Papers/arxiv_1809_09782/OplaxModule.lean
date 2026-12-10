@@ -377,6 +377,7 @@ noncomputable def symmOfEquiv (F : LaxModuleFunctor V M N) (hF : F.IsStrong)
           inv (F.laxitor (e.inverse.obj n₁) v) ≫
             actWhiskerRight (V := V) (F.toFunctor.map (e.inverse.map f)) v := by
         rw [IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp, F.laxitor_natural_left]
+      -- Unfold oplax-module action and laxitor definitions.
       change F.toFunctor.map (actWhiskerRight (V := V) (e.inverse.map f) v) ≫
           inv (F.laxitor (e.inverse.obj n₂) v) ≫
           actWhiskerRight (V := V) (e.counitIso.hom.app n₂) v =
@@ -397,6 +398,7 @@ noncomputable def symmOfEquiv (F : LaxModuleFunctor V M N) (hF : F.IsStrong)
           inv (F.laxitor (e.inverse.obj n) v₁) ≫
             actWhiskerLeft (V := V) (F.toFunctor.obj (e.inverse.obj n)) g := by
         rw [IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp, F.laxitor_natural_right]
+      -- Unfold oplax-module action and laxitor definitions.
       change F.toFunctor.map (actWhiskerLeft (V := V) (e.inverse.obj n) g) ≫
           inv (F.laxitor (e.inverse.obj n) v₂) ≫
           actWhiskerRight (V := V) (e.counitIso.hom.app n) v₂ =
@@ -419,7 +421,7 @@ noncomputable def symmOfEquiv (F : LaxModuleFunctor V M N) (hF : F.IsStrong)
             actWhiskerRight (V := V) (F.toFunctor.map h) w := by
         intro m w h
         rw [IsIso.comp_inv_eq, Category.assoc, IsIso.eq_inv_comp, F.laxitor_natural_left]
-      change (inv (F.laxitor (e.inverse.obj n) (u ⊗ v)) ≫
+      change (inv (F.laxitor (e.inverse.obj n) (u ⊗ v)) ≫ -- unfold oplax-module action
             actWhiskerRight (V := V) (e.counitIso.hom.app n) (u ⊗ v)) ≫
           oplaxAssoc (V := V) n u v =
         F.toFunctor.map (oplaxAssoc (V := V) (e.inverse.obj n) u v) ≫
@@ -453,7 +455,7 @@ noncomputable def symmOfEquiv (F : LaxModuleFunctor V M N) (hF : F.IsStrong)
       have : ∀ m w, IsIso (F.laxitor m w) := hF
       apply (e.toAdjunction.homEquiv _ _).symm.injective
       rw [Adjunction.homEquiv_naturality_right_symm, Equiv.symm_apply_apply]
-      change (inv (F.laxitor (e.inverse.obj n) (𝟙_ V)) ≫
+      change (inv (F.laxitor (e.inverse.obj n) (𝟙_ V)) ≫ -- unfold oplax-module action
             actWhiskerRight (V := V) (e.counitIso.hom.app n) (𝟙_ V)) ≫
           oplaxUnit (V := V) n =
         F.toFunctor.map (oplaxUnit (V := V) (e.inverse.obj n)) ≫ e.counitIso.hom.app n
@@ -495,6 +497,7 @@ lemma unit_laxitor_symmOfEquiv (F : LaxModuleFunctor V M N) (hF : F.IsStrong)
   intro e
   have : ∀ x w, IsIso (F.laxitor x w) := hF
   apply F.toFunctor.map_injective
+  -- Unfold oplax-module action and laxitor definitions.
   change F.toFunctor.map (actWhiskerRight (V := V) (e.unitIso.hom.app m) v ≫
       ((e.toAdjunction.homEquiv _ _)
           (inv (F.laxitor (e.inverse.obj (F.toFunctor.obj m)) v) ≫
@@ -600,6 +603,7 @@ def trans (e₁ : OplaxModuleEquivalence V M N) (e₂ : OplaxModuleEquivalence V
   functor := e₁.functor.comp e₂.functor
   isStrong := LaxModuleFunctor.comp_isStrong e₁.isStrong e₂.isStrong
   isEquiv := by
+    -- Unfold target to definitional `IsIso`/`IsEquivalence` form.
     change (e₁.functor.toFunctor ⋙ e₂.functor.toFunctor).IsEquivalence
     infer_instance
 

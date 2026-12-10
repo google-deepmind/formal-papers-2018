@@ -58,7 +58,7 @@ noncomputable def vAdjunctionComp
     VAdjunction (L₁.comp V L₂) (R₂.comp V R₁) where
   homIso a e := (adj₂.homIso (L₁.obj a) e).trans (adj₁.homIso a (R₂.obj e))
   naturality_left a b e := by
-    change eComp V a b (R₁.obj (R₂.obj e)) ≫
+    change eComp V a b (R₁.obj (R₂.obj e)) ≫ -- unfold enriched `eComp`/`eId`
         (adj₁.homIso a (R₂.obj e)).inv ≫ (adj₂.homIso (L₁.obj a) e).inv =
       ((L₁.map a b ≫ L₂.map (L₁.obj a) (L₁.obj b)) ⊗ₘ
           ((adj₁.homIso b (R₂.obj e)).inv ≫ (adj₂.homIso (L₁.obj b) e).inv)) ≫
@@ -66,7 +66,7 @@ noncomputable def vAdjunctionComp
     rw [← Category.assoc, adj₁.naturality_left, Category.assoc, adj₂.naturality_left,
       ← tensorHom_comp_tensorHom_assoc]
   naturality_right a e₁ e₂ := by
-    change eComp V (L₂.obj (L₁.obj a)) e₁ e₂ ≫
+    change eComp V (L₂.obj (L₁.obj a)) e₁ e₂ ≫ -- unfold enriched `eComp`/`eId`
         (adj₂.homIso (L₁.obj a) e₂).hom ≫ (adj₁.homIso a (R₂.obj e₂)).hom =
       (((adj₂.homIso (L₁.obj a) e₁).hom ≫ (adj₁.homIso a (R₂.obj e₁)).hom) ⊗ₘ
           (R₂.map e₁ e₂ ≫ R₁.map (R₂.obj e₁) (R₂.obj e₂))) ≫
@@ -131,6 +131,7 @@ noncomputable def vAdjunctionOfVNatIsoLeft
       rw [comp_whiskerRight_assoc, comp_whiskerRight_assoc, whiskerLeft_comp, whiskerLeft_comp,
         Category.assoc, Category.assoc, hassoc, reassoc_of% hpref]
     rw [he', tensorHom_def'_assoc, ← comp_whiskerRight_assoc, ← he a b, comp_whiskerRight_assoc]
+    -- Unfold `ePostComp`/`ePreComp` enriched composition.
     change ((a ⟶[V] b) ◁ (adj.homIso b d).inv) ≫ (L₁.map a b ▷ (L₂.obj b ⟶[V] d)) ≫
         (ePostComp (V := V) (L₁.obj a) ehb ▷ (L₂.obj b ⟶[V] d)) ≫
         eComp V (L₁.obj a) (L₂.obj b) d =
@@ -205,7 +206,7 @@ noncomputable def completionMapVAdj {C : Type uC} [EnrichedCategory V C]
     have hR : ((ihom y.act).mapIso (tensorIso (adj.homIso y.obj z.obj) (Iso.refl z.act))).inv =
         (ihom y.act).map ((adj.homIso y.obj z.obj).inv ▷ z.act) := by
       dsimp only [Functor.mapIso_inv, tensorIso, Iso.refl]; rw [tensorHom_id]
-    change uncurry (A := x.act)
+    change uncurry (A := x.act) -- unfold `Completion` enriched data
         (eComp V x y (Completion.mk (R.obj z.obj) z.act) ≫
           ((ihom x.act).mapIso (tensorIso (adj.homIso x.obj z.obj) (Iso.refl z.act))).inv) =
       uncurry (A := x.act)
@@ -221,7 +222,7 @@ noncomputable def completionMapVAdj {C : Type uC} [EnrichedCategory V C]
     let f₂ : (y ⟶[V] Completion.mk (R.obj z.obj) z.act) ⟶
         (Completion.mk (L.obj y.obj) y.act ⟶[V] z) :=
       (ihom y.act).map ((adj.homIso y.obj z.obj).inv ▷ z.act)
-    change _ = (x.act ◁ (f₁ ⊗ₘ f₂)) ≫
+    change _ = (x.act ◁ (f₁ ⊗ₘ f₂)) ≫ -- unfold `Completion` enriched data
         (α_ x.act (Completion.mk (L.obj x.obj) x.act ⟶[V] Completion.mk (L.obj y.obj) y.act)
           (Completion.mk (L.obj y.obj) y.act ⟶[V] z)).inv ≫ _
     rw [tensorHom_def, whiskerLeft_comp_assoc, associator_inv_naturality_right_assoc,
@@ -243,7 +244,7 @@ noncomputable def completionMapVAdj {C : Type uC} [EnrichedCategory V C]
     have hR : ((ihom x.act).mapIso (tensorIso (adj.homIso x.obj y.obj) (Iso.refl y.act))).hom =
         (ihom x.act).map ((adj.homIso x.obj y.obj).hom ▷ y.act) := by
       dsimp only [Functor.mapIso_hom, tensorIso, Iso.refl]; rw [tensorHom_id]
-    change uncurry (A := x.act)
+    change uncurry (A := x.act) -- unfold `Completion` enriched data
         (eComp V (Completion.mk (L.obj x.obj) x.act) y z ≫
           ((ihom x.act).mapIso (tensorIso (adj.homIso x.obj z.obj) (Iso.refl z.act))).hom) =
       uncurry (A := x.act)
@@ -259,7 +260,7 @@ noncomputable def completionMapVAdj {C : Type uC} [EnrichedCategory V C]
     let f₂ : (y ⟶[V] z) ⟶
         (Completion.mk (R.obj y.obj) y.act ⟶[V] Completion.mk (R.obj z.obj) z.act) :=
       (ihom y.act).map (R.map y.obj z.obj ▷ z.act)
-    change _ = (x.act ◁ (f₁ ⊗ₘ f₂)) ≫
+    change _ = (x.act ◁ (f₁ ⊗ₘ f₂)) ≫ -- unfold `Completion` enriched data
         (α_ x.act (x ⟶[V] Completion.mk (R.obj y.obj) y.act)
           (Completion.mk (R.obj y.obj) y.act ⟶[V] Completion.mk (R.obj z.obj) z.act)).inv ≫ _
     rw [tensorHom_def, whiskerLeft_comp_assoc, associator_inv_naturality_right_assoc,
@@ -298,7 +299,7 @@ private lemma vTensorLeft_unitAct_vNatIso (a : C) (x y : Completion V C) :
               (VMonoidalCategory.vTensorObj V a x.obj))) (λ_ x.act)).hom)
           (Completion.mk (VMonoidalCategory.vTensorObj V a y.obj) y.act) := by
   apply uncurry_injective (A := 𝟙_ V ⊗ x.act)
-  change uncurry (A := 𝟙_ V ⊗ x.act)
+  change uncurry (A := 𝟙_ V ⊗ x.act) -- unfold `Completion` enriched data
       (((λ_ (x ⟶[V] y)).inv ≫ (eId V (Completion.mk a (𝟙_ V)) ▷ (x ⟶[V] y)) ≫
           completionVTensorHom (Completion.mk a (𝟙_ V)) (Completion.mk a (𝟙_ V)) x y) ≫
         ePostComp (V := V) (Completion.mk (VMonoidalCategory.vTensorObj V a x.obj) (𝟙_ V ⊗ x.act))
@@ -324,6 +325,7 @@ private lemma vTensorLeft_unitAct_vNatIso (a : C) (x y : Completion V C) :
     ForgetEnrichment.homTo V (𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a x.obj)))
   have hidy : idy = eId V (VMonoidalCategory.vTensorObj V a y.obj) := ForgetEnrichment.homTo_id V _
   have hidx : idx = eId V (VMonoidalCategory.vTensorObj V a x.obj) := ForgetEnrichment.homTo_id V _
+  -- Unfold `Completion` enriched hom/composition definition.
   change ((𝟙_ V ⊗ x.act) ◁ ((λ_ (x ⟶[V] y)).inv ≫ (eId V (Completion.mk a (𝟙_ V)) ▷ (x ⟶[V] y)) ≫
         completionVTensorHom (Completion.mk a (𝟙_ V)) (Completion.mk a (𝟙_ V)) x y)) ≫
       (ihom.ev (𝟙_ V ⊗ x.act)).app _ ≫
@@ -372,6 +374,7 @@ private lemma vTensorLeft_unitAct_vNatIso (a : C) (x y : Completion V C) :
     rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight,
       associator_naturality_right_assoc, ← whiskerLeft_comp_assoc, hbr1, hbr_x,
       whiskerLeft_comp_assoc, associator_inv_naturality_middle_assoc, ← comp_whiskerRight, h1]
+  -- Unfold `Completion` enriched hom/composition definition.
   change ((𝟙_ V ⊗ x.act) ◁ (λ_ H).inv) ≫ ((𝟙_ V ⊗ x.act) ◁ (id1 ▷ H)) ≫ _ = _
   rw [reassoc_of% hL1, hbr_inv]
   have hpull :
@@ -405,7 +408,7 @@ private lemma vTensorRight_unitAct_vNatIso (a : C) (x y : Completion V C) :
               (VMonoidalCategory.vTensorObj V x.obj a))) (ρ_ x.act)).hom)
           (Completion.mk (VMonoidalCategory.vTensorObj V y.obj a) y.act) := by
   apply uncurry_injective (A := x.act ⊗ 𝟙_ V)
-  change uncurry (A := x.act ⊗ 𝟙_ V)
+  change uncurry (A := x.act ⊗ 𝟙_ V) -- unfold `Completion` enriched data
       (((ρ_ (x ⟶[V] y)).inv ≫ ((x ⟶[V] y) ◁ eId V (Completion.mk a (𝟙_ V))) ≫
           completionVTensorHom x y (Completion.mk a (𝟙_ V)) (Completion.mk a (𝟙_ V))) ≫
         ePostComp (V := V) (Completion.mk (VMonoidalCategory.vTensorObj V x.obj a) (x.act ⊗ 𝟙_ V))
@@ -431,6 +434,7 @@ private lemma vTensorRight_unitAct_vNatIso (a : C) (x y : Completion V C) :
     ForgetEnrichment.homTo V (𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V x.obj a)))
   have hidy : idy = eId V (VMonoidalCategory.vTensorObj V y.obj a) := ForgetEnrichment.homTo_id V _
   have hidx : idx = eId V (VMonoidalCategory.vTensorObj V x.obj a) := ForgetEnrichment.homTo_id V _
+  -- Unfold `Completion` enriched hom/composition definition.
   change ((x.act ⊗ 𝟙_ V) ◁ ((ρ_ (x ⟶[V] y)).inv ≫ ((x ⟶[V] y) ◁ eId V (Completion.mk a (𝟙_ V))) ≫
         completionVTensorHom x y (Completion.mk a (𝟙_ V)) (Completion.mk a (𝟙_ V)))) ≫
       (ihom.ev (x.act ⊗ 𝟙_ V)).app _ ≫
@@ -482,6 +486,7 @@ private lemma vTensorRight_unitAct_vNatIso (a : C) (x y : Completion V C) :
     rw [associator_inv_naturality_right_assoc, whisker_exchange_assoc]
     dsimp only [Functor.id_obj]
     rw [associator_naturality_right_assoc, ← whiskerLeft_comp, h1, hbr1]
+  -- Unfold `Completion` enriched hom/composition definition.
   change ((x.act ⊗ 𝟙_ V) ◁ (ρ_ H).inv) ≫ ((x.act ⊗ 𝟙_ V) ◁ (H ◁ id1)) ≫ _ = _
   rw [reassoc_of% hR1]
   have hswap : (y.act ◁ ((ρ_ (𝟙_ V)).hom ≫ (λ_ (𝟙_ V)).inv ≫ (eId V a ▷ 𝟙_ V))) ≫
@@ -520,6 +525,7 @@ private lemma vTensorLeft_tensor_vNatIso {D : Type uD} [EnrichedCategory V D]
   let aa : 𝟙_ V ⟶ (VMonoidalCategory.vTensorObj V (VMonoidalCategory.vTensorObj V x y) a ⟶[V]
       VMonoidalCategory.vTensorObj V x (VMonoidalCategory.vTensorObj V y a)) :=
     ForgetEnrichment.homTo V (VMonoidalCategory.vAssociator x y a).hom
+  -- Unfold enriched composition `eComp` and identity `eId`.
   change ((λ_ (a ⟶[V] b)).inv ≫ (eId V (VMonoidalCategory.vTensorObj V x y) ▷ (a ⟶[V] b)) ≫
         VMonoidalCategory.vTensorHom (VMonoidalCategory.vTensorObj V x y)
           (VMonoidalCategory.vTensorObj V x y) a b) ≫
@@ -608,7 +614,7 @@ private lemma vTensorRight_tensor_vNatIso {D : Type uD} [EnrichedCategory V D]
         ForgetEnrichment.homTo_comp V _ _
       rw [Iso.hom_inv_id, ForgetEnrichment.homTo_id] at hcomp
       rw [← ePostComp_comp, ← Category.assoc, ← hcomp]
-      change ePostComp (V := V) _ (eId V _) = 𝟙 _
+      change ePostComp (V := V) _ (eId V _) = 𝟙 _ -- unfold `ePostComp`/`ePreComp`
       rw [ePostComp_eId]
     have haa : ePreComp (V := V) aah
           (VMonoidalCategory.vTensorObj V (VMonoidalCategory.vTensorObj V b x) y) ≫
@@ -620,13 +626,14 @@ private lemma vTensorRight_tensor_vNatIso {D : Type uD} [EnrichedCategory V D]
         ForgetEnrichment.homTo_comp V _ _
       rw [Iso.inv_hom_id, ForgetEnrichment.homTo_id] at hcomp
       rw [← ePreComp_comp, ← Category.assoc, ← hcomp]
-      change ePreComp (V := V) (eId V _) _ = 𝟙 _
+      change ePreComp (V := V) (eId V _) _ = 𝟙 _ -- unfold `ePostComp`/`ePreComp`
       rw [ePreComp_eId]
     simp only [Category.assoc] at h1
     rw [reassoc_of% hab] at h1
     rw [← Category.assoc (ePreComp _ _), ePreComp_ePostComp, Category.assoc, haa,
       Category.comp_id] at h1
     exact h1.symm
+  -- Unfold enriched composition `eComp` and identity `eId`.
   change ((ρ_ (a ⟶[V] b)).inv ≫ ((a ⟶[V] b) ◁ eId V (VMonoidalCategory.vTensorObj V x y)) ≫
         VMonoidalCategory.vTensorHom a b (VMonoidalCategory.vTensorObj V x y)
           (VMonoidalCategory.vTensorObj V x y)) ≫
@@ -668,12 +675,14 @@ private lemma vTensorLeft_iso_vNatIso {D : Type uD} [EnrichedCategory V D]
   have hL : ForgetEnrichment.homTo V (e.hom ▷ ForgetEnrichment.of V b) =
       (λ_ (𝟙_ V)).inv ≫ (ForgetEnrichment.homTo V e.hom ⊗ₘ eId V b) ≫
         VMonoidalCategory.vTensorHom x y b b := by
+    -- Unfold `ForgetEnrichment` monoidal tensor action.
     change ForgetEnrichment.homTo V (vForgetTensorHom e.hom (𝟙 (ForgetEnrichment.of V b))) = _
     dsimp only [vForgetTensorHom]
     rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]; rfl
   have hR : ForgetEnrichment.homTo V (e.hom ▷ ForgetEnrichment.of V a) =
       (λ_ (𝟙_ V)).inv ≫ (ForgetEnrichment.homTo V e.hom ⊗ₘ eId V a) ≫
         VMonoidalCategory.vTensorHom x y a a := by
+    -- Unfold `ForgetEnrichment` monoidal tensor action.
     change ForgetEnrichment.homTo V (vForgetTensorHom e.hom (𝟙 (ForgetEnrichment.of V a))) = _
     dsimp only [vForgetTensorHom]
     rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]; rfl
@@ -817,12 +826,14 @@ private lemma vTensorRight_iso_vNatIso {D : Type uD} [EnrichedCategory V D]
   have hL : ForgetEnrichment.homTo V (ForgetEnrichment.of V b ◁ e.hom) =
       (λ_ (𝟙_ V)).inv ≫ (eId V b ⊗ₘ ForgetEnrichment.homTo V e.hom) ≫
         VMonoidalCategory.vTensorHom b b x y := by
+    -- Unfold `ForgetEnrichment` monoidal tensor action.
     change ForgetEnrichment.homTo V (vForgetTensorHom (𝟙 (ForgetEnrichment.of V b)) e.hom) = _
     dsimp only [vForgetTensorHom]
     rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]; rfl
   have hR : ForgetEnrichment.homTo V (ForgetEnrichment.of V a ◁ e.hom) =
       (λ_ (𝟙_ V)).inv ≫ (eId V a ⊗ₘ ForgetEnrichment.homTo V e.hom) ≫
         VMonoidalCategory.vTensorHom a a x y := by
+    -- Unfold `ForgetEnrichment` monoidal tensor action.
     change ForgetEnrichment.homTo V (vForgetTensorHom (𝟙 (ForgetEnrichment.of V a)) e.hom) = _
     dsimp only [vForgetTensorHom]
     rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]; rfl
@@ -972,7 +983,7 @@ noncomputable def completionExactPairingOfExactPairing {u v : V} [ExactPairing u
           (VMonoidalCategory.vAssociator I_C I_C I_C).inv ≫
           ((VMonoidalCategory.vLeftUnitor I_C).hom ▷ ForgetEnrichment.of V I_C))
         ((v ◁ η_ u v) ≫ (α_ v u v).inv ≫ (ε_ u v ▷ v)) := by
-      change (ForgetEnrichment.of V (Completion.mk I_C v) ◁
+      change (ForgetEnrichment.of V (Completion.mk I_C v) ◁ -- unfold `Completion` enriched data
             completionMkHom (VMonoidalCategory.vLeftUnitor I_C).inv (η_ u v)) ≫
           completionMkHom (VMonoidalCategory.vAssociator I_C I_C I_C).inv (α_ v u v).inv ≫
           (completionMkHom (VMonoidalCategory.vLeftUnitor I_C).hom (ε_ u v) ▷
@@ -984,6 +995,7 @@ noncomputable def completionExactPairingOfExactPairing {u v : V} [ExactPairing u
       completionMkHom ((VMonoidalCategory.vRightUnitor I_C).hom ≫
           (VMonoidalCategory.vLeftUnitor I_C).inv)
         ((ρ_ v).hom ≫ (λ_ v).inv) := by
+      -- Unfold `Completion` enriched hom/composition definition.
       change completionMkHom (VMonoidalCategory.vRightUnitor I_C).hom (ρ_ v).hom ≫
           completionMkHom (VMonoidalCategory.vLeftUnitor I_C).inv (λ_ v).inv = _
       rw [completionMkHom_comp]
@@ -1007,6 +1019,7 @@ noncomputable def completionExactPairingOfExactPairing {u v : V} [ExactPairing u
           (VMonoidalCategory.vAssociator I_C I_C I_C).hom ≫
           (ForgetEnrichment.of V I_C ◁ (VMonoidalCategory.vLeftUnitor I_C).hom))
         ((η_ u v ▷ u) ≫ (α_ u v u).hom ≫ (u ◁ ε_ u v)) := by
+      -- Unfold `Completion` enriched hom/composition definition.
       change (completionMkHom (VMonoidalCategory.vLeftUnitor I_C).inv (η_ u v) ▷
             ForgetEnrichment.of V (Completion.mk I_C u)) ≫
           completionMkHom (VMonoidalCategory.vAssociator I_C I_C I_C).hom (α_ u v u).hom ≫
@@ -1019,6 +1032,7 @@ noncomputable def completionExactPairingOfExactPairing {u v : V} [ExactPairing u
       completionMkHom ((VMonoidalCategory.vLeftUnitor I_C).hom ≫
           (VMonoidalCategory.vRightUnitor I_C).inv)
         ((λ_ u).hom ≫ (ρ_ u).inv) := by
+      -- Unfold `Completion` enriched hom/composition definition.
       change completionMkHom (VMonoidalCategory.vLeftUnitor I_C).hom (λ_ u).hom ≫
           completionMkHom (VMonoidalCategory.vRightUnitor I_C).inv (ρ_ u).inv = _
       rw [completionMkHom_comp]
@@ -1126,8 +1140,8 @@ theorem completion_isRightClosedVMonoidal_of_rightRigid [RightRigidCategory V]
 biclosed `V`-monoidal category, then `Completion V C` is a biclosed `V`-monoidal category. -/
 theorem completion_isBiclosedVMonoidal_of_rigid [RigidCategory V]
     (hC : IsBiclosedVMonoidal V C) : IsBiclosedVMonoidal V (Completion V C) :=
-  ⟨completion_isClosedVMonoidal_of_leftRigid hC.1,
-    completion_isRightClosedVMonoidal_of_rightRigid hC.2⟩
+  ⟨completion_isClosedVMonoidal_of_leftRigid hC.left,
+    completion_isRightClosedVMonoidal_of_rightRigid hC.right⟩
 
 end CompletionClosure
 

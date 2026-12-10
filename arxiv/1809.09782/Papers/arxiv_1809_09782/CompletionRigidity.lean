@@ -42,15 +42,10 @@ This file formalizes Sections 5.3 and 5.4 (including Theorem 1.6) of Morrison–
 -/
 
 namespace Papers.arxiv_1809_09782
-
 public section
-
 open CategoryTheory MonoidalCategory MonoidalClosed EnrichedCategory OplaxRightModule
-
 universe uV vV uC uD uM vM
-
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [MonoidalClosed V]
-
 attribute [local instance] MonoidalClosed.enrichedCategorySelf
 
 /-! ### Helper lemmas for `ePreComp`, `ePostComp`, `VEquivalence`, and `Completion` -/
@@ -167,7 +162,7 @@ lemma vEquivalence_isIso_inverse_map {C : Type uC} [EnrichedCategory V C]
   let ub : 𝟙_ V ⟶ (b ⟶[V] e.inverse.obj (e.functor.obj b)) := e.unitIso.hom.app b
   have hcounit : (e.inverse.map x y ≫ e.functor.map a b) ≫ ePostComp (V := V) (e.functor.obj a) cy =
       ePreComp (V := V) cx y := by
-    have h1 := e.counitIso.hom.naturality x y
+    have h1 := e.counitIso.hom.naturality x y -- unfold `ePostComp`/`ePreComp`
     change (e.inverse.map x y ≫ e.functor.map a b) ≫ ePostComp (V := V) (e.functor.obj a) cy =
       𝟙 (x ⟶[V] y) ≫ ePreComp (V := V) cx y at h1
     rwa [Category.id_comp] at h1
@@ -229,6 +224,7 @@ lemma vEquivalence_isIso_inverse_map {C : Type uC} [EnrichedCategory V C]
   have hLeft : l ≫ e.inverse.map x y = 𝟙 (a ⟶[V] b) := by
     have h1 : @inv _ _ _ _ k hkIso ≫ pre ≫ e.inverse.map x y ≫ uIso = 𝟙 (a ⟶[V] b) := by
       rw [← Category.assoc pre, hku, @IsIso.inv_hom_id _ _ _ _ k hkIso]
+    -- Unfold target to definitional `IsIso`/`IsEquivalence` form.
     change (uIso ≫ @inv _ _ _ _ k hkIso ≫ pre) ≫ e.inverse.map x y = 𝟙 (a ⟶[V] b)
     rw [← Category.comp_id (_ ≫ _), ← @IsIso.hom_inv_id _ _ _ _ uIso huIso]
     simp only [Category.assoc]
@@ -248,7 +244,7 @@ lemma uncurry'_homTo_comp_completion {C : Type uC} [EnrichedCategory V C]
         (α_ (a ⟶[V] b) (b ⟶[V] c) w).inv ≫ (eComp V a b c ▷ w) := by
   let f₀ : 𝟙_ V ⟶ (ihom u).obj ((a ⟶[V] b) ⊗ v) := ForgetEnrichment.homTo V f
   let g₀ : 𝟙_ V ⟶ (ihom v).obj ((b ⟶[V] c) ⊗ w) := ForgetEnrichment.homTo V g
-  change uncurry' (X := u) (((λ_ (𝟙_ V)).inv ≫ (f₀ ⊗ₘ g₀)) ≫
+  change uncurry' (X := u) (((λ_ (𝟙_ V)).inv ≫ (f₀ ⊗ₘ g₀)) ≫ -- unfold `Completion` enriched data
       (eComp V (Completion.mk a u) (Completion.mk b v) (Completion.mk c w) :
         _ ⟶ (ihom u).obj ((a ⟶[V] c) ⊗ w))) = _
   rw [Category.assoc, MonoidalClosed.uncurry', uncurry_natural_left, uncurry_natural_left,
@@ -291,7 +287,7 @@ lemma vhatForgetEquiv_functor_map_enrichedLaxitor_vRepFunctor {C : Type uC} [Enr
           (ForgetEnrichment.to V ((L_C (ForgetEnrichment.to V b)).obj v)) := by
   let b' := ForgetEnrichment.to V b
   rw [vhatForgetEquiv_functor_map]
-  change uncurry' (X := (a ⟶[V] b') ⊗ v) (ForgetEnrichment.homTo V
+  change uncurry' (X := (a ⟶[V] b') ⊗ v) (ForgetEnrichment.homTo V -- unfold adjunction mate/unit
       (adjMateSymm (vhatLeftAdj V) (a := a ⟶[V] b')
         (b := ForgetEnrichment.of V (a ⟶[V] ForgetEnrichment.to V ((L_C b').obj v)))
         (adjUnit adj_C b' v ≫ curry (eComp V a b' (ForgetEnrichment.to V ((L_C b').obj v)))))) = _
@@ -337,7 +333,7 @@ lemma adjMate_oplaxLiftMap {C : Type uC} [EnrichedCategory V C]
     @actWhiskerRight V _ _ (ForgetEnrichment V C) _ instM _ _ ε w
   have h1 : adjMate adj_C (a := b) φ =
       g ≫ adjMate adj_C (a := b) α ≫ ePostComp (V := V) b (ForgetEnrichment.homTo V εw) := by
-    change adjMate adj_C (a := b) ((L_C b).map g ≫ α ≫ εw) = _
+    change adjMate adj_C (a := b) ((L_C b).map g ≫ α ≫ εw) = _ -- unfold adjunction mate/unit
     rw [adjMate_comp_left, adjMate_comp_right]
   have hα : (adjMate adj_C (a := b) α : (b ⟶[V] c) ⊗ w ⟶ (b ⟶[V] bcw)) =
       (adjUnit adj_C b (b ⟶[V] c) ⊗ₘ adjUnit adj_C bc w) ≫ eComp V b bc bcw :=
@@ -366,7 +362,7 @@ lemma adjMate_oplaxLiftMap {C : Type uC} [EnrichedCategory V C]
     have hco : (ρ_ ((b ⟶[V] bc) ⊗ (bc ⟶[V] bcw))).inv ≫
         (α_ (b ⟶[V] bc) (bc ⟶[V] bcw) (𝟙_ V)).hom = (b ⟶[V] bc) ◁ (ρ_ (bc ⟶[V] bcw)).inv := by
       monoidal
-    rw [reassoc_of% hco, tensorHom_def, Category.assoc]
+    rw [reassoc_of% hco, tensorHom_def, Category.assoc] -- unfold adjunction mate/unit
     change adjUnit adj_C b (b ⟶[V] c) ▷ w ≫ (b ⟶[V] bc) ◁ adjUnit adj_C bc w ≫
         (b ⟶[V] bc) ◁ (ρ_ (bc ⟶[V] bcw)).inv ≫
         (b ⟶[V] bc) ◁ ((bc ⟶[V] bcw) ◁ ForgetEnrichment.homTo V εw ≫ eComp V bc bcw cw) ≫
@@ -452,12 +448,13 @@ lemma liftId_forget_map_naturality {C : Type uC} [EnrichedCategory V C]
     rw [h1, adjUnit_tensor_comp_eq_uncurry_homIso LV vadj b ((LV c).obj w) v (𝟙_ V) fh]
     have hfh : fh ≫ (vadjHomIso vadj b ((LV c).obj w) v).hom =
         h₀ ≫ (ihom v).map ((𝟙 (b ⟶[V] c) ⊗ₘ vadjUnit vadj c w) ≫ eComp V b c ((LV c).obj w)) := by
+      -- Unfold enriched adjunction mate/unit definition.
       change (h₀ ≫ ((ihom v).map _ ≫ (vadjHomIso vadj b ((LV c).obj w) v).inv)) ≫
           (vadjHomIso vadj b ((LV c).obj w) v).hom = _
       rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]; rfl
     rw [hfh, uncurry_natural_left, uncurry_eq, ihom.ev_naturality,
       ← Category.assoc (v ◁ h₀), ← uncurry_eq, id_tensorHom, ← Category.assoc,
-      ← MonoidalClosed.uncurry']
+      ← MonoidalClosed.uncurry'] -- unfold adjunction mate/unit
   change (((a ⟶[V] b) ◁ vadjUnit vadj b v) ≫ eComp V a b ((LV b).obj v)) ≫
       ePostComp (V := V) a fh = _
   rw [ePostComp_push_left, hmate, whiskerLeft_comp_assoc, whiskerLeft_comp_assoc]
@@ -542,7 +539,7 @@ noncomputable def completionCoyonedaIso {C : Type uC} [EnrichedCategory V C]
           rw [hsymm, hf₂_to, Category.assoc,
             @IsIso.hom_inv_id _ _ _ _ (μ_au y'.obj y'.act) (hIso_au y'.obj y'.act),
             Category.comp_id]
-        change ForgetEnrichment.homOf V (curry' (X := 𝟙_ V)
+        change ForgetEnrichment.homOf V (curry' (X := 𝟙_ V) -- unfold adjunction mate/unit
             ((ForgetEnrichment.homTo V (adjMateSymm adj_C (a := a) (adjMate adj_C (a := a) f₂)) :
                 𝟙_ V ⟶ ((LV a).obj u ⟶[V] (LV y'.obj).obj y'.act)) ≫
               @inv _ _ _ _ (μ_au y'.obj y'.act) (hIso_au y'.obj y'.act))) = f
@@ -566,7 +563,7 @@ noncomputable def completionCoyonedaIso {C : Type uC} [EnrichedCategory V C]
         have hhom_eq : toLHom ((g₃_v ≫ @inv _ _ _ _ (μ_au y'.obj y'.act) (hIso_au y'.obj y'.act)) ≫
               μ_au y'.obj y'.act) = g₃ := by
           rw [hg₃_eq]; exact ForgetEnrichment.homOf_homTo V g₃
-        change ForgetEnrichment.homOf V (curry' (X := u)
+        change ForgetEnrichment.homOf V (curry' (X := u) -- unfold adjunction mate/unit
             (adjMate adj_C (a := a) (toLHom
               ((g₃_v ≫ @inv _ _ _ _ (μ_au y'.obj y'.act) (hIso_au y'.obj y'.act)) ≫
                 μ_au y'.obj y'.act)) ≫
@@ -582,7 +579,7 @@ noncomputable def completionCoyonedaIso {C : Type uC} [EnrichedCategory V C]
         exact ForgetEnrichment.homOf_homTo V g }
   NatIso.ofComponents (fun y => (eObj (ForgetEnrichment.to V y)).toIso) (fun {y z} h => by
     ext f
-    change (eObj (ForgetEnrichment.to V z)).toFun (f ≫ h) =
+    change (eObj (ForgetEnrichment.to V z)).toFun (f ≫ h) = -- unfold definitional equality
       (eObj (ForgetEnrichment.to V y)).toFun f ≫ h
     dsimp only [eObj]
     apply homTo_injective
@@ -635,7 +632,7 @@ noncomputable def completionCoyonedaIso {C : Type uC} [EnrichedCategory V C]
               ForgetEnrichment.of V (Completion.mk a u) ⟶ ForgetEnrichment.of V y')) = w_y := by
         rw [ForgetEnrichment.homTo_homOf, uncurry'_curry']
       exact h1.trans (congrArg (· ≫ _) h2)
-    change uncurry' (X := u) (ForgetEnrichment.homTo V
+    change uncurry' (X := u) (ForgetEnrichment.homTo V -- unfold currying/`ForgetEnrichment`
         ((ForgetEnrichment.homOf V (curry' (X := u)
           (adjMate adj_C (a := a) (toLHom
             (uncurry' (X := 𝟙_ V) (ForgetEnrichment.homTo V (f ≫ h)) ≫ μ_au z'.obj z'.act)) ≫
@@ -675,10 +672,10 @@ noncomputable def completionCoyonedaIso {C : Type uC} [EnrichedCategory V C]
               ePostComp (V := V) ((LV a).obj u) fh) =
           toLHom (uncurry' (X := 𝟙_ V) (ForgetEnrichment.homTo V f) ≫ μ_au y'.obj y'.act) ≫
             fhMor := by
-        apply homTo_injective
+        apply homTo_injective -- unfold `ePostComp`/`ePreComp`
         change (uncurry' (X := 𝟙_ V) (ForgetEnrichment.homTo V f) ≫ μ_au y'.obj y'.act ≫
             ePostComp (V := V) ((LV a).obj u) fh) = _
-        rw [ForgetEnrichment.homTo_comp]
+        rw [ForgetEnrichment.homTo_comp] -- unfold currying/`ForgetEnrichment`
         change _ = ((λ_ (𝟙_ V)).inv ≫ ((uncurry' (X := 𝟙_ V) (ForgetEnrichment.homTo V f) ≫
             μ_au y'.obj y'.act) ⊗ₘ fh)) ≫
             eComp V ((LV a).obj u) ((LV y'.obj).obj y'.act) ((LV z'.obj).obj z'.act)
@@ -725,14 +722,14 @@ lemma tauVNatTrans_app_isIso_of_repTensored {C : Type uC} [EnrichedCategory V C]
     have hstep1 : uncurry' (X := 𝟙_ V) (ForgetEnrichment.homTo V (𝟙 x₁)) ≫
           (((d ⟶[V] d) ◁ vadjUnit vadj d (𝟙_ V)) ≫ eComp V d d ((LV d).obj (𝟙_ V))) =
         vadjUnit vadj d (𝟙_ V) := by
-      rw [ForgetEnrichment.homTo_id]
+      rw [ForgetEnrichment.homTo_id] -- unfold currying/`ForgetEnrichment`
       change uncurry' (X := 𝟙_ V) (curry' (X := 𝟙_ V) ((λ_ (𝟙_ V)).inv ≫ (eId V d ▷ 𝟙_ V))) ≫ _ = _
       rw [uncurry'_curry', Category.assoc, ← Category.assoc (eId V d ▷ 𝟙_ V), ← tensorHom_def,
         tensorHom_def', Category.assoc, ← leftUnitor_inv_naturality_assoc, e_id_comp,
         Category.comp_id]
     have hstep2 : adjMate adj_C (a := a) (toLHom (vadjUnit vadj d (𝟙_ V))) =
         vadjUnit vadj a u ≫ (ρ_ (a ⟶[V] d)).inv ≫ μ_a := rfl
-    change ForgetEnrichment.homOf V (curry' (X := u)
+    change ForgetEnrichment.homOf V (curry' (X := u) -- unfold adjunction mate/unit
         (adjMate adj_C (a := a) (toLHom
           (uncurry' (X := 𝟙_ V) (ForgetEnrichment.homTo V (𝟙 x₁)) ≫
             (((d ⟶[V] d) ◁ vadjUnit vadj d (𝟙_ V)) ≫ eComp V d d ((LV d).obj (𝟙_ V))))) ≫
@@ -809,7 +806,7 @@ lemma enrichedLaxitor_inclusion_eq_actIso_comp_tau {C : Type uC} [EnrichedCatego
     enrichedLaxitor_inclusion_homTo L_C adj_C a u
   let t : 𝟙_ V ⟶ (ihom u).obj ((a ⟶[V] (LV a).obj u) ⊗ 𝟙_ V) :=
     curry' (vadjUnit vadj a u ≫ (ρ_ (a ⟶[V] (LV a).obj u)).inv)
-  change m = ForgetEnrichment.homTo V
+  change m = ForgetEnrichment.homTo V -- unfold `ForgetEnrichment` hom
       ((completionActIso a (λ_ u)).hom ≫
         (ForgetEnrichment.homOf V t :
           ForgetEnrichment.of V (Completion.mk a u) ⟶
@@ -827,6 +824,7 @@ lemma enrichedLaxitor_inclusion_eq_actIso_comp_tau {C : Type uC} [EnrichedCatego
       (α_ (𝟙_ V) (a ⟶[V] (LV a).obj u) (𝟙_ V)).inv =
       (λ_ (a ⟶[V] (LV a).obj u)).inv ▷ 𝟙_ V := by monoidal
   rw [reassoc_of% hco, ← comp_whiskerRight_assoc, ← comp_whiskerRight,
+    -- Unfold enriched composition `eComp` and identity `eId`.
     show ((λ_ (a ⟶[V] (LV a).obj u)).inv ≫ eId V a ▷ (a ⟶[V] (LV a).obj u)) ≫
         eComp V a a ((LV a).obj u) = 𝟙 _ by rw [Category.assoc, e_id_comp],
     id_whiskerRight, Category.comp_id]
@@ -860,6 +858,7 @@ theorem whenTensoredIsEquivalentToCompletion {C : Type uC} [EnrichedCategory V C
     constructor
     · intro h3 a u
       have hfac := enrichedLaxitor_inclusion_eq_actIso_comp_tau LV vadj (ForgetEnrichment.to V a) u
+      -- Unfold `enrichedLaxitor` definition.
       change IsIso (enrichedLaxitor L_C adj_C completionLeftFunctor completionLeftAdj
         (inclusionVFunctor V C) (ForgetEnrichment.of V (ForgetEnrichment.to V a)) u)
       rw [hfac]
@@ -908,7 +907,7 @@ theorem whenTensoredIsEquivalentToCompletion {C : Type uC} [EnrichedCategory V C
         ← uncurry_eq]
       dsimp only [ihomUnitIso]
       rw [uncurry_curry, uncurry_curry, leftUnitor_naturality]
-    change IsIso μ
+    change IsIso μ -- unfold `IsIso`/`IsEquivalence` goal
     rw [hNat]
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _)
       (@IsIso.comp_isIso _ _ _ _ _ _ _ hIhomIso (Iso.isIso_inv _))
@@ -931,13 +930,14 @@ lemma vhat_vRepFunctor_laxitor_eq (v b w : V) :
   apply uncurry_injective
   let u : w ⟶ (ihom b).obj (b ⊗ w) := (ihom.coev b).app w
   have hu : (adjUnit (vhatLeftAdj V) b w : w ⟶ (ihom b).obj (b ⊗ w)) = u :=
-    adjUnit_vhatLeftAdj b w
+    adjUnit_vhatLeftAdj b w -- unfold adjunction mate/unit
   change uncurry (((ihom v).obj b ◁ (adjUnit (vhatLeftAdj V) b w : w ⟶ (ihom b).obj (b ⊗ w))) ≫
       MonoidalClosed.comp v b (b ⊗ w)) =
     uncurry (curry ((α_ v ((ihom v).obj b) w).inv ≫ ((ihom.ev v).app b ▷ w)))
-  rw [uncurry_curry, hu]
+  rw [uncurry_curry, hu] -- unfold `MonoidalClosed` self-enrichment
   change uncurry (((ihom v).obj b ◁ u) ≫ MonoidalClosed.comp v b (b ⊗ w)) = _
   rw [← id_tensorHom, uncurry_tensor_monoidalClosed_comp, uncurry_id_eq_ev]
+  -- Unfold `MonoidalClosed` self-enriched composition.
   change (α_ v ((ihom v).obj b) w).inv ≫ ((ihom.ev v).app b ▷ w) ≫ uncurry ((ihom.coev b).app w) = _
   rw [show uncurry ((ihom.coev b).app w) = 𝟙 (b ⊗ w) from uncurry_ihom_coev b w]
   dsimp only [Functor.id_obj]; rw [Category.comp_id]
@@ -974,7 +974,7 @@ theorem vhat_vRepFunctor_isTensored_iff_hasLeftDual (v : V) :
       rw [Iso.eq_comp_inv]
       apply uncurry_injective
       rw [uncurry_natural_left, uncurry_eq, uncurry_eq, whiskerLeft_comp, whiskerLeft_comp,
-        Category.assoc, Category.assoc]
+        Category.assoc, Category.assoc] -- unfold rigid duality evaluation
       change v ◁ (coev ▷ vDual) ≫ v ◁ (α_ vDual v vDual).hom ≫ v ◁ (vDual ◁ ev) ≫
           v ◁ (ρ_ vDual).hom ≫ ev = v ◁ (λ_ vDual).hom ≫ ev
       have hswap : (v ◁ (coev ▷ vDual)) ≫ (v ◁ (α_ vDual v vDual).hom) ≫
@@ -1092,7 +1092,7 @@ theorem vhat_vRepFunctor_isTensored_iff_hasLeftDual (v : V) :
             Iso.inv_hom_id_assoc, ← comp_whiskerRight, Iso.inv_hom_id, id_whiskerRight] }
     intro b w
     let b' := ForgetEnrichment.to V b
-    change IsIso (enrichedLaxitor (vhatLeftFunctor V) (vhatLeftAdj V)
+    change IsIso (enrichedLaxitor (vhatLeftFunctor V) (vhatLeftAdj V) -- unfold `enrichedLaxitor`
       (vhatLeftFunctor V) (vhatLeftAdj V) (vRepFunctor V V v) (ForgetEnrichment.of V b') w)
     apply isIso_of_equiv_map (vhatForgetEquiv V)
     rw [vhat_vRepFunctor_laxitor_eq]
@@ -1172,7 +1172,7 @@ theorem completion_vRepFunctor_isTensored_of_leftRigid [LeftRigidCategory V]
           (α_ (x.obj ⟶[V] y'.obj) (𝟙_ V) (y'.act ⊗ w)).inv =
         (ρ_ (x.obj ⟶[V] y'.obj)).inv ▷ (y'.act ⊗ w) := by monoidal
     rw [reassoc_of% h1, ← comp_whiskerRight_assoc, ← comp_whiskerRight, Category.assoc, e_comp_id,
-      id_whiskerRight, Category.comp_id]
+      id_whiskerRight, Category.comp_id] -- unfold `Completion` enriched data
   change IsIso (((x ⟶[V] y') ◁ u_c) ≫ eComp V x y' (Completion.mk y'.obj (y'.act ⊗ w)))
   rw [hfac]
   have h1 : IsIso μVhat := by
@@ -1311,7 +1311,7 @@ private lemma strongModuleYonedaIso [LeftRigidCategory V] {C : Type uC} [Enriche
       let g₁ : x₁.unop ⊗ (ᘁv) ⟶ (repFunctor V C a).obj (ForgetEnrichment.of V b) :=
         (tensorRightHomEquiv x₁.unop (ᘁv) v (a ⟶[V] b)).symm f
       have hg₂ : (tensorRightHomEquiv x₂.unop (ᘁv) v (a ⟶[V] b)).symm (k.unop ≫ f) =
-          (k.unop ▷ (ᘁv)) ≫ g₁ := by
+          (k.unop ▷ (ᘁv)) ≫ g₁ := by -- unfold rigid duality evaluation
         change ((k.unop ≫ f) ▷ (ᘁv)) ≫ (α_ (a ⟶[V] b) v (ᘁv)).hom ≫
             ((a ⟶[V] b) ◁ ε_ (ᘁv) v) ≫ (ρ_ (a ⟶[V] b)).hom =
           (k.unop ▷ (ᘁv)) ≫ (f ▷ (ᘁv)) ≫ (α_ (a ⟶[V] b) v (ᘁv)).hom ≫
@@ -1343,7 +1343,7 @@ private lemma strongModuleYonedaIso [LeftRigidCategory V] {C : Type uC} [Enriche
         simp only [@comp_actWhiskerRight V _ _ _ _ instM]
         rw [← @oplaxAssoc_natural_left_assoc V _ _ _ _ instM _ _ ((L_C a).map k.unop) (ᘁv) v,
           ← @act_exchange_assoc V _ _ _ _ instM _ _ _ _ ((L_C a).map k.unop) (η_ (ᘁv) v),
-          reassoc_of% h2]
+          reassoc_of% h2] -- unfold oplax-module action
       change adjMate adj_C (a := a) ((uIso ((L_C a).obj x₂.unop)).inv ≫
             @actWhiskerLeft V _ _ _ _ instM ((L_C a).obj x₂.unop) _ _ (η_ (ᘁv) v) ≫
             @oplaxAssoc V _ _ _ _ instM ((L_C a).obj x₂.unop) (ᘁv) v ≫
@@ -1370,7 +1370,7 @@ private lemma strongModuleYonedaIso [LeftRigidCategory V] {C : Type uC} [Enriche
     let φ : ((a ⟶[V] b) ⊗ v) ⊗ (ᘁv) ⟶ (repFunctor V C a).obj (ForgetEnrichment.of V b) :=
       (α_ (a ⟶[V] b) v (ᘁv)).hom ≫ ((a ⟶[V] b) ◁ ε_ (ᘁv) v) ≫ (ρ_ (a ⟶[V] b)).hom
     have htr : (tensorRightHomEquiv ((a ⟶[V] b) ⊗ v) (ᘁv) v (a ⟶[V] b)).symm
-          (𝟙 ((a ⟶[V] b) ⊗ v)) = φ := by
+          (𝟙 ((a ⟶[V] b) ⊗ v)) = φ := by -- unfold rigid duality evaluation
       change (𝟙 ((a ⟶[V] b) ⊗ v) ▷ (ᘁv)) ≫ (α_ (a ⟶[V] b) v (ᘁv)).hom ≫
         ((a ⟶[V] b) ◁ ε_ (ᘁv) v) ≫ (ρ_ (a ⟶[V] b)).hom = _
       rw [id_whiskerRight, Category.id_comp]; rfl
@@ -1386,7 +1386,7 @@ private lemma strongModuleYonedaIso [LeftRigidCategory V] {C : Type uC} [Enriche
         rw [Adjunction.homEquiv_symm_apply]
         exact (congrArg (· ≫ ε_ab) ((L_C a).map_id _)).trans (Category.id_comp _)
       rw [hcomp, hid] at h; exact h
-    change adjMate adj_C (a := a)
+    change adjMate adj_C (a := a) -- unfold adjunction mate/unit
         ((dEq ((L_C a).obj ((a ⟶[V] b) ⊗ v)) (ForgetEnrichment.of V b))
           ((αIso (ForgetEnrichment.of V a) ((a ⟶[V] b) ⊗ v) (ᘁv)).inv ≫
             ((adj_C a).homEquiv (((a ⟶[V] b) ⊗ v) ⊗ (ᘁv)) (ForgetEnrichment.of V b)).symm
@@ -1400,7 +1400,7 @@ private lemma strongModuleYonedaIso [LeftRigidCategory V] {C : Type uC} [Enriche
           (L_C a).map ((α_ (a ⟶[V] b) v (ᘁv)).hom ≫
             ((a ⟶[V] b) ◁ ε_ (ᘁv) v) ≫ (ρ_ (a ⟶[V] b)).hom) ≫ ε_ab := by
       dsimp only [dEq, strongModuleDualActEquiv]
-      change @actWhiskerRight V _ _ _ _ instM _ _
+      change @actWhiskerRight V _ _ _ _ instM _ _ -- unfold oplax-module mate
             (@oplaxAssoc V _ _ _ _ instM (ForgetEnrichment.of V a) (a ⟶[V] b) v ≫
               @actWhiskerRight V _ _ _ _ instM _ _ ε_ab v) (ᘁv) ≫
           (αIso (ForgetEnrichment.of V b) v (ᘁv)).inv ≫
@@ -1438,7 +1438,7 @@ private lemma strongModuleYonedaIso [LeftRigidCategory V] {C : Type uC} [Enriche
       rw [reassoc_of% hp, reassoc_of% hnr, reassoc_of% hru]
       simp only [CategoryTheory.Functor.map_comp, Category.assoc]
     rw [← hback]
-    change adjMate adj_C (a := a)
+    change adjMate adj_C (a := a) -- unfold adjunction mate/unit
         ((dEq ((L_C a).obj ((a ⟶[V] b) ⊗ v)) (ForgetEnrichment.of V b)).toFun
           ((dEq ((L_C a).obj ((a ⟶[V] b) ⊗ v)) (ForgetEnrichment.of V b)).invFun _)) = _
     rw [(dEq ((L_C a).obj ((a ⟶[V] b) ⊗ v)) (ForgetEnrichment.of V b)).right_inv]
@@ -1490,7 +1490,5 @@ theorem self_vEquivalence_completion_of_leftRigid [LeftRigidCategory V]
     (vRepFunctor_isTensored_of_leftRigid LV vadj)
 
 end Rigidity
-
 end
-
 end Papers.arxiv_1809_09782

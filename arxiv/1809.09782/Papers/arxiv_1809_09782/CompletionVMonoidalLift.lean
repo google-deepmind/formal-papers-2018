@@ -74,6 +74,7 @@ noncomputable def vTensorLeftVAdjOfClosed
     naturality_left := fun u v e => by
       let aInv : ∀ (w : V), (ihom w).obj (VMonoidalCategory.vUnit V ⟶[V] R.obj e) ⟶
           ((vTensorLeftVFun L₁ d).obj w ⟶[V] e) := fun w => (adj0.homIso w e).inv
+      -- Unfold enriched composition `eComp` and identity `eId`.
       change eComp V u v (d ⟶[V] e) ≫ ((ihom u).map (iso e).inv ≫ aInv u) =
         ((vTensorLeftVFun L₁ d).map u v ⊗ₘ ((ihom v).map (iso e).inv ≫ aInv v)) ≫
           eComp V ((vTensorLeftVFun L₁ d).obj u) ((vTensorLeftVFun L₁ d).obj v) e
@@ -81,6 +82,7 @@ noncomputable def vTensorLeftVAdjOfClosed
           (𝟙 ((ihom u).obj v) ⊗ₘ (ihom v).map (iso e).inv) ≫
             eComp V u v (VMonoidalCategory.vUnit V ⟶[V] R.obj e) := by
         apply uncurry_injective (A := u)
+        -- Unfold `MonoidalClosed` self-enriched composition.
         change uncurry (A := u) (MonoidalClosed.comp u v (d ⟶[V] e) ≫
             (ihom u).map (iso e).inv) =
           uncurry (A := u) ((𝟙 ((ihom u).obj v) ⊗ₘ (ihom v).map (iso e).inv) ≫
@@ -114,6 +116,7 @@ noncomputable def vTensorLeftVAdjOfClosed
           (ihom (VMonoidalCategory.vUnit V ⟶[V] R.obj e₁)).obj
             (VMonoidalCategory.vUnit V ⟶[V] R.obj e₂) :=
         R.map e₁ e₂ ≫ (vRepFunctor V D (VMonoidalCategory.vUnit V)).map (R.obj e₁) (R.obj e₂)
+      -- Unfold enriched composition `eComp` and identity `eId`.
       change eComp V ((vTensorLeftVFun L₁ d).obj u) e₁ e₂ ≫ (aHom e₂ ≫ (ihom u).map (iso e₂).hom) =
         ((aHom e₁ ≫ (ihom u).map (iso e₁).hom) ⊗ₘ (vRepFunctor V D d).map e₁ e₂) ≫
           eComp V u (d ⟶[V] e₁) (d ⟶[V] e₂)
@@ -130,6 +133,7 @@ noncomputable def vTensorLeftVAdjOfClosed
             (((ihom u).obj (d ⟶[V] e₁) ◁ (MonoidalClosed.pre (iso e₁).inv).app (d ⟶[V] e₂)) ≫
               eComp V u (d ⟶[V] e₁) (d ⟶[V] e₂)) := by
         apply uncurry_injective (A := u)
+        -- Unfold `MonoidalClosed` self-enriched composition.
         change uncurry (A := u) (MonoidalClosed.comp u (VMonoidalCategory.vUnit V ⟶[V] R.obj e₁)
               (VMonoidalCategory.vUnit V ⟶[V] R.obj e₂) ≫ (ihom u).map (iso e₂).hom) =
           uncurry (A := u) (((ihom u).map (iso e₁).hom ⊗ₘ
@@ -212,6 +216,7 @@ noncomputable def vTensorLeftVAdjOfClosed
           rw [← tensorHom_id, tensorHom_comp_tensorHom, Category.id_comp]
         rw [hspl, Category.assoc, reassoc_of% hnatR]
         have hpre : (pHom1 ▷ (e₁ ⟶[V] e₂)) ≫ eComp V d1 e₁ e₂ ≫ pInv2 = eComp V d e₁ e₂ := by
+          -- Unfold `ePostComp`/`ePreComp` enriched composition.
           change (ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) d).hom) e₁ ▷
               (e₁ ⟶[V] e₂)) ≫
             eComp V (VMonoidalCategory.vTensorObj V d (VMonoidalCategory.vUnit V)) e₁ e₂ ≫
@@ -258,13 +263,13 @@ private lemma vTensorLeftVAdjOfClosed_unit_eq
     rw [hu]
     have hstep : (vTensorLeftVAdjOfClosed vadj1 d hL).unitApp u =
         f0 ≫ (ihom u).map isoInv := by
-      change eId V du ≫ ((hL.homIso (L₁.obj u) du).hom ≫
+      change eId V du ≫ ((hL.homIso (L₁.obj u) du).hom ≫ -- unfold enriched `eComp`/`eId`
           (vadj1.homIso u (R.obj du)).hom) ≫ (ihom u).map isoInv =
         ((eId V du ≫ (hL.homIso (L₁.obj u) du).hom) ≫ (vadj1.homIso u (R.obj du)).hom) ≫
           (ihom u).map isoInv
       simp only [Category.assoc]
     rw [hstep]
-    change (ρ_ u).inv ≫ uncurry (f0 ≫ (ihom u).map isoInv) = _
+    change (ρ_ u).inv ≫ uncurry (f0 ≫ (ihom u).map isoInv) = _ -- unfold currying/`ForgetEnrichment`
     rw [uncurry_natural_left, uncurry_ihom_map, ← Category.assoc (u ◁ _), ← uncurry_eq]
     exact (Category.assoc (ρ_ u).inv (uncurry f0) isoInv).symm
   have hmid : uncurry' (hL.unitApp (L₁.obj u) ≫ (vadj1.homIso u (R.obj du)).hom) =
@@ -276,10 +281,12 @@ private lemma vTensorLeftVAdjOfClosed_unit_eq
         uncurry' (hL.unitApp (L₁.obj u) ≫ (vadj1.homIso u (R.obj du)).hom) := by
       dsimp only [adj1, underlyingAdjOfVRepVAdj]
       rw [Adjunction.mkOfHomEquiv_homEquiv]
+      -- Unfold currying and `ForgetEnrichment` hom definition.
       change uncurry' (ForgetEnrichment.homTo V g ≫ (vadj1.homIso u (R.obj du)).hom) = _
       rw [ForgetEnrichment.homTo_homOf]
     have hR1 : adj1.unit.app u ≫ (repFunctor V D I_D).map g =
         u1 ≫ ePostComp (V := V) I_D (hL.unitApp (L₁.obj u)) := by
+      -- Unfold `ePostComp`/`ePreComp` enriched composition.
       change u1 ≫ ePostComp (V := V) I_D (ForgetEnrichment.homTo V g) = _
       rw [ForgetEnrichment.homTo_homOf]
     exact hL1.symm.trans (hg.trans hR1)
@@ -547,7 +554,7 @@ lemma liftToCompletion_eval_eq {C : Type uC} [EnrichedCategory V C]
         (μ' u H ≫ G.map ((ihom.ev u).app (A ⊗ w)) ≫ centerLiftDeltaHom adj1 A w)) ≫
       (α_ (ForgetEnrichment.of V (F.obj a)) (G.obj A) (G.obj w)).inv ≫
       (evalF a c ▷ G.obj w)
-  change LHS = RHS
+  change LHS = RHS -- unfold closed-adjunction unit
   apply ((biclosedAdjL hbi adj1 (Fbar.obj x)).homEquiv H
     (ForgetEnrichment.of V (Fbar.obj y))).injective
   have hEq : ∀ f₁ f₂ : H ⟶ (Fbar.obj x ⟶[V] Fbar.obj y),
@@ -679,7 +686,7 @@ lemma liftToCompletion_forget_map_completionMkHom {C : Type uC} [EnrichedCategor
   let m₂ : ForgetEnrichment.of V (F.obj a) ⊗ G.obj u ⟶
       ForgetEnrichment.of V (Fbar.obj (Completion.mk b v)) :=
     F.forget.map f ⊗ₘ G.map g
-  change m₁ = m₂
+  change m₁ = m₂ -- unfold closed-adjunction unit
   apply ((biclosedAdjL hbi adj1 (F.obj a)).homEquiv u
     (ForgetEnrichment.of V (Fbar.obj (Completion.mk b v)))).injective
   let bv : v ⟶ (F.obj b ⟶[V] Fbar.obj (Completion.mk b v)) := bAdjLUnit hbi adj1 (F.obj b) v
@@ -704,6 +711,7 @@ lemma liftToCompletion_forget_map_completionMkHom {C : Type uC} [EnrichedCategor
         (λ_ u).inv ≫ ((ForgetEnrichment.homTo V f ≫ F.map a b) ⊗ₘ (g ≫ bv)) ≫
           eComp V (F.obj a) (F.obj b) (Fbar.obj (Completion.mk b v)) := by
       let bv' : v ⟶ (F.obj b ⟶[V] (vTensorLeftVFun L₁ (F.obj b)).obj v) := bv
+      -- Unfold `Completion` enriched hom/composition definition.
       change uncurry' ((ForgetEnrichment.homTo V (completionMkHom f g) ≫
             Fbar.map (Completion.mk a u) (Completion.mk b v)) ≫
           (vadjHomIso vadjD (F.obj a) ((vTensorLeftVFun L₁ (F.obj b)).obj v) u).hom) =
@@ -974,6 +982,7 @@ lemma homOf_bAdjLUnit_unit (hbi : IsBiclosedVMonoidal V D)
           ePreComp (V := V) (homToOf (VMonoidalCategory.vRightUnitor (V := V) d).inv) d =
         eId V d := by
       rw [← Category.assoc, he1]
+      -- Unfold definitional equality for rewriting.
       change homToOf (VMonoidalCategory.vRightUnitor (V := V) d).hom ≫
           (λ_ _).inv ≫ (homToOf (VMonoidalCategory.vRightUnitor (V := V) d).inv ▷ _) ≫
           eComp V d (VMonoidalCategory.vTensorObj V d I_D) d = eId V d
@@ -1122,10 +1131,12 @@ lemma centerLift_deltaHom_leftUnitality (hbi : IsBiclosedVMonoidal V D)
   have hlu : (λ_ ((centerLiftFunctor hbi adj1).obj u)).inv.toCenterHom.f = (λ_ (F.obj u)).inv := by
     have hi := congrArg (fun k => k.toCenterHom.f)
       (λ_ ((centerLiftFunctor hbi adj1).obj u)).inv_hom_id
+    -- Unfold `centerLiftFunctor` oplax monoidal data.
     change (λ_ ((centerLiftFunctor hbi adj1).obj u)).inv.toCenterHom.f ≫ (λ_ (F.obj u)).hom =
       𝟙 (F.obj u) at hi
     exact (cancel_mono (λ_ (F.obj u)).hom).mp (hi.trans (Iso.inv_hom_id (λ_ (F.obj u))).symm)
   rw [hlu] at hl
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
   change (λ_ (F.obj u)).inv = F.map (λ_ u).inv ≫ centerLiftDeltaHom adj1 (𝟙_ V) u ≫
       ((centerLiftEtaIso adj1).hom ▷ F.obj u) at hl
   have h1 := congrArg (fun k => F.map (λ_ u).hom ≫ k ≫ (λ_ (F.obj u)).hom) hl.symm
@@ -1146,10 +1157,12 @@ lemma centerLift_deltaHom_rightUnitality (hbi : IsBiclosedVMonoidal V D)
   have hru : (ρ_ ((centerLiftFunctor hbi adj1).obj u)).inv.toCenterHom.f = (ρ_ (F.obj u)).inv := by
     have hi := congrArg (fun k => k.toCenterHom.f)
       (ρ_ ((centerLiftFunctor hbi adj1).obj u)).inv_hom_id
+    -- Unfold `centerLiftFunctor` oplax monoidal data.
     change (ρ_ ((centerLiftFunctor hbi adj1).obj u)).inv.toCenterHom.f ≫ (ρ_ (F.obj u)).hom =
       𝟙 (F.obj u) at hi
     exact (cancel_mono (ρ_ (F.obj u)).hom).mp (hi.trans (Iso.inv_hom_id (ρ_ (F.obj u))).symm)
   rw [hru] at hr
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
   change (ρ_ (F.obj u)).inv = F.map (ρ_ u).inv ≫ centerLiftDeltaHom adj1 u (𝟙_ V) ≫
       (F.obj u ◁ (centerLiftEtaIso adj1).hom) at hr
   have h1 := congrArg (fun k => F.map (ρ_ u).hom ≫ k ≫ (ρ_ (F.obj u)).hom) hr.symm
@@ -1185,6 +1198,7 @@ lemma centerLiftDeltaIso_inv_natural (hbi : IsBiclosedVMonoidal V D)
   let adj1 := underlyingAdjOfVRepVAdj vadj1
   have hdn := congrArg (fun k => k.toCenterHom.f)
     (Functor.OplaxMonoidal.δ_natural (centerLiftFunctor hbi adj1) f g)
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
   change (centerLiftDeltaIso hbi vadj1 s₁ t₁).hom ≫ (G.map f ⊗ₘ G.map g) =
     G.map (f ⊗ₘ g) ≫ (centerLiftDeltaIso hbi vadj1 s₂ t₂).hom at hdn
   have h1 := congrArg (fun k => (centerLiftDeltaIso hbi vadj1 s₁ t₁).inv ≫ k ≫
@@ -1205,6 +1219,7 @@ lemma centerLiftDeltaIso_inv_assoc (hbi : IsBiclosedVMonoidal V D)
   intro G
   let adj1 := underlyingAdjOfVRepVAdj vadj1
   have ha := centerLift_deltaHom_assoc hbi adj1 r s t
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
   change G.map (α_ r s t).hom ≫ (centerLiftDeltaIso hbi vadj1 r (s ⊗ t)).hom ≫
       (G.obj r ◁ (centerLiftDeltaIso hbi vadj1 s t).hom) =
     (centerLiftDeltaIso hbi vadj1 (r ⊗ s) t).hom ≫
@@ -1233,11 +1248,13 @@ lemma centerLiftDeltaIso_inv_braid (hbi : IsBiclosedVMonoidal V D)
   intro G adj1
   have hb := congrArg (fun k => k.toCenterHom.f)
     (Functor.OplaxBraided.braided (F := centerLiftFunctor hbi adj1) s t)
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
   change G.map (β_ s t).hom ≫ (centerLiftDeltaIso hbi vadj1 t s).hom =
     (centerLiftDeltaIso hbi vadj1 s t).hom ≫
       (β_ ((centerLiftFunctor hbi adj1).obj s)
         ((centerLiftFunctor hbi adj1).obj t)).hom.toCenterHom.f at hb
   rw [DrinfeldCenter.braiding_hom_f] at hb
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
   change G.map (β_ s t).hom ≫ (centerLiftDeltaIso hbi vadj1 t s).hom =
     (centerLiftDeltaIso hbi vadj1 s t).hom ≫ (centerHalfBraiding hbi adj1 t (G.obj s)).hom at hb
   have h := congrArg (fun k => (centerLiftDeltaIso hbi vadj1 s t).inv ≫ k ≫

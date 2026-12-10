@@ -117,6 +117,195 @@ noncomputable def liftVTensorIso (hbiD : IsBiclosedVMonoidal V D)
     (α_ Fa Gu (Fb ⊗ Gv)).symm
 
 
+/-- Inverse associativity for `μ = (centerLiftDeltaIso hbiD vadj1 _ _).inv`. -/
+private lemma centerLiftDeltaIso_inv_assoc_inv (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (r s t : V) :
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let μ := fun x y => (centerLiftDeltaIso hbiD vadj1 x y).inv
+    (G.obj r ◁ μ s t) ≫ μ r (s ⊗ t) ≫ G.map (α_ r s t).inv =
+      (α_ (G.obj r) (G.obj s) (G.obj t)).inv ≫ (μ r s ▷ G.obj t) ≫ μ (r ⊗ s) t := by
+  intro G μ
+  have h := congrArg (fun k => (α_ (G.obj r) (G.obj s) (G.obj t)).inv ≫ k ≫
+    G.map (α_ r s t).inv) (centerLiftDeltaIso_inv_assoc hbiD vadj1 r s t).symm
+  dsimp only [G] at h ⊢
+  simp only [Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Iso.inv_hom_id_assoc] at h
+  rw [Category.comp_id] at h
+  exact h
+
+/-- Factors 5–8 helper for `liftVTensorIso_nat_comp_G`. -/
+private lemma liftVTensorIso_nat_comp_G_F58 (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (a b c d : C) (w z : V) :
+    let adj1 := underlyingAdjOfVRepVAdj vadj1
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let μ := fun s t => (centerLiftDeltaIso hbiD vadj1 s t).inv
+    let δ := fun s t => centerLiftDeltaHom adj1 s t
+    let A := a ⟶[V] c; let B := b ⟶[V] d
+    let ab := VMonoidalCategory.vTensorObj V a b
+    let cd := VMonoidalCategory.vTensorObj V c d
+    (μ A w ⊗ₘ μ B z) ≫ μ (A ⊗ w) (B ⊗ z) ≫
+        G.map (α_ A w (B ⊗ z)).hom ≫
+        G.map (A ◁ ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom)) ≫
+        G.map (α_ A B (w ⊗ z)).inv ≫
+        G.map (VMonoidalCategory.vTensorHom a c b d ▷ (w ⊗ z)) ≫
+        δ (ab ⟶[V] cd) (w ⊗ z) =
+      (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
+        (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
+        (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
+        (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
+        (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
+        (G.obj (ab ⟶[V] cd) ◁ μ w z) := by
+  intro adj1 G μ δ A B ab cd
+  have hμ_nat : ∀ {s₁ s₂ t₁ t₂ : V} (f : s₁ ⟶ s₂) (g : t₁ ⟶ t₂),
+      (G.map f ⊗ₘ G.map g) ≫ μ s₂ t₂ = μ s₁ t₁ ≫ G.map (f ⊗ₘ g) :=
+    fun f g => centerLiftDeltaIso_inv_natural hbiD vadj1 f g
+  have hμ_assoc : ∀ r s t : V,
+      (μ r s ▷ G.obj t) ≫ μ (r ⊗ s) t ≫ G.map (α_ r s t).hom =
+        (α_ (G.obj r) (G.obj s) (G.obj t)).hom ≫ (G.obj r ◁ μ s t) ≫ μ r (s ⊗ t) :=
+    fun r s t => centerLiftDeltaIso_inv_assoc hbiD vadj1 r s t
+  have hμ_assoc_inv := fun r s t => centerLiftDeltaIso_inv_assoc_inv hbiD vadj1 r s t
+  have hμ_braid_inv : μ w B ≫ G.map (β_ B w).inv =
+      (centerHalfBraiding hbiD adj1 w (G.obj B)).inv ≫ μ B w :=
+    centerLiftDeltaIso_inv_braid_inv hbiD vadj1 B w
+  have hμδ : ∀ s t, μ s t ≫ δ s t = 𝟙 (G.obj s ⊗ G.obj t) :=
+    fun s t => (centerLiftDeltaIso hbiD vadj1 s t).inv_hom_id
+  dsimp only [G, Functor.comp_obj, Functor.comp_map] at hμ_nat hμ_assoc hμ_assoc_inv
+  dsimp only [G, Functor.comp_obj, Functor.comp_map] at hμ_braid_inv hμδ ⊢
+  rw [tensorHom_def' (μ A w) (μ B z), Category.assoc]
+  dsimp only [Functor.comp_obj]
+  rw [reassoc_of% hμ_assoc A w (B ⊗ z)]
+  have hmid : (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ◁ μ B z) ≫ μ w (B ⊗ z) ≫
+        L₁.forget.map ((vhatForgetEquiv V).inverse.map
+          ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom)) =
+      (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv ≫
+        ((centerHalfBraiding hbiD adj1 w
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
+          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) ≫
+        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ◁ μ w z) ≫ μ B (w ⊗ z) := by
+    simp only [Functor.map_comp]
+    rw [reassoc_of% hμ_assoc_inv w B z]
+    have hnb : (μ w B ▷ L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) ≫ μ (w ⊗ B) z ≫
+          L₁.forget.map ((vhatForgetEquiv V).inverse.map ((β_ B w).inv ▷ z)) =
+        ((μ w B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map (β_ B w).inv)) ▷
+          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) ≫ μ (B ⊗ w) z := by
+      rw [← tensorHom_id (β_ B w).inv z, ← hμ_nat (β_ B w).inv (𝟙 z),
+        CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, tensorHom_id,
+        comp_whiskerRight_assoc]
+    rw [reassoc_of% hnb, hμ_braid_inv, comp_whiskerRight_assoc, hμ_assoc B w z]
+  have hpushA : ((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ⊗
+          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w)) ◁ μ B z) ≫
+        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (B ⊗ z)))).hom ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁ μ w (B ⊗ z)) ≫
+        μ A (w ⊗ (B ⊗ z)) ≫
+        L₁.forget.map ((vhatForgetEquiv V).inverse.map
+          (A ◁ ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom))) =
+      (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
+          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          ((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ◁ μ B z) ≫ μ w (B ⊗ z) ≫
+          L₁.forget.map ((vhatForgetEquiv V).inverse.map
+            ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom)))) ≫
+        μ A (B ⊗ (w ⊗ z)) := by
+    have ha := associator_naturality_right (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+      (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w)) (μ B z)
+    dsimp only [Functor.comp_obj] at ha
+    rw [← Category.assoc, ha, Category.assoc, ← whiskerLeft_comp_assoc,
+      ← id_tensorHom A _, ← hμ_nat (𝟙 A) _,
+      CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, id_tensorHom]
+    simp only [whiskerLeft_comp, Category.assoc]
+  rw [reassoc_of% hpushA, hmid]
+  simp only [whiskerLeft_comp, Category.assoc]
+  rw [reassoc_of% hμ_assoc_inv A B (w ⊗ z)]
+  have hnv : (μ A B ▷ L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) ≫
+        μ (A ⊗ B) (w ⊗ z) ≫
+        L₁.forget.map ((vhatForgetEquiv V).inverse.map
+          (VMonoidalCategory.vTensorHom a c b d ▷ (w ⊗ z))) ≫
+        δ (ab ⟶[V] cd) (w ⊗ z) =
+      (μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
+        (VMonoidalCategory.vTensorHom a c b d))) ▷
+        L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z)) := by
+    have hn : (μ A B ▷ L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) ≫
+          μ (A ⊗ B) (w ⊗ z) ≫
+          L₁.forget.map ((vhatForgetEquiv V).inverse.map
+            (VMonoidalCategory.vTensorHom a c b d ▷ (w ⊗ z))) =
+        ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
+          (VMonoidalCategory.vTensorHom a c b d))) ▷
+          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) ≫
+          μ (ab ⟶[V] cd) (w ⊗ z) := by
+      rw [← tensorHom_id (VMonoidalCategory.vTensorHom a c b d) (w ⊗ z),
+        ← hμ_nat (VMonoidalCategory.vTensorHom a c b d) (𝟙 (w ⊗ z)),
+        CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, tensorHom_id,
+        comp_whiskerRight_assoc]
+    rw [reassoc_of% hn, hμδ (ab ⟶[V] cd) (w ⊗ z), Category.comp_id]
+  rw [hnv]
+  have hsw_v := whisker_exchange (μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
+    (VMonoidalCategory.vTensorHom a c b d))) (μ w z)
+  dsimp only [Functor.comp_obj] at hsw_v
+  have hpre58 : (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv) ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          ((centerHalfBraiding hbiD adj1 w
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom) ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ◁ μ w z)) ≫
+        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z)))).inv ≫
+        ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
+          (VMonoidalCategory.vTensorHom a c b d))) ▷
+          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) =
+      (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv) ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          ((centerHalfBraiding hbiD adj1 w
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
+        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
+          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
+            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom) ≫
+        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
+          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ⊗
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv ≫
+        (((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ⊗
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B)) ◁ μ w z) ≫
+          ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
+            (VMonoidalCategory.vTensorHom a c b d))) ▷
+            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z)))) := by monoidal
+  rw [hpre58, hsw_v]
+
 /-- Step 2 helper for `liftVTensorIso_natural`: expanding
 `G.map (uncurry (completionVTensorHom))`. -/
 private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
@@ -164,22 +353,10 @@ private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
       (μ r s ▷ G.obj t) ≫ μ (r ⊗ s) t ≫ G.map (α_ r s t).hom =
         (α_ (G.obj r) (G.obj s) (G.obj t)).hom ≫ (G.obj r ◁ μ s t) ≫ μ r (s ⊗ t) :=
     fun r s t => centerLiftDeltaIso_inv_assoc hbiD vadj1 r s t
-  have hμ_assoc_inv : ∀ r s t : V,
-      (G.obj r ◁ μ s t) ≫ μ r (s ⊗ t) ≫ G.map (α_ r s t).inv =
-        (α_ (G.obj r) (G.obj s) (G.obj t)).inv ≫ (μ r s ▷ G.obj t) ≫ μ (r ⊗ s) t := by
-    intro r s t
-    have h := congrArg (fun k => (α_ (G.obj r) (G.obj s) (G.obj t)).inv ≫ k ≫
-      G.map (α_ r s t).inv) (hμ_assoc r s t).symm
-    simp only [Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
-      CategoryTheory.Functor.map_id, Iso.inv_hom_id_assoc] at h
-    rw [Category.comp_id] at h
-    exact h
+  have hμ_assoc_inv := fun r s t => centerLiftDeltaIso_inv_assoc_inv hbiD vadj1 r s t
   have hμ_braid : μ v H₁ ≫ G.map (β_ v H₁).hom =
       (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ≫ μ H₁ v :=
     centerLiftDeltaIso_inv_braid hbiD vadj1 v H₁
-  have hμ_braid_inv : μ w B ≫ G.map (β_ B w).inv =
-      (centerHalfBraiding hbiD adj1 w (G.obj B)).inv ≫ μ B w :=
-    centerLiftDeltaIso_inv_braid_inv hbiD vadj1 B w
   have hμδ : ∀ s t, μ s t ≫ δ s t = 𝟙 (G.obj s ⊗ G.obj t) :=
     fun s t => (centerLiftDeltaIso hbiD vadj1 s t).inv_hom_id
   have hδμ : ∀ s t, δ s t ≫ μ s t = 𝟙 (G.obj (s ⊗ t)) :=
@@ -198,8 +375,9 @@ private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
     uncurry_completionVTensorHom x₁ x₂ y₁ y₂
   rw [hunc]
   simp only [Functor.map_comp, Category.assoc]
-  dsimp only [G, Functor.comp_obj, Functor.comp_map] at hμ_nat hμ_assoc hμ_assoc_inv
-  dsimp only [G, Functor.comp_obj, Functor.comp_map] at hμ_braid hμ_braid_inv hμδ hδμ ⊢
+  have hF58 := liftVTensorIso_nat_comp_G_F58 hbiD vadj1 a b c d w z
+  dsimp only [G, Functor.comp_obj, Functor.comp_map] at hμ_nat hμ_assoc hμ_assoc_inv hF58
+  dsimp only [G, Functor.comp_obj, Functor.comp_map] at hμ_braid hμδ hδμ ⊢
   -- Factors 1–4:
   have hF1 : (μ u v ⊗ₘ μ H₁ H₂) ≫ μ (u ⊗ v) (H₁ ⊗ H₂) ≫
         L₁.forget.map ((vhatForgetEquiv V).inverse.map (α_ (u ⊗ v) H₁ H₂).inv) =
@@ -257,188 +435,6 @@ private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
           L₁.forget.obj ((vhatForgetEquiv V).inverse.obj H₂)) ≫ μ ((A ⊗ w) ⊗ v) H₂) := by
     rw [← tensorHom_id _ H₂, ← hμ_nat _ (𝟙 H₂), CategoryTheory.Functor.map_id,
       CategoryTheory.Functor.map_id, tensorHom_id, comp_whiskerRight_assoc]
-  -- Factors 5–8:
-  have hF58 : (μ A w ⊗ₘ μ B z) ≫ μ (A ⊗ w) (B ⊗ z) ≫
-        L₁.forget.map ((vhatForgetEquiv V).inverse.map (α_ A w (B ⊗ z)).hom) ≫
-        L₁.forget.map ((vhatForgetEquiv V).inverse.map
-          (A ◁ ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom))) ≫
-        L₁.forget.map ((vhatForgetEquiv V).inverse.map (α_ A B (w ⊗ z)).inv) ≫
-        L₁.forget.map ((vhatForgetEquiv V).inverse.map
-          (VMonoidalCategory.vTensorHom a c b d ▷ (w ⊗ z))) ≫
-        δ (ab ⟶[V] cd) (w ⊗ z) =
-      (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
-          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
-        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv) ≫
-        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-          ((centerHalfBraiding hbiD adj1 w
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
-        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom) ≫
-        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ⊗
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv ≫
-        ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-          (VMonoidalCategory.vTensorHom a c b d))) ▷
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ⊗
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
-        (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (ab ⟶[V] cd)) ◁ μ w z) := by
-    rw [tensorHom_def' (μ A w) (μ B z), Category.assoc]
-    dsimp only [Functor.comp_obj]
-    rw [reassoc_of% hμ_assoc A w (B ⊗ z)]
-    have hmid : (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ◁ μ B z) ≫ μ w (B ⊗ z) ≫
-          L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom)) =
-        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv ≫
-          ((centerHalfBraiding hbiD adj1 w
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) ≫
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ◁ μ w z) ≫ μ B (w ⊗ z) := by
-      simp only [Functor.map_comp]
-      rw [reassoc_of% hμ_assoc_inv w B z]
-      have hnb : (μ w B ▷ L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) ≫ μ (w ⊗ B) z ≫
-            L₁.forget.map ((vhatForgetEquiv V).inverse.map ((β_ B w).inv ▷ z)) =
-          ((μ w B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map (β_ B w).inv)) ▷
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) ≫ μ (B ⊗ w) z := by
-        rw [← tensorHom_id (β_ B w).inv z, ← hμ_nat (β_ B w).inv (𝟙 z),
-          CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, tensorHom_id,
-          comp_whiskerRight_assoc]
-      rw [reassoc_of% hnb, hμ_braid_inv, comp_whiskerRight_assoc, hμ_assoc B w z]
-    have hpushA : ((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ⊗
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w)) ◁ μ B z) ≫
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (B ⊗ z)))).hom ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁ μ w (B ⊗ z)) ≫
-          μ A (w ⊗ (B ⊗ z)) ≫
-          L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            (A ◁ ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom))) =
-        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            ((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ◁ μ B z) ≫ μ w (B ⊗ z) ≫
-            L₁.forget.map ((vhatForgetEquiv V).inverse.map
-              ((α_ w B z).inv ≫ ((β_ B w).inv ▷ z) ≫ (α_ B w z).hom)))) ≫
-          μ A (B ⊗ (w ⊗ z)) := by
-      have ha : ((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w)) ◁ μ B z) ≫
-            (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (B ⊗ z)))).hom =
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ◁ μ B z)) :=
-        associator_naturality_right (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w)) (μ B z)
-      rw [← Category.assoc, ha, Category.assoc, ← whiskerLeft_comp_assoc,
-        ← id_tensorHom A _, ← hμ_nat (𝟙 A) _,
-        CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, id_tensorHom]
-      simp only [whiskerLeft_comp, Category.assoc]
-    rw [reassoc_of% hpushA, hmid]
-    simp only [whiskerLeft_comp, Category.assoc]
-    rw [reassoc_of% hμ_assoc_inv A B (w ⊗ z)]
-    have hnv : (μ A B ▷ L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) ≫
-          μ (A ⊗ B) (w ⊗ z) ≫
-          L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            (VMonoidalCategory.vTensorHom a c b d ▷ (w ⊗ z))) ≫
-          δ (ab ⟶[V] cd) (w ⊗ z) =
-        (μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-          (VMonoidalCategory.vTensorHom a c b d))) ▷
-          L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z)) := by
-      have hn : (μ A B ▷ L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) ≫
-            μ (A ⊗ B) (w ⊗ z) ≫
-            L₁.forget.map ((vhatForgetEquiv V).inverse.map
-              (VMonoidalCategory.vTensorHom a c b d ▷ (w ⊗ z))) =
-          ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            (VMonoidalCategory.vTensorHom a c b d))) ▷
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) ≫
-            μ (ab ⟶[V] cd) (w ⊗ z) := by
-        rw [← tensorHom_id (VMonoidalCategory.vTensorHom a c b d) (w ⊗ z),
-          ← hμ_nat (VMonoidalCategory.vTensorHom a c b d) (𝟙 (w ⊗ z)),
-          CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, tensorHom_id,
-          comp_whiskerRight_assoc]
-      rw [reassoc_of% hn, hμδ (ab ⟶[V] cd) (w ⊗ z), Category.comp_id]
-    rw [hnv]
-    have hsw_v : ((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ⊗
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B)) ◁ μ w z) ≫
-          ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            (VMonoidalCategory.vTensorHom a c b d))) ▷
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) =
-        ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            (VMonoidalCategory.vTensorHom a c b d))) ▷
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (ab ⟶[V] cd)) ◁ μ w z) :=
-      whisker_exchange (μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-        (VMonoidalCategory.vTensorHom a c b d))) (μ w z)
-    have hpre58 : (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv) ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            ((centerHalfBraiding hbiD adj1 w
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom) ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ◁ μ w z)) ≫
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z)))).inv ≫
-          ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-            (VMonoidalCategory.vTensorHom a c b d))) ▷
-            L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z))) =
-        (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv) ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            ((centerHalfBraiding hbiD adj1 w
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))).inv ▷
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))) ≫
-          (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ◁
-            (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w))
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).hom) ≫
-          (α_ (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B))
-            (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z))).inv ≫
-          (((L₁.forget.obj ((vhatForgetEquiv V).inverse.obj A) ⊗
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj B)) ◁ μ w z) ≫
-            ((μ A B ≫ L₁.forget.map ((vhatForgetEquiv V).inverse.map
-              (VMonoidalCategory.vTensorHom a c b d))) ▷
-              L₁.forget.obj ((vhatForgetEquiv V).inverse.obj (w ⊗ z)))) := by monoidal
-    rw [hpre58, hsw_v]
   -- Assemble Factors 1–4 and `hF58`!
   rw [reassoc_of% hF1, associator_inv_naturality_left_assoc,
     reassoc_of% hstep2, ← comp_whiskerRight_assoc, hF2]
@@ -485,6 +481,417 @@ private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
     monoidal
   rw [reassoc_of% hgather, hF58]
   simp only [comp_whiskerRight, Category.assoc]
+  monoidal
+
+/-- Mate expansion helper for `liftVTensorIso_nat_LHS`. -/
+private lemma liftVTensorIso_nat_LHS_mate (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :
+    let adj1 := underlyingAdjOfVRepVAdj vadj1
+    let vadjD := vTensorLeftVAdj hbiD vadj1
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let Fbar := liftToCompletion (vTensorLeftVFun L₁) vadjD F.toVFunctor
+    let μ := fun s t => (centerLiftDeltaIso hbiD vadj1 s t).inv
+    let δ := fun s t => centerLiftDeltaHom adj1 s t
+    let a := x₁.obj; let u := x₁.act
+    let b := y₁.obj; let v := y₁.act
+    let c := x₂.obj; let w := x₂.act
+    let d := y₂.obj; let z := y₂.act
+    let H₁ := x₁ ⟶[V] x₂; let H₂ := y₁ ⟶[V] y₂
+    let ab := VMonoidalCategory.vTensorObj V a b
+    let cd := VMonoidalCategory.vTensorObj V c d
+    let x₁y₁ := VMonoidalCategory.vTensorObj V x₁ y₁
+    let x₂y₂ := VMonoidalCategory.vTensorObj V x₂ y₂
+    let Fc := ForgetEnrichment.of V (F.toVFunctor.obj c)
+    let Fd := ForgetEnrichment.of V (F.toVFunctor.obj d)
+    let Fab := ForgetEnrichment.of V (F.toVFunctor.obj ab)
+    let Fcd := ForgetEnrichment.of V (F.toVFunctor.obj cd)
+    let evalF := fun p q : C =>
+      ((biclosedAdjL hbiD adj1 (F.toVFunctor.obj p)).homEquiv (p ⟶[V] q)
+        (ForgetEnrichment.of V (F.toVFunctor.obj q))).symm (F.toVFunctor.map p q)
+    let ν₂ : Fcd ⊗ G.obj (w ⊗ z) ⟶ (Fc ⊗ G.obj w) ⊗ (Fd ⊗ G.obj z) :=
+      (liftVTensorIso hbiD vadj1 F x₂ y₂).hom
+    let targetObj := VMonoidalCategory.vTensorObj V (Fbar.obj x₂) (Fbar.obj y₂)
+    ((biclosedAdjL hbiD adj1 (Fbar.obj x₁y₁)).homEquiv (H₁ ⊗ H₂)
+        (ForgetEnrichment.of V targetObj)).symm
+        (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂ ≫
+          ePostComp (V := V) (Fbar.obj x₁y₁) (ForgetEnrichment.homTo V ν₂)) =
+      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+        (Fab ◁ (μ (u ⊗ v) (H₁ ⊗ H₂) ≫
+          G.map (uncurry (A := u ⊗ v) (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+          δ (ab ⟶[V] cd) (w ⊗ z))) ≫
+        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+        (evalF ab cd ▷ G.obj (w ⊗ z)) ≫ ν₂ := by
+  intro adj1 vadjD G Fbar μ δ a u b v c w d z H₁ H₂ ab cd x₁y₁ x₂y₂ Fc Fd Fab Fcd evalF ν₂ targetObj
+  have h1 := biclosed_symm_ePostComp hbiD adj1
+    (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂) ν₂
+  have h2 := (biclosedAdjL hbiD adj1 (Fbar.obj x₁y₁)).homEquiv_naturality_left_symm
+    (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂) (Fbar.map x₁y₁ x₂y₂)
+  have h3 : ((biclosedAdjL hbiD adj1 (Fbar.obj x₁y₁)).homEquiv (x₁y₁ ⟶[V] x₂y₂)
+        (ForgetEnrichment.of V (Fbar.obj x₂y₂))).symm (Fbar.map x₁y₁ x₂y₂) =
+      (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom ≫
+        (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
+          G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
+          δ (ab ⟶[V] cd) (w ⊗ z))) ≫
+        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+        (evalF ab cd ▷ G.obj (w ⊗ z)) :=
+    liftToCompletion_eval_eq hbiD vadj1 F.toVFunctor x₁y₁ x₂y₂
+  have hass : VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂ ≫
+        ePostComp (V := V) (Fbar.obj x₁y₁) (homToOf ν₂) =
+      (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂) ≫
+        ePostComp (V := V) (Fbar.obj x₁y₁) (homToOf ν₂) := (Category.assoc _ _ _).symm
+  refine (congrArg _ hass).trans <| h1.trans <|
+    (congrArg (· ≫ ν₂) (h2.trans (congrArg _ h3))).trans ?_
+  have hnat : ((Fab ⊗ G.obj (u ⊗ v)) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+        (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom ≫
+        (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
+          G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
+          δ (ab ⟶[V] cd) (w ⊗ z))) =
+      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+        (Fab ◁ (μ (u ⊗ v) (H₁ ⊗ H₂) ≫
+          G.map (uncurry (A := u ⊗ v) (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+          δ (ab ⟶[V] cd) (w ⊗ z))) := by
+    have ha : ((Fab ⊗ G.obj (u ⊗ v)) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+          (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom =
+        (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+          (Fab ◁ (G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂))) :=
+      associator_naturality_right Fab (G.obj (u ⊗ v))
+        (G.map (completionVTensorHom x₁ x₂ y₁ y₂))
+    have hμn : ((G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+          μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂)) =
+        μ (u ⊗ v) (H₁ ⊗ H₂) ≫ G.map ((u ⊗ v) ◁ completionVTensorHom x₁ x₂ y₁ y₂) := by
+      have hn := centerLiftDeltaIso_inv_natural hbiD vadj1
+        (𝟙 (u ⊗ v)) (completionVTensorHom x₁ x₂ y₁ y₂)
+      -- Fold `G = (vhatForgetEquiv V).inverse ⋙ L₁.forget` in `hn`
+      change (G.map (𝟙 (u ⊗ v)) ⊗ₘ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+          μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) =
+        μ (u ⊗ v) (H₁ ⊗ H₂) ≫ G.map (𝟙 (u ⊗ v) ⊗ₘ completionVTensorHom x₁ x₂ y₁ y₂) at hn
+      rw [G.map_id, id_tensorHom, id_tensorHom] at hn
+      exact hn
+    calc
+      _ = (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+            (Fab ◁ (G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂))) ≫
+            (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
+              G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
+              δ (ab ⟶[V] cd) (w ⊗ z))) := by
+        rw [← Category.assoc ((Fab ⊗ G.obj (u ⊗ v)) ◁ _), ha, Category.assoc]
+      _ = (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+            (Fab ◁ ((G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+              μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
+              G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
+              δ (ab ⟶[V] cd) (w ⊗ z))) := by
+        rw [← whiskerLeft_comp]
+      _ = _ := by
+        rw [← Category.assoc (G.obj (u ⊗ v) ◁ _), hμn, Category.assoc,
+          ← G.map_comp_assoc, ← uncurry_eq]
+  have hnat' : (((Fab ⊗ G.obj (u ⊗ v)) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+        (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom ≫
+        (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
+          G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
+          δ (ab ⟶[V] cd) (w ⊗ z))) ≫
+        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+        (evalF ab cd ▷ G.obj (w ⊗ z))) ≫ ν₂ =
+      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+        (Fab ◁ (μ (u ⊗ v) (H₁ ⊗ H₂) ≫
+          G.map (uncurry (A := u ⊗ v) (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
+          δ (ab ⟶[V] cd) (w ⊗ z))) ≫
+        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+        (evalF ab cd ▷ G.obj (w ⊗ z)) ≫ ν₂ := by
+    have h := congrArg (· ≫ (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+      (evalF ab cd ▷ G.obj (w ⊗ z)) ≫ ν₂) hnat
+    simpa only [Category.assoc] using h
+  exact hnat'
+
+/-- Step A helper for `liftVTensorIso_nat_LHS`: isolate `evalF ab cd ≫ F.vTensorIso c d`
+and pair `μ w z` with `δ w z`. -/
+private lemma liftVTensorIso_nat_LHS_stepA (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (F : VMonoidalFunctor V C D) (a b c d : C) (w z : V)
+    (X : ForgetEnrichment V D)
+    (body : X ⟶ ((((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj (a ⟶[V] c) ⊗
+      ((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj (b ⟶[V] d)) ⊗
+      (((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj w ⊗
+      ((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj z))) :
+    let adj1 := underlyingAdjOfVRepVAdj vadj1
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let μ := fun s t => (centerLiftDeltaIso hbiD vadj1 s t).inv
+    let δ := fun s t => centerLiftDeltaHom adj1 s t
+    let A := a ⟶[V] c; let B := b ⟶[V] d
+    let ab := VMonoidalCategory.vTensorObj V a b
+    let cd := VMonoidalCategory.vTensorObj V c d
+    let Fab := ForgetEnrichment.of V (F.toVFunctor.obj ab)
+    let evalF := fun p q : C =>
+      ((biclosedAdjL hbiD adj1 (F.toVFunctor.obj p)).homEquiv (p ⟶[V] q)
+        (ForgetEnrichment.of V (F.toVFunctor.obj q))).symm (F.toVFunctor.map p q)
+    (Fab ◁ (body ≫
+        ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
+        (G.obj (ab ⟶[V] cd) ◁ μ w z))) ≫
+      (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+      (evalF ab cd ▷ G.obj (w ⊗ z)) ≫
+      ((F.vTensorIso c d).hom ⊗ₘ δ w z) =
+    (Fab ◁ body) ≫
+      (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+      (((Fab ◁ (μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d))) ≫
+        evalF ab cd ≫ (F.vTensorIso c d).hom) ⊗ₘ (μ w z ≫ δ w z)) := by
+  intro adj1 G μ δ A B ab cd Fab evalF
+  let Fc := ForgetEnrichment.of V (F.toVFunctor.obj c)
+  let Fd := ForgetEnrichment.of V (F.toVFunctor.obj d)
+  let Fcd := ForgetEnrichment.of V (F.toVFunctor.obj cd)
+  have hswap1 : ((Fab ⊗ G.obj (ab ⟶[V] cd)) ◁ μ w z) ≫ (evalF ab cd ▷ G.obj (w ⊗ z)) =
+      (evalF ab cd ▷ (G.obj w ⊗ G.obj z)) ≫ (Fcd ◁ μ w z) :=
+    whisker_exchange (evalF ab cd) (μ w z)
+  have h1 : (Fab ◁ (body ≫
+          ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
+          (G.obj (ab ⟶[V] cd) ◁ μ w z))) ≫
+        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
+        (evalF ab cd ▷ G.obj (w ⊗ z)) ≫
+        ((F.vTensorIso c d).hom ⊗ₘ δ w z) =
+      (Fab ◁ body) ≫
+        (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        ((Fab ◁ (μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d))) ▷
+          (G.obj w ⊗ G.obj z)) ≫
+        (((Fab ⊗ G.obj (ab ⟶[V] cd)) ◁ μ w z) ≫ (evalF ab cd ▷ G.obj (w ⊗ z))) ≫
+        ((F.vTensorIso c d).hom ⊗ₘ δ w z) := by monoidal
+  rw [h1, hswap1, tensorHom_def' (F.vTensorIso c d).hom,
+    tensorHom_def ((Fab ◁ _) ≫ evalF ab cd ≫ (F.vTensorIso c d).hom)]
+  have hmid_wz : Fcd ◁ μ w z ≫ (Fcd ◁ δ w z ≫ (F.vTensorIso c d).hom ▷ (G.obj w ⊗ G.obj z)) =
+      (F.vTensorIso c d).hom ▷ (G.obj w ⊗ G.obj z) ≫ ((Fc ⊗ Fd) ◁ (μ w z ≫ δ w z)) := by
+    rw [← Category.assoc, ← whiskerLeft_comp, whisker_exchange]; rfl
+  simp only [Category.assoc]
+  rw [hmid_wz]
+  monoidal
+
+/-- Step B helper for `liftVTensorIso_nat_LHS`: push `F.vTensorIso a b` past `body` and
+push `evalF b d` onto `centerHalfBraiding w Fd`. -/
+private lemma liftVTensorIso_nat_LHS_stepB (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (F : VMonoidalFunctor V C D) (a b c d : C) (w z : V)
+    (X : ForgetEnrichment V D)
+    (body : X ⟶ ((((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj (a ⟶[V] c) ⊗
+      ((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj (b ⟶[V] d)) ⊗
+      (((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj w ⊗
+      ((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj z))) :
+    let adj1 := underlyingAdjOfVRepVAdj vadj1
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let A := a ⟶[V] c; let B := b ⟶[V] d
+    let ab := VMonoidalCategory.vTensorObj V a b
+    let Fa := ForgetEnrichment.of V (F.toVFunctor.obj a)
+    let Fb := ForgetEnrichment.of V (F.toVFunctor.obj b)
+    let Fc := ForgetEnrichment.of V (F.toVFunctor.obj c)
+    let Fd := ForgetEnrichment.of V (F.toVFunctor.obj d)
+    let Fab := ForgetEnrichment.of V (F.toVFunctor.obj ab)
+    let evalF := fun p q : C =>
+      ((biclosedAdjL hbiD adj1 (F.toVFunctor.obj p)).homEquiv (p ⟶[V] q)
+        (ForgetEnrichment.of V (F.toVFunctor.obj q))).symm (F.toVFunctor.map p q)
+    (Fab ◁ body) ≫
+      (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+      ((((F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B)) ≫
+        (α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+        (((α_ Fa Fb (G.obj A)).hom ≫
+          (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
+          (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+        (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+        (evalF a c ⊗ₘ evalF b d)) ⊗ₘ 𝟙 (G.obj w ⊗ G.obj z)) ≫
+      (α_ Fc Fd (G.obj w ⊗ G.obj z)).hom ≫
+      (Fc ◁ (α_ Fd (G.obj w) (G.obj z)).inv) ≫
+      (Fc ◁ ((centerHalfBraiding hbiD adj1 w Fd).hom ▷ G.obj z)) ≫
+      (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
+      (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
+    ((F.vTensorIso a b).hom ▷ X) ≫
+      ((Fa ⊗ Fb) ◁ body) ≫
+      (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+      (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+        (((α_ Fa Fb (G.obj A)).hom ≫
+          (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
+          (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+        (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+        (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
+      (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
+      (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
+      (Fc ◁ (((evalF b d ▷ G.obj w) ≫ (centerHalfBraiding hbiD adj1 w Fd).hom) ▷ G.obj z)) ≫
+      (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
+      (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv := by
+  intro adj1 G A B ab Fa Fb Fc Fd Fab evalF
+  have hswap_F : (Fab ◁ body) ≫
+        ((F.vTensorIso a b).hom ▷ ((G.obj A ⊗ G.obj B) ⊗ (G.obj w ⊗ G.obj z))) =
+      ((F.vTensorIso a b).hom ▷ X) ≫ ((Fa ⊗ Fb) ◁ body) :=
+    whisker_exchange (F.vTensorIso a b).hom body
+  have hpreB : (Fab ◁ body) ≫
+        (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        ((((F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B)) ≫
+          (α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+          (((α_ Fa Fb (G.obj A)).hom ≫
+            (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
+            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+          (evalF a c ⊗ₘ evalF b d)) ⊗ₘ 𝟙 (G.obj w ⊗ G.obj z)) =
+      ((Fab ◁ body) ≫
+          ((F.vTensorIso a b).hom ▷ ((G.obj A ⊗ G.obj B) ⊗ (G.obj w ⊗ G.obj z)))) ≫
+        (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+          (((α_ Fa Fb (G.obj A)).hom ≫
+            (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
+            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+          (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
+        ((Fc ⊗ (Fb ⊗ G.obj B)) ◁ 𝟙 (G.obj w ⊗ G.obj z)) ≫
+        ((Fc ◁ evalF b d) ▷ (G.obj w ⊗ G.obj z)) := by
+    rw [tensorHom_def (evalF a c) (evalF b d)]
+    monoidal
+  rw [reassoc_of% hpreB, reassoc_of% hswap_F]
+  monoidal
+
+/-- Step C helper for `liftVTensorIso_nat_LHS`: cancel `e_{w, G B}⁻¹ ≫ e_{w, G B}` and
+commute `e_{A, Fb}` and `evalF a c` into the canonical form. -/
+private lemma liftVTensorIso_nat_LHS_stepC (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (F : VMonoidalFunctor V C D) (a b c d : C) (w z : V) :
+    let adj1 := underlyingAdjOfVRepVAdj vadj1
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let A := a ⟶[V] c; let B := b ⟶[V] d
+    let Fa := ForgetEnrichment.of V (F.toVFunctor.obj a)
+    let Fb := ForgetEnrichment.of V (F.toVFunctor.obj b)
+    let Fc := ForgetEnrichment.of V (F.toVFunctor.obj c)
+    let Fd := ForgetEnrichment.of V (F.toVFunctor.obj d)
+    let evalF := fun p q : C =>
+      ((biclosedAdjL hbiD adj1 (F.toVFunctor.obj p)).homEquiv (p ⟶[V] q)
+        (ForgetEnrichment.of V (F.toVFunctor.obj q))).symm (F.toVFunctor.map p q)
+    ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
+      ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
+      ((Fa ⊗ Fb) ◁ (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z))) ≫
+      ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
+      ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
+      (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+      (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+        (((α_ Fa Fb (G.obj A)).hom ≫
+          (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
+          (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+        (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+        (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
+      (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
+      (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
+      (Fc ◁ (((α_ Fb (G.obj B) (G.obj w)).hom ≫
+        (Fb ◁ (centerHalfBraiding hbiD adj1 w (G.obj B)).hom) ≫
+        (α_ Fb (G.obj w) (G.obj B)).inv ≫
+        ((centerHalfBraiding hbiD adj1 w Fb).hom ▷ G.obj B) ≫
+        (α_ (G.obj w) Fb (G.obj B)).hom ≫
+        (G.obj w ◁ evalF b d)) ▷ G.obj z)) ≫
+      (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
+      (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
+    (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj B ⊗ G.obj z))).hom ≫
+      (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj B ⊗ G.obj z)).inv) ≫
+      (Fa ◁ ((α_ Fb (G.obj A) (G.obj w)).inv ▷ (G.obj B ⊗ G.obj z))) ≫
+      (Fa ◁ (((centerHalfBraiding hbiD adj1 A Fb).hom ▷ G.obj w) ▷ (G.obj B ⊗ G.obj z))) ≫
+      (Fa ◁ ((α_ (G.obj A) Fb (G.obj w)).hom ▷ (G.obj B ⊗ G.obj z))) ≫
+      (Fa ◁ ((G.obj A ◁ (centerHalfBraiding hbiD adj1 w Fb).hom) ▷ (G.obj B ⊗ G.obj z))) ≫
+      (Fa ◁ ((α_ (G.obj A) (G.obj w) Fb).inv ▷ (G.obj B ⊗ G.obj z))) ≫
+      (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj B ⊗ G.obj z)).hom) ≫
+      (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj B ⊗ G.obj z))).inv ≫
+      (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
+        ((α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
+  intro adj1 G A B Fa Fb Fc Fd evalF
+  have hcanB : (centerHalfBraiding hbiD adj1 w (G.obj B)).inv ≫
+        (centerHalfBraiding hbiD adj1 w (G.obj B)).hom =
+      𝟙 (G.obj w ⊗ G.obj B) :=
+    Iso.inv_hom_id (centerHalfBraiding hbiD adj1 w (G.obj B))
+  let eBinv := (centerHalfBraiding hbiD adj1 w (G.obj B)).inv
+  let eB := (centerHalfBraiding hbiD adj1 w (G.obj B)).hom
+  let eAFb := (centerHalfBraiding hbiD adj1 A Fb).hom
+  let ewFb := (centerHalfBraiding hbiD adj1 w Fb).hom
+  have hsw1 : ((Fb ⊗ G.obj A) ◁ eBinv) ≫ (eAFb ▷ (G.obj B ⊗ G.obj w)) =
+      (eAFb ▷ (G.obj w ⊗ G.obj B)) ≫ ((G.obj A ⊗ Fb) ◁ eBinv) :=
+    whisker_exchange eAFb eBinv
+  let restB : Fb ⊗ (G.obj B ⊗ G.obj w) ⟶ G.obj w ⊗ (Fb ⊗ G.obj B) :=
+    (Fb ◁ eB) ≫ (α_ Fb (G.obj w) (G.obj B)).inv ≫
+      (ewFb ▷ G.obj B) ≫ (α_ (G.obj w) Fb (G.obj B)).hom
+  have hsw2 : (evalF a c ▷ (Fb ⊗ (G.obj B ⊗ G.obj w))) ≫ (Fc ◁ restB) =
+      ((Fa ⊗ G.obj A) ◁ restB) ≫ (evalF a c ▷ (G.obj w ⊗ (Fb ⊗ G.obj B))) :=
+    (whisker_exchange (evalF a c) restB).symm
+  have hstepC' : ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
+        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
+        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (eBinv ▷ G.obj z))) ≫
+        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
+        ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
+        (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+          (((α_ Fa Fb (G.obj A)).hom ≫
+            (Fa ◁ eAFb) ≫
+            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+          (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
+        (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
+        (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
+        (Fc ◁ (((α_ Fb (G.obj B) (G.obj w)).hom ≫
+          restB ≫
+          (G.obj w ◁ evalF b d)) ▷ G.obj z)) ≫
+        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
+        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
+      (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj B ⊗ G.obj z))).hom ≫
+        (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj B ⊗ G.obj z)).inv) ≫
+        (Fa ◁ ((α_ Fb (G.obj A) (G.obj w)).inv ▷ (G.obj B ⊗ G.obj z))) ≫
+        (Fa ◁ ((α_ (Fb ⊗ G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom)) ≫
+        (Fa ◁ ((Fb ⊗ G.obj A) ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
+        (Fa ◁ (α_ (Fb ⊗ G.obj A) (G.obj w ⊗ G.obj B) (G.obj z)).inv) ≫
+        (Fa ◁ ((((Fb ⊗ G.obj A) ◁ eBinv) ≫ (eAFb ▷ (G.obj B ⊗ G.obj w))) ▷ G.obj z)) ≫
+        (Fa ◁ (α_ (G.obj A ⊗ Fb) (G.obj B ⊗ G.obj w) (G.obj z)).hom) ≫
+        (Fa ◁ (α_ (G.obj A) Fb ((G.obj B ⊗ G.obj w) ⊗ G.obj z)).hom) ≫
+        (α_ Fa (G.obj A) (Fb ⊗ ((G.obj B ⊗ G.obj w) ⊗ G.obj z))).inv ≫
+        ((Fa ⊗ G.obj A) ◁ (α_ Fb (G.obj B ⊗ G.obj w) (G.obj z)).inv) ≫
+        (α_ (Fa ⊗ G.obj A) (Fb ⊗ (G.obj B ⊗ G.obj w)) (G.obj z)).inv ≫
+        (((evalF a c ▷ (Fb ⊗ (G.obj B ⊗ G.obj w))) ≫ (Fc ◁ restB)) ▷ G.obj z) ≫
+        (α_ Fc (G.obj w ⊗ (Fb ⊗ G.obj B)) (G.obj z)).hom ≫
+        (Fc ◁ (α_ (G.obj w) (Fb ⊗ G.obj B) (G.obj z)).hom) ≫
+        (α_ Fc (G.obj w) ((Fb ⊗ G.obj B) ⊗ G.obj z)).inv ≫
+        ((Fc ⊗ G.obj w) ◁ (evalF b d ▷ G.obj z)) := by monoidal
+  have hstepC_mid : ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
+        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
+        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (eBinv ▷ G.obj z))) ≫
+        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
+        ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
+        (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
+          (((α_ Fa Fb (G.obj A)).hom ≫
+            (Fa ◁ eAFb) ≫
+            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
+          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
+          (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
+        (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
+        (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
+        (Fc ◁ (((α_ Fb (G.obj B) (G.obj w)).hom ≫
+          restB ≫
+          (G.obj w ◁ evalF b d)) ▷ G.obj z)) ≫
+        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
+        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
+      (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj B ⊗ G.obj z))).hom ≫
+        (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj B ⊗ G.obj z)).inv) ≫
+        (Fa ◁ ((α_ Fb (G.obj A) (G.obj w)).inv ▷ (G.obj B ⊗ G.obj z))) ≫
+        (Fa ◁ ((eAFb ▷ G.obj w) ▷ (G.obj B ⊗ G.obj z))) ≫
+        (Fa ◁ ((α_ (G.obj A) Fb (G.obj w)).hom ▷ (G.obj B ⊗ G.obj z))) ≫
+        (Fa ◁ (α_ (G.obj A) (Fb ⊗ G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
+        (Fa ◁ (G.obj A ◁ (α_ Fb (G.obj w) (G.obj B ⊗ G.obj z)).hom)) ≫
+        (Fa ◁ (G.obj A ◁ (Fb ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv))) ≫
+        (Fa ◁ (G.obj A ◁ (Fb ◁ ((eBinv ≫ eB) ▷ G.obj z)))) ≫
+        (Fa ◁ (G.obj A ◁ (Fb ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).hom))) ≫
+        (Fa ◁ (G.obj A ◁ (α_ Fb (G.obj w) (G.obj B ⊗ G.obj z)).inv)) ≫
+        (Fa ◁ (G.obj A ◁ (ewFb ▷ (G.obj B ⊗ G.obj z)))) ≫
+        (Fa ◁ (α_ (G.obj A) (G.obj w ⊗ Fb) (G.obj B ⊗ G.obj z)).inv) ≫
+        (α_ Fa (G.obj A ⊗ (G.obj w ⊗ Fb)) (G.obj B ⊗ G.obj z)).inv ≫
+        (((α_ Fa (G.obj A) (G.obj w ⊗ Fb)).inv ≫ (evalF a c ▷ (G.obj w ⊗ Fb))) ▷
+          (G.obj B ⊗ G.obj z)) ≫
+        (α_ Fc (G.obj w ⊗ Fb) (G.obj B ⊗ G.obj z)).hom ≫
+        (Fc ◁ (α_ (G.obj w) Fb (G.obj B ⊗ G.obj z)).hom) ≫
+        (α_ Fc (G.obj w) (Fb ⊗ (G.obj B ⊗ G.obj z))).inv ≫
+        ((Fc ⊗ G.obj w) ◁ ((α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
+    rw [hstepC', hsw1, hsw2]
+    dsimp only [restB]
+    monoidal
+  dsimp only [restB, eBinv, eB, eAFb, ewFb] at hstepC_mid
+  simp only [Category.assoc] at hstepC_mid
+  rw [hstepC_mid, hcanB, tensorHom_def ((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w))]
   monoidal
 
 /-- LHS mate computation for `liftVTensorIso_natural`. -/
@@ -550,102 +957,14 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
           ((α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
   intro adj1 vadjD G Fbar μ δ a u b v c w d z A B H₁ H₂ ab cd x₁y₁ x₂y₂
     Fa Fb Fc Fd Fab Fcd evalF ν₂ targetObj ev₁ ev₂ φ₁ φ₂
-  have hLHS_mate : ((biclosedAdjL hbiD adj1 (Fbar.obj x₁y₁)).homEquiv (H₁ ⊗ H₂)
-        (ForgetEnrichment.of V targetObj)).symm
-        (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂ ≫
-          ePostComp (V := V) (Fbar.obj x₁y₁) (ForgetEnrichment.homTo V ν₂)) =
-      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        (Fab ◁ (μ (u ⊗ v) (H₁ ⊗ H₂) ≫
-          G.map (uncurry (A := u ⊗ v) (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-          δ (ab ⟶[V] cd) (w ⊗ z))) ≫
-        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-        (evalF ab cd ▷ G.obj (w ⊗ z)) ≫ ν₂ := by
-    have h1 := biclosed_symm_ePostComp hbiD adj1
-      (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂) ν₂
-    have h2 := (biclosedAdjL hbiD adj1 (Fbar.obj x₁y₁)).homEquiv_naturality_left_symm
-      (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂) (Fbar.map x₁y₁ x₂y₂)
-    have h3 : ((biclosedAdjL hbiD adj1 (Fbar.obj x₁y₁)).homEquiv (x₁y₁ ⟶[V] x₂y₂)
-          (ForgetEnrichment.of V (Fbar.obj x₂y₂))).symm (Fbar.map x₁y₁ x₂y₂) =
-        (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom ≫
-          (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
-            G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
-            δ (ab ⟶[V] cd) (w ⊗ z))) ≫
-          (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-          (evalF ab cd ▷ G.obj (w ⊗ z)) :=
-      liftToCompletion_eval_eq hbiD vadj1 F.toVFunctor x₁y₁ x₂y₂
-    have hass : VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂ ≫
-          ePostComp (V := V) (Fbar.obj x₁y₁) (homToOf ν₂) =
-        (VMonoidalCategory.vTensorHom x₁ x₂ y₁ y₂ ≫ Fbar.map x₁y₁ x₂y₂) ≫
-          ePostComp (V := V) (Fbar.obj x₁y₁) (homToOf ν₂) := (Category.assoc _ _ _).symm
-    refine (congrArg _ hass).trans <| h1.trans <|
-      (congrArg (· ≫ ν₂) (h2.trans (congrArg _ h3))).trans ?_
-    have hnat : ((Fab ⊗ G.obj (u ⊗ v)) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-          (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom ≫
-          (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
-            G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
-            δ (ab ⟶[V] cd) (w ⊗ z))) =
-        (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-          (Fab ◁ (μ (u ⊗ v) (H₁ ⊗ H₂) ≫
-            G.map (uncurry (A := u ⊗ v) (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-            δ (ab ⟶[V] cd) (w ⊗ z))) := by
-      have ha : ((Fab ⊗ G.obj (u ⊗ v)) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-            (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom =
-          (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-            (Fab ◁ (G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂))) :=
-        associator_naturality_right Fab (G.obj (u ⊗ v))
-          (G.map (completionVTensorHom x₁ x₂ y₁ y₂))
-      have hμn : ((G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-            μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂)) =
-          μ (u ⊗ v) (H₁ ⊗ H₂) ≫ G.map ((u ⊗ v) ◁ completionVTensorHom x₁ x₂ y₁ y₂) := by
-        have hn := centerLiftDeltaIso_inv_natural hbiD vadj1
-          (𝟙 (u ⊗ v)) (completionVTensorHom x₁ x₂ y₁ y₂)
-        change (G.map (𝟙 (u ⊗ v)) ⊗ₘ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-            μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) =
-          μ (u ⊗ v) (H₁ ⊗ H₂) ≫ G.map (𝟙 (u ⊗ v) ⊗ₘ completionVTensorHom x₁ x₂ y₁ y₂) at hn
-        rw [G.map_id, id_tensorHom, id_tensorHom] at hn
-        exact hn
-      calc
-        _ = (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-              (Fab ◁ (G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂))) ≫
-              (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
-                G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
-                δ (ab ⟶[V] cd) (w ⊗ z))) := by
-          rw [← Category.assoc ((Fab ⊗ G.obj (u ⊗ v)) ◁ _), ha, Category.assoc]
-        _ = (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-              (Fab ◁ ((G.obj (u ⊗ v) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-                μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
-                G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
-                δ (ab ⟶[V] cd) (w ⊗ z))) := by
-          rw [← whiskerLeft_comp]
-        _ = _ := by
-          rw [← Category.assoc (G.obj (u ⊗ v) ◁ _), hμn, Category.assoc,
-            ← G.map_comp_assoc, ← uncurry_eq]
-    have hnat' : (((Fab ⊗ G.obj (u ⊗ v)) ◁ G.map (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-          (α_ Fab (G.obj (u ⊗ v)) (G.obj (x₁y₁ ⟶[V] x₂y₂))).hom ≫
-          (Fab ◁ (μ (u ⊗ v) (x₁y₁ ⟶[V] x₂y₂) ≫
-            G.map ((ihom.ev (u ⊗ v)).app ((ab ⟶[V] cd) ⊗ (w ⊗ z))) ≫
-            δ (ab ⟶[V] cd) (w ⊗ z))) ≫
-          (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-          (evalF ab cd ▷ G.obj (w ⊗ z))) ≫ ν₂ =
-        (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-          (Fab ◁ (μ (u ⊗ v) (H₁ ⊗ H₂) ≫
-            G.map (uncurry (A := u ⊗ v) (completionVTensorHom x₁ x₂ y₁ y₂)) ≫
-            δ (ab ⟶[V] cd) (w ⊗ z))) ≫
-          (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-          (evalF ab cd ▷ G.obj (w ⊗ z)) ≫ ν₂ := by
-      have h := congrArg (· ≫ (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-        (evalF ab cd ▷ G.obj (w ⊗ z)) ≫ ν₂) hnat
-      simpa only [Category.assoc] using h
-    exact hnat'
+  have hLHS_mate := liftVTensorIso_nat_LHS_mate hbiD vadj1 F x₁ y₁ x₂ y₂
   have hcomp_G := liftVTensorIso_nat_comp_G hbiD vadj1 x₁ y₁ x₂ y₂
-  dsimp only at hcomp_G
+  dsimp only at hLHS_mate hcomp_G
   rw [hLHS_mate, hcomp_G]
-  -- Unfold `ν₂` and cancel `μ w z ≫ δ w z = 𝟙`
   have hμδ_wz : μ w z ≫ δ w z = 𝟙 (G.obj w ⊗ G.obj z) :=
     (centerLiftDeltaIso hbiD vadj1 w z).inv_hom_id
   have hδμ_AB : μ A B ≫ δ A B = 𝟙 (G.obj A ⊗ G.obj B) :=
     (centerLiftDeltaIso hbiD vadj1 A B).inv_hom_id
-  -- Apply `evalF_vTensorIso_natural` composed with `μ A B`
   have hevF := evalF_vTensorIso_natural hbiD vadj1 F a b c d
   have hevF_μ : (Fab ◁ (μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d))) ≫
         evalF ab cd ≫ (F.vTensorIso c d).hom =
@@ -657,6 +976,7 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
         (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
         (evalF a c ⊗ₘ evalF b d) := by
     have h1 := congrArg ((Fab ◁ μ A B) ≫ ·) hevF
+    -- Unfold local abbreviations in `hevF`
     change ((Fab ◁ μ A B) ≫
           (Fab ◁ G.map (VMonoidalCategory.vTensorHom a c b d)) ≫
           evalF ab cd ≫ (F.vTensorIso c d).hom) =
@@ -674,6 +994,7 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
           ((Fa ⊗ Fb) ◁ δ A B) =
         (F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B) := by
       rw [whisker_exchange_assoc]
+      -- Re-associate `(Fa ⊗ Fb) ◁ μ A B ≫ (Fa ⊗ Fb) ◁ δ A B`
       change ((F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B)) ≫
         ((Fa ⊗ Fb) ◁ μ A B) ≫ ((Fa ⊗ Fb) ◁ δ A B) = _
       rw [← whiskerLeft_comp, hδμ_AB, whiskerLeft_id]
@@ -681,7 +1002,6 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
     rw [← Category.assoc (Fab ◁ μ A B), ← Category.assoc _ ((Fa ⊗ Fb) ◁ δ A B),
       Category.assoc (Fab ◁ μ A B), hpush] at h1
     exact h1
-  -- Cancel `e_{w, G B}⁻¹` against `e_{w, Fd}` pulled back through `evalF b d`!
   have hpull : (evalF b d ▷ G.obj w) ≫ (centerHalfBraiding hbiD adj1 w Fd).hom =
       (α_ Fb (G.obj B) (G.obj w)).hom ≫
         (Fb ◁ (centerHalfBraiding hbiD adj1 w (G.obj B)).hom) ≫
@@ -694,147 +1014,48 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
       centerHalfBraiding_naturality hbiD adj1 w (evalF b d)
     rw [hnat, centerHalfBraiding_monoidal hbiD adj1 w Fb (G.obj B)]
     simp only [Category.assoc]; rfl
-  have hcanB : (centerHalfBraiding hbiD adj1 w (G.obj B)).inv ≫
-        (centerHalfBraiding hbiD adj1 w (G.obj B)).hom =
-      𝟙 (G.obj w ⊗ G.obj B) :=
-    Iso.inv_hom_id (centerHalfBraiding hbiD adj1 w (G.obj B))
-  -- Rewrite `ν₂` explicitly without mangling `ForgetEnrichment.of`
-  have hν₂ : ν₂ = ((F.vTensorIso c d).hom ⊗ₘ δ w z) ≫
+  have hν₂ : (liftVTensorIso hbiD vadj1 F x₂ y₂).hom = ((F.vTensorIso c d).hom ⊗ₘ δ w z) ≫
       (α_ Fc Fd (G.obj w ⊗ G.obj z)).hom ≫
       (Fc ◁ (α_ Fd (G.obj w) (G.obj z)).inv) ≫
       (Fc ◁ ((centerHalfBraiding hbiD adj1 w Fd).hom ▷ G.obj z)) ≫
       (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
       (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv := by rfl
-  rw [hν₂]
-  -- Step A: Push `(μ w z)` to cancel `δ w z`, and isolate `evalF ab cd ≫ F.vTensorIso c d`
-  have hstepA : (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        (Fab ◁ ((δ u v ⊗ₘ δ H₁ H₂) ≫
-          (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
-          (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
-          (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
-          (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
-          (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
-          (φ₁ ⊗ₘ φ₂) ≫
-          (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
-          (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
-          (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
-          (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
-          (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-          ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
-          (G.obj (ab ⟶[V] cd) ◁ μ w z))) ≫
-        (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-        (evalF ab cd ▷ G.obj (w ⊗ z)) ≫
-        ((F.vTensorIso c d).hom ⊗ₘ δ w z) ≫
-        (α_ Fc Fd (G.obj w ⊗ G.obj z)).hom ≫
-        (Fc ◁ (α_ Fd (G.obj w) (G.obj z)).inv) ≫
-        (Fc ◁ ((centerHalfBraiding hbiD adj1 w Fd).hom ▷ G.obj z)) ≫
-        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
-      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        (Fab ◁ ((δ u v ⊗ₘ δ H₁ H₂) ≫
-          (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
-          (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
-          (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
-          (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
-          (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
-          (φ₁ ⊗ₘ φ₂) ≫
-          (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
-          (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
-          (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
-          (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
-          (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv)) ≫
-        (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-        (((Fab ◁ (μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d))) ≫
-          evalF ab cd ≫ (F.vTensorIso c d).hom) ⊗ₘ (μ w z ≫ δ w z)) ≫
-        (α_ Fc Fd (G.obj w ⊗ G.obj z)).hom ≫
-        (Fc ◁ (α_ Fd (G.obj w) (G.obj z)).inv) ≫
-        (Fc ◁ ((centerHalfBraiding hbiD adj1 w Fd).hom ▷ G.obj z)) ≫
-        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv := by
-    have hswap1 : ((Fab ⊗ G.obj (ab ⟶[V] cd)) ◁ μ w z) ≫ (evalF ab cd ▷ G.obj (w ⊗ z)) =
-        (evalF ab cd ▷ (G.obj w ⊗ G.obj z)) ≫ (Fcd ◁ μ w z) :=
-      whisker_exchange (evalF ab cd) (μ w z)
-    have h1 : (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-          (Fab ◁ ((δ u v ⊗ₘ δ H₁ H₂) ≫
-            (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
-            (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
-            (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
-            (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
-            (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
-            (φ₁ ⊗ₘ φ₂) ≫
-            (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
-            (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
-            (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
-            (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
-            (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-            ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
-            (G.obj (ab ⟶[V] cd) ◁ μ w z))) ≫
-          (α_ Fab (G.obj (ab ⟶[V] cd)) (G.obj (w ⊗ z))).inv ≫
-          (evalF ab cd ▷ G.obj (w ⊗ z)) ≫
-          ((F.vTensorIso c d).hom ⊗ₘ δ w z) =
-        (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-          (Fab ◁ ((δ u v ⊗ₘ δ H₁ H₂) ≫
-            (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
-            (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
-            (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
-            (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
-            (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
-            (φ₁ ⊗ₘ φ₂) ≫
-            (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
-            (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
-            (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
-            (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
-            (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv)) ≫
-          (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-          ((Fab ◁ (μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d))) ▷
-            (G.obj w ⊗ G.obj z)) ≫
-          (((Fab ⊗ G.obj (ab ⟶[V] cd)) ◁ μ w z) ≫ (evalF ab cd ▷ G.obj (w ⊗ z))) ≫
-          ((F.vTensorIso c d).hom ⊗ₘ δ w z) := by monoidal
-    rw [reassoc_of% h1, reassoc_of% hswap1, tensorHom_def' (F.vTensorIso c d).hom,
-      tensorHom_def ((Fab ◁ _) ≫ evalF ab cd ≫ (F.vTensorIso c d).hom)]
-    have hmid_wz : Fcd ◁ μ w z ≫ (Fcd ◁ δ w z ≫ (F.vTensorIso c d).hom ▷ (G.obj w ⊗ G.obj z)) =
-        (F.vTensorIso c d).hom ▷ (G.obj w ⊗ G.obj z) ≫ ((Fc ⊗ Fd) ◁ (μ w z ≫ δ w z)) := by
-      rw [← Category.assoc, ← whiskerLeft_comp, whisker_exchange]; rfl
-    have hmid_wz' : Fcd ◁ μ w z ≫
-          ForgetEnrichment.of V (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d)) ◁ δ w z ≫
-            (F.vTensorIso c d).hom ▷
-              (L₁.forget.obj ((vhatForgetEquiv V).inverse.obj w) ⊗
-                L₁.forget.obj ((vhatForgetEquiv V).inverse.obj z)) =
-        (F.vTensorIso c d).hom ▷ (G.obj w ⊗ G.obj z) ≫
-          ((Fc ⊗ Fd) ◁ (μ w z ≫ δ w z)) := hmid_wz
-    simp only [Category.assoc]
-    rw [reassoc_of% hmid_wz']
-    monoidal
-  rw [hstepA, hevF_μ, hμδ_wz]
-  -- Step B: Push `evalF b d` onto `centerHalfBraiding w Fd`, apply `hpull`, and cancel `hcanB`
-  have hstepB : (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        (Fab ◁ ((δ u v ⊗ₘ δ H₁ H₂) ≫
-          (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
-          (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
-          (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
-          (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
-          (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
-          (φ₁ ⊗ₘ φ₂) ≫
-          (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
-          (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
-          (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
-          (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
-          (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv)) ≫
-        (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-        ((((F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B)) ≫
-          (α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-          (((α_ Fa Fb (G.obj A)).hom ≫
-            (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
-            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-          (evalF a c ⊗ₘ evalF b d)) ⊗ₘ 𝟙 (G.obj w ⊗ G.obj z)) ≫
-        (α_ Fc Fd (G.obj w ⊗ G.obj z)).hom ≫
-        (Fc ◁ (α_ Fd (G.obj w) (G.obj z)).inv) ≫
-        (Fc ◁ ((centerHalfBraiding hbiD adj1 w Fd).hom ▷ G.obj z)) ≫
-        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
-      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
+  let body : G.obj (u ⊗ v) ⊗ G.obj (H₁ ⊗ H₂) ⟶ (G.obj A ⊗ G.obj B) ⊗ (G.obj w ⊗ G.obj z) :=
+    (δ u v ⊗ₘ δ H₁ H₂) ≫
+      (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
+      (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
+      (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
+      (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
+      (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
+      (φ₁ ⊗ₘ φ₂) ≫
+      (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
+      (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
+      (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
+      (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
+      (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv
+  have hsplit : (δ u v ⊗ₘ δ H₁ H₂) ≫
+        (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
+        (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
+        (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
+        (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
+        (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
+        (φ₁ ⊗ₘ φ₂) ≫
+        (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
+        (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
+        (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
+        (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
+        (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
+        ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
+        (G.obj (ab ⟶[V] cd) ◁ μ w z) =
+      body ≫ ((μ A B ≫ G.map (VMonoidalCategory.vTensorHom a c b d)) ▷ (G.obj w ⊗ G.obj z)) ≫
+        (G.obj (ab ⟶[V] cd) ◁ μ w z) := by
+    simp only [body, Category.assoc]
+  have hstepA := liftVTensorIso_nat_LHS_stepA hbiD vadj1 F a b c d w z _ body
+  have hstepB := liftVTensorIso_nat_LHS_stepB hbiD vadj1 F a b c d w z _ body
+  have hstepC := liftVTensorIso_nat_LHS_stepC hbiD vadj1 F a b c d w z
+  have hbody_expand : ((F.vTensorIso a b).hom ▷ (G.obj (u ⊗ v) ⊗ G.obj (H₁ ⊗ H₂))) ≫
+        ((Fa ⊗ Fb) ◁ body) =
+      ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
         ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
         ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom) ≫
         ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv)) ≫
@@ -846,212 +1067,147 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
         ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
         ((Fa ⊗ Fb) ◁ (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z))) ≫
         ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
-        ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
-        (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-        (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-          (((α_ Fa Fb (G.obj A)).hom ≫
-            (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
-            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-          (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
-        (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
-        (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
-        (Fc ◁ (((evalF b d ▷ G.obj w) ≫ (centerHalfBraiding hbiD adj1 w Fd).hom) ▷ G.obj z)) ≫
-        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv := by
-    let body : G.obj (u ⊗ v) ⊗ G.obj (H₁ ⊗ H₂) ⟶ (G.obj A ⊗ G.obj B) ⊗ (G.obj w ⊗ G.obj z) :=
-      (δ u v ⊗ₘ δ H₁ H₂) ≫
-        (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom ≫
-        (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv) ≫
-        (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂)) ≫
-        (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom) ≫
-        (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv ≫
-        (φ₁ ⊗ₘ φ₂) ≫
-        (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom ≫
-        (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv) ≫
-        (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z)) ≫
-        (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom) ≫
-        (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv
-    have hswap_F : (Fab ◁ body) ≫
-          ((F.vTensorIso a b).hom ▷ ((G.obj A ⊗ G.obj B) ⊗ (G.obj w ⊗ G.obj z))) =
-        ((F.vTensorIso a b).hom ▷ (G.obj (u ⊗ v) ⊗ G.obj (H₁ ⊗ H₂))) ≫
-          ((Fa ⊗ Fb) ◁ body) :=
-      whisker_exchange (F.vTensorIso a b).hom body
-    have hpreB : (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-          (Fab ◁ body) ≫
-          (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-          ((((F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B)) ≫
-            (α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-            (((α_ Fa Fb (G.obj A)).hom ≫
-              (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
-              (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-            (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-            (evalF a c ⊗ₘ evalF b d)) ⊗ₘ 𝟙 (G.obj w ⊗ G.obj z)) =
-        (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-          ((Fab ◁ body) ≫
-            ((F.vTensorIso a b).hom ▷ ((G.obj A ⊗ G.obj B) ⊗ (G.obj w ⊗ G.obj z)))) ≫
-          (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-          (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-            (((α_ Fa Fb (G.obj A)).hom ≫
-              (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
-              (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-            (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-            (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
-          ((Fc ⊗ (Fb ⊗ G.obj B)) ◁ 𝟙 (G.obj w ⊗ G.obj z)) ≫
-          ((Fc ◁ evalF b d) ▷ (G.obj w ⊗ G.obj z)) := by
-      rw [tensorHom_def (evalF a c) (evalF b d)]
-      monoidal
-    change (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        (Fab ◁ body) ≫
-        (α_ Fab (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-        ((((F.vTensorIso a b).hom ▷ (G.obj A ⊗ G.obj B)) ≫
-          (α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-          (((α_ Fa Fb (G.obj A)).hom ≫
-            (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
-            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-          (evalF a c ⊗ₘ evalF b d)) ⊗ₘ 𝟙 (G.obj w ⊗ G.obj z)) ≫
-        (α_ Fc Fd (G.obj w ⊗ G.obj z)).hom ≫
-        (Fc ◁ (α_ Fd (G.obj w) (G.obj z)).inv) ≫
-        (Fc ◁ ((centerHalfBraiding hbiD adj1 w Fd).hom ▷ G.obj z)) ≫
-        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv = _
-    rw [reassoc_of% hpreB, reassoc_of% hswap_F]
+        ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) := by
     dsimp only [body]
     rw [tensorHom_def (F.vTensorIso a b).hom, tensorHom_def (δ u v) (δ H₁ H₂)]
     monoidal
-  rw [hstepB, hpull]
-  have hstepC_clean : ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj A ◁ ((centerHalfBraiding hbiD adj1 w (G.obj B)).inv ▷ G.obj z))) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
-        ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
-        (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-        (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-          (((α_ Fa Fb (G.obj A)).hom ≫
-            (Fa ◁ (centerHalfBraiding hbiD adj1 A Fb).hom) ≫
-            (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-          (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-          (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
-        (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
-        (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
-        (Fc ◁ (((α_ Fb (G.obj B) (G.obj w)).hom ≫
-          (Fb ◁ (centerHalfBraiding hbiD adj1 w (G.obj B)).hom) ≫
-          (α_ Fb (G.obj w) (G.obj B)).inv ≫
-          ((centerHalfBraiding hbiD adj1 w Fb).hom ▷ G.obj B) ≫
-          (α_ (G.obj w) Fb (G.obj B)).hom ≫
-          (G.obj w ◁ evalF b d)) ▷ G.obj z)) ≫
-        (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-        (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
-      (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj B ⊗ G.obj z))).hom ≫
-        (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj B ⊗ G.obj z)).inv) ≫
-        (Fa ◁ ((α_ Fb (G.obj A) (G.obj w)).inv ▷ (G.obj B ⊗ G.obj z))) ≫
-        (Fa ◁ (((centerHalfBraiding hbiD adj1 A Fb).hom ▷ G.obj w) ▷ (G.obj B ⊗ G.obj z))) ≫
-        (Fa ◁ ((α_ (G.obj A) Fb (G.obj w)).hom ▷ (G.obj B ⊗ G.obj z))) ≫
-        (Fa ◁ ((G.obj A ◁ (centerHalfBraiding hbiD adj1 w Fb).hom) ▷ (G.obj B ⊗ G.obj z))) ≫
-        (Fa ◁ ((α_ (G.obj A) (G.obj w) Fb).inv ▷ (G.obj B ⊗ G.obj z))) ≫
-        (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj B ⊗ G.obj z)).hom) ≫
-        (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj B ⊗ G.obj z))).inv ≫
-        (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
-          ((α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
-    let eBinv := (centerHalfBraiding hbiD adj1 w (G.obj B)).inv
-    let eB := (centerHalfBraiding hbiD adj1 w (G.obj B)).hom
-    let eAFb := (centerHalfBraiding hbiD adj1 A Fb).hom
-    let ewFb := (centerHalfBraiding hbiD adj1 w Fb).hom
-    -- Swap 1: `eBinv` commutes with `eAFb`
-    have hsw1 : ((Fb ⊗ G.obj A) ◁ eBinv) ≫ (eAFb ▷ (G.obj B ⊗ G.obj w)) =
-        (eAFb ▷ (G.obj w ⊗ G.obj B)) ≫ ((G.obj A ⊗ Fb) ◁ eBinv) :=
-      whisker_exchange eAFb eBinv
-    -- Swap 2: `evalF a c` commutes with `((Fb ◁ eB) ≫ ... ≫ (ewFb ▷ G B))`
-    let restB : Fb ⊗ (G.obj B ⊗ G.obj w) ⟶ G.obj w ⊗ (Fb ⊗ G.obj B) :=
-      (Fb ◁ eB) ≫ (α_ Fb (G.obj w) (G.obj B)).inv ≫
-        (ewFb ▷ G.obj B) ≫ (α_ (G.obj w) Fb (G.obj B)).hom
-    have hsw2 : (evalF a c ▷ (Fb ⊗ (G.obj B ⊗ G.obj w))) ≫ (Fc ◁ restB) =
-        ((Fa ⊗ G.obj A) ◁ restB) ≫ (evalF a c ▷ (G.obj w ⊗ (Fb ⊗ G.obj B))) :=
-      (whisker_exchange (evalF a c) restB).symm
-    have hstepC' : ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
-          ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
-          ((Fa ⊗ Fb) ◁ (G.obj A ◁ (eBinv ▷ G.obj z))) ≫
-          ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
-          ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
-          (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-          (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-            (((α_ Fa Fb (G.obj A)).hom ≫
-              (Fa ◁ eAFb) ≫
-              (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-            (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-            (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
-          (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
-          (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
-          (Fc ◁ (((α_ Fb (G.obj B) (G.obj w)).hom ≫
-            restB ≫
-            (G.obj w ◁ evalF b d)) ▷ G.obj z)) ≫
-          (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-          (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
-        (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj B ⊗ G.obj z))).hom ≫
-          (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj B ⊗ G.obj z)).inv) ≫
-          (Fa ◁ ((α_ Fb (G.obj A) (G.obj w)).inv ▷ (G.obj B ⊗ G.obj z))) ≫
-          (Fa ◁ ((α_ (Fb ⊗ G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom)) ≫
-          (Fa ◁ ((Fb ⊗ G.obj A) ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
-          (Fa ◁ (α_ (Fb ⊗ G.obj A) (G.obj w ⊗ G.obj B) (G.obj z)).inv) ≫
-          (Fa ◁ ((((Fb ⊗ G.obj A) ◁ eBinv) ≫ (eAFb ▷ (G.obj B ⊗ G.obj w))) ▷ G.obj z)) ≫
-          (Fa ◁ (α_ (G.obj A ⊗ Fb) (G.obj B ⊗ G.obj w) (G.obj z)).hom) ≫
-          (Fa ◁ (α_ (G.obj A) Fb ((G.obj B ⊗ G.obj w) ⊗ G.obj z)).hom) ≫
-          (α_ Fa (G.obj A) (Fb ⊗ ((G.obj B ⊗ G.obj w) ⊗ G.obj z))).inv ≫
-          ((Fa ⊗ G.obj A) ◁ (α_ Fb (G.obj B ⊗ G.obj w) (G.obj z)).inv) ≫
-          (α_ (Fa ⊗ G.obj A) (Fb ⊗ (G.obj B ⊗ G.obj w)) (G.obj z)).inv ≫
-          (((evalF a c ▷ (Fb ⊗ (G.obj B ⊗ G.obj w))) ≫ (Fc ◁ restB)) ▷ G.obj z) ≫
-          (α_ Fc (G.obj w ⊗ (Fb ⊗ G.obj B)) (G.obj z)).hom ≫
-          (Fc ◁ (α_ (G.obj w) (Fb ⊗ G.obj B) (G.obj z)).hom) ≫
-          (α_ Fc (G.obj w) ((Fb ⊗ G.obj B) ⊗ G.obj z)).inv ≫
-          ((Fc ⊗ G.obj w) ◁ (evalF b d ▷ G.obj z)) := by monoidal
-    have hstepC_mid : ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
-          ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv)) ≫
-          ((Fa ⊗ Fb) ◁ (G.obj A ◁ (eBinv ▷ G.obj z))) ≫
-          ((Fa ⊗ Fb) ◁ (G.obj A ◁ (α_ (G.obj B) (G.obj w) (G.obj z)).hom)) ≫
-          ((Fa ⊗ Fb) ◁ (α_ (G.obj A) (G.obj B) (G.obj w ⊗ G.obj z)).inv) ≫
-          (α_ (Fa ⊗ Fb) (G.obj A ⊗ G.obj B) (G.obj w ⊗ G.obj z)).inv ≫
-          (((α_ (Fa ⊗ Fb) (G.obj A) (G.obj B)).inv ≫
-            (((α_ Fa Fb (G.obj A)).hom ≫
-              (Fa ◁ eAFb) ≫
-              (α_ Fa (G.obj A) Fb).inv) ▷ G.obj B) ≫
-            (α_ (Fa ⊗ G.obj A) Fb (G.obj B)).hom ≫
-            (evalF a c ▷ (Fb ⊗ G.obj B))) ▷ (G.obj w ⊗ G.obj z)) ≫
-          (α_ Fc (Fb ⊗ G.obj B) (G.obj w ⊗ G.obj z)).hom ≫
-          (Fc ◁ (α_ (Fb ⊗ G.obj B) (G.obj w) (G.obj z)).inv) ≫
-          (Fc ◁ (((α_ Fb (G.obj B) (G.obj w)).hom ≫
-            restB ≫
-            (G.obj w ◁ evalF b d)) ▷ G.obj z)) ≫
-          (Fc ◁ (α_ (G.obj w) Fd (G.obj z)).hom) ≫
-          (α_ Fc (G.obj w) (Fd ⊗ G.obj z)).inv =
-        (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj B ⊗ G.obj z))).hom ≫
-          (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj B ⊗ G.obj z)).inv) ≫
-          (Fa ◁ ((α_ Fb (G.obj A) (G.obj w)).inv ▷ (G.obj B ⊗ G.obj z))) ≫
-          (Fa ◁ ((eAFb ▷ G.obj w) ▷ (G.obj B ⊗ G.obj z))) ≫
-          (Fa ◁ ((α_ (G.obj A) Fb (G.obj w)).hom ▷ (G.obj B ⊗ G.obj z))) ≫
-          (Fa ◁ (α_ (G.obj A) (Fb ⊗ G.obj w) (G.obj B ⊗ G.obj z)).hom) ≫
-          (Fa ◁ (G.obj A ◁ (α_ Fb (G.obj w) (G.obj B ⊗ G.obj z)).hom)) ≫
-          (Fa ◁ (G.obj A ◁ (Fb ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).inv))) ≫
-          (Fa ◁ (G.obj A ◁ (Fb ◁ ((eBinv ≫ eB) ▷ G.obj z)))) ≫
-          (Fa ◁ (G.obj A ◁ (Fb ◁ (α_ (G.obj w) (G.obj B) (G.obj z)).hom))) ≫
-          (Fa ◁ (G.obj A ◁ (α_ Fb (G.obj w) (G.obj B ⊗ G.obj z)).inv)) ≫
-          (Fa ◁ (G.obj A ◁ (ewFb ▷ (G.obj B ⊗ G.obj z)))) ≫
-          (Fa ◁ (α_ (G.obj A) (G.obj w ⊗ Fb) (G.obj B ⊗ G.obj z)).inv) ≫
-          (α_ Fa (G.obj A ⊗ (G.obj w ⊗ Fb)) (G.obj B ⊗ G.obj z)).inv ≫
-          (((α_ Fa (G.obj A) (G.obj w ⊗ Fb)).inv ≫ (evalF a c ▷ (G.obj w ⊗ Fb))) ▷
-            (G.obj B ⊗ G.obj z)) ≫
-          (α_ Fc (G.obj w ⊗ Fb) (G.obj B ⊗ G.obj z)).hom ≫
-          (Fc ◁ (α_ (G.obj w) Fb (G.obj B ⊗ G.obj z)).hom) ≫
-          (α_ Fc (G.obj w) (Fb ⊗ (G.obj B ⊗ G.obj z))).inv ≫
-          ((Fc ⊗ G.obj w) ◁ ((α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
-      rw [hstepC', hsw1, hsw2]
-      dsimp only [restB]
-      monoidal
-    dsimp only [restB, eBinv, eB, eAFb, ewFb] at hstepC_mid
-    simp only [Category.assoc] at hstepC_mid
-    rw [hstepC_mid, hcanB, tensorHom_def ((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w))]
+  dsimp only [adj1, G, μ, δ, a, u, b, v, c, w, d, z, A, B, H₁, H₂, ab, cd,
+    Fa, Fb, Fc, Fd, Fab, Fcd, evalF, ν₂, ev₁, ev₂, φ₁, φ₂,
+    Functor.comp_obj, Functor.comp_map] at hsplit hν₂ hstepA hstepB hstepC
+  dsimp only [adj1, G, μ, δ, a, u, b, v, c, w, d, z, A, B, H₁, H₂, ab, cd,
+    Fa, Fb, Fc, Fd, Fab, Fcd, evalF, ν₂, ev₁, ev₂, φ₁, φ₂,
+    Functor.comp_obj, Functor.comp_map] at hevF_μ hμδ_wz hpull hbody_expand ⊢
+  rw [hsplit, hν₂, reassoc_of% hstepA, hevF_μ, hμδ_wz, hstepB, hpull,
+    reassoc_of% hbody_expand, hstepC]
+
+/-- Step R1 helper for `liftVTensorIso_nat_RHS`: rearrange `ν₁`, half-braidings, and `φ₁`. -/
+private lemma liftVTensorIso_nat_RHS_R1 (hbiD : IsBiclosedVMonoidal V D)
+    {L₁ : EnrichedFunctor V V D}
+    (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
+    (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :
+    let adj1 := underlyingAdjOfVRepVAdj vadj1
+    let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
+    let μ := fun s t => (centerLiftDeltaIso hbiD vadj1 s t).inv
+    let δ := fun s t => centerLiftDeltaHom adj1 s t
+    let a := x₁.obj; let u := x₁.act
+    let b := y₁.obj; let v := y₁.act
+    let c := x₂.obj; let w := x₂.act
+    let d := y₂.obj; let z := y₂.act
+    let A := a ⟶[V] c; let B := b ⟶[V] d
+    let H₁ := x₁ ⟶[V] x₂; let H₂ := y₁ ⟶[V] y₂
+    let ab := VMonoidalCategory.vTensorObj V a b
+    let Fa := ForgetEnrichment.of V (F.toVFunctor.obj a)
+    let Fb := ForgetEnrichment.of V (F.toVFunctor.obj b)
+    let Fab := ForgetEnrichment.of V (F.toVFunctor.obj ab)
+    let evalF := fun p q : C =>
+      ((biclosedAdjL hbiD adj1 (F.toVFunctor.obj p)).homEquiv (p ⟶[V] q)
+        (ForgetEnrichment.of V (F.toVFunctor.obj q))).symm (F.toVFunctor.map p q)
+    let ev₁ : u ⊗ H₁ ⟶ A ⊗ w := (ihom.ev u).app (A ⊗ w)
+    let ev₂ : v ⊗ H₂ ⟶ B ⊗ z := (ihom.ev v).app (B ⊗ z)
+    let φ₁ : G.obj u ⊗ G.obj H₁ ⟶ G.obj A ⊗ G.obj w := μ u H₁ ≫ G.map ev₁ ≫ δ A w
+    let φ₂ : G.obj v ⊗ G.obj H₂ ⟶ G.obj B ⊗ G.obj z := μ v H₂ ≫ G.map ev₂ ≫ δ B z
+    ((Fab ⊗ G.obj (u ⊗ v)) ◁ δ H₁ H₂) ≫
+        ((((F.vTensorIso a b).hom ⊗ₘ δ u v) ≫
+          (α_ Fa Fb (G.obj u ⊗ G.obj v)).hom ≫
+          (Fa ◁ (α_ Fb (G.obj u) (G.obj v)).inv) ≫
+          (Fa ◁ ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ G.obj v)) ≫
+          (Fa ◁ (α_ (G.obj u) Fb (G.obj v)).hom) ≫
+          (α_ Fa (G.obj u) (Fb ⊗ G.obj v)).inv) ▷ (G.obj H₁ ⊗ G.obj H₂)) ≫
+      (α_ ((Fa ⊗ G.obj u) ⊗ (Fb ⊗ G.obj v)) (G.obj H₁) (G.obj H₂)).inv ≫
+      (((α_ (Fa ⊗ G.obj u) (Fb ⊗ G.obj v) (G.obj H₁)).hom ≫
+        ((Fa ⊗ G.obj u) ◁ ((α_ Fb (G.obj v) (G.obj H₁)).hom ≫
+          (Fb ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) ≫
+          (α_ Fb (G.obj H₁) (G.obj v)).inv ≫
+          ((centerHalfBraiding hbiD adj1 H₁ Fb).hom ▷ G.obj v) ≫
+          (α_ (G.obj H₁) Fb (G.obj v)).hom)) ≫
+        (α_ (Fa ⊗ G.obj u) (G.obj H₁) (Fb ⊗ G.obj v)).inv) ▷ G.obj H₂) ≫
+      (α_ ((Fa ⊗ G.obj u) ⊗ G.obj H₁) (Fb ⊗ G.obj v) (G.obj H₂)).hom ≫
+      (((α_ Fa (G.obj u) (G.obj H₁)).hom ≫ (Fa ◁ φ₁) ≫
+          (α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
+        ((α_ Fb (G.obj v) (G.obj H₂)).hom ≫ (Fb ◁ φ₂) ≫
+          (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) =
+    (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+      ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
+      ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
+      ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom) ≫
+      ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv)) ≫
+      ((Fa ⊗ Fb) ◁ (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂))) ≫
+      ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom)) ≫
+      ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
+      (α_ Fa Fb ((G.obj u ⊗ G.obj H₁) ⊗ (G.obj v ⊗ G.obj H₂))).hom ≫
+      (Fa ◁ (α_ Fb (G.obj u ⊗ G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
+      (Fa ◁ (((α_ Fb (G.obj u) (G.obj H₁)).inv ≫
+        ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ G.obj H₁) ≫
+        (α_ (G.obj u) Fb (G.obj H₁)).hom ≫
+        (G.obj u ◁ (centerHalfBraiding hbiD adj1 H₁ Fb).hom) ≫
+        (α_ (G.obj u) (G.obj H₁) Fb).inv ≫
+        (φ₁ ▷ Fb)) ▷ (G.obj v ⊗ G.obj H₂))) ≫
+      (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj v ⊗ G.obj H₂)).hom) ≫
+      (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj v ⊗ G.obj H₂))).inv ≫
+      (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
+        ((Fb ◁ φ₂) ≫ (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
+  intro adj1 G μ δ a u b v c w d z A B H₁ H₂ ab Fa Fb Fab evalF ev₁ ev₂ φ₁ φ₂
+  have hswap_u : ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ (G.obj v ⊗ G.obj H₁)) ≫
+        ((G.obj u ⊗ Fb) ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) =
+      ((Fb ⊗ G.obj u) ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) ≫
+        ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ (G.obj H₁ ⊗ G.obj v)) :=
+    (whisker_exchange (centerHalfBraiding hbiD adj1 u Fb).hom
+      (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom).symm
+  have hswap_δ : (G.obj (u ⊗ v) ◁ δ H₁ H₂) ≫ (δ u v ▷ (G.obj H₁ ⊗ G.obj H₂)) =
+      (δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂) :=
+    whisker_exchange (δ u v) (δ H₁ H₂)
+  have hpre : ((Fab ⊗ G.obj (u ⊗ v)) ◁ δ H₁ H₂) ≫
+        ((((F.vTensorIso a b).hom ⊗ₘ δ u v) ≫
+          (α_ Fa Fb (G.obj u ⊗ G.obj v)).hom ≫
+          (Fa ◁ (α_ Fb (G.obj u) (G.obj v)).inv) ≫
+          (Fa ◁ ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ G.obj v)) ≫
+          (Fa ◁ (α_ (G.obj u) Fb (G.obj v)).hom) ≫
+          (α_ Fa (G.obj u) (Fb ⊗ G.obj v)).inv) ▷ (G.obj H₁ ⊗ G.obj H₂)) ≫
+      (α_ ((Fa ⊗ G.obj u) ⊗ (Fb ⊗ G.obj v)) (G.obj H₁) (G.obj H₂)).inv ≫
+      (((α_ (Fa ⊗ G.obj u) (Fb ⊗ G.obj v) (G.obj H₁)).hom ≫
+        ((Fa ⊗ G.obj u) ◁ ((α_ Fb (G.obj v) (G.obj H₁)).hom ≫
+          (Fb ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) ≫
+          (α_ Fb (G.obj H₁) (G.obj v)).inv ≫
+          ((centerHalfBraiding hbiD adj1 H₁ Fb).hom ▷ G.obj v) ≫
+          (α_ (G.obj H₁) Fb (G.obj v)).hom)) ≫
+        (α_ (Fa ⊗ G.obj u) (G.obj H₁) (Fb ⊗ G.obj v)).inv) ▷ G.obj H₂) ≫
+      (α_ ((Fa ⊗ G.obj u) ⊗ G.obj H₁) (Fb ⊗ G.obj v) (G.obj H₂)).hom ≫
+      (((α_ Fa (G.obj u) (G.obj H₁)).hom ≫ (Fa ◁ φ₁) ≫
+          (α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
+        ((α_ Fb (G.obj v) (G.obj H₂)).hom ≫ (Fb ◁ φ₂) ≫
+          (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) =
+    (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
+      (Fab ◁ ((G.obj (u ⊗ v) ◁ δ H₁ H₂) ≫ (δ u v ▷ (G.obj H₁ ⊗ G.obj H₂)))) ≫
+      ((F.vTensorIso a b).hom ▷ ((G.obj u ⊗ G.obj v) ⊗ (G.obj H₁ ⊗ G.obj H₂))) ≫
+      (α_ Fa Fb ((G.obj u ⊗ G.obj v) ⊗ (G.obj H₁ ⊗ G.obj H₂))).hom ≫
+      (Fa ◁ (α_ Fb (G.obj u ⊗ G.obj v) (G.obj H₁ ⊗ G.obj H₂)).inv) ≫
+      (Fa ◁ ((α_ (Fb ⊗ (G.obj u ⊗ G.obj v)) (G.obj H₁) (G.obj H₂)).inv)) ≫
+      (Fa ◁ ((((α_ Fb (G.obj u) (G.obj v)).inv ▷ G.obj H₁) ≫
+        (α_ (Fb ⊗ G.obj u) (G.obj v) (G.obj H₁)).hom ≫
+        (((centerHalfBraiding hbiD adj1 u Fb).hom ▷ (G.obj v ⊗ G.obj H₁)) ≫
+          ((G.obj u ⊗ Fb) ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom)) ≫
+        (α_ (G.obj u ⊗ Fb) (G.obj H₁) (G.obj v)).inv ≫
+        ((α_ (G.obj u) Fb (G.obj H₁)).hom ▷ G.obj v) ≫
+        ((G.obj u ◁ (centerHalfBraiding hbiD adj1 H₁ Fb).hom) ▷ G.obj v) ≫
+        ((α_ (G.obj u) (G.obj H₁) Fb).inv ▷ G.obj v) ≫
+        ((φ₁ ▷ Fb) ▷ G.obj v)) ▷ G.obj H₂)) ≫
+      (Fa ◁ (α_ ((G.obj A ⊗ G.obj w) ⊗ Fb) (G.obj v) (G.obj H₂)).hom) ≫
+      (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj v ⊗ G.obj H₂)).hom) ≫
+      (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj v ⊗ G.obj H₂))).inv ≫
+      (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
+        ((Fb ◁ φ₂) ≫ (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
+    rw [tensorHom_def' (F.vTensorIso a b).hom,
+      tensorHom_def ((α_ Fa (G.obj u) (G.obj H₁)).hom ≫ _),
+      tensorHom_def ((α_ Fa (G.obj A) (G.obj w)).inv ≫ _)]
     monoidal
-  rw [hstepC_clean]
+  have hswap_F : (Fab ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
+        ((F.vTensorIso a b).hom ▷ ((G.obj u ⊗ G.obj v) ⊗ (G.obj H₁ ⊗ G.obj H₂))) =
+      ((F.vTensorIso a b).hom ▷ ((G.obj u ⊗ G.obj v) ⊗ G.obj (H₁ ⊗ H₂))) ≫
+        ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) :=
+    whisker_exchange (F.vTensorIso a b).hom ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)
+  rw [hpre, hswap_δ, hswap_u, tensorHom_def' (F.vTensorIso a b).hom,
+    whiskerLeft_comp_assoc, reassoc_of% hswap_F]
+  monoidal
 
 /-- RHS mate computation for `liftVTensorIso_natural`. -/
 private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
@@ -1135,7 +1291,6 @@ private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
         ePreComp (V := V) (homToOf ν₁) targetObj := (Category.assoc _ _ _).symm
   refine (congrArg _ hass).trans <| h1.trans <|
     (congrArg (ν₁ ▷ G.obj (H₁ ⊗ H₂) ≫ ·) (h2.trans (congrArg _ h3))).trans ?_
-  -- Push `G.map (Fbar.map x₁ x₂ ⊗ₘ Fbar.map y₁ y₂)` past `δ` and `e_{_, Fy₁}` into the counits!
   have hδnat : G.map (Fbar.map x₁ x₂ ⊗ₘ Fbar.map y₁ y₂) ≫ δ (fx₁ ⟶[V] fx₂) (fy₁ ⟶[V] fy₂) =
       δ H₁ H₂ ≫ (G.map (Fbar.map x₁ x₂) ⊗ₘ G.map (Fbar.map y₁ y₂)) := by
     have hdn := congrArg (fun k => k.toCenterHom.f)
@@ -1195,8 +1350,6 @@ private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
       tensorHom_comp_tensorHom, Category.id_comp, hev₁,
       ← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc, Category.assoc]
   refine (congrArg (ν₁ ▷ G.obj (H₁ ⊗ H₂) ≫ ·) hinner).trans ?_
-  -- Push `δ H₁ H₂` past `ν₁`, rewrite `ν₁` explicitly, split `centerHalfBraiding H₁ (Fb ⊗ G v)`,
-  -- and push `φ₁` past `centerHalfBraiding _ Fb` via `centerHalfBraiding_push_mu_ev_delta`!
   have hswap_ν₁ : (ν₁ ▷ G.obj (H₁ ⊗ H₂)) ≫ ((Fx₁ ⊗ Fy₁) ◁ δ H₁ H₂) =
       ((Fab ⊗ G.obj (u ⊗ v)) ◁ δ H₁ H₂) ≫ (ν₁ ▷ (G.obj H₁ ⊗ G.obj H₂)) :=
     (whisker_exchange ν₁ (δ H₁ H₂)).symm
@@ -1210,110 +1363,9 @@ private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
   dsimp only [Fx₁, Fy₁]
   rw [centerHalfBraiding_monoidal hbiD adj1 H₁ Fb (G.obj v)]
   have hpush := centerHalfBraiding_push_mu_ev_delta hbiD vadj1 u H₁ A w ev₁ Fb
-  have hR1 : ((Fab ⊗ G.obj (u ⊗ v)) ◁ δ H₁ H₂) ≫
-        ((((F.vTensorIso a b).hom ⊗ₘ δ u v) ≫
-          (α_ Fa Fb (G.obj u ⊗ G.obj v)).hom ≫
-          (Fa ◁ (α_ Fb (G.obj u) (G.obj v)).inv) ≫
-          (Fa ◁ ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ G.obj v)) ≫
-          (Fa ◁ (α_ (G.obj u) Fb (G.obj v)).hom) ≫
-          (α_ Fa (G.obj u) (Fb ⊗ G.obj v)).inv) ▷ (G.obj H₁ ⊗ G.obj H₂)) ≫
-      (α_ ((Fa ⊗ G.obj u) ⊗ (Fb ⊗ G.obj v)) (G.obj H₁) (G.obj H₂)).inv ≫
-      (((α_ (Fa ⊗ G.obj u) (Fb ⊗ G.obj v) (G.obj H₁)).hom ≫
-        ((Fa ⊗ G.obj u) ◁ ((α_ Fb (G.obj v) (G.obj H₁)).hom ≫
-          (Fb ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) ≫
-          (α_ Fb (G.obj H₁) (G.obj v)).inv ≫
-          ((centerHalfBraiding hbiD adj1 H₁ Fb).hom ▷ G.obj v) ≫
-          (α_ (G.obj H₁) Fb (G.obj v)).hom)) ≫
-        (α_ (Fa ⊗ G.obj u) (G.obj H₁) (Fb ⊗ G.obj v)).inv) ▷ G.obj H₂) ≫
-      (α_ ((Fa ⊗ G.obj u) ⊗ G.obj H₁) (Fb ⊗ G.obj v) (G.obj H₂)).hom ≫
-      (((α_ Fa (G.obj u) (G.obj H₁)).hom ≫ (Fa ◁ φ₁) ≫
-          (α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
-        ((α_ Fb (G.obj v) (G.obj H₂)).hom ≫ (Fb ◁ φ₂) ≫
-          (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) =
-    (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-      ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
-      ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
-      ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom) ≫
-      ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv)) ≫
-      ((Fa ⊗ Fb) ◁ (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂))) ≫
-      ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom)) ≫
-      ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
-      (α_ Fa Fb ((G.obj u ⊗ G.obj H₁) ⊗ (G.obj v ⊗ G.obj H₂))).hom ≫
-      (Fa ◁ (α_ Fb (G.obj u ⊗ G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
-      (Fa ◁ (((α_ Fb (G.obj u) (G.obj H₁)).inv ≫
-        ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ G.obj H₁) ≫
-        (α_ (G.obj u) Fb (G.obj H₁)).hom ≫
-        (G.obj u ◁ (centerHalfBraiding hbiD adj1 H₁ Fb).hom) ≫
-        (α_ (G.obj u) (G.obj H₁) Fb).inv ≫
-        (φ₁ ▷ Fb)) ▷ (G.obj v ⊗ G.obj H₂))) ≫
-      (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj v ⊗ G.obj H₂)).hom) ≫
-      (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj v ⊗ G.obj H₂))).inv ≫
-      (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
-        ((Fb ◁ φ₂) ≫ (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
-    -- Swap `e_{u, Fb}` past `e_{H₁, G v}` once!
-    have hswap_u : ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ (G.obj v ⊗ G.obj H₁)) ≫
-          ((G.obj u ⊗ Fb) ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) =
-        ((Fb ⊗ G.obj u) ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) ≫
-          ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ (G.obj H₁ ⊗ G.obj v)) :=
-      (whisker_exchange (centerHalfBraiding hbiD adj1 u Fb).hom
-        (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom).symm
-    have hswap_δ : (G.obj (u ⊗ v) ◁ δ H₁ H₂) ≫ (δ u v ▷ (G.obj H₁ ⊗ G.obj H₂)) =
-        (δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂) :=
-      whisker_exchange (δ u v) (δ H₁ H₂)
-    have hpre : ((Fab ⊗ G.obj (u ⊗ v)) ◁ δ H₁ H₂) ≫
-          ((((F.vTensorIso a b).hom ⊗ₘ δ u v) ≫
-            (α_ Fa Fb (G.obj u ⊗ G.obj v)).hom ≫
-            (Fa ◁ (α_ Fb (G.obj u) (G.obj v)).inv) ≫
-            (Fa ◁ ((centerHalfBraiding hbiD adj1 u Fb).hom ▷ G.obj v)) ≫
-            (Fa ◁ (α_ (G.obj u) Fb (G.obj v)).hom) ≫
-            (α_ Fa (G.obj u) (Fb ⊗ G.obj v)).inv) ▷ (G.obj H₁ ⊗ G.obj H₂)) ≫
-        (α_ ((Fa ⊗ G.obj u) ⊗ (Fb ⊗ G.obj v)) (G.obj H₁) (G.obj H₂)).inv ≫
-        (((α_ (Fa ⊗ G.obj u) (Fb ⊗ G.obj v) (G.obj H₁)).hom ≫
-          ((Fa ⊗ G.obj u) ◁ ((α_ Fb (G.obj v) (G.obj H₁)).hom ≫
-            (Fb ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom) ≫
-            (α_ Fb (G.obj H₁) (G.obj v)).inv ≫
-            ((centerHalfBraiding hbiD adj1 H₁ Fb).hom ▷ G.obj v) ≫
-            (α_ (G.obj H₁) Fb (G.obj v)).hom)) ≫
-          (α_ (Fa ⊗ G.obj u) (G.obj H₁) (Fb ⊗ G.obj v)).inv) ▷ G.obj H₂) ≫
-        (α_ ((Fa ⊗ G.obj u) ⊗ G.obj H₁) (Fb ⊗ G.obj v) (G.obj H₂)).hom ≫
-        (((α_ Fa (G.obj u) (G.obj H₁)).hom ≫ (Fa ◁ φ₁) ≫
-            (α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
-          ((α_ Fb (G.obj v) (G.obj H₂)).hom ≫ (Fb ◁ φ₂) ≫
-            (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) =
-      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        (Fab ◁ ((G.obj (u ⊗ v) ◁ δ H₁ H₂) ≫ (δ u v ▷ (G.obj H₁ ⊗ G.obj H₂)))) ≫
-        ((F.vTensorIso a b).hom ▷ ((G.obj u ⊗ G.obj v) ⊗ (G.obj H₁ ⊗ G.obj H₂))) ≫
-        (α_ Fa Fb ((G.obj u ⊗ G.obj v) ⊗ (G.obj H₁ ⊗ G.obj H₂))).hom ≫
-        (Fa ◁ (α_ Fb (G.obj u ⊗ G.obj v) (G.obj H₁ ⊗ G.obj H₂)).inv) ≫
-        (Fa ◁ ((α_ (Fb ⊗ (G.obj u ⊗ G.obj v)) (G.obj H₁) (G.obj H₂)).inv)) ≫
-        (Fa ◁ ((((α_ Fb (G.obj u) (G.obj v)).inv ▷ G.obj H₁) ≫
-          (α_ (Fb ⊗ G.obj u) (G.obj v) (G.obj H₁)).hom ≫
-          (((centerHalfBraiding hbiD adj1 u Fb).hom ▷ (G.obj v ⊗ G.obj H₁)) ≫
-            ((G.obj u ⊗ Fb) ◁ (centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom)) ≫
-          (α_ (G.obj u ⊗ Fb) (G.obj H₁) (G.obj v)).inv ≫
-          ((α_ (G.obj u) Fb (G.obj H₁)).hom ▷ G.obj v) ≫
-          ((G.obj u ◁ (centerHalfBraiding hbiD adj1 H₁ Fb).hom) ▷ G.obj v) ≫
-          ((α_ (G.obj u) (G.obj H₁) Fb).inv ▷ G.obj v) ≫
-          ((φ₁ ▷ Fb) ▷ G.obj v)) ▷ G.obj H₂)) ≫
-        (Fa ◁ (α_ ((G.obj A ⊗ G.obj w) ⊗ Fb) (G.obj v) (G.obj H₂)).hom) ≫
-        (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj v ⊗ G.obj H₂)).hom) ≫
-        (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj v ⊗ G.obj H₂))).inv ≫
-        (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
-          ((Fb ◁ φ₂) ≫ (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) := by
-      rw [tensorHom_def' (F.vTensorIso a b).hom,
-        tensorHom_def ((α_ Fa (G.obj u) (G.obj H₁)).hom ≫ _),
-        tensorHom_def ((α_ Fa (G.obj A) (G.obj w)).inv ≫ _)]
-      monoidal
-    have hswap_F : (Fab ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
-          ((F.vTensorIso a b).hom ▷ ((G.obj u ⊗ G.obj v) ⊗ (G.obj H₁ ⊗ G.obj H₂))) =
-        ((F.vTensorIso a b).hom ▷ ((G.obj u ⊗ G.obj v) ⊗ G.obj (H₁ ⊗ H₂))) ≫
-          ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) :=
-      whisker_exchange (F.vTensorIso a b).hom ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)
-    rw [hpre, hswap_δ, hswap_u, tensorHom_def' (F.vTensorIso a b).hom,
-      whiskerLeft_comp_assoc, reassoc_of% hswap_F]
-    monoidal
+  have hR1 := liftVTensorIso_nat_RHS_R1 hbiD vadj1 F x₁ y₁ x₂ y₂
+  dsimp only at hR1
   rw [hR1, ← hpush]
-  -- Swap `φ₂` left past the half-braiding composite `βAw : Fb ⊗ (G A ⊗ G w) ⟶ (G A ⊗ G w) ⊗ Fb`!
   let βAw : Fb ⊗ (G.obj A ⊗ G.obj w) ⟶ (G.obj A ⊗ G.obj w) ⊗ Fb :=
     (α_ Fb (G.obj A) (G.obj w)).inv ≫
       ((centerHalfBraiding hbiD adj1 A Fb).hom ▷ G.obj w) ≫
@@ -1323,30 +1375,14 @@ private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
   have hswap_φ₂ : (βAw ▷ (G.obj v ⊗ G.obj H₂)) ≫ (((G.obj A ⊗ G.obj w) ⊗ Fb) ◁ φ₂) =
       ((Fb ⊗ (G.obj A ⊗ G.obj w)) ◁ φ₂) ≫ (βAw ▷ (G.obj B ⊗ G.obj z)) :=
     (whisker_exchange βAw φ₂).symm
-  have hpost : (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
-        ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
-        ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv)) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂))) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom)) ≫
-        ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
-        (α_ Fa Fb ((G.obj u ⊗ G.obj H₁) ⊗ (G.obj v ⊗ G.obj H₂))).hom ≫
+  have hpost : (α_ Fa Fb ((G.obj u ⊗ G.obj H₁) ⊗ (G.obj v ⊗ G.obj H₂))).hom ≫
         (Fa ◁ (α_ Fb (G.obj u ⊗ G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
         (Fa ◁ (((Fb ◁ φ₁) ≫ βAw) ▷ (G.obj v ⊗ G.obj H₂))) ≫
         (Fa ◁ (α_ (G.obj A ⊗ G.obj w) Fb (G.obj v ⊗ G.obj H₂)).hom) ≫
         (α_ Fa (G.obj A ⊗ G.obj w) (Fb ⊗ (G.obj v ⊗ G.obj H₂))).inv ≫
         (((α_ Fa (G.obj A) (G.obj w)).inv ≫ (evalF a c ▷ G.obj w)) ⊗ₘ
           ((Fb ◁ φ₂) ≫ (α_ Fb (G.obj B) (G.obj z)).inv ≫ (evalF b d ▷ G.obj z))) =
-      (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
-        ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
-        ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫
-        ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj v) (G.obj H₁ ⊗ G.obj H₂)).hom) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj v) (G.obj H₁) (G.obj H₂)).inv)) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj u ◁ ((centerHalfBraiding hbiD adj1 H₁ (G.obj v)).hom ▷ G.obj H₂))) ≫
-        ((Fa ⊗ Fb) ◁ (G.obj u ◁ (α_ (G.obj H₁) (G.obj v) (G.obj H₂)).hom)) ≫
-        ((Fa ⊗ Fb) ◁ (α_ (G.obj u) (G.obj H₁) (G.obj v ⊗ G.obj H₂)).inv) ≫
-        ((Fa ⊗ Fb) ◁ (φ₁ ▷ (G.obj v ⊗ G.obj H₂))) ≫
+      ((Fa ⊗ Fb) ◁ (φ₁ ▷ (G.obj v ⊗ G.obj H₂))) ≫
         (α_ Fa Fb ((G.obj A ⊗ G.obj w) ⊗ (G.obj v ⊗ G.obj H₂))).hom ≫
         (Fa ◁ (α_ Fb (G.obj A ⊗ G.obj w) (G.obj v ⊗ G.obj H₂)).inv) ≫
         (Fa ◁ ((βAw ▷ (G.obj v ⊗ G.obj H₂)) ≫ (((G.obj A ⊗ G.obj w) ⊗ Fb) ◁ φ₂))) ≫
@@ -1357,6 +1393,7 @@ private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
     rw [tensorHom_def' ((α_ Fa (G.obj A) (G.obj w)).inv ≫ _),
       tensorHom_def' ((α_ Fa (G.obj A) (G.obj w)).inv ≫ _)]
     monoidal
+  -- Fold half-braiding composite as `βAw` to apply `hpost`
   change (α_ Fab (G.obj (u ⊗ v)) (G.obj (H₁ ⊗ H₂))).hom ≫
       ((F.vTensorIso a b).hom ⊗ₘ δ u v ▷ G.obj (H₁ ⊗ H₂)) ≫
       ((Fa ⊗ Fb) ◁ ((G.obj u ⊗ G.obj v) ◁ δ H₁ H₂)) ≫

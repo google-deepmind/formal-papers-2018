@@ -293,7 +293,7 @@ def whiskerLeft (F : EnrichedFunctor V C D) {G H : EnrichedFunctor V D E}
     (σ : VNatTrans G H) : VNatTrans (F.comp V G) (F.comp V H) where
   app a := σ.app (F.obj a)
   naturality a b := by
-    change (F.map a b ≫ G.map (F.obj a) (F.obj b)) ≫
+    change (F.map a b ≫ G.map (F.obj a) (F.obj b)) ≫ -- unfold `ePostComp`/`ePreComp`
         ePostComp (V := V) (G.obj (F.obj a)) (σ.app (F.obj b)) =
       (F.map a b ≫ H.map (F.obj a) (F.obj b)) ≫
         ePreComp (V := V) (σ.app (F.obj a)) (H.obj (F.obj b))
@@ -305,7 +305,7 @@ def whiskerRight {F G : EnrichedFunctor V C D} (σ : VNatTrans F G)
     (H : EnrichedFunctor V D E) : VNatTrans (F.comp V H) (G.comp V H) where
   app a := σ.app a ≫ H.map (F.obj a) (G.obj a)
   naturality a b := by
-    change (F.map a b ≫ H.map (F.obj a) (F.obj b)) ≫
+    change (F.map a b ≫ H.map (F.obj a) (F.obj b)) ≫ -- unfold `ePostComp`/`ePreComp`
         ePostComp (V := V) (H.obj (F.obj a)) (σ.app b ≫ H.map (F.obj b) (G.obj b)) =
       (G.map a b ≫ H.map (G.obj a) (G.obj b)) ≫
         ePreComp (V := V) (σ.app a ≫ H.map (F.obj a) (G.obj a)) (H.obj (G.obj b))
@@ -333,7 +333,7 @@ def forget {F G : EnrichedFunctor V C D} (σ : VNatTrans F G) : F.forget ⟶ G.f
     have h' := congrArg (fun k => ForgetEnrichment.homTo V f ≫ k) h
     let a' := ForgetEnrichment.to V a
     let b' := ForgetEnrichment.to V b
-    change ((λ_ (𝟙_ V)).inv ≫
+    change ((λ_ (𝟙_ V)).inv ≫ -- unfold `ForgetEnrichment` hom
         ((ForgetEnrichment.homTo V f ≫ F.map a' b') ⊗ₘ σ.app b')) ≫ eComp V _ _ _ =
       ((λ_ (𝟙_ V)).inv ≫
         (σ.app a' ⊗ₘ (ForgetEnrichment.homTo V f ≫ G.map a' b'))) ≫ eComp V _ _ _
@@ -703,6 +703,7 @@ def vhatForgetEquiv : ForgetEnrichment V V ≌ V where
     simp)
   counitIso := NatIso.ofComponents (fun _ => Iso.refl _) (fun f => by simp)
   functor_unitIso_comp u := by
+    -- Unfold currying and `ForgetEnrichment` hom definition.
     change uncurry' (ForgetEnrichment.homTo V (𝟙 u)) ≫ 𝟙 (ForgetEnrichment.to V u) =
       𝟙 (ForgetEnrichment.to V u)
     simp [MonoidalClosed.enrichedCategorySelf_id, MonoidalClosed.uncurry']
@@ -743,6 +744,7 @@ the `V`-representable functor `R^a : C → V̂` is naturally isomorphic to `R_a 
 def vRepFunctorForgetIso (a : C) :
     (vRepFunctor V C a).forget ⋙ (vhatForgetEquiv V).functor ≅ repFunctor V C a :=
   NatIso.ofComponents (fun _ => Iso.refl _) (fun f => by
+    -- Unfold `ePostComp`/`ePreComp` enriched composition.
     change uncurry' (ForgetEnrichment.homTo V f ≫ curry (eComp V a _ _)) ≫ 𝟙 _ =
       𝟙 _ ≫ ePostComp (V := V) a (ForgetEnrichment.homTo V f)
     simp only [Category.comp_id, Category.id_comp, ePostComp,
@@ -833,20 +835,21 @@ def toForgetAdjunction {L : EnrichedFunctor V C D} {R : EnrichedFunctor V D C}
                 (adj.homIso (ForgetEnrichment.to V a) (ForgetEnrichment.to V d)).inv)
           left_inv := fun f => by
             apply forgetEnrichment_hom_ext (V := V)
-            change (ForgetEnrichment.homTo V f ≫
+            change (ForgetEnrichment.homTo V f ≫ -- unfold `ForgetEnrichment` hom
               (adj.homIso (ForgetEnrichment.to V a) (ForgetEnrichment.to V d)).hom) ≫
               (adj.homIso (ForgetEnrichment.to V a) (ForgetEnrichment.to V d)).inv =
               ForgetEnrichment.homTo V f
             simp
           right_inv := fun g => by
             apply forgetEnrichment_hom_ext (V := V)
-            change (ForgetEnrichment.homTo V g ≫
+            change (ForgetEnrichment.homTo V g ≫ -- unfold `ForgetEnrichment` hom
               (adj.homIso (ForgetEnrichment.to V a) (ForgetEnrichment.to V d)).inv) ≫
               (adj.homIso (ForgetEnrichment.to V a) (ForgetEnrichment.to V d)).hom =
               ForgetEnrichment.homTo V g
             simp }
       homEquiv_naturality_left_symm := fun {a b d} f g => by
         apply forgetEnrichment_hom_ext (V := V)
+        -- Unfold `ForgetEnrichment` morphism definition.
         change (((λ_ (𝟙_ V)).inv ≫ (ForgetEnrichment.homTo V f ⊗ₘ ForgetEnrichment.homTo V g)) ≫
             eComp V (ForgetEnrichment.to V a) (ForgetEnrichment.to V b)
               (R.obj (ForgetEnrichment.to V d))) ≫
@@ -862,6 +865,7 @@ def toForgetAdjunction {L : EnrichedFunctor V C D} {R : EnrichedFunctor V D C}
         rw [adj.naturality_left, ← tensorHom_comp_tensorHom_assoc]
       homEquiv_naturality_right := fun {a c d} f g => by
         apply forgetEnrichment_hom_ext (V := V)
+        -- Unfold `ForgetEnrichment` morphism definition.
         change (((λ_ (𝟙_ V)).inv ≫ (ForgetEnrichment.homTo V f ⊗ₘ ForgetEnrichment.homTo V g)) ≫
             eComp V (L.obj (ForgetEnrichment.to V a)) (ForgetEnrichment.to V c)
               (ForgetEnrichment.to V d)) ≫
@@ -881,7 +885,7 @@ lemma toForgetAdjunction_unit_app {L : EnrichedFunctor V C D} {R : EnrichedFunct
     (adj : VAdjunction L R) (a : ForgetEnrichment V C) :
     ForgetEnrichment.homTo V (adj.toForgetAdjunction.unit.app a) =
       adj.unitApp (ForgetEnrichment.to V a) := by
-  change ForgetEnrichment.homTo V
+  change ForgetEnrichment.homTo V -- unfold `ForgetEnrichment` hom
       (ForgetEnrichment.homOf V
         (ForgetEnrichment.homTo V (𝟙 (L.forget.obj a)) ≫
           (adj.homIso (ForgetEnrichment.to V a) (L.obj (ForgetEnrichment.to V a))).hom)) = _
@@ -892,7 +896,7 @@ lemma toForgetAdjunction_counit_app {L : EnrichedFunctor V C D} {R : EnrichedFun
     (adj : VAdjunction L R) (d : ForgetEnrichment V D) :
     ForgetEnrichment.homTo V (adj.toForgetAdjunction.counit.app d) =
       adj.counitApp (ForgetEnrichment.to V d) := by
-  change ForgetEnrichment.homTo V
+  change ForgetEnrichment.homTo V -- unfold `ForgetEnrichment` hom
       (ForgetEnrichment.homOf V
         (ForgetEnrichment.homTo V (𝟙 (R.forget.obj d)) ≫
           (adj.homIso (R.obj (ForgetEnrichment.to V d)) (ForgetEnrichment.to V d)).inv)) = _
@@ -1003,7 +1007,7 @@ def tensorLeftVAdj (u : V) : VAdjunction (tensorLeftVFunctor V u) (vRepFunctor V
       inv := curry ((α_ u v _).hom ≫ u ◁ (ihom.ev v).app ((ihom u).obj w) ≫ (ihom.ev u).app w)
       hom_inv_id := by
         apply uncurry_injective
-        change uncurry
+        change uncurry -- unfold `MonoidalClosed` self-enrichment
             (curry (curry ((α_ u v _).inv ≫ (ihom.ev (u ⊗ v)).app w)) ≫
               curry ((α_ u v _).hom ≫ u ◁ (ihom.ev v).app ((ihom u).obj w) ≫ (ihom.ev u).app w)) =
           uncurry (𝟙 ((ihom (u ⊗ v)).obj w))
@@ -1014,7 +1018,7 @@ def tensorLeftVAdj (u : V) : VAdjunction (tensorLeftVFunctor V u) (vRepFunctor V
         rw [← uncurry_eq, ← uncurry_eq, uncurry_curry, uncurry_curry, Iso.hom_inv_id_assoc]
       inv_hom_id := by
         apply uncurry_injective; apply uncurry_injective
-        change uncurry (uncurry
+        change uncurry (uncurry -- unfold `MonoidalClosed` self-enrichment
             (curry ((α_ u v _).hom ≫ u ◁ (ihom.ev v).app ((ihom u).obj w) ≫ (ihom.ev u).app w) ≫
               curry (curry ((α_ u v _).inv ≫ (ihom.ev (u ⊗ v)).app w)))) =
           uncurry (uncurry (𝟙 ((ihom v).obj ((ihom u).obj w))))
@@ -1030,7 +1034,7 @@ def tensorLeftVAdj (u : V) : VAdjunction (tensorLeftVFunctor V u) (vRepFunctor V
     let f₂ : (ihom v₂).obj ((ihom u).obj w) ⟶ (ihom (u ⊗ v₂)).obj w :=
       curry ((α_ u v₂ _).hom ≫ u ◁ (ihom.ev v₂).app ((ihom u).obj w) ≫
         ((ihom.ev u).app w : u ⊗ (ihom u).obj w ⟶ w))
-    change uncurry
+    change uncurry -- unfold currying/`ForgetEnrichment`
         (comp v₁ v₂ ((ihom u).obj w) ≫
           curry ((α_ u v₁ _).hom ≫ u ◁ (ihom.ev v₁).app ((ihom u).obj w) ≫
             ((ihom.ev u).app w : u ⊗ (ihom u).obj w ⟶ w))) =
@@ -1060,7 +1064,7 @@ def tensorLeftVAdj (u : V) : VAdjunction (tensorLeftVFunctor V u) (vRepFunctor V
         ((ihom.ev (u ⊗ v)).app w₁ : (u ⊗ v) ⊗ (ihom (u ⊗ v)).obj w₁ ⟶ w₁)))
     let g₂ : (ihom w₁).obj w₂ ⟶ (ihom ((ihom u).obj w₁)).obj ((ihom u).obj w₂) :=
       curry (comp u w₁ w₂)
-    change uncurry (uncurry
+    change uncurry (uncurry -- unfold currying/`ForgetEnrichment`
         (comp (u ⊗ v) w₁ w₂ ≫
           curry (curry ((α_ u v _).inv ≫
             ((ihom.ev (u ⊗ v)).app w₂ : (u ⊗ v) ⊗ (ihom (u ⊗ v)).obj w₂ ⟶ w₂))))) =

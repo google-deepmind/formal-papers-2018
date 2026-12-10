@@ -45,13 +45,13 @@ variable {F : V ⥤ ForgetEnrichment V C} (adj1 : F ⊣ repFunctor V C (VMonoida
 
 /-- Chosen left-closed `V`-adjunction for `a : C`. -/
 noncomputable def biclosedHL (a : C) :
-    VAdjunction (vTensorLeft V a) (hbi.1 a).choose :=
-  (hbi.1 a).choose_spec.some
+    VAdjunction (vTensorLeft V a) (hbi.left a).choose :=
+  (hbi.left a).choose_spec.some
 
 /-- Chosen right-closed `V`-adjunction for `a : C`. -/
 noncomputable def biclosedHR (a : C) :
-    VAdjunction (vTensorRight V a) (hbi.2 a).choose :=
-  (hbi.2 a).choose_spec.some
+    VAdjunction (vTensorRight V a) (hbi.right a).choose :=
+  (hbi.right a).choose_spec.some
 
 /-- Chosen left-closed adjunction `F ⋙ tensorLeft a ⊣ repFunctor V C a`. -/
 noncomputable def biclosedAdjL (a : C) :
@@ -138,6 +138,7 @@ lemma centerHalfBraiding_naturality (v : V) {a b : ForgetEnrichment V C} (f : a 
     (centerHalfBraiding hbi adj1 v b).hom
   apply ((biclosedAdjL hbi adj1 a').homEquiv v (F.obj v ⊗ b)).injective
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+  -- Unfold closed-adjunction `adjLUnit`/`adjRUnit` data.
   change bAdjLUnit hbi adj1 a' v ≫ ePostComp (V := V) a' (homToOf (fw ≫ eb)) =
     bAdjLUnit hbi adj1 a' v ≫ ePostComp (V := V) a' (homToOf (ea ≫ wf))
   rw [← ePostComp_homToOf_comp, ← ePostComp_homToOf_comp,
@@ -183,7 +184,7 @@ lemma centerHalfBraiding_monoidal (v : V) (a b : ForgetEnrichment V C) :
     ea ▷ ForgetEnrichment.of V b'
   apply ((biclosedAdjL hbi adj1 ab').homEquiv v (F.obj v ⊗ (a ⊗ b))).injective
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-  change bAdjLUnit hbi adj1 ab' v ≫
+  change bAdjLUnit hbi adj1 ab' v ≫ -- unfold closed-adjunction unit
       ePostComp (V := V) ab'
         (homToOf (a := VMonoidalCategory.vTensorObj V ab' fv)
           (b := VMonoidalCategory.vTensorObj V fv ab')
@@ -285,7 +286,7 @@ noncomputable def centerLiftFunctor : V ⥤ DrinfeldCenter (ForgetEnrichment V C
 noncomputable def centerLiftFunctorCompForget :
     centerLiftFunctor hbi adj1 ⋙ DrinfeldCenter.forget (ForgetEnrichment V C) ≅ F :=
   NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => by
-    change F.map _ ≫ 𝟙 _ = 𝟙 _ ≫ F.map _
+    change F.map _ ≫ 𝟙 _ = 𝟙 _ ≫ F.map _ -- unfold definitional equality
     rw [Category.comp_id, Category.id_comp])
 
 /-- Underlying counit isomorphism `F(1_V) ≅ 1_C` in `C^V`. -/
@@ -303,6 +304,7 @@ noncomputable def centerLiftEtaIso :
       ForgetEnrichment.homOf V (adj1Unit adj1 (𝟙_ V))
     apply (adj1.homEquiv (𝟙_ V) (F.obj (𝟙_ V))).injective
     rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
+    -- Unfold `adj1Unit`/`adj1Mate` adjunction definition.
     change adj1Unit adj1 (𝟙_ V) ≫ ePostComp (V := V) c1 (homToOf (eH ≫ eI)) =
       adj1Unit adj1 (𝟙_ V) ≫ ePostComp (V := V) c1 (homToOf (𝟙 (ForgetEnrichment.of V f1)))
     rw [ePostComp_homToOf_id, Category.comp_id, ← ePostComp_homToOf_comp, ← Category.assoc]
@@ -321,6 +323,7 @@ noncomputable def centerLiftEtaIso :
     let eI : ForgetEnrichment.of V c1 ⟶ ForgetEnrichment.of V f1 :=
       ForgetEnrichment.homOf V (adj1Unit adj1 (𝟙_ V))
     apply forgetEnrichment_hom_ext (V := V)
+    -- Unfold `ForgetEnrichment` morphism definition.
     change homToOf (eI ≫ eH) = homToOf (𝟙 (ForgetEnrichment.of V c1))
     rw [homToOf_id, homToOf_comp]
     have h2 : homToOf eI = adj1Unit adj1 (𝟙_ V) := ForgetEnrichment.homTo_homOf V _
@@ -414,6 +417,7 @@ lemma centerLift_deltaHom_mate_eq_comp (u v : V) :
   rw [hpull, reassoc_of% (vTensorHom_unit_comp_swap (adj1Unit adj1 u) (adj1Unit adj1 v))]
   have hlr : (VMonoidalCategory.vRightUnitor (V := V) c1).inv =
       (VMonoidalCategory.vLeftUnitor (V := V) c1).inv := by
+    -- Unfold definitional equality for rewriting.
     change (ρ_ (𝟙_ (ForgetEnrichment V C))).inv = (λ_ (𝟙_ (ForgetEnrichment V C))).inv
     monoidal
   rw [hlr]
@@ -443,7 +447,7 @@ theorem vMonoidal_oplaxAssoc_eq_whiskerLeft_delta (a : C) (u v : V) :
         (VMonoidalCategory.vTensorObj V fu fv)) :=
     ForgetEnrichment.of V a ◁ centerLiftDeltaHom adj1 u v
   rw [Adjunction.homEquiv_unit]
-  change bAdjLUnit hbi adj1 a (u ⊗ v) ≫
+  change bAdjLUnit hbi adj1 a (u ⊗ v) ≫ -- unfold closed-adjunction unit
       ePostComp (V := V) a
         (homToOf (aδ ≫ (VMonoidalCategory.vAssociator (V := V) a fu fv).inv)) = _
   rw [← ePostComp_homToOf_comp, ← Category.assoc]
@@ -498,11 +502,12 @@ noncomputable def centerLiftEta :
     let ea : ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a' f1) ⟶
         ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V f1 a') :=
       (centerHalfBraiding hbi adj1 (𝟙_ V) a).hom
+    -- Unfold `centerLiftFunctor` oplax monoidal data.
     change (a ◁ (centerLiftEtaIso adj1).hom) ≫ (ρ_ a).hom ≫ (λ_ a).inv =
       (centerHalfBraiding hbi adj1 (𝟙_ V) a).hom ≫ ((centerLiftEtaIso adj1).hom ▷ a)
     apply ((biclosedAdjL hbi adj1 a').homEquiv (𝟙_ V) (𝟙_ (ForgetEnrichment V C) ⊗ a)).injective
     rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-    change bAdjLUnit hbi adj1 a' (𝟙_ V) ≫
+    change bAdjLUnit hbi adj1 a' (𝟙_ V) ≫ -- unfold closed-adjunction unit
         ePostComp (V := V) a'
           (homToOf (aη ≫ (VMonoidalCategory.vRightUnitor (V := V) a').hom ≫
             (VMonoidalCategory.vLeftUnitor (V := V) a').inv)) =
@@ -551,7 +556,7 @@ noncomputable def centerLiftEta :
 
 instance centerLift_eta_isIso : IsIso (centerLiftEta hbi adj1) := by
   have h : IsIso (centerLiftEta hbi adj1).toCenterHom.f := by
-    change IsIso (centerLiftEtaIso adj1).hom
+    change IsIso (centerLiftEtaIso adj1).hom -- unfold `centerLiftFunctor` data
     infer_instance
   exact (DrinfeldCenter.isoMk (centerLiftEta hbi adj1)).isIso_hom
 
@@ -590,7 +595,7 @@ noncomputable def centerLiftDelta (u v : V) :
         ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V fu
           (VMonoidalCategory.vTensorObj V fv a')) := F.obj u ◁ eav
     rw [DrinfeldCenter.tensorObj_halfBraiding_hom]
-    change (a ◁ centerLiftDeltaHom adj1 u v) ≫
+    change (a ◁ centerLiftDeltaHom adj1 u v) ≫ -- unfold `centerLiftFunctor` data
         (α_ a (F.obj u) (F.obj v)).inv ≫
         ((centerHalfBraiding hbi adj1 u a).hom ▷ F.obj v) ≫
         (α_ (F.obj u) a (F.obj v)).hom ≫
@@ -600,7 +605,7 @@ noncomputable def centerLiftDelta (u v : V) :
     rw [← Category.assoc (a ◁ centerLiftDeltaHom adj1 u v)]
     apply ((biclosedAdjL hbi adj1 a').homEquiv (u ⊗ v) ((F.obj u ⊗ F.obj v) ⊗ a)).injective
     rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-    change bAdjLUnit hbi adj1 a' (u ⊗ v) ≫
+    change bAdjLUnit hbi adj1 a' (u ⊗ v) ≫ -- unfold closed-adjunction unit
         ePostComp (V := V) a'
           (homToOf ((aδ ≫ (VMonoidalCategory.vAssociator (V := V) a' fu fv).inv) ≫
             eau_fv ≫ (VMonoidalCategory.vAssociator (V := V) fu a' fv).hom ≫
@@ -728,17 +733,17 @@ private lemma centerLift_deltaHom_comp_tensorHom_mate {u v : V} {b₁ b₂ : For
 
 private lemma drinfeldCenter_leftUnitor_inv_f {T : Type*} [Category T] [MonoidalCategory T]
     (X : DrinfeldCenter T) :
-    (λ_ X).inv.toCenterHom.f = (λ_ X.toCenter.1).inv := by
-  have h : (λ_ X).inv.toCenterHom.f ≫ (λ_ X.toCenter.1).hom = 𝟙 X.toCenter.1 :=
+    (λ_ X).inv.toCenterHom.f = (λ_ X.toCenter.fst).inv := by
+  have h : (λ_ X).inv.toCenterHom.f ≫ (λ_ X.toCenter.fst).hom = 𝟙 X.toCenter.fst :=
     congrArg (fun k => k.toCenterHom.f) (λ_ X).inv_hom_id
-  exact (cancel_mono (λ_ X.toCenter.1).hom).mp (h.trans (λ_ X.toCenter.1).inv_hom_id.symm)
+  exact (cancel_mono (λ_ X.toCenter.fst).hom).mp (h.trans (λ_ X.toCenter.fst).inv_hom_id.symm)
 
 private lemma drinfeldCenter_rightUnitor_inv_f {T : Type*} [Category T] [MonoidalCategory T]
     (X : DrinfeldCenter T) :
-    (ρ_ X).inv.toCenterHom.f = (ρ_ X.toCenter.1).inv := by
-  have h : (ρ_ X).inv.toCenterHom.f ≫ (ρ_ X.toCenter.1).hom = 𝟙 X.toCenter.1 :=
+    (ρ_ X).inv.toCenterHom.f = (ρ_ X.toCenter.fst).inv := by
+  have h : (ρ_ X).inv.toCenterHom.f ≫ (ρ_ X.toCenter.fst).hom = 𝟙 X.toCenter.fst :=
     congrArg (fun k => k.toCenterHom.f) (ρ_ X).inv_hom_id
-  exact (cancel_mono (ρ_ X.toCenter.1).hom).mp (h.trans (ρ_ X.toCenter.1).inv_hom_id.symm)
+  exact (cancel_mono (ρ_ X.toCenter.fst).hom).mp (h.trans (ρ_ X.toCenter.fst).inv_hom_id.symm)
 
 /-- Oplax monoidal structure on `centerLiftFunctor : V ⥤ DrinfeldCenter (ForgetEnrichment V C)`. -/
 noncomputable instance centerLiftFunctorOplaxMonoidal :
@@ -746,9 +751,10 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
   η := centerLiftEta hbi adj1
   δ := centerLiftDelta hbi adj1
   δ_natural_left {u₁ u₂} f v := DrinfeldCenter.hom_ext_f (by
-    change centerLiftDeltaHom adj1 u₁ v ≫ (F.map f ▷ F.obj v) =
+    change centerLiftDeltaHom adj1 u₁ v ≫ (F.map f ▷ F.obj v) = -- unfold `centerLiftFunctor` data
       F.map (f ▷ v) ≫ centerLiftDeltaHom adj1 u₂ v
     apply (adj1.homEquiv (u₁ ⊗ v) (F.obj u₂ ⊗ F.obj v)).injective
+    -- Unfold `centerLiftFunctor` oplax monoidal data.
     change adj1Mate adj1 (centerLiftDeltaHom adj1 u₁ v ≫ (F.map f ▷ F.obj v)) =
       adj1Mate adj1 (F.map (f ▷ v) ≫ centerLiftDeltaHom adj1 u₂ v)
     rw [← tensorHom_id, centerLift_deltaHom_comp_tensorHom_mate adj1 (F.map f) (𝟙 (F.obj v))]
@@ -758,9 +764,10 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
     rw [hnatL, centerLift_deltaHom_mate adj1 u₂ v, adj1Mate_map adj1 f, adj1Mate_id adj1 v,
       ← tensorHom_id, tensorHom_comp_tensorHom_assoc, Category.id_comp])
   δ_natural_right {v₁ v₂} u g := DrinfeldCenter.hom_ext_f (by
-    change centerLiftDeltaHom adj1 u v₁ ≫ (F.obj u ◁ F.map g) =
+    change centerLiftDeltaHom adj1 u v₁ ≫ (F.obj u ◁ F.map g) = -- unfold `centerLiftFunctor` data
       F.map (u ◁ g) ≫ centerLiftDeltaHom adj1 u v₂
     apply (adj1.homEquiv (u ⊗ v₁) (F.obj u ⊗ F.obj v₂)).injective
+    -- Unfold `centerLiftFunctor` oplax monoidal data.
     change adj1Mate adj1 (centerLiftDeltaHom adj1 u v₁ ≫ (F.obj u ◁ F.map g)) =
       adj1Mate adj1 (F.map (u ◁ g) ≫ centerLiftDeltaHom adj1 u v₂)
     rw [← id_tensorHom, centerLift_deltaHom_comp_tensorHom_mate adj1 (𝟙 (F.obj u)) (F.map g)]
@@ -782,13 +789,13 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
         ForgetEnrichment.of V
           (VMonoidalCategory.vTensorObj V c1 (VMonoidalCategory.vTensorObj V c1 c1)) :=
       ForgetEnrichment.of V c1 ◁ (VMonoidalCategory.vLeftUnitor (V := V) c1).inv
-    change centerLiftDeltaHom adj1 (u ⊗ v) w ≫
+    change centerLiftDeltaHom adj1 (u ⊗ v) w ≫ -- unfold `centerLiftFunctor` data
         (centerLiftDeltaHom adj1 u v ▷ F.obj w) ≫ (α_ (F.obj u) (F.obj v) (F.obj w)).hom =
       F.map (α_ u v w).hom ≫ centerLiftDeltaHom adj1 u (v ⊗ w) ≫
         (F.obj u ◁ centerLiftDeltaHom adj1 v w)
     rw [← Category.assoc]
     apply (adj1.homEquiv ((u ⊗ v) ⊗ w) (F.obj u ⊗ (F.obj v ⊗ F.obj w))).injective
-    change adj1Mate adj1 ((centerLiftDeltaHom adj1 (u ⊗ v) w ≫
+    change adj1Mate adj1 ((centerLiftDeltaHom adj1 (u ⊗ v) w ≫ -- unfold `centerLiftFunctor` data
         (centerLiftDeltaHom adj1 u v ▷ F.obj w)) ≫ (α_ (F.obj u) (F.obj v) (F.obj w)).hom) =
       adj1Mate adj1 (F.map (α_ u v w).hom ≫ centerLiftDeltaHom adj1 u (v ⊗ w) ≫
         (F.obj u ◁ centerLiftDeltaHom adj1 v w))
@@ -850,7 +857,7 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
       simp only [Category.assoc]
       rfl
     simp only [Category.assoc]
-    change (((adj1Unit adj1 u ⊗ₘ adj1Unit adj1 v) ≫
+    change (((adj1Unit adj1 u ⊗ₘ adj1Unit adj1 v) ≫ -- unfold `adj1` unit/mate
             VMonoidalCategory.vTensorHom c1 fu c1 fv ≫
           ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) c1).inv)
             (VMonoidalCategory.vTensorObj V fu fv)) ⊗ₘ adj1Unit adj1 w) ≫
@@ -888,7 +895,7 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
     have htri : (VMonoidalCategory.vLeftUnitor (V := V) c1).inv ≫
         wL ≫ (VMonoidalCategory.vAssociator (V := V) c1 c1 c1).hom =
         (VMonoidalCategory.vLeftUnitor (V := V) c1).inv ≫ wR := by
-      change (λ_ (𝟙_ (ForgetEnrichment V C))).inv ≫
+      change (λ_ (𝟙_ (ForgetEnrichment V C))).inv ≫ -- unfold definitional equality
           ((λ_ (𝟙_ (ForgetEnrichment V C))).inv ▷ 𝟙_ (ForgetEnrichment V C)) ≫
           (α_ (𝟙_ (ForgetEnrichment V C)) (𝟙_ (ForgetEnrichment V C))
             (𝟙_ (ForgetEnrichment V C))).hom =
@@ -901,11 +908,11 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
     let c1 := VMonoidalCategory.vUnit (V := V) (C := C)
     let fv := ForgetEnrichment.to V (F.obj v)
     rw [drinfeldCenter_leftUnitor_inv_f ((centerLiftFunctor hbi adj1).obj v)]
-    change (λ_ (F.obj v)).inv =
+    change (λ_ (F.obj v)).inv = -- unfold `centerLiftFunctor` data
       F.map (λ_ v).inv ≫ centerLiftDeltaHom adj1 (𝟙_ V) v ≫
         ((centerLiftEtaIso adj1).hom ▷ F.obj v)
     apply (adj1.homEquiv v (𝟙_ (ForgetEnrichment V C) ⊗ F.obj v)).injective
-    change adj1Mate adj1 (λ_ (F.obj v)).inv =
+    change adj1Mate adj1 (λ_ (F.obj v)).inv = -- unfold `centerLiftFunctor` data
       adj1Mate adj1 (F.map (λ_ v).inv ≫ centerLiftDeltaHom adj1 (𝟙_ V) v ≫
         ((centerLiftEtaIso adj1).hom ▷ F.obj v))
     have hnatL : adj1Mate adj1 (F.map (λ_ v).inv ≫ centerLiftDeltaHom adj1 (𝟙_ V) v ≫
@@ -928,11 +935,11 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
     let c1 := VMonoidalCategory.vUnit (V := V) (C := C)
     let fu := ForgetEnrichment.to V (F.obj u)
     rw [drinfeldCenter_rightUnitor_inv_f ((centerLiftFunctor hbi adj1).obj u)]
-    change (ρ_ (F.obj u)).inv =
+    change (ρ_ (F.obj u)).inv = -- unfold `centerLiftFunctor` data
       F.map (ρ_ u).inv ≫ centerLiftDeltaHom adj1 u (𝟙_ V) ≫
         (F.obj u ◁ (centerLiftEtaIso adj1).hom)
     apply (adj1.homEquiv u (F.obj u ⊗ 𝟙_ (ForgetEnrichment V C))).injective
-    change adj1Mate adj1 (ρ_ (F.obj u)).inv =
+    change adj1Mate adj1 (ρ_ (F.obj u)).inv = -- unfold `centerLiftFunctor` data
       adj1Mate adj1 (F.map (ρ_ u).inv ≫ centerLiftDeltaHom adj1 u (𝟙_ V) ≫
         (F.obj u ◁ (centerLiftEtaIso adj1).hom))
     have hnatL : adj1Mate adj1 (F.map (ρ_ u).inv ≫ centerLiftDeltaHom adj1 u (𝟙_ V) ≫
@@ -945,6 +952,7 @@ noncomputable instance centerLiftFunctorOplaxMonoidal :
       centerLift_etaIso_hom_mate adj1, adj1Mate_id adj1 u]
     have hlr : (VMonoidalCategory.vRightUnitor (V := V) c1).inv =
         (VMonoidalCategory.vLeftUnitor (V := V) c1).inv := by
+      -- Unfold definitional equality for rewriting.
       change (ρ_ (𝟙_ (ForgetEnrichment V C))).inv = (λ_ (𝟙_ (ForgetEnrichment V C))).inv
       monoidal
     have hL : adj1Mate adj1 (ρ_ (F.obj u)).inv =
@@ -968,14 +976,15 @@ instance centerLiftFunctor_oplaxBraided :
     let c1 := VMonoidalCategory.vUnit (V := V) (C := C)
     let fu := ForgetEnrichment.to V (F.obj u)
     let fv := ForgetEnrichment.to V (F.obj v)
-    change F.map (β_ u v).hom ≫ centerLiftDeltaHom adj1 v u =
+    change F.map (β_ u v).hom ≫ centerLiftDeltaHom adj1 v u = -- unfold `centerLiftFunctor` data
       centerLiftDeltaHom adj1 u v ≫
         (β_ ((centerLiftFunctor hbi adj1).obj u)
           ((centerLiftFunctor hbi adj1).obj v)).hom.toCenterHom.f
     rw [DrinfeldCenter.braiding_hom_f]
-    change F.map (β_ u v).hom ≫ centerLiftDeltaHom adj1 v u =
+    change F.map (β_ u v).hom ≫ centerLiftDeltaHom adj1 v u = -- unfold `centerLiftFunctor` data
       centerLiftDeltaHom adj1 u v ≫ (centerHalfBraiding hbi adj1 v (F.obj u)).hom
     apply (adj1.homEquiv (u ⊗ v) (F.obj v ⊗ F.obj u)).injective
+    -- Unfold `centerLiftFunctor` oplax monoidal data.
     change adj1Mate adj1 (F.map (β_ u v).hom ≫ centerLiftDeltaHom adj1 v u) =
       adj1Mate adj1 (centerLiftDeltaHom adj1 u v ≫ (centerHalfBraiding hbi adj1 v (F.obj u)).hom)
     have hnatL : adj1Mate adj1 (F.map (β_ u v).hom ≫ centerLiftDeltaHom adj1 v u) =

@@ -86,9 +86,10 @@ lemma isOplaxMonoidalNatTrans_associator_inv (L : C ⥤ D) (M : D ⥤ E) (R : E 
 lemma isOplaxMonoidalNatTrans_rightUnitor_hom (L : C ⥤ D) [L.OplaxMonoidal] :
     IsOplaxMonoidalNatTrans L.rightUnitor.hom where
   unit := by
-    change 𝟙 (L.obj (𝟙_ C)) ≫ η L = η L ≫ 𝟙 (𝟙_ D)
+    change 𝟙 (L.obj (𝟙_ C)) ≫ η L = η L ≫ 𝟙 (𝟙_ D) -- unfold oplax/monoidal coherence
     rw [Category.id_comp, Category.comp_id]
   tensor X Y := by
+    -- Unfold oplax/monoidal functor coherence components.
     change 𝟙 (L.obj (X ⊗ Y)) ≫ δ L X Y = (δ L X Y ≫ 𝟙 (L.obj X ⊗ L.obj Y)) ≫ (𝟙 _ ⊗ₘ 𝟙 _)
     rw [Category.id_comp, Category.comp_id, id_tensorHom_id, Category.comp_id]
 
@@ -100,9 +101,10 @@ lemma isOplaxMonoidalNatTrans_rightUnitor_inv (L : C ⥤ D) [L.OplaxMonoidal] :
 lemma isOplaxMonoidalNatTrans_leftUnitor_hom (L : C ⥤ D) [L.OplaxMonoidal] :
     IsOplaxMonoidalNatTrans L.leftUnitor.hom where
   unit := by
-    change 𝟙 (L.obj (𝟙_ C)) ≫ η L = L.map (𝟙 (𝟙_ C)) ≫ η L
+    change 𝟙 (L.obj (𝟙_ C)) ≫ η L = L.map (𝟙 (𝟙_ C)) ≫ η L -- unfold oplax/monoidal coherence
     rw [L.map_id]
   tensor X Y := by
+    -- Unfold oplax/monoidal functor coherence components.
     change 𝟙 (L.obj (X ⊗ Y)) ≫ δ L X Y = (L.map (𝟙 (X ⊗ Y)) ≫ δ L X Y) ≫ (𝟙 _ ⊗ₘ 𝟙 _)
     rw [L.map_id, id_tensorHom_id, Category.comp_id]
 
@@ -118,7 +120,7 @@ variable {T : Type uT₁} [Category.{vT₁} T] [MonoidalCategory T]
 projections to `rw`). -/
 @[expose]
 def DrinfeldCenter.obj (X : DrinfeldCenter T) : T :=
-  X.toCenter.1
+  X.toCenter.fst
 
 /-- Underlying morphism of `f : X ⟶ Y` in `DrinfeldCenter T`, typed cleanly as `X.obj ⟶ Y.obj`. -/
 @[expose]
@@ -161,6 +163,7 @@ def DrinfeldCenter.mkHom {X Y : DrinfeldCenter T} (f : X.obj ⟶ Y.obj)
     (h : ∀ b : T, (b ◁ f) ≫ (Y.rBraid b).hom = (X.rBraid b).hom ≫ (f ▷ b)) :
     X ⟶ Y :=
   ⟨⟨f, fun b => by
+    -- Unfold `DrinfeldCenter` half-braiding definition.
     change (f ▷ b) ≫ (Y.rBraid b).inv = (X.rBraid b).inv ≫ (b ◁ f)
     rw [Iso.comp_inv_eq, Category.assoc, Iso.eq_inv_comp]
     exact (h b).symm⟩⟩
@@ -179,7 +182,7 @@ lemma DrinfeldCenter.hom_comm_rBraid {X Y : DrinfeldCenter T} (f : X ⟶ Y) (b :
 lemma DrinfeldCenter.unit_rBraid_hom (b : T) :
     ((𝟙_ (DrinfeldCenter T)).rBraid b).hom = (ρ_ b).hom ≫ (λ_ b).inv := by
   let e : b ⊗ 𝟙_ T ≅ 𝟙_ T ⊗ b := (𝟙_ (DrinfeldCenter T)).rBraid b
-  change e.hom = (ρ_ b).hom ≫ (λ_ b).inv
+  change e.hom = (ρ_ b).hom ≫ (λ_ b).inv -- unfold `DrinfeldCenter` half-braiding
   have hinv : e.inv = (λ_ b).hom ≫ (ρ_ b).inv := rfl
   rw [← cancel_mono e.inv, Iso.hom_inv_id, hinv, Category.assoc, Iso.inv_hom_id_assoc,
     Iso.hom_inv_id]
@@ -193,6 +196,7 @@ lemma DrinfeldCenter.tensor_rBraid_hom (X Y : DrinfeldCenter T) (b : T) :
   let eX := X.rBraid b
   let eY := Y.rBraid b
   let eXY : b ⊗ (x ⊗ y) ≅ (x ⊗ y) ⊗ b := (X ⊗ Y).rBraid b
+  -- Unfold `DrinfeldCenter` half-braiding definition.
   change eXY.hom = (α_ b x y).inv ≫ (eX.hom ▷ y) ≫ (α_ x b y).hom ≫ (x ◁ eY.hom) ≫ (α_ x y b).inv
   have hinv : eXY.inv =
       (α_ x y b).hom ≫ (x ◁ eY.inv) ≫ (α_ x b y).inv ≫ (eX.inv ▷ y) ≫ (α_ b x y).hom := rfl
@@ -316,6 +320,7 @@ lemma DrinfeldCenter.mapHalfBraiding_monoidal (E : T₁ ≌ T₂) [E.functor.Mon
     exact (id_tensorHom_id a b).symm
   rw [DrinfeldCenter.mapHalfBraiding_hom_eq, DrinfeldCenter.mapHalfBraiding_hom_eq,
     DrinfeldCenter.mapHalfBraiding_hom_eq]
+  -- Unfold `DrinfeldCenter` half-braiding definition.
   change (ci (a ⊗ b) ▷ ex) ≫ μ E.functor (E.inverse.obj (a ⊗ b)) x ≫
       E.functor.map (X.rBraid (E.inverse.obj (a ⊗ b))).hom ≫
       δ E.functor x (E.inverse.obj (a ⊗ b)) ≫ (ex ◁ ch (a ⊗ b)) =
@@ -410,6 +415,7 @@ noncomputable def DrinfeldCenter.map (E : T₁ ≌ T₂) [E.functor.Monoidal] :
     DrinfeldCenter.mkHom (E.functor.map f.homF) (fun b => by
       let x := X.obj
       let y := Y.obj
+      -- Unfold `DrinfeldCenter` half-braiding definition.
       change (b ◁ E.functor.map f.homF) ≫ (DrinfeldCenter.mapHalfBraiding E Y b).hom =
         (DrinfeldCenter.mapHalfBraiding E X b).hom ≫ (E.functor.map f.homF ▷ b)
       rw [DrinfeldCenter.mapHalfBraiding_hom_eq, DrinfeldCenter.mapHalfBraiding_hom_eq]
@@ -448,10 +454,12 @@ noncomputable def DrinfeldCenter.mapCoreMonoidal (E : T₁ ≌ T₂) [E.functor.
             let ib := E.inverse.obj b
             let cib : b ⟶ E.functor.obj ib := E.counitIso.inv.app b
             let chb : E.functor.obj ib ⟶ b := E.counitIso.hom.app b
+            -- Unfold `DrinfeldCenter` half-braiding definition.
             change (b ◁ ε E.functor) ≫ (DrinfeldCenter.mapHalfBraiding E (𝟙_ _) b).hom =
               ((𝟙_ (DrinfeldCenter T₂)).rBraid b).hom ≫ (ε E.functor ▷ b)
             rw [DrinfeldCenter.mapHalfBraiding_hom_eq, DrinfeldCenter.unit_rBraid_hom,
               DrinfeldCenter.unit_rBraid_hom]
+            -- Unfold definitional equality for rewriting.
             change (b ◁ ε E.functor) ≫ (cib ▷ E.functor.obj (𝟙_ T₁)) ≫
                 μ E.functor ib (𝟙_ T₁) ≫ E.functor.map ((ρ_ ib).hom ≫ (λ_ ib).inv) ≫
                 δ E.functor (𝟙_ T₁) ib ≫ (E.functor.obj (𝟙_ T₁) ◁ chb) =
@@ -486,11 +494,13 @@ noncomputable def DrinfeldCenter.mapCoreMonoidal (E : T₁ ≌ T₂) [E.functor.
             let eib := E.functor.obj ib
             let cib : b ⟶ eib := E.counitIso.inv.app b
             let chb : eib ⟶ b := E.counitIso.hom.app b
+            -- Unfold `DrinfeldCenter` half-braiding definition.
             change (b ◁ μ E.functor x y) ≫ (DrinfeldCenter.mapHalfBraiding E (X ⊗ Y) b).hom =
               (((DrinfeldCenter.map E).obj X ⊗ (DrinfeldCenter.map E).obj Y).rBraid b).hom ≫
                 (μ E.functor x y ▷ b)
             rw [DrinfeldCenter.mapHalfBraiding_hom_eq, DrinfeldCenter.tensor_rBraid_hom,
               DrinfeldCenter.tensor_rBraid_hom]
+            -- Unfold definitional equality for rewriting.
             change (b ◁ μ E.functor x y) ≫ (cib ▷ E.functor.obj (x ⊗ y)) ≫
                 μ E.functor ib (x ⊗ y) ≫
                 E.functor.map ((α_ ib x y).inv ≫ ((X.rBraid ib).hom ▷ y) ≫
@@ -500,6 +510,7 @@ noncomputable def DrinfeldCenter.mapCoreMonoidal (E : T₁ ≌ T₂) [E.functor.
                 (α_ ex b ey).hom ≫ (ex ◁ (DrinfeldCenter.mapHalfBraiding E Y b).hom) ≫
                 (α_ ex ey b).inv) ≫ (μ E.functor x y ▷ b)
             rw [DrinfeldCenter.mapHalfBraiding_hom_eq, DrinfeldCenter.mapHalfBraiding_hom_eq]
+            -- Unfold definitional equality for rewriting.
             change (b ◁ μ E.functor x y) ≫ (cib ▷ E.functor.obj (x ⊗ y)) ≫
                 μ E.functor ib (x ⊗ y) ≫
                 E.functor.map ((α_ ib x y).inv ≫ ((X.rBraid ib).hom ▷ y) ≫
@@ -589,6 +600,7 @@ lemma DrinfeldCenter.map_map_homF (E : T₁ ≌ T₂) [E.functor.Monoidal]
 lemma DrinfeldCenter.map_ε_homF (E : T₁ ≌ T₂) [E.functor.Monoidal] :
     (ε (DrinfeldCenter.map E)).homF = ε E.functor := by
   have h : ε (DrinfeldCenter.map E) = (DrinfeldCenter.mapCoreMonoidal E).εIso.hom := by
+    -- Unfold quotient setoid equivalence relation.
     change @Functor.LaxMonoidal.ε _ _ _ _ _ _ (DrinfeldCenter.map E)
         (DrinfeldCenter.mapCoreMonoidal E).toMonoidal.toLaxMonoidal = _
     rw [Functor.CoreMonoidal.toMonoidal_toLaxMonoidal, Functor.CoreMonoidal.toLaxMonoidal_ε]
@@ -600,6 +612,7 @@ lemma DrinfeldCenter.map_μ_homF (E : T₁ ≌ T₂) [E.functor.Monoidal]
     (X Y : DrinfeldCenter T₁) :
     (μ (DrinfeldCenter.map E) X Y).homF = μ E.functor X.obj Y.obj := by
   have h : μ (DrinfeldCenter.map E) X Y = ((DrinfeldCenter.mapCoreMonoidal E).μIso X Y).hom := by
+    -- Unfold quotient setoid equivalence relation.
     change @Functor.LaxMonoidal.μ _ _ _ _ _ _ (DrinfeldCenter.map E)
         (DrinfeldCenter.mapCoreMonoidal E).toMonoidal.toLaxMonoidal X Y = _
     rw [Functor.CoreMonoidal.toMonoidal_toLaxMonoidal, Functor.CoreMonoidal.toLaxMonoidal_μ]
@@ -614,7 +627,7 @@ noncomputable def DrinfeldCenter.mapReflIso (T : Type uT₁) [Category.{vT₁} T
     (fun X =>
       let h : (DrinfeldCenter.map (CategoryTheory.Equivalence.refl (C := T))).obj X ⟶ X :=
         DrinfeldCenter.mkHom (𝟙 X.obj) (fun b => by
-          change (b ◁ 𝟙 X.obj) ≫ (X.rBraid b).hom =
+          change (b ◁ 𝟙 X.obj) ≫ (X.rBraid b).hom = -- unfold `DrinfeldCenter` half-braiding
             (DrinfeldCenter.mapHalfBraiding (CategoryTheory.Equivalence.refl (C := T)) X b).hom ≫
               (𝟙 X.obj ▷ b)
           rw [DrinfeldCenter.mapHalfBraiding_hom_eq]
@@ -623,7 +636,7 @@ noncomputable def DrinfeldCenter.mapReflIso (T : Type uT₁) [Category.{vT₁} T
       DrinfeldCenter.isoMk h)
     (fun f => by
       apply DrinfeldCenter.Hom.ext_homF
-      change f.homF ≫ 𝟙 _ = 𝟙 _ ≫ f.homF
+      change f.homF ≫ 𝟙 _ = 𝟙 _ ≫ f.homF -- unfold definitional equality
       simp)
 
 lemma DrinfeldCenter.map_refl_iso_isOplax (T : Type uT₁) [Category.{vT₁} T] [MonoidalCategory T] :
@@ -639,7 +652,7 @@ lemma DrinfeldCenter.map_refl_iso_isOplax (T : Type uT₁) [Category.{vT₁} T] 
         DrinfeldCenter.map_ε_homF] at h0
       exact h0
     rw [Category.id_comp] at h
-    change 𝟙 (𝟙_ T) ≫ 𝟙 (𝟙_ T) = ηF
+    change 𝟙 (𝟙_ T) ≫ 𝟙 (𝟙_ T) = ηF -- unfold definitional equality
     rw [Category.comp_id]
     exact h.symm
   tensor X Y := by
@@ -653,6 +666,7 @@ lemma DrinfeldCenter.map_refl_iso_isOplax (T : Type uT₁) [Category.{vT₁} T] 
         DrinfeldCenter.map_μ_homF] at h0
       exact h0
     rw [Category.id_comp] at h
+    -- Unfold oplax/monoidal functor coherence components.
     change 𝟙 (X.obj ⊗ Y.obj) ≫ 𝟙 (X.obj ⊗ Y.obj) = δF ≫ (𝟙 X.obj ⊗ₘ 𝟙 Y.obj)
     rw [Category.comp_id, id_tensorHom_id, Category.comp_id]
     exact h.symm
@@ -674,11 +688,11 @@ noncomputable def DrinfeldCenter.mapTransIso (E₁ : T₁ ≌ T₂) (E₂ : T₂
             (E₁.trans E₂).counitIso.hom.app c
           let ci12 : c ⟶ E₂.functor.obj (E₁.functor.obj (E₁.inverse.obj i2c)) :=
             (E₁.trans E₂).counitIso.inv.app c
-          change (c ◁ 𝟙 e21x) ≫
+          change (c ◁ 𝟙 e21x) ≫ -- unfold `DrinfeldCenter` half-braiding
               (DrinfeldCenter.mapHalfBraiding E₂ ((DrinfeldCenter.map E₁).obj X) c).hom =
             (DrinfeldCenter.mapHalfBraiding (E₁.trans E₂) X c).hom ≫ (𝟙 e21x ▷ c)
           rw [DrinfeldCenter.mapHalfBraiding_hom_eq, DrinfeldCenter.mapHalfBraiding_hom_eq]
-          change (c ◁ 𝟙 e21x) ≫
+          change (c ◁ 𝟙 e21x) ≫ -- unfold definitional equality
               ((E₂.counitIso.inv.app c ▷ e21x) ≫ μ E₂.functor i2c e1x ≫
                 E₂.functor.map (DrinfeldCenter.mapHalfBraiding E₁ X i2c).hom ≫
                 δ E₂.functor e1x i2c ≫ (e21x ◁ E₂.counitIso.hom.app c)) =
@@ -691,9 +705,9 @@ noncomputable def DrinfeldCenter.mapTransIso (E₁ : T₁ ≌ T₂) (E₂ : T₂
             DrinfeldCenter.mapHalfBraiding_hom_eq]
           simp only [E₂.functor.map_comp, Category.assoc]
           have hcI : ci12 = E₂.counitIso.inv.app c ≫ E₂.functor.map (E₁.counitIso.inv.app i2c) := by
-            simp [ci12, CategoryTheory.Equivalence.trans]; rfl
+            simp [ci12, i2c, CategoryTheory.Equivalence.trans_counitIso]
           have hcH : ch12 = E₂.functor.map (E₁.counitIso.hom.app i2c) ≫ E₂.counitIso.hom.app c := by
-            simp [ch12, CategoryTheory.Equivalence.trans]; rfl
+            simp [ch12, i2c, CategoryTheory.Equivalence.trans_counitIso]
           have hμ12 : μ (E₁.trans E₂).functor ((E₁.trans E₂).inverse.obj c) x =
               μ E₂.functor (E₁.functor.obj (E₁.inverse.obj i2c)) e1x ≫
                 E₂.functor.map (μ E₁.functor (E₁.inverse.obj i2c) x) :=
@@ -718,7 +732,7 @@ noncomputable def DrinfeldCenter.mapTransIso (E₁ : T₁ ≌ T₂) (E₂ : T₂
       DrinfeldCenter.isoMk h)
     (fun f => by
       apply DrinfeldCenter.Hom.ext_homF
-      change E₂.functor.map (E₁.functor.map f.homF) ≫ 𝟙 _ =
+      change E₂.functor.map (E₁.functor.map f.homF) ≫ 𝟙 _ = -- unfold definitional equality
         𝟙 _ ≫ E₂.functor.map (E₁.functor.map f.homF)
       simp)
 
@@ -747,7 +761,7 @@ lemma DrinfeldCenter.map_trans_iso_isOplax (E₁ : T₁ ≌ T₂) (E₂ : T₂ �
         rfl
       rw [hε2] at h0
       exact h0
-    change 𝟙 _ ≫ η2 = η1
+    change 𝟙 _ ≫ η2 = η1 -- unfold definitional equality
     rw [Category.id_comp, ← cancel_epi (ε (E₁.functor ⋙ E₂.functor))]
     exact h2.trans h1.symm
   tensor X Y := by
@@ -778,7 +792,7 @@ lemma DrinfeldCenter.map_trans_iso_isOplax (E₁ : T₁ ≌ T₂) (E₂ : T₂ �
         rfl
       rw [hμ2] at h0
       exact h0
-    change 𝟙 _ ≫ δ2 = δ1 ≫ (𝟙 _ ⊗ₘ 𝟙 _)
+    change 𝟙 _ ≫ δ2 = δ1 ≫ (𝟙 _ ⊗ₘ 𝟙 _) -- unfold definitional equality
     rw [Category.id_comp, id_tensorHom_id, Category.comp_id,
       ← cancel_epi (μ (E₁.functor ⋙ E₂.functor) x y)]
     exact h2.trans h1.symm
@@ -796,11 +810,11 @@ noncomputable def DrinfeldCenter.mapSymmCompIso (E : T₁ ≌ T₂) [E.functor.M
       let ui : ∀ z : T₁, E.inverse.obj (E.functor.obj z) ⟶ z := fun z => E.unitIso.inv.app z
       let h : (DrinfeldCenter.map E.symm).obj ((DrinfeldCenter.map E).obj X) ⟶ X :=
         DrinfeldCenter.mkHom (ui x) (fun a => by
-          change (a ◁ ui x) ≫ (X.rBraid a).hom =
+          change (a ◁ ui x) ≫ (X.rBraid a).hom = -- unfold `DrinfeldCenter` half-braiding
             (DrinfeldCenter.mapHalfBraiding E.symm ((DrinfeldCenter.map E).obj X) a).hom ≫
               (ui x ▷ a)
           rw [DrinfeldCenter.mapHalfBraiding_hom_eq]
-          change (a ◁ ui x) ≫ (X.rBraid a).hom =
+          change (a ◁ ui x) ≫ (X.rBraid a).hom = -- unfold `DrinfeldCenter` half-braiding
             ((uh a ▷ E.inverse.obj (E.functor.obj x)) ≫
               μ E.inverse (E.functor.obj a) (E.functor.obj x) ≫
               E.inverse.map (DrinfeldCenter.mapHalfBraiding E X (E.functor.obj a)).hom ≫
@@ -877,7 +891,7 @@ lemma DrinfeldCenter.map_symm_comp_iso_isOplax (E : T₁ ≌ T₂) [E.functor.Mo
     let uhom : 𝟙_ T₁ ⟶ E.inverse.obj (E.functor.obj (𝟙_ T₁)) := E.unitIso.hom.app (𝟙_ T₁)
     let ηF : E.inverse.obj (E.functor.obj (𝟙_ T₁)) ⟶ 𝟙_ T₁ :=
       (η (DrinfeldCenter.map E ⋙ DrinfeldCenter.map E.symm)).homF
-    change uinv ≫ 𝟙 (𝟙_ T₁) = ηF
+    change uinv ≫ 𝟙 (𝟙_ T₁) = ηF -- unfold definitional equality
     rw [Category.comp_id]
     have h2 := congrArg DrinfeldCenter.Hom.homF
       (ε_η (DrinfeldCenter.map E ⋙ DrinfeldCenter.map E.symm))
@@ -885,9 +899,10 @@ lemma DrinfeldCenter.map_symm_comp_iso_isOplax (E : T₁ ≌ T₂) [E.functor.Mo
     have h3 : (ε (DrinfeldCenter.map E ⋙ DrinfeldCenter.map E.symm)).homF = uhom := by
       rw [Functor.LaxMonoidal.comp_ε, DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.map_ε_homF,
         DrinfeldCenter.map_map_homF, DrinfeldCenter.map_ε_homF]
-      change ε E.inverse ≫ E.inverse.map (ε E.functor) = uhom
+      change ε E.inverse ≫ E.inverse.map (ε E.functor) = uhom -- unfold definitional equality
       exact E.ε_comp_map_ε
     have h1 : uhom ≫ ηF = 𝟙 (𝟙_ T₁) := by
+      -- Unfold quotient setoid equivalence relation.
       change (ε (DrinfeldCenter.map E ⋙ DrinfeldCenter.map E.symm)).homF ≫ ηF = 𝟙 (𝟙_ T₁) at h2
       rw [h3] at h2
       exact h2
@@ -906,10 +921,11 @@ lemma DrinfeldCenter.map_symm_comp_iso_isOplax (E : T₁ ≌ T₂) [E.functor.Mo
     let μF : E.inverse.obj (E.functor.obj x) ⊗ E.inverse.obj (E.functor.obj y) ⟶
         E.inverse.obj (E.functor.obj (x ⊗ y)) :=
       (μ (DrinfeldCenter.map E ⋙ DrinfeldCenter.map E.symm) X Y).homF
-    change uinv (x ⊗ y) ≫ 𝟙 (x ⊗ y) = δF ≫ (uinv x ⊗ₘ uinv y)
+    change uinv (x ⊗ y) ≫ 𝟙 (x ⊗ y) = δF ≫ (uinv x ⊗ₘ uinv y) -- unfold oplax/monoidal coherence
     rw [Category.comp_id]
     have hμ : μF =
         μ E.inverse (E.functor.obj x) (E.functor.obj y) ≫ E.inverse.map (μ E.functor x y) := by
+      -- Unfold quotient setoid equivalence relation.
       change (μ (DrinfeldCenter.map E ⋙ DrinfeldCenter.map E.symm) X Y).homF = _
       rw [Functor.LaxMonoidal.comp_μ, DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.map_μ_homF,
         DrinfeldCenter.map_map_homF, DrinfeldCenter.map_μ_homF]

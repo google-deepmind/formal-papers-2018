@@ -358,7 +358,7 @@ noncomputable def completionLeftVFunctor (x : Completion V C) :
       (λ_ (x.act ⊗ w)).inv ≫ (eId V x.obj ▷ (x.act ⊗ w)))
   map_id v := by
     apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry]
+    rw [uncurry_natural_left, uncurry_curry] -- unfold `Completion` enriched data
     change (x.act ⊗ v) ◁ (eId V v : 𝟙_ V ⟶ (ihom v).obj v) ≫ _ =
       uncurry (curry' ((λ_ (x.act ⊗ v)).inv ≫ (eId V x.obj ▷ (x.act ⊗ v))))
     have hα : (x.act ⊗ v) ◁ curry (ρ_ v).hom ≫ (α_ x.act v ((ihom v).obj v)).hom =
@@ -376,7 +376,7 @@ noncomputable def completionLeftVFunctor (x : Completion V C) :
   map_comp v w z := by
     apply uncurry_injective
     rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry]
-    change (x.act ⊗ v) ◁ (MonoidalClosed.comp v w z) ≫ _ =
+    change (x.act ⊗ v) ◁ (MonoidalClosed.comp v w z) ≫ _ = -- unfold `Completion` enriched data
       (x.act ⊗ v) ◁ (_ ⊗ₘ _) ≫ uncurry
         (eComp V (Completion.mk x.obj (x.act ⊗ v))
           (Completion.mk x.obj (x.act ⊗ w)) (Completion.mk x.obj (x.act ⊗ z)) :
@@ -407,7 +407,7 @@ noncomputable def completionLeftVFunctor (x : Completion V C) :
       dsimp only [Functor.id_obj]
       rw [associator_naturality_right_assoc, ← whiskerLeft_comp,
         associator_inv_naturality_middle_assoc, ← comp_whiskerRight_assoc]
-    change _ = (x.act ⊗ v) ◁ (fvw ⊗ₘ fwz) ≫
+    change _ = (x.act ⊗ v) ◁ (fvw ⊗ₘ fwz) ≫ -- unfold `Completion` enriched data
       (α_ (x.act ⊗ v) ((ihom (x.act ⊗ v)).obj ((x.obj ⟶[V] x.obj) ⊗ (x.act ⊗ w)))
         ((ihom (x.act ⊗ w)).obj ((x.obj ⟶[V] x.obj) ⊗ (x.act ⊗ z)))).inv ≫
       ((ihom.ev (x.act ⊗ v)).app ((x.obj ⟶[V] x.obj) ⊗ (x.act ⊗ w)) ▷
@@ -494,7 +494,7 @@ lemma completionLeftFunctor_map_homTo (x : Completion V C) {v w : V} (f : v ⟶ 
       curry' ((x.act ◁ f) ≫ (λ_ (x.act ⊗ w)).inv ≫ (eId V x.obj ▷ (x.act ⊗ w))) := by
   let m : (ihom v).obj w ⟶ (ihom (x.act ⊗ v)).obj ((x.obj ⟶[V] x.obj) ⊗ (x.act ⊗ w)) :=
     (completionLeftVFunctor x).map v w
-  change curry' f ≫ m =
+  change curry' f ≫ m = -- unfold `Completion` enriched data
     curry' ((x.act ◁ f) ≫ (λ_ (x.act ⊗ w)).inv ≫ (eId V x.obj ▷ (x.act ⊗ w)))
   apply uncurry'_injective (X := x.act ⊗ v)
   rw [uncurry'_curry', MonoidalClosed.uncurry', uncurry_natural_left]
@@ -519,7 +519,7 @@ noncomputable def completionLeftVAdj (x : Completion V C) :
   naturality_left v₁ v₂ y := by
     let f₁₂ : (ihom v₁).obj v₂ ⟶
         (ihom (x.act ⊗ v₁)).obj ((x.obj ⟶[V] x.obj) ⊗ (x.act ⊗ v₂)) :=
-      (completionLeftVFunctor x).map v₁ v₂
+      (completionLeftVFunctor x).map v₁ v₂ -- unfold `Completion` enriched data
     change MonoidalClosed.comp v₁ v₂ ((ihom x.act).obj ((x.obj ⟶[V] y.obj) ⊗ y.act)) ≫
         (ihomTensorIso x.act v₁ ((x.obj ⟶[V] y.obj) ⊗ y.act)).inv =
       (f₁₂ ⊗ₘ (ihomTensorIso x.act v₂ ((x.obj ⟶[V] y.obj) ⊗ y.act)).inv) ≫
@@ -637,7 +637,7 @@ noncomputable def completionLeftVAdj (x : Completion V C) :
         hfin.symm
       simpa only [Category.assoc] using h)
   naturality_right v y₁ y₂ := by
-    change eComp V (Completion.mk x.obj (x.act ⊗ v)) y₁ y₂ ≫
+    change eComp V (Completion.mk x.obj (x.act ⊗ v)) y₁ y₂ ≫ -- unfold `Completion` enriched data
         (ihomTensorIso x.act v ((x.obj ⟶[V] y₂.obj) ⊗ y₂.act)).hom =
       ((ihomTensorIso x.act v ((x.obj ⟶[V] y₁.obj) ⊗ y₁.act)).hom ⊗ₘ
           curry (eComp V x y₁ y₂)) ≫
@@ -659,7 +659,7 @@ noncomputable def completionLeftVAdj (x : Completion V C) :
         (eComp V x.obj y₁.obj y₂.obj ▷ y₂.act) := by
       rw [uncurry_curry, whiskerLeft_comp, whiskerLeft_comp, Category.assoc, Category.assoc,
         ← uncurry_eq]
-      change _ ≫ _ ≫ uncurry (eComp V x y₁ y₂ :
+      change _ ≫ _ ≫ uncurry (eComp V x y₁ y₂ : -- unfold `Completion` enriched data
         _ ⟶ (ihom x.act).obj ((x.obj ⟶[V] y₂.obj) ⊗ y₂.act)) = _
       rw [uncurry_eComp_completion]
       have hev : x.act ◁ (uncurry (ihomTensorIso x.act v
@@ -670,6 +670,7 @@ noncomputable def completionLeftVAdj (x : Completion V C) :
           ((ihom.ev (x.act ⊗ v)).app _ ▷ (y₁ ⟶[V] y₂)) := by
         rw [associator_inv_naturality_middle_assoc, ← comp_whiskerRight, ← uncurry_eq,
           uncurry_ihomTensorIso_hom, uncurry_curry, comp_whiskerRight]
+      -- Unfold `Completion` enriched hom/composition definition.
       change x.act ◁ _ ≫ (x.act ◁ (uncurry (ihomTensorIso x.act v
             ((x.obj ⟶[V] y₁.obj) ⊗ y₁.act)).hom ▷ (y₁ ⟶[V] y₂))) ≫
           (α_ x.act ((ihom x.act).obj ((x.obj ⟶[V] y₁.obj) ⊗ y₁.act)) (y₁ ⟶[V] y₂)).inv ≫ _ = _
@@ -718,11 +719,11 @@ lemma adjUnit_completionLeftAdj (x : Completion V C) (v : V) :
   rw [h0]
   apply uncurry_injective
   rw [uncurry_curry, uncurry_uncurry', uncurry_natural_left, uncurry_natural_left,
-    uncurry_ihomTensorIso_hom, uncurry_curry]
+    uncurry_ihomTensorIso_hom, uncurry_curry] -- unfold `Completion` enriched data
   change x.act ◁ (ρ_ v).inv ≫ x.act ◁ (v ◁ eId V (Completion.mk x.obj (x.act ⊗ v))) ≫
       (α_ x.act v _).inv ≫ (ihom.ev (x.act ⊗ v)).app _ = _
   rw [associator_inv_naturality_right_assoc, ← uncurry_eq]
-  change x.act ◁ (ρ_ v).inv ≫ (α_ x.act v (𝟙_ V)).inv ≫
+  change x.act ◁ (ρ_ v).inv ≫ (α_ x.act v (𝟙_ V)).inv ≫ -- unfold `Completion` enriched data
       uncurry (curry' ((λ_ (x.act ⊗ v)).inv ≫ (eId V x.obj ▷ (x.act ⊗ v)))) = _
   rw [MonoidalClosed.curry', uncurry_curry]
   have hcoh : x.act ◁ (ρ_ v).inv ≫ (α_ x.act v (𝟙_ V)).inv ≫ (ρ_ (x.act ⊗ v)).hom =
@@ -815,7 +816,7 @@ noncomputable def inclusionVFunctor (V : Type uV) [Category.{vV} V] [MonoidalCat
   map a b := curry ((λ_ (a ⟶[V] b)).hom ≫ (ρ_ (a ⟶[V] b)).inv)
   map_id a := by
     apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry]
+    rw [uncurry_natural_left, uncurry_curry] -- unfold currying/`ForgetEnrichment`
     change 𝟙_ V ◁ eId V a ≫ (λ_ (a ⟶[V] a)).hom ≫ (ρ_ (a ⟶[V] a)).inv =
       uncurry (curry' ((λ_ (𝟙_ V)).inv ≫ (eId V a ▷ 𝟙_ V)))
     rw [MonoidalClosed.curry', uncurry_curry, leftUnitor_naturality_assoc]
@@ -829,12 +830,14 @@ noncomputable def inclusionVFunctor (V : Type uV) [Category.{vV} V] [MonoidalCat
   map_comp a b c := by
     apply uncurry_injective
     rw [uncurry_natural_left, uncurry_natural_left, uncurry_curry]
+    -- Unfold `Completion` enriched hom/composition definition.
     change _ = 𝟙_ V ◁ (_ ⊗ₘ _) ≫ uncurry (eComp V (Completion.mk a (𝟙_ V))
       (Completion.mk b (𝟙_ V)) (Completion.mk c (𝟙_ V)) :
       _ ⟶ (ihom (𝟙_ V)).obj ((a ⟶[V] c) ⊗ 𝟙_ V))
     rw [uncurry_eComp_completion]
     let fab := curry ((λ_ (a ⟶[V] b)).hom ≫ (ρ_ (a ⟶[V] b)).inv)
     let fbc := curry ((λ_ (b ⟶[V] c)).hom ≫ (ρ_ (b ⟶[V] c)).inv)
+    -- Unfold `MonoidalClosed` self-enriched composition.
     change 𝟙_ V ◁ eComp V a b c ≫ (λ_ (a ⟶[V] c)).hom ≫ (ρ_ (a ⟶[V] c)).inv =
       𝟙_ V ◁ (fab ⊗ₘ fbc) ≫ (α_ (𝟙_ V) _ _).inv ≫ ((ihom.ev (𝟙_ V)).app _ ▷ _) ≫
         (α_ (a ⟶[V] b) (𝟙_ V) _).hom ≫ ((a ⟶[V] b) ◁ (ihom.ev (𝟙_ V)).app _) ≫
@@ -900,7 +903,7 @@ lemma enrichedLaxitor_inclusion_homTo {C : Type uC} [EnrichedCategory V C]
     apply uncurry_injective
     let u_c : u ⟶ (ihom (𝟙_ V)).obj ((a ⟶[V] a) ⊗ (𝟙_ V ⊗ u)) :=
       adjUnit completionLeftAdj (Completion.mk a (𝟙_ V)) u
-    change uncurry (u_c ≫ (ρ_ _).inv ≫ (_ ◁ m) ≫
+    change uncurry (u_c ≫ (ρ_ _).inv ≫ (_ ◁ m) ≫ -- unfold `Completion` enriched data
         (eComp V (Completion.mk a (𝟙_ V)) (Completion.mk a (𝟙_ V ⊗ u))
           (Completion.mk (ForgetEnrichment.to V ((L_C a).obj u)) (𝟙_ V)) :
           _ ⟶ (ihom (𝟙_ V)).obj ((a ⟶[V] ForgetEnrichment.to V ((L_C a).obj u)) ⊗ 𝟙_ V))) =
@@ -948,10 +951,10 @@ lemma enrichedLaxitor_inclusion_homTo {C : Type uC} [EnrichedCategory V C]
         (ForgetEnrichment.to V ((L_C a).obj u))) =
       (λ_ u).hom ≫ adjUnit adj_C a u ≫
         (ρ_ (a ⟶[V] ForgetEnrichment.to V ((L_C a).obj u))).inv := by
-    rw [uncurry_natural_left]
+    rw [uncurry_natural_left] -- unfold adjunction mate/unit
     change 𝟙_ V ◁ adjUnit adj_C a u ≫ uncurry (curry ((λ_ _).hom ≫ (ρ_ _).inv)) = _
     rw [uncurry_curry, leftUnitor_naturality_assoc]
-  change m = curry' _
+  change m = curry' _ -- unfold currying/`ForgetEnrichment`
   apply uncurry'_injective (X := 𝟙_ V ⊗ u)
   rw [uncurry'_curry']
   have h3 := congrArg uncurry (h1.symm.trans hm)
@@ -975,6 +978,7 @@ noncomputable def liftToCompletion {C : Type uC} [EnrichedCategory V C]
   map_id x := by
     let gxx := (F.map x.obj x.obj ⊗ₘ vadjUnit vadj_D (F.obj x.obj) x.act) ≫
       eComp V (F.obj x.obj) (F.obj x.obj) ((LV_D (F.obj x.obj)).obj x.act)
+    -- Unfold `Completion` enriched hom/composition definition.
     change (eId V x : 𝟙_ V ⟶ (ihom x.act).obj ((x.obj ⟶[V] x.obj) ⊗ x.act)) ≫
         ((ihom x.act).map gxx ≫
           (vadjHomIso vadj_D (F.obj x.obj) ((LV_D (F.obj x.obj)).obj x.act) x.act).inv) =
@@ -990,7 +994,7 @@ noncomputable def liftToCompletion {C : Type uC} [EnrichedCategory V C]
       have hihom : uncurry ((ihom x.act).map gxx) =
           (ihom.ev x.act).app ((x.obj ⟶[V] x.obj) ⊗ x.act) ≫ gxx := by
         rw [uncurry_eq, ihom.ev_naturality]
-      rw [hihom, ← Category.assoc, ← uncurry_eq]
+      rw [hihom, ← Category.assoc, ← uncurry_eq] -- unfold `Completion` enriched data
       change uncurry (curry' ((λ_ x.act).inv ≫ (eId V x.obj ▷ x.act))) ≫ gxx = _
       rw [MonoidalClosed.curry', uncurry_curry]
       simp only [gxx, Category.assoc]
@@ -1030,7 +1034,7 @@ noncomputable def liftToCompletion {C : Type uC} [EnrichedCategory V C]
     let mxy : (ihom x.act).obj ((x.obj ⟶[V] y.obj) ⊗ y.act) ⟶ (Lx ⟶[V] Ly) :=
       (ihom x.act).map gxy ≫ (vadjHomIso vadj_D Fx Ly x.act).inv
     let myz : (ihom y.act).obj ((y.obj ⟶[V] z.obj) ⊗ z.act) ⟶ (Ly ⟶[V] Lz) :=
-      (ihom y.act).map gyz ≫ (vadjHomIso vadj_D Fy Lz y.act).inv
+      (ihom y.act).map gyz ≫ (vadjHomIso vadj_D Fy Lz y.act).inv -- unfold adjunction mate/unit
     change (eComp V x y z : _ ⟶ (ihom x.act).obj ((x.obj ⟶[V] z.obj) ⊗ z.act)) ≫
         ((ihom x.act).map gxz ≫ (vadjHomIso vadj_D Fx Lz x.act).inv) =
       (mxy ⊗ₘ myz) ≫ eComp V Lx Ly Lz
@@ -1129,7 +1133,7 @@ noncomputable def liftToCompletion {C : Type uC} [EnrichedCategory V C]
           rw [ha2, associator_inv_naturality_assoc, ← tensorHom_id,
             tensorHom_comp_tensorHom_assoc, Category.comp_id]
         rw [h3]
-      change (α_ x.act (x ⟶[V] y) (y ⟶[V] z)).inv ≫
+      change (α_ x.act (x ⟶[V] y) (y ⟶[V] z)).inv ≫ -- unfold `Completion` enriched data
           ((ihom.ev x.act).app ((x.obj ⟶[V] y.obj) ⊗ y.act) ▷ (y ⟶[V] z)) ≫
           (gxy ▷ (y ⟶[V] z)) ≫ ((Fx ⟶[V] Ly) ◁ myz) ≫ eComp V Fx Ly Lz = _
       rw [hstep]
@@ -1200,7 +1204,7 @@ lemma liftToCompletion_isTensoredVFunctor {C : Type uC} [EnrichedCategory V C]
       exact h1.trans ((congrArg (· ≫ ePostComp (V := V) d0 m_μ) hα).trans
         (hmid.trans (congrArg (fun k => (vadjUnit vadj_D d0 x'.act ⊗ₘ k) ≫ eComp V d0 d1 d3)
           hpost)))
-    change (adjMate adj_D (αx ≫ μ) :
+    change (adjMate adj_D (αx ≫ μ) : -- unfold adjunction mate/unit
         x'.act ⊗ v ⟶ (F.obj x'.obj ⟶[V] (LV_D (F.obj x'.obj)).obj (x'.act ⊗ v))) =
       adjMate adj_D (𝟙 _)
     rw [hcomp, adjMate_id]
@@ -1215,7 +1219,7 @@ lemma liftToCompletion_isTensoredVFunctor {C : Type uC} [EnrichedCategory V C]
     let mu_map : v ⟶ ((LV_D (F.obj x'.obj)).obj x'.act ⟶[V]
         (LV_D (F.obj x'.obj)).obj (x'.act ⊗ v)) :=
       u_c ≫ (liftToCompletion LV_D vadj_D F).map x' (Completion.mk x'.obj (x'.act ⊗ v))
-    change (vadjUnit vadj_D (F.obj x'.obj) x'.act ⊗ₘ mu_map) ≫
+    change (vadjUnit vadj_D (F.obj x'.obj) x'.act ⊗ₘ mu_map) ≫ -- unfold adjunction mate/unit
         eComp V (F.obj x'.obj) ((LV_D (F.obj x'.obj)).obj x'.act)
           ((LV_D (F.obj x'.obj)).obj (x'.act ⊗ v)) =
       vadjUnit vadj_D (F.obj x'.obj) (x'.act ⊗ v)
@@ -1225,7 +1229,7 @@ lemma liftToCompletion_isTensoredVFunctor {C : Type uC} [EnrichedCategory V C]
         (vadjHomIso vadj_D d0 d3 x'.act).hom =
         u_c ≫ (ihom x'.act).map ((F.map x'.obj x'.obj ⊗ₘ vadjUnit vadj_D d0 (x'.act ⊗ v)) ≫
           eComp V d0 d0 d3) := by
-      change (u_c ≫ ((ihom x'.act).map _ ≫
+      change (u_c ≫ ((ihom x'.act).map _ ≫ -- unfold adjunction mate/unit
           (vadjHomIso vadj_D (F.obj x'.obj) _ x'.act).inv)) ≫
           (vadjHomIso vadj_D (F.obj x'.obj) _ x'.act).hom = _
       rw [Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
@@ -1239,7 +1243,7 @@ lemma liftToCompletion_isTensoredVFunctor {C : Type uC} [EnrichedCategory V C]
   have hμ : μ = @inv _ _ _ _ αx hIso := by
     rw [← Category.id_comp μ, ← @IsIso.inv_hom_id _ _ _ _ αx hIso, Category.assoc, hcomp_id,
       Category.comp_id]
-  change IsIso μ
+  change IsIso μ -- unfold `IsIso`/`IsEquivalence` goal
   rw [hμ]
   exact @IsIso.inv_isIso _ _ _ _ αx hIso
 
@@ -1262,7 +1266,7 @@ noncomputable def inclusionCompLiftIso {C : Type uC} [EnrichedCategory V C]
             ((LV_D (F.obj a)).obj (𝟙_ V) ⟶[V] (LV_D (F.obj b)).obj (𝟙_ V)) :=
           inc_ab ≫ (liftToCompletion LV_D vadj_D F).map (Completion.mk a (𝟙_ V))
             (Completion.mk b (𝟙_ V))
-        change F.map a b ≫ (ρ_ (F.obj a ⟶[V] F.obj b)).inv ≫
+        change F.map a b ≫ (ρ_ (F.obj a ⟶[V] F.obj b)).inv ≫ -- unfold adjunction mate/unit
             (F.obj a ⟶[V] F.obj b) ◁ vadjUnit vadj_D (F.obj b) (𝟙_ V) ≫
             eComp V (F.obj a) (F.obj b) ((LV_D (F.obj b)).obj (𝟙_ V)) =
           f_ab ≫ (λ_ ((LV_D (F.obj a)).obj (𝟙_ V) ⟶[V] (LV_D (F.obj b)).obj (𝟙_ V))).inv ≫
@@ -1309,7 +1313,7 @@ noncomputable def tauVNatTrans {C : Type uC} [EnrichedCategory V C]
     let incMap : ((LV x.obj).obj x.act ⟶[V] (LV y.obj).obj y.act) ⟶
         (Completion.mk ((LV x.obj).obj x.act) (𝟙_ V) ⟶[V]
           Completion.mk ((LV y.obj).obj y.act) (𝟙_ V)) :=
-      curry ((λ_ _).hom ≫ (ρ_ _).inv)
+      curry ((λ_ _).hom ≫ (ρ_ _).inv) -- unfold `Completion` enriched data
     change 𝟙 (x ⟶[V] y) ≫ (ρ_ (x ⟶[V] y)).inv ≫ (x ⟶[V] y) ◁ τy ≫
         (eComp V x y (Completion.mk ((LV y.obj).obj y.act) (𝟙_ V)) :
           _ ⟶ (ihom x.act).obj ((x.obj ⟶[V] (LV y.obj).obj y.act) ⊗ 𝟙_ V)) =
@@ -1442,7 +1446,7 @@ lemma tauVNatTrans_app_eq_enrichedLaxitor_inclusion {C : Type uC} [EnrichedCateg
       (tauVNatTrans LV vadj).app (Completion.mk a u) ≫
         (MonoidalClosed.pre (λ_ u).hom).app ((a ⟶[V] (LV a).obj u) ⊗ 𝟙_ V) := by
   intro L_C adj_C
-  rw [enrichedLaxitor_inclusion_homTo L_C adj_C a u]
+  rw [enrichedLaxitor_inclusion_homTo L_C adj_C a u] -- unfold adjunction mate/unit
   change curry' ((λ_ u).hom ≫ vadjUnit vadj a u ≫ (ρ_ (a ⟶[V] (LV a).obj u)).inv) =
     curry' (vadjUnit vadj a u ≫ (ρ_ (a ⟶[V] (LV a).obj u)).inv) ≫
       (MonoidalClosed.pre (λ_ u).hom).app ((a ⟶[V] (LV a).obj u) ⊗ 𝟙_ V)

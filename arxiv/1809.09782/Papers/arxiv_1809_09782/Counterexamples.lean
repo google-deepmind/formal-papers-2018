@@ -122,7 +122,7 @@ instance instMonoidalClosedZ2Mon : MonoidalClosed Z2Mon where
                 cases z with | mk bz =>
                 cases f with | up hf =>
                 have h := congrArg Z2Mon.val hf
-                change xor bx by_ = bz at h
+                change xor bx by_ = bz at h -- unfold Boolean hom/composition
                 cases bx <;> cases by_ <;> cases bz <;> first | rfl | cases h⟩
               invFun := fun g => ⟨by
                 cases x with | mk bx =>
@@ -130,7 +130,7 @@ instance instMonoidalClosedZ2Mon : MonoidalClosed Z2Mon where
                 cases z with | mk bz =>
                 cases g with | up hg =>
                 have h := congrArg Z2Mon.val hg
-                change by_ = xor bx bz at h
+                change by_ = xor bx bz at h -- unfold Boolean hom/composition
                 cases bx <;> cases by_ <;> cases bz <;> first | rfl | cases h⟩
               left_inv := fun _ => rfl
               right_inv := fun _ => rfl } } }
@@ -220,12 +220,12 @@ def rightUnitalityCounterexample : OplaxRightModuleWithoutRightUnit Z2Mon BoolAn
   actWhiskerLeft_id _ _ := rfl
   actWhiskerLeft_comp := by intros; rfl
   act_exchange f _ := by
-    change (f && true) = (true && f)
+    change (f && true) = (true && f) -- unfold Boolean hom/composition
     simp
   oplaxAssoc _ u _ := !u.val
   oplaxUnit _ := true
   oplaxAssoc_natural_left f u _ := by
-    change (f && !u.val) = (!u.val && f)
+    change (f && !u.val) = (!u.val && f) -- unfold Boolean hom/composition
     exact Bool.and_comm f (!u.val)
   oplaxAssoc_natural_mid := by
     intro _ u₁ _ f _
@@ -238,12 +238,12 @@ def rightUnitalityCounterexample : OplaxRightModuleWithoutRightUnit Z2Mon BoolAn
     subst hg
     exact Bool.and_comm true (!u.val)
   oplaxUnit_natural f := by
-    change (f && true) = (true && f)
+    change (f && true) = (true && f) -- unfold Boolean hom/composition
     simp
   oplax_associativity _ u v _ := by
     cases u with | mk bu =>
     cases v with | mk bv =>
-    change (true && (!bu && !bv)) = (!(xor bu bv) && !bu)
+    change (true && (!bu && !bv)) = (!(xor bu bv) && !bu) -- unfold Boolean hom/composition
     cases bu <;> cases bv <;> rfl
   oplax_left_unitality _ _ := rfl
 
@@ -258,7 +258,7 @@ theorem rightUnitality_independent :
             rightUnitalityCounterexample.actWhiskerLeft m (ρ_ u).hom) := by
   refine ⟨fun m => by cases m; exact inferInstanceAs (IsIso (𝟙 BoolAndCat.star)), fun h => ?_⟩
   have h1 := h .star ⟨true⟩
-  change (false && true) = true at h1
+  change (false && true) = true at h1 -- unfold Boolean hom/composition
   cases h1
 
 end Def22Counterexample
@@ -301,23 +301,24 @@ instance instCategoryInvSet : Category.{0} InvSet where
 instance instMonoidalCategoryInvSet : MonoidalCategory InvSet where
   tensorObj X Y :=
     { carrier := X.carrier × Y.carrier
-      inv := fun p => (X.inv p.1, Y.inv p.2)
-      inv_inv := fun p => Prod.ext (X.inv_inv p.1) (Y.inv_inv p.2) }
+      inv := fun p => (X.inv p.fst, Y.inv p.snd)
+      inv_inv := fun p => Prod.ext (X.inv_inv p.fst) (Y.inv_inv p.snd) }
   whiskerLeft X _ _ g :=
-    ⟨fun p => (p.1, g.toFun p.2), fun p => Prod.ext rfl (g.map_inv p.2)⟩
+    ⟨fun p => (p.fst, g.toFun p.snd), fun p => Prod.ext rfl (g.map_inv p.snd)⟩
   whiskerRight f Y :=
-    ⟨fun p => (f.toFun p.1, p.2), fun p => Prod.ext (f.map_inv p.1) rfl⟩
+    ⟨fun p => (f.toFun p.fst, p.snd), fun p => Prod.ext (f.map_inv p.fst) rfl⟩
   tensorHom f g :=
-    ⟨fun p => (f.toFun p.1, g.toFun p.2), fun p => Prod.ext (f.map_inv p.1) (g.map_inv p.2)⟩
+    ⟨fun p => (f.toFun p.fst, g.toFun p.snd),
+      fun p => Prod.ext (f.map_inv p.fst) (g.map_inv p.snd)⟩
   tensorUnit := ⟨PUnit, id, fun _ => rfl⟩
   associator X Y Z :=
-    { hom := ⟨fun p => (p.1.1, (p.1.2, p.2)), fun _ => rfl⟩
-      inv := ⟨fun p => ((p.1, p.2.1), p.2.2), fun _ => rfl⟩ }
+    { hom := ⟨fun p => (p.fst.fst, (p.fst.snd, p.snd)), fun _ => rfl⟩
+      inv := ⟨fun p => ((p.fst, p.snd.fst), p.snd.snd), fun _ => rfl⟩ }
   leftUnitor X :=
-    { hom := ⟨fun p => p.2, fun _ => rfl⟩
+    { hom := ⟨fun p => p.snd, fun _ => rfl⟩
       inv := ⟨fun x => (PUnit.unit, x), fun _ => rfl⟩ }
   rightUnitor X :=
-    { hom := ⟨fun p => p.1, fun _ => rfl⟩
+    { hom := ⟨fun p => p.fst, fun _ => rfl⟩
       inv := ⟨fun x => (x, PUnit.unit), fun _ => rfl⟩ }
   tensorHom_def _ _ := rfl
   whiskerLeft_id _ _ := rfl
@@ -331,8 +332,8 @@ instance instMonoidalCategoryInvSet : MonoidalCategory InvSet where
 /-- Symmetric monoidal structure on `InvSet`. -/
 instance instSymmetricCategoryInvSet : SymmetricCategory InvSet where
   braiding X Y :=
-    { hom := ⟨fun p => (p.2, p.1), fun _ => rfl⟩
-      inv := ⟨fun p => (p.2, p.1), fun _ => rfl⟩ }
+    { hom := ⟨fun p => (p.snd, p.fst), fun _ => rfl⟩
+      inv := ⟨fun p => (p.snd, p.fst), fun _ => rfl⟩ }
   braiding_naturality_left := by intros; rfl
   braiding_naturality_right := by intros; rfl
   hexagon_forward _ _ _ := rfl
@@ -363,15 +364,18 @@ instance instMonoidalClosedInvSet : MonoidalClosed InvSet where
                 ⟨fun y x => f.toFun (x, y), fun y => by
                   funext x
                   have h := f.map_inv (X.inv x, y)
+                  -- Unfold the product involution on `X ⊗ Y`.
                   change f.toFun (X.inv (X.inv x), Y.inv y) = Z.inv (f.toFun (X.inv x, y)) at h
                   rw [X.inv_inv] at h
                   exact h⟩
               invFun := fun g =>
-                ⟨fun p => (g.toFun p.2) p.1, fun p => by
-                  change (g.toFun (Y.inv p.2)) (X.inv p.1) = Z.inv ((g.toFun p.2) p.1)
-                  have h := congrFun (g.map_inv p.2) (X.inv p.1)
-                  change (g.toFun (Y.inv p.2)) (X.inv p.1) =
-                    Z.inv ((g.toFun p.2) (X.inv (X.inv p.1))) at h
+                ⟨fun p => (g.toFun p.snd) p.fst, fun p => by
+                  -- Unfold the product and internal-hom involutions.
+                  change (g.toFun (Y.inv p.snd)) (X.inv p.fst) = Z.inv ((g.toFun p.snd) p.fst)
+                  have h := congrFun (g.map_inv p.snd) (X.inv p.fst)
+                  -- Unfold `invSetIhomObj.inv` on `g.map_inv`.
+                  change (g.toFun (Y.inv p.snd)) (X.inv p.fst) =
+                    Z.inv ((g.toFun p.snd) (X.inv (X.inv p.fst))) at h
                   rw [X.inv_inv] at h
                   exact h⟩
               left_inv := fun _ => rfl
@@ -412,6 +416,7 @@ private lemma invSetSigmaF_comp_self (X : ForgetEnrichment InvSet InvSet) :
   apply forgetEnrichment_hom_ext (V := InvSet)
   apply uncurry'_injective (X := ForgetEnrichment.to InvSet X)
   rw [invSet_uncurry'_homTo_comp, ForgetEnrichment.homTo_id, uncurry'_eId]
+  -- Unfold `InvSet` self-enriched hom and involution.
   change uncurry' (curry' (invSetSigma (ForgetEnrichment.to InvSet X))) ≫
     uncurry' (curry' (invSetSigma (ForgetEnrichment.to InvSet X))) = 𝟙 _
   rw [uncurry'_curry']
@@ -424,7 +429,7 @@ private lemma invSetSigmaF_natural {X Y : ForgetEnrichment InvSet InvSet} (f : X
   apply forgetEnrichment_hom_ext (V := InvSet)
   apply uncurry'_injective (X := ForgetEnrichment.to InvSet X)
   rw [invSet_uncurry'_homTo_comp, invSet_uncurry'_homTo_comp]
-  change uncurry' (ForgetEnrichment.homTo InvSet f) ≫
+  change uncurry' (ForgetEnrichment.homTo InvSet f) ≫ -- unfold `InvSet` self-enrichment
       uncurry' (curry' (invSetSigma (ForgetEnrichment.to InvSet Y))) =
     uncurry' (curry' (invSetSigma (ForgetEnrichment.to InvSet X))) ≫
       uncurry' (ForgetEnrichment.homTo InvSet f)
@@ -448,9 +453,11 @@ def invSetSigmaAdj :
             (Category.assoc g (invSetSigmaF Y) (invSetSigmaF Y)).trans
               ((congrArg (g ≫ ·) (invSetSigmaF_comp_self Y)).trans (Category.comp_id g)) }
       homEquiv_naturality_left_symm := fun {X' X Y} f g => by
+        -- Unfold `InvSet` self-enriched hom and involution.
         change (f ≫ g) ≫ invSetSigmaF Y = f ≫ (g ≫ invSetSigmaF Y)
         exact Category.assoc _ _ _
       homEquiv_naturality_right := fun {X Y Y'} f g => by
+        -- Unfold `InvSet` self-enriched hom and involution.
         change (f ≫ g) ≫ invSetSigmaF Y' = (f ≫ invSetSigmaF Y) ≫ g
         exact (Category.assoc f g (invSetSigmaF Y')).trans
           ((congrArg (f ≫ ·) (invSetSigmaF_natural g)).trans
@@ -484,6 +491,7 @@ theorem invSet_unit_not_vNatural :
         ePostComp (V := InvSet) invPUnit (curry' (invSetSigma invBoolSwap)) =
       𝟙 (EnrichedCategory.Hom (V := InvSet) invPUnit invBoolSwap) ≫
         ePreComp (V := InvSet) (curry' (invSetSigma invPUnit)) invBoolSwap := by
+    -- Unfold `InvSet` self-enriched hom and involution.
     change 𝟙 _ ≫ ePostComp (V := InvSet) invPUnit (curry' (invSetSigma invBoolSwap)) =
       (𝟙 _ ≫ 𝟙 _) ≫ ePreComp (V := InvSet) (curry' (invSetSigma invPUnit)) invBoolSwap at hnat
     exact hnat.trans (congrArg (· ≫ _) (Category.id_comp _))
@@ -491,7 +499,7 @@ theorem invSet_unit_not_vNatural :
   rw [uncurry_comp_ePostComp_vhat, uncurry_comp_ePreComp_vhat, uncurry'_curry',
     uncurry'_curry'] at hu
   have heval := congrArg (fun k => k.toFun (PUnit.unit, fun (_ : PUnit.{1}) => true)) hu
-  change false = true at heval
+  change false = true at heval -- unfold Boolean hom/composition
   cases heval
 
 /-- **Disproof of unsharpened Lemma 4.4 (`lem:MateOfTheta`)**: With `L = R = id_{InvSet}` (which
@@ -564,6 +572,7 @@ theorem invSet_lemma44_fails :
     refine Eq.trans
       (congrArg (adjMate (vhatLeftAdj InvSet) (a := invPUnit)
         (b := ForgetEnrichment.of InvSet invBoolSwap)) h2) ?_
+    -- Unfold `InvSet` self-enriched hom and involution.
     change curry (A := invPUnit) (uncurry' (ForgetEnrichment.homTo InvSet
       (invSetSigmaAdj.unit.app ((vhatLeftFunctor InvSet invPUnit).obj H) ≫
         (vhatLeftAdj InvSet invPUnit).counit.app (ForgetEnrichment.of InvSet invBoolSwap)))) = _
@@ -572,13 +581,14 @@ theorem invSet_lemma44_fails :
     have hc : uncurry' (ForgetEnrichment.homTo InvSet
         ((vhatLeftAdj InvSet invPUnit).counit.app (ForgetEnrichment.of InvSet invBoolSwap))) =
         (ihom.ev invPUnit).app invBoolSwap := by
+      -- Unfold `InvSet` self-enriched hom and involution.
       change uncurry' (curry' ((ihom.ev invPUnit).app invBoolSwap)) = _
       exact uncurry'_curry' _
     have hu : uncurry' (ForgetEnrichment.homTo InvSet
         (invSetSigmaAdj.unit.app ((vhatLeftFunctor InvSet invPUnit).obj H))) =
         invSetSigma (invPUnit ⊗ H) := by
       rw [invSetSigmaAdj_unit_app]
-      change uncurry' (curry' (invSetSigma (invPUnit ⊗ H))) = _
+      change uncurry' (curry' (invSetSigma (invPUnit ⊗ H))) = _ -- unfold `InvSet` self-enrichment
       exact uncurry'_curry' _
     exact congrArg₂ (· ≫ ·) hu hc
   have hLHS : adjTheta invSetSigmaAdj invPUnit invBoolSwap =
@@ -599,7 +609,7 @@ theorem invSet_lemma44_fails :
   have hu := congrArg (uncurry (A := invPUnit)) heq'
   rw [uncurry_comp_ePreComp_vhat, uncurry'_curry', uncurry_curry] at hu
   have heval := congrArg (fun k => k.toFun (PUnit.unit, fun (_ : PUnit.{1}) => true)) hu
-  change true = false at heval
+  change true = false at heval -- unfold Boolean hom/composition
   cases heval
 
 /-- **Disproof of unsharpened Theorem 4.5**: Even though `L = id_{InvSet}` is tensored, the
@@ -702,12 +712,12 @@ instance instMonoidalClosedBoolPoset : MonoidalClosed BoolPoset where
             { toFun := fun f => ⟨by
                 cases x with | mk bx => cases y with | mk by_ => cases z with | mk bz =>
                 have hf : (bx && by_) ≤ bz := f.down
-                change by_ ≤ (!bx || bz)
+                change by_ ≤ (!bx || bz) -- unfold Boolean hom/composition
                 cases bx <;> cases by_ <;> cases bz <;> simp_all⟩
               invFun := fun g => ⟨by
                 cases x with | mk bx => cases y with | mk by_ => cases z with | mk bz =>
                 have hg : by_ ≤ (!bx || bz) := g.down
-                change (bx && by_) ≤ bz
+                change (bx && by_) ≤ bz -- unfold Boolean hom/composition
                 cases bx <;> cases by_ <;> cases bz <;> simp_all⟩
               left_inv := fun _ => boolPoset_hom_ext _ _
               right_inv := fun _ => boolPoset_hom_ext _ _ } } }
@@ -859,6 +869,7 @@ theorem mono3_not_isRightClosedVMonoidal : ¬ IsRightClosedVMonoidal BoolPoset M
       EnrichedCategory.Hom (V := BoolPoset) Mono3.c0 (R.obj .c0) :=
     vadj.homIso .c0 .c0
   have hinv := h1.inv.down
+  -- Unfold Boolean-enriched hom/composition definition.
   change Mono3.leBool .c0 (R.obj .c0) ≤ Mono3.leBool .c1 .c0 at hinv
   have hle : Mono3.leBool .c0 (R.obj .c0) = true := by cases R.obj .c0 <;> rfl
   rw [hle] at hinv
@@ -866,7 +877,7 @@ theorem mono3_not_isRightClosedVMonoidal : ¬ IsRightClosedVMonoidal BoolPoset M
 
 /-- Hence `Mono3` is not biclosed. -/
 theorem mono3_not_isBiclosedVMonoidal : ¬ IsBiclosedVMonoidal BoolPoset Mono3 :=
-  fun h => mono3_not_isRightClosedVMonoidal h.2
+  fun h => mono3_not_isRightClosedVMonoidal h.right
 
 /-- In `Mono3^V`, `c1 ⊗ c0 = c0` and `c0 ⊗ c1 = c1` are **not** isomorphic: the unique morphism
 `c1 ⊗ c0 → c0 ⊗ c1` has no inverse (`c1 ≰ c0`). -/

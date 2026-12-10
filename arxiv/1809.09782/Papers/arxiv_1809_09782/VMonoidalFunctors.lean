@@ -58,7 +58,7 @@ lemma enrichedFunctor_comp_forget_map {E : Type uE} [EnrichedCategory V E]
     (F : EnrichedFunctor V C D) (G : EnrichedFunctor V D E)
     {a b : ForgetEnrichment V C} (f : a ⟶ b) :
     (F.comp V G).forget.map f = G.forget.map (F.forget.map f) := by
-  apply forgetEnrichment_hom_ext (V := V)
+  apply forgetEnrichment_hom_ext (V := V) -- unfold `(F.comp V G).forget.map`
   change ForgetEnrichment.homTo V f ≫ (F.map _ _ ≫ G.map _ _) =
     (ForgetEnrichment.homTo V f ≫ F.map _ _) ≫ G.map _ _
   exact (Category.assoc _ _ _).symm
@@ -77,7 +77,7 @@ lemma enrichedFunctor_ePostComp_map (F : EnrichedFunctor V C D) {a b c : C}
     (f : ForgetEnrichment.of V b ⟶ ForgetEnrichment.of V c) :
     ePostComp (V := V) a (ForgetEnrichment.homTo V f) ≫ F.map a c =
       F.map a b ≫ ePostComp (V := V) (F.obj a) (ForgetEnrichment.homTo V (F.forget.map f)) := by
-  let g : 𝟙_ V ⟶ (b ⟶[V] c) := ForgetEnrichment.homTo V f
+  let g : 𝟙_ V ⟶ (b ⟶[V] c) := ForgetEnrichment.homTo V f -- unfold `ePostComp`
   change ((ρ_ (a ⟶[V] b)).inv ≫ (a ⟶[V] b) ◁ g ≫ eComp V a b c) ≫ F.map a c =
     F.map a b ≫ (ρ_ (F.obj a ⟶[V] F.obj b)).inv ≫
       (F.obj a ⟶[V] F.obj b) ◁ (g ≫ F.map b c) ≫ eComp V (F.obj a) (F.obj b) (F.obj c)
@@ -91,7 +91,7 @@ lemma enrichedFunctor_ePreComp_map (F : EnrichedFunctor V C D) {a b c : C}
     (f : ForgetEnrichment.of V a ⟶ ForgetEnrichment.of V b) :
     ePreComp (V := V) (ForgetEnrichment.homTo V f) c ≫ F.map a c =
       F.map b c ≫ ePreComp (V := V) (ForgetEnrichment.homTo V (F.forget.map f)) (F.obj c) := by
-  let g : 𝟙_ V ⟶ (a ⟶[V] b) := ForgetEnrichment.homTo V f
+  let g : 𝟙_ V ⟶ (a ⟶[V] b) := ForgetEnrichment.homTo V f -- unfold `ePreComp`
   change ((λ_ (b ⟶[V] c)).inv ≫ g ▷ (b ⟶[V] c) ≫ eComp V a b c) ≫ F.map a c =
     F.map b c ≫ (λ_ (F.obj b ⟶[V] F.obj c)).inv ≫
       (g ≫ F.map a b) ▷ (F.obj b ⟶[V] F.obj c) ≫ eComp V (F.obj a) (F.obj b) (F.obj c)
@@ -188,7 +188,7 @@ lemma vTensorIso_hom_naturality (F : VMonoidalFunctor V C D) {a b c d : C}
         F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
           (VMonoidalCategory.vTensorObj V c d) ≫
         ePostComp (V := V) (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b)) wcd := by
-    change ((λ_ (𝟙_ V)).inv ≫
+    change ((λ_ (𝟙_ V)).inv ≫ -- unfold `homTo` of composite and tensor product
         ((((λ_ (𝟙_ V)).inv ≫ (u ⊗ₘ v) ≫ VMonoidalCategory.vTensorHom a c b d) ≫
           F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
             (VMonoidalCategory.vTensorObj V c d)) ⊗ₘ wcd)) ≫
@@ -208,7 +208,7 @@ lemma vTensorIso_hom_naturality (F : VMonoidalFunctor V C D) {a b c d : C}
           (F.toVFunctor.obj b) (F.toVFunctor.obj d) ≫
         ePreComp (V := V) wab
           (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) := by
-    change ((λ_ (𝟙_ V)).inv ≫
+    change ((λ_ (𝟙_ V)).inv ≫ -- unfold `homTo` of composite and tensor product
         (wab ⊗ₘ ((λ_ (𝟙_ V)).inv ≫
           ((u ≫ F.toVFunctor.map a c) ⊗ₘ (v ≫ F.toVFunctor.map b d)) ≫
           VMonoidalCategory.vTensorHom (F.toVFunctor.obj a) (F.toVFunctor.obj c)
@@ -261,7 +261,7 @@ noncomputable instance forgetMonoidal (F : VMonoidalFunctor V C D) :
         let a := ForgetEnrichment.to V X
         let b := ForgetEnrichment.to V Y
         let c := ForgetEnrichment.to V Z
-        have h := F.vAssociativity a b c
+        have h := F.vAssociativity a b c -- unfold `CoreMonoidal` associativity
         change ((F.vTensorIso a b).inv ▷ ForgetEnrichment.of V (F.toVFunctor.obj c)) ≫
             (F.vTensorIso (VMonoidalCategory.vTensorObj V a b) c).inv ≫
             F.toVFunctor.forget.map (VMonoidalCategory.vAssociator (V := V) a b c).hom =
@@ -285,7 +285,7 @@ noncomputable instance forgetMonoidal (F : VMonoidalFunctor V C D) :
         exact h.trans (congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Category.comp_id _).symm))
       left_unitality := fun X => by
         dsimp only [Iso.symm_hom]
-        let a := ForgetEnrichment.to V X
+        let a := ForgetEnrichment.to V X -- unfold `CoreMonoidal` left unitality
         change (VMonoidalCategory.vLeftUnitor (V := V) (F.toVFunctor.obj a)).hom =
           (F.vUnitIso.inv ▷ ForgetEnrichment.of V (F.toVFunctor.obj a)) ≫
             (F.vTensorIso (VMonoidalCategory.vUnit V) a).inv ≫
@@ -296,7 +296,7 @@ noncomputable instance forgetMonoidal (F : VMonoidalFunctor V C D) :
         exact F.vLeftUnitality a
       right_unitality := fun X => by
         dsimp only [Iso.symm_hom]
-        let a := ForgetEnrichment.to V X
+        let a := ForgetEnrichment.to V X -- unfold `CoreMonoidal` right unitality
         change (VMonoidalCategory.vRightUnitor (V := V) (F.toVFunctor.obj a)).hom =
           (ForgetEnrichment.of V (F.toVFunctor.obj a) ◁ F.vUnitIso.inv) ≫
             (F.vTensorIso a (VMonoidalCategory.vUnit V)).inv ≫
@@ -341,7 +341,7 @@ def id : VMonoidalFunctor V C C where
         ForgetEnrichment.of V c = 𝟙 _ :=
       id_whiskerRight (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a b))
         (ForgetEnrichment.of V c)
-    change (VMonoidalCategory.vAssociator (V := V) a b c).hom ≫
+    change (VMonoidalCategory.vAssociator (V := V) a b c).hom ≫ -- unfold `id.vTensorIso`
         𝟙 (ForgetEnrichment.of V
           (VMonoidalCategory.vTensorObj V a (VMonoidalCategory.vTensorObj V b c))) ≫
         (ForgetEnrichment.of V a ◁
@@ -362,7 +362,7 @@ def id : VMonoidalFunctor V C C where
     have hwr : 𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vUnit V)) ▷ ForgetEnrichment.of V a =
         𝟙 _ :=
       id_whiskerRight (ForgetEnrichment.of V (VMonoidalCategory.vUnit V)) (ForgetEnrichment.of V a)
-    change 𝟙 (ForgetEnrichment.of V
+    change 𝟙 (ForgetEnrichment.of V -- unfold `id.vUnitIso` and `id.vTensorIso`
           (VMonoidalCategory.vTensorObj V (VMonoidalCategory.vUnit V) a)) ≫
         (𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vUnit V)) ▷ ForgetEnrichment.of V a) ≫
         (VMonoidalCategory.vLeftUnitor (V := V) a).hom =
@@ -378,7 +378,7 @@ def id : VMonoidalFunctor V C C where
     have hwl : ForgetEnrichment.of V a ◁ 𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vUnit V)) =
         𝟙 _ :=
       whiskerLeft_id (ForgetEnrichment.of V a) (ForgetEnrichment.of V (VMonoidalCategory.vUnit V))
-    change 𝟙 (ForgetEnrichment.of V
+    change 𝟙 (ForgetEnrichment.of V -- unfold `id.vUnitIso` and `id.vTensorIso`
           (VMonoidalCategory.vTensorObj V a (VMonoidalCategory.vUnit V))) ≫
         (ForgetEnrichment.of V a ◁ 𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vUnit V))) ≫
         (VMonoidalCategory.vRightUnitor (V := V) a).hom =
@@ -392,7 +392,7 @@ def id : VMonoidalFunctor V C C where
     have h2 : ForgetEnrichment.homTo V
         (Iso.refl (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a b))).hom =
         eId V (VMonoidalCategory.vTensorObj V a b) := ForgetEnrichment.homTo_id V _
-    change VMonoidalCategory.vTensorHom a c b d ≫ 𝟙 _ ≫
+    change VMonoidalCategory.vTensorHom a c b d ≫ 𝟙 _ ≫ -- unfold `id.toVFunctor`/`vTensorIso`
         ePostComp (V := V) (VMonoidalCategory.vTensorObj V a b)
           (ForgetEnrichment.homTo V
             (Iso.refl (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V c d))).hom) =
@@ -405,6 +405,342 @@ def id : VMonoidalFunctor V C C where
         (VMonoidalCategory.vTensorObj V c d) = 𝟙 _ := ePreComp_eId _ _
     rw [h1, h2, id_tensorHom_id, Category.id_comp, Category.id_comp, ePostComp_eId, hpre]
 
+private lemma vTensorIso_hom_whiskerLeft (G : VMonoidalFunctor V D E) (a : D) {b c : D}
+    (f : ForgetEnrichment.of V b ⟶ ForgetEnrichment.of V c) :
+    (G.vTensorIso a b).hom ≫
+        (ForgetEnrichment.of V (G.toVFunctor.obj a) ◁ G.toVFunctor.forget.map f) =
+      G.toVFunctor.forget.map (ForgetEnrichment.of V a ◁ f) ≫ (G.vTensorIso a c).hom := by
+  have h := G.vTensorIso_hom_naturality (a := a) (b := b) (c := a) (d := c)
+    (𝟙 (ForgetEnrichment.of V a)) f
+  have h1 : 𝟙 (ForgetEnrichment.of V a) ⊗ₘ f = ForgetEnrichment.of V a ◁ f := id_tensorHom _ _
+  have h2 : G.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V a)) ⊗ₘ G.toVFunctor.forget.map f =
+      ForgetEnrichment.of V (G.toVFunctor.obj a) ◁ G.toVFunctor.forget.map f := by
+    rw [G.toVFunctor.forget.map_id, id_tensorHom]; rfl
+  rw [h1, h2] at h
+  exact h.symm
+
+private lemma vTensorIso_hom_whiskerRight (G : VMonoidalFunctor V D E) {a b : D}
+    (f : ForgetEnrichment.of V a ⟶ ForgetEnrichment.of V b) (c : D) :
+    (G.vTensorIso a c).hom ≫
+        (G.toVFunctor.forget.map f ▷ ForgetEnrichment.of V (G.toVFunctor.obj c)) =
+      G.toVFunctor.forget.map (f ▷ ForgetEnrichment.of V c) ≫ (G.vTensorIso b c).hom := by
+  have h := G.vTensorIso_hom_naturality (a := a) (b := c) (c := b) (d := c)
+    f (𝟙 (ForgetEnrichment.of V c))
+  have h1 : f ⊗ₘ 𝟙 (ForgetEnrichment.of V c) = f ▷ ForgetEnrichment.of V c := tensorHom_id _ _
+  have h2 : G.toVFunctor.forget.map f ⊗ₘ G.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V c)) =
+      G.toVFunctor.forget.map f ▷ ForgetEnrichment.of V (G.toVFunctor.obj c) := by
+    rw [G.toVFunctor.forget.map_id, tensorHom_id]; rfl
+  rw [h1, h2] at h
+  exact h.symm
+
+private lemma comp_vAssociativity (F : VMonoidalFunctor V C D) (G : VMonoidalFunctor V D E)
+    (a b c : C) :
+    (F.toVFunctor.comp V G.toVFunctor).forget.map
+        (VMonoidalCategory.vAssociator (V := V) a b c).hom ≫
+      (G.toVFunctor.forget.mapIso (F.vTensorIso a (VMonoidalCategory.vTensorObj V b c)) ≪≫
+        G.vTensorIso (F.toVFunctor.obj a)
+          (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V b c))).hom ≫
+      (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+        (G.toVFunctor.forget.mapIso (F.vTensorIso b c) ≪≫
+          G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom) =
+    (G.toVFunctor.forget.mapIso (F.vTensorIso (VMonoidalCategory.vTensorObj V a b) c) ≪≫
+      G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+        (F.toVFunctor.obj c)).hom ≫
+      ((G.toVFunctor.forget.mapIso (F.vTensorIso a b) ≪≫
+        G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom ▷
+        ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) ≫
+      (VMonoidalCategory.vAssociator (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))
+        (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj c))).hom := by
+  rw [enrichedFunctor_comp_forget_map]
+  have hF := congrArg G.toVFunctor.forget.map (F.vAssociativity a b c)
+  simp only [CategoryTheory.Functor.map_comp] at hF
+  change G.toVFunctor.forget.map -- unfold `Iso.trans_hom` and `Functor.mapIso_hom`
+        (F.toVFunctor.forget.map (VMonoidalCategory.vAssociator (V := V) a b c).hom) ≫
+      (G.toVFunctor.forget.map (F.vTensorIso a (VMonoidalCategory.vTensorObj V b c)).hom ≫
+        (G.vTensorIso (F.toVFunctor.obj a)
+          (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V b c))).hom) ≫
+      (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+        (G.toVFunctor.forget.map (F.vTensorIso b c).hom ≫
+          (G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom)) =
+    (G.toVFunctor.forget.map (F.vTensorIso (VMonoidalCategory.vTensorObj V a b) c).hom ≫
+        (G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+          (F.toVFunctor.obj c)).hom) ≫
+      ((G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
+        (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) ▷
+        ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) ≫
+      (VMonoidalCategory.vAssociator (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))
+        (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj c))).hom
+  have hwl : ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+        (G.toVFunctor.forget.map (F.vTensorIso b c).hom ≫
+          (G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom) =
+      (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+          G.toVFunctor.forget.map (F.vTensorIso b c).hom) ≫
+        (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+          (G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom) :=
+    whiskerLeft_comp _ _ _
+  have hwr : (G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
+          (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) ▷
+        ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c)) =
+      (G.toVFunctor.forget.map (F.vTensorIso a b).hom ▷
+          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) ≫
+        ((G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom ▷
+          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) :=
+    comp_whiskerRight _ _ _
+  rw [hwl, hwr]
+  have hGnL := vTensorIso_hom_whiskerLeft G (F.toVFunctor.obj a) (F.vTensorIso b c).hom
+  have hGnR := vTensorIso_hom_whiskerRight G (F.vTensorIso a b).hom (F.toVFunctor.obj c)
+  simp only [Category.assoc]
+  rw [reassoc_of% hGnL, ← Category.assoc (G.toVFunctor.forget.map (F.vTensorIso a _).hom),
+    ← Category.assoc (G.toVFunctor.forget.map (F.toVFunctor.forget.map _)), hF]
+  simp only [Category.assoc]
+  rw [G.vAssociativity (F.toVFunctor.obj a) (F.toVFunctor.obj b) (F.toVFunctor.obj c),
+    ← reassoc_of% hGnR]
+
+private lemma comp_vLeftUnitality (F : VMonoidalFunctor V C D) (G : VMonoidalFunctor V D E)
+    (a : C) :
+    (G.toVFunctor.forget.mapIso (F.vTensorIso (VMonoidalCategory.vUnit V) a) ≪≫
+      G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vUnit V)) (F.toVFunctor.obj a)).hom ≫
+      ((G.toVFunctor.forget.mapIso F.vUnitIso ≪≫ G.vUnitIso).hom ▷
+        ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) ≫
+      (VMonoidalCategory.vLeftUnitor (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))).hom =
+    (F.toVFunctor.comp V G.toVFunctor).forget.map
+      (VMonoidalCategory.vLeftUnitor (V := V) a).hom := by
+  rw [enrichedFunctor_comp_forget_map]
+  have hF := congrArg G.toVFunctor.forget.map (F.vLeftUnitality a)
+  simp only [CategoryTheory.Functor.map_comp] at hF -- unfold `Iso.trans_hom`/`mapIso_hom`
+  change (G.toVFunctor.forget.map (F.vTensorIso (VMonoidalCategory.vUnit V) a).hom ≫
+        (G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vUnit V)) (F.toVFunctor.obj a)).hom) ≫
+      ((G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) ▷
+        ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) ≫
+      (VMonoidalCategory.vLeftUnitor (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))).hom =
+    G.toVFunctor.forget.map
+      (F.toVFunctor.forget.map (VMonoidalCategory.vLeftUnitor (V := V) a).hom)
+  have hwr : (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) ▷
+        ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) =
+      (G.toVFunctor.forget.map F.vUnitIso.hom ▷
+          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) ≫
+        (G.vUnitIso.hom ▷ ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) :=
+    comp_whiskerRight _ _ _
+  rw [hwr, Category.assoc, Category.assoc]
+  have hGn := vTensorIso_hom_whiskerRight G F.vUnitIso.hom (F.toVFunctor.obj a)
+  rw [reassoc_of% hGn, G.vLeftUnitality (F.toVFunctor.obj a)]
+  exact hF
+
+private lemma comp_vRightUnitality (F : VMonoidalFunctor V C D) (G : VMonoidalFunctor V D E)
+    (a : C) :
+    (G.toVFunctor.forget.mapIso (F.vTensorIso a (VMonoidalCategory.vUnit V)) ≪≫
+      G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj (VMonoidalCategory.vUnit V))).hom ≫
+      (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+        (G.toVFunctor.forget.mapIso F.vUnitIso ≪≫ G.vUnitIso).hom) ≫
+      (VMonoidalCategory.vRightUnitor (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))).hom =
+    (F.toVFunctor.comp V G.toVFunctor).forget.map
+      (VMonoidalCategory.vRightUnitor (V := V) a).hom := by
+  rw [enrichedFunctor_comp_forget_map]
+  have hF := congrArg G.toVFunctor.forget.map (F.vRightUnitality a)
+  simp only [CategoryTheory.Functor.map_comp] at hF -- unfold `Iso.trans_hom`/`mapIso_hom`
+  change (G.toVFunctor.forget.map (F.vTensorIso a (VMonoidalCategory.vUnit V)).hom ≫
+        (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj (VMonoidalCategory.vUnit V))).hom) ≫
+      (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+        (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom)) ≫
+      (VMonoidalCategory.vRightUnitor (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))).hom =
+    G.toVFunctor.forget.map
+      (F.toVFunctor.forget.map (VMonoidalCategory.vRightUnitor (V := V) a).hom)
+  have hwl : ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+        (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) =
+      (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
+          G.toVFunctor.forget.map F.vUnitIso.hom) ≫
+        (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁ G.vUnitIso.hom) :=
+    whiskerLeft_comp _ _ _
+  rw [hwl, Category.assoc, Category.assoc]
+  have hGn := vTensorIso_hom_whiskerLeft G (F.toVFunctor.obj a) F.vUnitIso.hom
+  rw [reassoc_of% hGn, G.vRightUnitality (F.toVFunctor.obj a)]
+  exact hF
+
+private lemma comp_vTensorIso_natural (F : VMonoidalFunctor V C D) (G : VMonoidalFunctor V D E)
+    (a b c d : C) :
+    VMonoidalCategory.vTensorHom a c b d ≫
+      (F.toVFunctor.comp V G.toVFunctor).map (VMonoidalCategory.vTensorObj V a b)
+        (VMonoidalCategory.vTensorObj V c d) ≫
+      ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+          (VMonoidalCategory.vTensorObj V a b)))
+        (ForgetEnrichment.homTo V
+          (G.toVFunctor.forget.mapIso (F.vTensorIso c d) ≪≫
+            G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) =
+    ((F.toVFunctor.comp V G.toVFunctor).map a c ⊗ₘ
+        (F.toVFunctor.comp V G.toVFunctor).map b d) ≫
+      VMonoidalCategory.vTensorHom
+        (G.toVFunctor.obj (F.toVFunctor.obj a)) (G.toVFunctor.obj (F.toVFunctor.obj c))
+        (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj d)) ≫
+      ePreComp (V := V)
+        (ForgetEnrichment.homTo V
+          (G.toVFunctor.forget.mapIso (F.vTensorIso a b) ≪≫
+            G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom)
+        (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+          (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
+  have hcd : ForgetEnrichment.homTo V
+        (G.toVFunctor.forget.map (F.vTensorIso c d).hom ≫
+          (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) =
+      (λ_ (𝟙_ V)).inv ≫
+        (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso c d).hom) ⊗ₘ
+          ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) ≫
+        eComp V (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d)))
+          (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c)
+            (F.toVFunctor.obj d)))
+          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+            (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
+    have h := ForgetEnrichment.homTo_comp V (G.toVFunctor.forget.map (F.vTensorIso c d).hom)
+      (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom
+    rw [Category.assoc] at h
+    exact h
+  have hab : ForgetEnrichment.homTo V
+        (G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
+          (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) =
+      (λ_ (𝟙_ V)).inv ≫
+        (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom) ⊗ₘ
+          ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) ≫
+        eComp V (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b)))
+          (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a)
+            (F.toVFunctor.obj b)))
+          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj a))
+            (G.toVFunctor.obj (F.toVFunctor.obj b))) := by
+    have h := ForgetEnrichment.homTo_comp V (G.toVFunctor.forget.map (F.vTensorIso a b).hom)
+      (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom
+    rw [Category.assoc] at h
+    exact h
+  change VMonoidalCategory.vTensorHom a c b d ≫ -- unfold `EnrichedFunctor.comp` and `Iso.trans`
+        (F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
+            (VMonoidalCategory.vTensorObj V c d) ≫
+          G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+            (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d))) ≫
+        ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+            (VMonoidalCategory.vTensorObj V a b)))
+          (ForgetEnrichment.homTo V
+            (G.toVFunctor.forget.map (F.vTensorIso c d).hom ≫
+              (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom)) =
+      ((F.toVFunctor.map a c ≫ G.toVFunctor.map (F.toVFunctor.obj a) (F.toVFunctor.obj c)) ⊗ₘ
+          (F.toVFunctor.map b d ≫ G.toVFunctor.map (F.toVFunctor.obj b) (F.toVFunctor.obj d))) ≫
+        VMonoidalCategory.vTensorHom
+          (G.toVFunctor.obj (F.toVFunctor.obj a)) (G.toVFunctor.obj (F.toVFunctor.obj c))
+          (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj d)) ≫
+        ePreComp (V := V)
+          (ForgetEnrichment.homTo V
+            (G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
+              (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom))
+          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+            (G.toVFunctor.obj (F.toVFunctor.obj d)))
+  let ucd : 𝟙_ V ⟶
+      (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d)) ⟶[V]
+        G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c)
+          (F.toVFunctor.obj d))) :=
+    ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso c d).hom)
+  let vcd : 𝟙_ V ⟶ (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c)
+        (F.toVFunctor.obj d)) ⟶[V]
+      VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+        (G.toVFunctor.obj (F.toVFunctor.obj d))) :=
+    ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom
+  let uab : 𝟙_ V ⟶
+      (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b)) ⟶[V]
+        G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a)
+          (F.toVFunctor.obj b))) :=
+    ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom)
+  let vab : 𝟙_ V ⟶ (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a)
+        (F.toVFunctor.obj b)) ⟶[V]
+      VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj a))
+        (G.toVFunctor.obj (F.toVFunctor.obj b))) :=
+    ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom
+  have hpost : ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+        (VMonoidalCategory.vTensorObj V a b)))
+      ((λ_ (𝟙_ V)).inv ≫ (ucd ⊗ₘ vcd) ≫ eComp V _ _ _) =
+    ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+        (VMonoidalCategory.vTensorObj V a b))) ucd ≫
+      ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+        (VMonoidalCategory.vTensorObj V a b))) vcd := ePostComp_comp _ ucd vcd
+  have hpre : ePreComp (V := V) ((λ_ (𝟙_ V)).inv ≫ (uab ⊗ₘ vab) ≫ eComp V _ _ _)
+      (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+        (G.toVFunctor.obj (F.toVFunctor.obj d))) =
+    ePreComp (V := V) vab
+        (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+          (G.toVFunctor.obj (F.toVFunctor.obj d))) ≫
+      ePreComp (V := V) uab
+        (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+          (G.toVFunctor.obj (F.toVFunctor.obj d))) := ePreComp_comp uab vab _
+  rw [hcd, hab, hpost, hpre]
+  calc VMonoidalCategory.vTensorHom a c b d ≫
+        (F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
+            (VMonoidalCategory.vTensorObj V c d) ≫
+          G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+            (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d))) ≫
+        ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+            (VMonoidalCategory.vTensorObj V a b)))
+          (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso c d).hom)) ≫
+        ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+            (VMonoidalCategory.vTensorObj V a b)))
+          (ForgetEnrichment.homTo V
+            (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom)
+      = (VMonoidalCategory.vTensorHom a c b d ≫
+          F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
+            (VMonoidalCategory.vTensorObj V c d) ≫
+          ePostComp (V := V) (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+            (ForgetEnrichment.homTo V (F.vTensorIso c d).hom)) ≫
+        G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+          (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) ≫
+        ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+            (VMonoidalCategory.vTensorObj V a b)))
+          (ForgetEnrichment.homTo V
+            (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) := by
+        simp only [Category.assoc]
+        congr 1; congr 1
+        exact (enrichedFunctor_ePostComp_map_assoc G.toVFunctor (F.vTensorIso c d).hom _).symm
+    _ = ((F.toVFunctor.map a c ⊗ₘ F.toVFunctor.map b d) ≫
+          VMonoidalCategory.vTensorHom (F.toVFunctor.obj a) (F.toVFunctor.obj c)
+            (F.toVFunctor.obj b) (F.toVFunctor.obj d) ≫
+          ePreComp (V := V) (ForgetEnrichment.homTo V (F.vTensorIso a b).hom)
+            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d))) ≫
+        G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
+          (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) ≫
+        ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
+            (VMonoidalCategory.vTensorObj V a b)))
+          (ForgetEnrichment.homTo V
+            (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) := by
+        rw [F.vTensorIso_natural a b c d]
+    _ = (F.toVFunctor.map a c ⊗ₘ F.toVFunctor.map b d) ≫
+        (VMonoidalCategory.vTensorHom (F.toVFunctor.obj a) (F.toVFunctor.obj c)
+            (F.toVFunctor.obj b) (F.toVFunctor.obj d) ≫
+          G.toVFunctor.map
+            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b))
+            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) ≫
+          ePostComp (V := V)
+            (G.toVFunctor.obj
+              (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b)))
+            (ForgetEnrichment.homTo V
+              (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom)) ≫
+        ePreComp (V := V)
+          (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom))
+          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+            (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
+        simp only [Category.assoc]
+        rw [enrichedFunctor_ePreComp_map_assoc G.toVFunctor (F.vTensorIso a b).hom]
+        congr 1; congr 1; congr 1
+        exact ePreComp_ePostComp uab vcd
+    _ = ((F.toVFunctor.map a c ≫ G.toVFunctor.map (F.toVFunctor.obj a) (F.toVFunctor.obj c)) ⊗ₘ
+          (F.toVFunctor.map b d ≫ G.toVFunctor.map (F.toVFunctor.obj b) (F.toVFunctor.obj d))) ≫
+        VMonoidalCategory.vTensorHom
+          (G.toVFunctor.obj (F.toVFunctor.obj a)) (G.toVFunctor.obj (F.toVFunctor.obj c))
+          (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj d)) ≫
+        ePreComp (V := V)
+          (ForgetEnrichment.homTo V
+            (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom)
+          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+            (G.toVFunctor.obj (F.toVFunctor.obj d))) ≫
+        ePreComp (V := V)
+          (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom))
+          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
+            (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
+        rw [G.vTensorIso_natural (F.toVFunctor.obj a) (F.toVFunctor.obj b)
+          (F.toVFunctor.obj c) (F.toVFunctor.obj d)]
+        simp only [Category.assoc]
+        rw [tensorHom_comp_tensorHom_assoc]
+
 /-- Composition of `V`-monoidal functors. -/
 @[expose]
 def comp (F : VMonoidalFunctor V C D) (G : VMonoidalFunctor V D E) :
@@ -414,339 +750,10 @@ def comp (F : VMonoidalFunctor V C D) (G : VMonoidalFunctor V D E) :
   vTensorIso a b :=
     G.toVFunctor.forget.mapIso (F.vTensorIso a b) ≪≫
       G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)
-  vAssociativity a b c := by
-    rw [enrichedFunctor_comp_forget_map]
-    have hF := congrArg G.toVFunctor.forget.map (F.vAssociativity a b c)
-    simp only [CategoryTheory.Functor.map_comp] at hF
-    change G.toVFunctor.forget.map
-          (F.toVFunctor.forget.map (VMonoidalCategory.vAssociator (V := V) a b c).hom) ≫
-        (G.toVFunctor.forget.map (F.vTensorIso a (VMonoidalCategory.vTensorObj V b c)).hom ≫
-          (G.vTensorIso (F.toVFunctor.obj a)
-            (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V b c))).hom) ≫
-        (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-          (G.toVFunctor.forget.map (F.vTensorIso b c).hom ≫
-            (G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom)) =
-      (G.toVFunctor.forget.map (F.vTensorIso (VMonoidalCategory.vTensorObj V a b) c).hom ≫
-          (G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-            (F.toVFunctor.obj c)).hom) ≫
-        ((G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
-          (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) ▷
-          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) ≫
-        (VMonoidalCategory.vAssociator (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))
-          (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj c))).hom
-    have hwl : ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-          (G.toVFunctor.forget.map (F.vTensorIso b c).hom ≫
-            (G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom) =
-        (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            G.toVFunctor.forget.map (F.vTensorIso b c).hom) ≫
-          (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            (G.vTensorIso (F.toVFunctor.obj b) (F.toVFunctor.obj c)).hom) :=
-      whiskerLeft_comp _ _ _
-    have hwr : (G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
-            (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) ▷
-          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c)) =
-        (G.toVFunctor.forget.map (F.vTensorIso a b).hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) ≫
-          ((G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) :=
-      comp_whiskerRight _ _ _
-    rw [hwl, hwr]
-    have hGnL : (G.vTensorIso (F.toVFunctor.obj a)
-            (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V b c))).hom ≫
-          (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            G.toVFunctor.forget.map (F.vTensorIso b c).hom) =
-        G.toVFunctor.forget.map
-          (ForgetEnrichment.of V (F.toVFunctor.obj a) ◁ (F.vTensorIso b c).hom) ≫
-          (G.vTensorIso (F.toVFunctor.obj a)
-            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj b) (F.toVFunctor.obj c))).hom := by
-      have h := G.vTensorIso_hom_naturality (a := F.toVFunctor.obj a)
-        (b := F.toVFunctor.obj (VMonoidalCategory.vTensorObj V b c))
-        (c := F.toVFunctor.obj a)
-        (d := VMonoidalCategory.vTensorObj V (F.toVFunctor.obj b) (F.toVFunctor.obj c))
-        (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a))) (F.vTensorIso b c).hom
-      have h1 : 𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a)) ⊗ₘ (F.vTensorIso b c).hom =
-          ForgetEnrichment.of V (F.toVFunctor.obj a) ◁ (F.vTensorIso b c).hom := id_tensorHom _ _
-      have h2 : G.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a))) ⊗ₘ
-            G.toVFunctor.forget.map (F.vTensorIso b c).hom =
-          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            G.toVFunctor.forget.map (F.vTensorIso b c).hom := by
-        rw [G.toVFunctor.forget.map_id, id_tensorHom]; rfl
-      rw [h1, h2] at h
-      exact h.symm
-    have hGnR : (G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-            (F.toVFunctor.obj c)).hom ≫
-          (G.toVFunctor.forget.map (F.vTensorIso a b).hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c))) =
-        G.toVFunctor.forget.map
-          ((F.vTensorIso a b).hom ▷ ForgetEnrichment.of V (F.toVFunctor.obj c)) ≫
-          (G.vTensorIso
-            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b))
-            (F.toVFunctor.obj c)).hom := by
-      have h := G.vTensorIso_hom_naturality
-        (a := F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-        (b := F.toVFunctor.obj c)
-        (c := VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b))
-        (d := F.toVFunctor.obj c) (F.vTensorIso a b).hom
-        (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj c)))
-      have h1 : (F.vTensorIso a b).hom ⊗ₘ 𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj c)) =
-          (F.vTensorIso a b).hom ▷ ForgetEnrichment.of V (F.toVFunctor.obj c) := tensorHom_id _ _
-      have h2 : G.toVFunctor.forget.map (F.vTensorIso a b).hom ⊗ₘ
-            G.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj c))) =
-          G.toVFunctor.forget.map (F.vTensorIso a b).hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj c)) := by
-        rw [G.toVFunctor.forget.map_id, tensorHom_id]; rfl
-      rw [h1, h2] at h
-      exact h.symm
-    simp only [Category.assoc]
-    rw [reassoc_of% hGnL, ← Category.assoc (G.toVFunctor.forget.map (F.vTensorIso a _).hom),
-      ← Category.assoc (G.toVFunctor.forget.map (F.toVFunctor.forget.map _)), hF]
-    simp only [Category.assoc]
-    rw [G.vAssociativity (F.toVFunctor.obj a) (F.toVFunctor.obj b) (F.toVFunctor.obj c)]
-    rw [← reassoc_of% hGnR]
-  vLeftUnitality a := by
-    rw [enrichedFunctor_comp_forget_map]
-    have hF := congrArg G.toVFunctor.forget.map (F.vLeftUnitality a)
-    simp only [CategoryTheory.Functor.map_comp] at hF
-    change (G.toVFunctor.forget.map (F.vTensorIso (VMonoidalCategory.vUnit V) a).hom ≫
-          (G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vUnit V)) (F.toVFunctor.obj a)).hom) ≫
-        ((G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) ▷
-          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) ≫
-        (VMonoidalCategory.vLeftUnitor (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))).hom =
-      G.toVFunctor.forget.map
-        (F.toVFunctor.forget.map (VMonoidalCategory.vLeftUnitor (V := V) a).hom)
-    have hwr : (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) ▷
-          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) =
-        (G.toVFunctor.forget.map F.vUnitIso.hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) ≫
-          (G.vUnitIso.hom ▷ ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) :=
-      comp_whiskerRight _ _ _
-    rw [hwr, Category.assoc, Category.assoc]
-    have hGn : (G.vTensorIso (F.toVFunctor.obj (VMonoidalCategory.vUnit V))
-            (F.toVFunctor.obj a)).hom ≫
-          (G.toVFunctor.forget.map F.vUnitIso.hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a))) =
-        G.toVFunctor.forget.map
-            (F.vUnitIso.hom ▷ ForgetEnrichment.of V (F.toVFunctor.obj a)) ≫
-          (G.vTensorIso (VMonoidalCategory.vUnit V) (F.toVFunctor.obj a)).hom := by
-      have h := G.vTensorIso_hom_naturality
-        (a := F.toVFunctor.obj (VMonoidalCategory.vUnit V)) (b := F.toVFunctor.obj a)
-        (c := VMonoidalCategory.vUnit V) (d := F.toVFunctor.obj a) F.vUnitIso.hom
-        (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a)))
-      have h1 : F.vUnitIso.hom ⊗ₘ 𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a)) =
-          F.vUnitIso.hom ▷ ForgetEnrichment.of V (F.toVFunctor.obj a) := tensorHom_id _ _
-      have h2 : G.toVFunctor.forget.map F.vUnitIso.hom ⊗ₘ
-            G.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a))) =
-          G.toVFunctor.forget.map F.vUnitIso.hom ▷
-            ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) := by
-        rw [G.toVFunctor.forget.map_id, tensorHom_id]; rfl
-      rw [h1, h2] at h
-      exact h.symm
-    rw [reassoc_of% hGn, G.vLeftUnitality (F.toVFunctor.obj a)]
-    exact hF
-  vRightUnitality a := by
-    rw [enrichedFunctor_comp_forget_map]
-    have hF := congrArg G.toVFunctor.forget.map (F.vRightUnitality a)
-    simp only [CategoryTheory.Functor.map_comp] at hF
-    change (G.toVFunctor.forget.map (F.vTensorIso a (VMonoidalCategory.vUnit V)).hom ≫
-          (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj (VMonoidalCategory.vUnit V))).hom) ≫
-        (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-          (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom)) ≫
-        (VMonoidalCategory.vRightUnitor (V := V) (G.toVFunctor.obj (F.toVFunctor.obj a))).hom =
-      G.toVFunctor.forget.map
-        (F.toVFunctor.forget.map (VMonoidalCategory.vRightUnitor (V := V) a).hom)
-    have hwl : ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-          (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) =
-        (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            G.toVFunctor.forget.map F.vUnitIso.hom) ≫
-          (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁ G.vUnitIso.hom) :=
-      whiskerLeft_comp _ _ _
-    rw [hwl, Category.assoc, Category.assoc]
-    have hGn : (G.vTensorIso (F.toVFunctor.obj a)
-            (F.toVFunctor.obj (VMonoidalCategory.vUnit V))).hom ≫
-          (ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            G.toVFunctor.forget.map F.vUnitIso.hom) =
-        G.toVFunctor.forget.map
-            (ForgetEnrichment.of V (F.toVFunctor.obj a) ◁ F.vUnitIso.hom) ≫
-          (G.vTensorIso (F.toVFunctor.obj a) (VMonoidalCategory.vUnit V)).hom := by
-      have h := G.vTensorIso_hom_naturality
-        (a := F.toVFunctor.obj a) (b := F.toVFunctor.obj (VMonoidalCategory.vUnit V))
-        (c := F.toVFunctor.obj a) (d := VMonoidalCategory.vUnit V)
-        (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a))) F.vUnitIso.hom
-      have h1 : 𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a)) ⊗ₘ F.vUnitIso.hom =
-          ForgetEnrichment.of V (F.toVFunctor.obj a) ◁ F.vUnitIso.hom := id_tensorHom _ _
-      have h2 : G.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V (F.toVFunctor.obj a))) ⊗ₘ
-            G.toVFunctor.forget.map F.vUnitIso.hom =
-          ForgetEnrichment.of V (G.toVFunctor.obj (F.toVFunctor.obj a)) ◁
-            G.toVFunctor.forget.map F.vUnitIso.hom := by
-        rw [G.toVFunctor.forget.map_id, id_tensorHom]; rfl
-      rw [h1, h2] at h
-      exact h.symm
-    rw [reassoc_of% hGn, G.vRightUnitality (F.toVFunctor.obj a)]
-    exact hF
-  vTensorIso_natural a b c d := by
-    have hcd : ForgetEnrichment.homTo V
-          (G.toVFunctor.forget.map (F.vTensorIso c d).hom ≫
-            (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) =
-        (λ_ (𝟙_ V)).inv ≫
-          (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso c d).hom) ⊗ₘ
-            ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) ≫
-          eComp V (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d)))
-            (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c)
-              (F.toVFunctor.obj d)))
-            (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-              (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
-      have h := ForgetEnrichment.homTo_comp V (G.toVFunctor.forget.map (F.vTensorIso c d).hom)
-        (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom
-      rw [Category.assoc] at h
-      exact h
-    have hab : ForgetEnrichment.homTo V
-          (G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
-            (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) =
-        (λ_ (𝟙_ V)).inv ≫
-          (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom) ⊗ₘ
-            ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) ≫
-          eComp V (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b)))
-            (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a)
-              (F.toVFunctor.obj b)))
-            (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj a))
-              (G.toVFunctor.obj (F.toVFunctor.obj b))) := by
-      have h := ForgetEnrichment.homTo_comp V (G.toVFunctor.forget.map (F.vTensorIso a b).hom)
-        (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom
-      rw [Category.assoc] at h
-      exact h
-    change VMonoidalCategory.vTensorHom a c b d ≫
-          (F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
-              (VMonoidalCategory.vTensorObj V c d) ≫
-            G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-              (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d))) ≫
-          ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-              (VMonoidalCategory.vTensorObj V a b)))
-            (ForgetEnrichment.homTo V
-              (G.toVFunctor.forget.map (F.vTensorIso c d).hom ≫
-                (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom)) =
-        ((F.toVFunctor.map a c ≫ G.toVFunctor.map (F.toVFunctor.obj a) (F.toVFunctor.obj c)) ⊗ₘ
-            (F.toVFunctor.map b d ≫ G.toVFunctor.map (F.toVFunctor.obj b) (F.toVFunctor.obj d))) ≫
-          VMonoidalCategory.vTensorHom
-            (G.toVFunctor.obj (F.toVFunctor.obj a)) (G.toVFunctor.obj (F.toVFunctor.obj c))
-            (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj d)) ≫
-          ePreComp (V := V)
-            (ForgetEnrichment.homTo V
-              (G.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
-                (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom))
-            (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-              (G.toVFunctor.obj (F.toVFunctor.obj d)))
-    let ucd : 𝟙_ V ⟶
-        (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d)) ⟶[V]
-          G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c)
-            (F.toVFunctor.obj d))) :=
-      ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso c d).hom)
-    let vcd : 𝟙_ V ⟶ (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c)
-          (F.toVFunctor.obj d)) ⟶[V]
-        VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-          (G.toVFunctor.obj (F.toVFunctor.obj d))) :=
-      ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom
-    let uab : 𝟙_ V ⟶
-        (G.toVFunctor.obj (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b)) ⟶[V]
-          G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a)
-            (F.toVFunctor.obj b))) :=
-      ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom)
-    let vab : 𝟙_ V ⟶ (G.toVFunctor.obj (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a)
-          (F.toVFunctor.obj b)) ⟶[V]
-        VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj a))
-          (G.toVFunctor.obj (F.toVFunctor.obj b))) :=
-      ForgetEnrichment.homTo V (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom
-    have hpost : ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-          (VMonoidalCategory.vTensorObj V a b)))
-        ((λ_ (𝟙_ V)).inv ≫ (ucd ⊗ₘ vcd) ≫ eComp V _ _ _) =
-      ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-          (VMonoidalCategory.vTensorObj V a b))) ucd ≫
-        ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-          (VMonoidalCategory.vTensorObj V a b))) vcd := ePostComp_comp _ ucd vcd
-    have hpre : ePreComp (V := V) ((λ_ (𝟙_ V)).inv ≫ (uab ⊗ₘ vab) ≫ eComp V _ _ _)
-        (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-          (G.toVFunctor.obj (F.toVFunctor.obj d))) =
-      ePreComp (V := V) vab
-          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-            (G.toVFunctor.obj (F.toVFunctor.obj d))) ≫
-        ePreComp (V := V) uab
-          (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-            (G.toVFunctor.obj (F.toVFunctor.obj d))) := ePreComp_comp uab vab _
-    rw [hcd, hab, hpost, hpre]
-    calc VMonoidalCategory.vTensorHom a c b d ≫
-          (F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
-              (VMonoidalCategory.vTensorObj V c d) ≫
-            G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-              (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V c d))) ≫
-          ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-              (VMonoidalCategory.vTensorObj V a b)))
-            (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso c d).hom)) ≫
-          ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-              (VMonoidalCategory.vTensorObj V a b)))
-            (ForgetEnrichment.homTo V
-              (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom)
-        = (VMonoidalCategory.vTensorHom a c b d ≫
-            F.toVFunctor.map (VMonoidalCategory.vTensorObj V a b)
-              (VMonoidalCategory.vTensorObj V c d) ≫
-            ePostComp (V := V) (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-              (ForgetEnrichment.homTo V (F.vTensorIso c d).hom)) ≫
-          G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) ≫
-          ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-              (VMonoidalCategory.vTensorObj V a b)))
-            (ForgetEnrichment.homTo V
-              (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) := by
-          simp only [Category.assoc]
-          congr 1; congr 1
-          exact (enrichedFunctor_ePostComp_map_assoc G.toVFunctor (F.vTensorIso c d).hom _).symm
-      _ = ((F.toVFunctor.map a c ⊗ₘ F.toVFunctor.map b d) ≫
-            VMonoidalCategory.vTensorHom (F.toVFunctor.obj a) (F.toVFunctor.obj c)
-              (F.toVFunctor.obj b) (F.toVFunctor.obj d) ≫
-            ePreComp (V := V) (ForgetEnrichment.homTo V (F.vTensorIso a b).hom)
-              (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d))) ≫
-          G.toVFunctor.map (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))
-            (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) ≫
-          ePostComp (V := V) (G.toVFunctor.obj (F.toVFunctor.obj
-              (VMonoidalCategory.vTensorObj V a b)))
-            (ForgetEnrichment.homTo V
-              (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom) := by
-          rw [F.vTensorIso_natural a b c d]
-      _ = (F.toVFunctor.map a c ⊗ₘ F.toVFunctor.map b d) ≫
-          (VMonoidalCategory.vTensorHom (F.toVFunctor.obj a) (F.toVFunctor.obj c)
-              (F.toVFunctor.obj b) (F.toVFunctor.obj d) ≫
-            G.toVFunctor.map
-              (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b))
-              (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj c) (F.toVFunctor.obj d)) ≫
-            ePostComp (V := V)
-              (G.toVFunctor.obj
-                (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b)))
-              (ForgetEnrichment.homTo V
-                (G.vTensorIso (F.toVFunctor.obj c) (F.toVFunctor.obj d)).hom)) ≫
-          ePreComp (V := V)
-            (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom))
-            (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-              (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
-          simp only [Category.assoc]
-          rw [enrichedFunctor_ePreComp_map_assoc G.toVFunctor (F.vTensorIso a b).hom]
-          congr 1; congr 1; congr 1
-          exact ePreComp_ePostComp uab vcd
-      _ = ((F.toVFunctor.map a c ≫ G.toVFunctor.map (F.toVFunctor.obj a) (F.toVFunctor.obj c)) ⊗ₘ
-            (F.toVFunctor.map b d ≫ G.toVFunctor.map (F.toVFunctor.obj b) (F.toVFunctor.obj d))) ≫
-          VMonoidalCategory.vTensorHom
-            (G.toVFunctor.obj (F.toVFunctor.obj a)) (G.toVFunctor.obj (F.toVFunctor.obj c))
-            (G.toVFunctor.obj (F.toVFunctor.obj b)) (G.toVFunctor.obj (F.toVFunctor.obj d)) ≫
-          ePreComp (V := V)
-            (ForgetEnrichment.homTo V
-              (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom)
-            (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-              (G.toVFunctor.obj (F.toVFunctor.obj d))) ≫
-          ePreComp (V := V)
-            (ForgetEnrichment.homTo V (G.toVFunctor.forget.map (F.vTensorIso a b).hom))
-            (VMonoidalCategory.vTensorObj V (G.toVFunctor.obj (F.toVFunctor.obj c))
-              (G.toVFunctor.obj (F.toVFunctor.obj d))) := by
-          rw [G.vTensorIso_natural (F.toVFunctor.obj a) (F.toVFunctor.obj b)
-            (F.toVFunctor.obj c) (F.toVFunctor.obj d)]
-          simp only [Category.assoc]
-          rw [tensorHom_comp_tensorHom_assoc]
+  vAssociativity a b c := by exact comp_vAssociativity F G a b c
+  vLeftUnitality a := by exact comp_vLeftUnitality F G a
+  vRightUnitality a := by exact comp_vRightUnitality F G a
+  vTensorIso_natural a b c d := by exact comp_vTensorIso_natural F G a b c d
 
 end VMonoidalFunctor
 
@@ -773,14 +780,14 @@ namespace VMonoidalNatTrans
 /-- The underlying natural transformation of a `V`-monoidal natural transformation is monoidal. -/
 lemma forget_isMonoidal {F G : VMonoidalFunctor V C D} (σ : VMonoidalNatTrans F G) :
     NatTrans.IsMonoidal σ.toVNatTrans.forget where
-  unit := by
+  unit := by -- unfold `forgetMonoidal.ε` and `σ.toVNatTrans.forget`
     change F.vUnitIso.inv ≫ ForgetEnrichment.homOf V (σ.toVNatTrans.app _) = G.vUnitIso.inv
     rw [Iso.inv_comp_eq, Iso.eq_comp_inv]
     exact σ.vUnit
   tensor X Y := by
     let a := ForgetEnrichment.to V X
     let b := ForgetEnrichment.to V Y
-    change (F.vTensorIso a b).inv ≫
+    change (F.vTensorIso a b).inv ≫ -- unfold `forgetMonoidal.μ` and `σ.toVNatTrans.forget`
         ForgetEnrichment.homOf V (σ.toVNatTrans.app (VMonoidalCategory.vTensorObj V a b)) =
       (ForgetEnrichment.homOf V (σ.toVNatTrans.app a) ⊗ₘ
         ForgetEnrichment.homOf V (σ.toVNatTrans.app b)) ≫ (G.vTensorIso a b).inv
@@ -879,7 +886,7 @@ def symm {F G : VMonoidalFunctor V C D} (e : VMonoidalNatIso F G) : VMonoidalNat
     have hhi : ForgetEnrichment.homOf V (e.toVNatIso.inv.app (VMonoidalCategory.vUnit V)) ≫
         ForgetEnrichment.homOf V (e.toVNatIso.hom.app (VMonoidalCategory.vUnit V)) = 𝟙 _ :=
       congrArg (fun t => t.app (ForgetEnrichment.of V (VMonoidalCategory.vUnit V)))
-        e.toVNatIso.forget.inv_hom_id
+        e.toVNatIso.forget.inv_hom_id -- unfold `e.toVNatIso.symm.hom`
     change ForgetEnrichment.homOf V (e.toVNatIso.inv.app (VMonoidalCategory.vUnit V)) ≫
         F.vUnitIso.hom = G.vUnitIso.hom
     rw [← e.vUnit, ← Category.assoc, hhi, Category.id_comp]
@@ -890,7 +897,7 @@ def symm {F G : VMonoidalFunctor V C D} (e : VMonoidalNatIso F G) : VMonoidalNat
       congrArg (fun t => t.app (ForgetEnrichment.of V x)) e.toVNatIso.forget.hom_inv_id
     have : IsIso (ForgetEnrichment.homOf V
         (e.toVNatIso.hom.app (VMonoidalCategory.vTensorObj V a b))) :=
-      e.toVNatIso.isIso_app (VMonoidalCategory.vTensorObj V a b)
+      e.toVNatIso.isIso_app (VMonoidalCategory.vTensorObj V a b) -- unfold `e.toVNatIso.symm`
     change ForgetEnrichment.homOf V (e.toVNatIso.inv.app (VMonoidalCategory.vTensorObj V a b)) ≫
         (F.vTensorIso a b).hom =
       (G.vTensorIso a b).hom ≫
@@ -991,7 +998,7 @@ def whiskerLeft (F : VMonoidalFunctor V C D) {G H : VMonoidalFunctor V D E}
         G.toVFunctor.forget.map F.vUnitIso.hom ≫
           ForgetEnrichment.homOf V (e.toVNatIso.hom.app (VMonoidalCategory.vUnit V)) :=
       (e.toVNatIso.hom.forget.naturality F.vUnitIso.hom).symm
-    change ForgetEnrichment.homOf V
+    change ForgetEnrichment.homOf V -- unfold `whiskerLeft` and `comp.vUnitIso`
           (e.toVNatIso.hom.app (F.toVFunctor.obj (VMonoidalCategory.vUnit V))) ≫
         (H.toVFunctor.forget.map F.vUnitIso.hom ≫ H.vUnitIso.hom) =
       G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom
@@ -1006,7 +1013,7 @@ def whiskerLeft (F : VMonoidalFunctor V C D) {G H : VMonoidalFunctor V D E}
           ForgetEnrichment.homOf V (e.toVNatIso.hom.app
             (VMonoidalCategory.vTensorObj V (F.toVFunctor.obj a) (F.toVFunctor.obj b))) :=
       (e.toVNatIso.hom.forget.naturality (F.vTensorIso a b).hom).symm
-    change ForgetEnrichment.homOf V
+    change ForgetEnrichment.homOf V -- unfold `whiskerLeft` and `comp.vTensorIso`
           (e.toVNatIso.hom.app (F.toVFunctor.obj (VMonoidalCategory.vTensorObj V a b))) ≫
         (H.toVFunctor.forget.map (F.vTensorIso a b).hom ≫
           (H.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom) =
@@ -1045,13 +1052,13 @@ def whiskerRight {F G : VMonoidalFunctor V C D} (e : VMonoidalNatIso F G)
           ForgetEnrichment.homTo_id, Category.assoc] at h
         exact h }
   vUnit := by
-    change H.toVFunctor.forget.map
+    change H.toVFunctor.forget.map -- unfold `whiskerRight` and `comp.vUnitIso`
           (ForgetEnrichment.homOf V (e.toVNatIso.hom.app (VMonoidalCategory.vUnit V))) ≫
         (H.toVFunctor.forget.map G.vUnitIso.hom ≫ H.vUnitIso.hom) =
       H.toVFunctor.forget.map F.vUnitIso.hom ≫ H.vUnitIso.hom
     rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, e.vUnit]
   vTensor a b := by
-    change H.toVFunctor.forget.map
+    change H.toVFunctor.forget.map -- unfold `whiskerRight` and `comp.vTensorIso`
           (ForgetEnrichment.homOf V
             (e.toVNatIso.hom.app (VMonoidalCategory.vTensorObj V a b))) ≫
         (H.toVFunctor.forget.map (G.vTensorIso a b).hom ≫
@@ -1103,13 +1110,13 @@ def idComp (F : VMonoidalFunctor V C D) :
   toVNatIso :=
     { hom :=
         { app := fun a => eId V (F.toVFunctor.obj a)
-          naturality := fun a b => by
+          naturality := fun a b => by -- unfold `(id.comp F).toVFunctor.map`
             change (𝟙 _ ≫ F.toVFunctor.map a b) ≫ ePostComp (V := V) _ (eId V _) =
               F.toVFunctor.map a b ≫ ePreComp (V := V) (eId V _) _
             rw [Category.id_comp, ePostComp_eId, ePreComp_eId] }
       inv :=
         { app := fun a => eId V (F.toVFunctor.obj a)
-          naturality := fun a b => by
+          naturality := fun a b => by -- unfold `(id.comp F).toVFunctor.map`
             change F.toVFunctor.map a b ≫ ePostComp (V := V) _ (eId V _) =
               (𝟙 _ ≫ F.toVFunctor.map a b) ≫ ePreComp (V := V) (eId V _) _
             rw [Category.id_comp, ePostComp_eId, ePreComp_eId] }
@@ -1118,14 +1125,14 @@ def idComp (F : VMonoidalFunctor V C D) :
   vUnit := by
     have h1 : ForgetEnrichment.homOf V (eId V (F.toVFunctor.obj (VMonoidalCategory.vUnit V))) =
         𝟙 _ := by apply forgetEnrichment_hom_ext (V := V); simp
-    change ForgetEnrichment.homOf V (eId V _) ≫ F.vUnitIso.hom =
+    change ForgetEnrichment.homOf V (eId V _) ≫ F.vUnitIso.hom = -- unfold `idComp`/`comp`
       F.toVFunctor.forget.map (𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vUnit V))) ≫
         F.vUnitIso.hom
     rw [h1, Category.id_comp, CategoryTheory.Functor.map_id, Category.id_comp]
   vTensor a b := by
     have h1 : ∀ x : C, ForgetEnrichment.homOf V (eId V (F.toVFunctor.obj x)) = 𝟙 _ := fun x => by
       apply forgetEnrichment_hom_ext (V := V); simp
-    change ForgetEnrichment.homOf V (eId V _) ≫ (F.vTensorIso a b).hom =
+    change ForgetEnrichment.homOf V (eId V _) ≫ (F.vTensorIso a b).hom = -- unfold `idComp`
       (F.toVFunctor.forget.map
           (𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V a b))) ≫
           (F.vTensorIso a b).hom) ≫
@@ -1146,7 +1153,7 @@ def compAssoc {C' : Type uF} [EnrichedCategory V C'] [VMonoidalCategory V C']
   toVNatIso :=
     { hom :=
         { app := fun a => eId V (H.toVFunctor.obj (G.toVFunctor.obj (F.toVFunctor.obj a)))
-          naturality := fun a b => by
+          naturality := fun a b => by -- unfold triple `comp.toVFunctor.map`
             change ((F.toVFunctor.map a b ≫ G.toVFunctor.map _ _) ≫ H.toVFunctor.map _ _) ≫
                 ePostComp (V := V) _ (eId V _) =
               (F.toVFunctor.map a b ≫ (G.toVFunctor.map _ _ ≫ H.toVFunctor.map _ _)) ≫
@@ -1154,7 +1161,7 @@ def compAssoc {C' : Type uF} [EnrichedCategory V C'] [VMonoidalCategory V C']
             rw [ePostComp_eId, ePreComp_eId, Category.comp_id, Category.comp_id, Category.assoc] }
       inv :=
         { app := fun a => eId V (H.toVFunctor.obj (G.toVFunctor.obj (F.toVFunctor.obj a)))
-          naturality := fun a b => by
+          naturality := fun a b => by -- unfold triple `comp.toVFunctor.map`
             change (F.toVFunctor.map a b ≫ (G.toVFunctor.map _ _ ≫ H.toVFunctor.map _ _)) ≫
                 ePostComp (V := V) _ (eId V _) =
               ((F.toVFunctor.map a b ≫ G.toVFunctor.map _ _) ≫ H.toVFunctor.map _ _) ≫
@@ -1170,7 +1177,7 @@ def compAssoc {C' : Type uF} [EnrichedCategory V C'] [VMonoidalCategory V C']
     have hmap := enrichedFunctor_comp_forget_map G.toVFunctor H.toVFunctor F.vUnitIso.hom
     have hcomp := H.toVFunctor.forget.map_comp (G.toVFunctor.forget.map F.vUnitIso.hom)
       G.vUnitIso.hom
-    change ForgetEnrichment.homOf V (eId V u0) ≫
+    change ForgetEnrichment.homOf V (eId V u0) ≫ -- unfold `compAssoc`/`comp.vUnitIso`
         ((G.toVFunctor.comp V H.toVFunctor).forget.map F.vUnitIso.hom ≫
           (H.toVFunctor.forget.map G.vUnitIso.hom ≫ H.vUnitIso.hom)) =
       H.toVFunctor.forget.map (G.toVFunctor.forget.map F.vUnitIso.hom ≫ G.vUnitIso.hom) ≫
@@ -1188,7 +1195,7 @@ def compAssoc {C' : Type uF} [EnrichedCategory V C'] [VMonoidalCategory V C']
       (G.vTensorIso (F.toVFunctor.obj a) (F.toVFunctor.obj b)).hom
     have hid : 𝟙 (ForgetEnrichment.of V (obj3 a)) ⊗ₘ 𝟙 (ForgetEnrichment.of V (obj3 b)) =
         𝟙 (ForgetEnrichment.of V (VMonoidalCategory.vTensorObj V (obj3 a) (obj3 b))) :=
-      id_tensorHom_id _ _
+      id_tensorHom_id _ _ -- unfold `compAssoc`/`comp.vTensorIso`
     change ForgetEnrichment.homOf V (eId V (obj3 (VMonoidalCategory.vTensorObj V a b))) ≫
         ((G.toVFunctor.comp V H.toVFunctor).forget.map (F.vTensorIso a b).hom ≫
           (H.toVFunctor.forget.map (G.vTensorIso _ _).hom ≫ (H.vTensorIso _ _).hom)) =
@@ -1424,6 +1431,7 @@ lemma vTensorLeft_forget_map (a : C) {b c : ForgetEnrichment V C} (f : b ⟶ c) 
   have hL : ForgetEnrichment.homTo V ((vTensorLeft V a).forget.map f) =
       (λ_ (𝟙_ V)).inv ≫ (eId V a ⊗ₘ g) ≫
         VMonoidalCategory.vTensorHom a a (ForgetEnrichment.to V b) (ForgetEnrichment.to V c) := by
+    -- Unfold `(vTensorLeft V a).forget.map`.
     change g ≫ (λ_ _).inv ≫ (eId V a ▷ _) ≫ VMonoidalCategory.vTensorHom a a _ _ = _
     rw [leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc]
   exact hL.trans hR.symm
@@ -1437,6 +1445,7 @@ lemma vTensorRight_forget_map (a : C) {b c : ForgetEnrichment V C} (f : b ⟶ c)
   have hL : ForgetEnrichment.homTo V ((vTensorRight V a).forget.map f) =
       (λ_ (𝟙_ V)).inv ≫ (g ⊗ₘ eId V a) ≫
         VMonoidalCategory.vTensorHom (ForgetEnrichment.to V b) (ForgetEnrichment.to V c) a a := by
+    -- Unfold `(vTensorRight V a).forget.map`.
     change g ≫ (ρ_ _).inv ≫ (_ ◁ eId V a) ≫ VMonoidalCategory.vTensorHom _ _ a a = _
     have hu : (ρ_ (𝟙_ V)).inv = (λ_ (𝟙_ V)).inv := by monoidal
     rw [rightUnitor_inv_naturality_assoc, hu, ← tensorHom_def_assoc]
@@ -1454,7 +1463,7 @@ def vTensorLeftForgetIso (a : C) :
           (VMonoidalCategory.vTensorObj V a (ForgetEnrichment.to V b)))
         hom_inv_id := Category.id_comp _
         inv_hom_id := Category.id_comp _ })
-    (fun f => by
+    (fun f => by -- unfold `tensorLeft` map to whiskering
       change (vTensorLeft V a).forget.map f ≫ 𝟙 _ = 𝟙 _ ≫ (ForgetEnrichment.of V a ◁ f)
       rw [Category.comp_id, Category.id_comp, vTensorLeft_forget_map])
 
@@ -1470,7 +1479,7 @@ def vTensorRightForgetIso (a : C) :
           (VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V b) a))
         hom_inv_id := Category.id_comp _
         inv_hom_id := Category.id_comp _ })
-    (fun f => by
+    (fun f => by -- unfold `tensorRight` map to whiskering
       change (vTensorRight V a).forget.map f ≫ 𝟙 _ = 𝟙 _ ≫ (f ▷ ForgetEnrichment.of V a)
       rw [Category.comp_id, Category.id_comp, vTensorRight_forget_map])
 

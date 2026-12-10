@@ -88,7 +88,7 @@ lemma centerQuotient_isTensored_of_monoidal {T : Type uT} [Category.{vV} T] [Mon
   have : OplaxRightModule.IsStrong V (CenterOplaxMod FZ) :=
     { isIso_oplaxUnit := fun _ => inferInstance
       isIso_oplaxAssoc := fun m u v => by
-        change IsIso ((CenterOplaxMod.to FZ m ◁ cDelta FZ u v) ≫
+        change IsIso ((CenterOplaxMod.to FZ m ◁ cDelta FZ u v) ≫ -- unfold oplax-module action
           (α_ (CenterOplaxMod.to FZ m) ((centerForgetComp FZ).obj u)
             ((centerForgetComp FZ).obj v)).inv)
         have : IsIso (cDelta FZ u v) :=
@@ -268,6 +268,7 @@ noncomputable def tensoredBiclosedVMonoidalCorrespondence :
         (Classical.choose_spec (Y.isTensored (VMonoidalCategory.vUnit V)))
       let adjX := underlyingAdjOfVRepVAdj vadjX
       let adjY := underlyingAdjOfVRepVAdj vadjY
+      -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
         (α : centerLiftFunctor X.biclosed adjX ⋙ DrinfeldCenter.map E ≅
           centerLiftFunctor Y.biclosed adjY), IsOplaxMonoidalNatTrans α.hom
@@ -286,11 +287,12 @@ noncomputable def tensoredBiclosedVMonoidalCorrespondence :
       have : (centerForgetComp B.centerFunctor).IsLeftAdjoint := B.hasRightAdj
       let adjA := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
       let adjB := Adjunction.ofIsLeftAdjoint (centerForgetComp B.centerFunctor)
-      change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal)
+      change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal) -- unfold setoid equivalence relation
         (α : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ B.centerFunctor),
         IsOplaxMonoidalNatTrans α.hom at h'
       rcases h' with ⟨E, hE, α, hα⟩
       let : E.functor.Monoidal := hE; have := hα
+      -- Unfold `CenterQuotient` functor/equivalence definition.
       change Nonempty (VMonoidalEquivalence V (CenterQuotient A.centerFunctor adjA)
         (CenterQuotient B.centerFunctor adjB))
       exact ⟨centerQuotientEquiv adjA adjB E α⟩)
@@ -320,6 +322,7 @@ noncomputable def tensoredBiclosedVMonoidalCorrespondence :
       @centerQuotientEquiv V _ _ _ (ForgetEnrichment V X.Obj) _ _ _ (ForgetEnrichment V X.Obj) _ _ _
         FZ _ _ FZ _ _ _ adjFZ _ adjChosen CategoryTheory.Equivalence.refl inferInstance
         αId hαId
+    -- Unfold `CenterQuotient` functor/equivalence definition.
     change Nonempty (VMonoidalEquivalence V (CenterQuotient FZ adjChosen) X.Obj)
     exact ⟨(eRT.trans eAdj).symm⟩
   right_inv := Quotient.ind fun A => Quotient.sound <|
@@ -473,6 +476,7 @@ noncomputable def tensoredRigidVMonoidalCorrespondence :
         (Classical.choose_spec (Y.isTensored (VMonoidalCategory.vUnit V)))
       let adjX := underlyingAdjOfVRepVAdj vadjX
       let adjY := underlyingAdjOfVRepVAdj vadjY
+      -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
         (α : centerLiftFunctor rigid_isBiclosedVMonoidal adjX ⋙ DrinfeldCenter.map E ≅
           centerLiftFunctor rigid_isBiclosedVMonoidal adjY), IsOplaxMonoidalNatTrans α.hom
@@ -494,11 +498,12 @@ noncomputable def tensoredRigidVMonoidalCorrespondence :
       have : (centerForgetComp B.centerFunctor).IsLeftAdjoint := B.hasRightAdj
       let adjA := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
       let adjB := Adjunction.ofIsLeftAdjoint (centerForgetComp B.centerFunctor)
-      change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal)
+      change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal) -- unfold setoid equivalence relation
         (α : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ B.centerFunctor),
         IsOplaxMonoidalNatTrans α.hom at h'
       rcases h' with ⟨E, hE, α, hα⟩
       let : E.functor.Monoidal := hE; have := hα
+      -- Unfold `CenterQuotient` functor/equivalence definition.
       change Nonempty (VMonoidalEquivalence V (CenterQuotient A.centerFunctor adjA)
         (CenterQuotient B.centerFunctor adjB))
       exact ⟨centerQuotientEquiv adjA adjB E α⟩)
@@ -543,6 +548,7 @@ noncomputable def tensoredRigidVMonoidalCorrespondence :
         rigidBiclosedMonoidal FZ _ _ FZ _ _ _ adjFZ _ adjChosen
         CategoryTheory.Equivalence.refl inferInstance αId hαId
     let : BiclosedMonoidal (ForgetEnrichment V X.Obj) := rigidBiclosedMonoidal
+    -- Unfold `CenterQuotient` functor/equivalence definition.
     change Nonempty (VMonoidalEquivalence V (CenterQuotient FZ adjChosen) X.Obj)
     exact ⟨(@VMonoidalEquivalence.trans V _ _ _ X.Obj _ _ (CenterQuotient FZ adjFZ)
       (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _

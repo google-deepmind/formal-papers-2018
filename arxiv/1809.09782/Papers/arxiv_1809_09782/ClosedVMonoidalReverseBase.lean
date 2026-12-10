@@ -273,9 +273,11 @@ noncomputable instance centerOplaxModOplaxRightModule
     comp_whiskerRight (f : CenterOplaxMod.to FZ m₁ ⟶ CenterOplaxMod.to FZ m₂)
       (g : CenterOplaxMod.to FZ m₂ ⟶ CenterOplaxMod.to FZ m₃) ((centerForgetComp FZ).obj v)
   actWhiskerLeft_id a v := by
+    -- Unfold `actWhiskerLeft` as left whiskering by `a` on `(centerForgetComp FZ).map`.
     change CenterOplaxMod.to FZ a ◁ (centerForgetComp FZ).map (𝟙 v) = 𝟙 _
     rw [CategoryTheory.Functor.map_id, whiskerLeft_id]
   actWhiskerLeft_comp a {_ _ _} f g := by
+    -- Unfold `actWhiskerLeft` as left whiskering by `a` on `(centerForgetComp FZ).map`.
     change CenterOplaxMod.to FZ a ◁ (centerForgetComp FZ).map (f ≫ g) = _
     rw [CategoryTheory.Functor.map_comp, whiskerLeft_comp]
     rfl
@@ -292,11 +294,13 @@ noncomputable instance centerOplaxModOplaxRightModule
     let a₁ : T := CenterOplaxMod.to FZ m₁
     let a₂ : T := CenterOplaxMod.to FZ m₂
     let f' : a₁ ⟶ a₂ := f
+    -- Unfold `oplaxAssoc` and action whiskering in `T`.
     change (f' ▷ _) ≫ (a₂ ◁ cDelta FZ u v) ≫ (α_ a₂ _ _).inv =
       ((a₁ ◁ cDelta FZ u v) ≫ (α_ a₁ _ _).inv) ≫ ((f' ▷ _) ▷ _)
     rw [← whisker_exchange_assoc, Category.assoc, associator_inv_naturality_left]
   oplaxAssoc_natural_mid a {_ _} f v := by
     let a' : T := CenterOplaxMod.to FZ a
+    -- Unfold `oplaxAssoc` and action whiskering in `T`.
     change (a' ◁ (centerForgetComp FZ).map (f ▷ v)) ≫
         (a' ◁ cDelta FZ _ v) ≫ (α_ a' _ _).inv =
       ((a' ◁ cDelta FZ _ v) ≫ (α_ a' _ _).inv) ≫
@@ -305,6 +309,7 @@ noncomputable instance centerOplaxModOplaxRightModule
       associator_inv_naturality_middle]
   oplaxAssoc_natural_right a u {_ _} g := by
     let a' : T := CenterOplaxMod.to FZ a
+    -- Unfold `oplaxAssoc` and action whiskering in `T`.
     change (a' ◁ (centerForgetComp FZ).map (u ◁ g)) ≫
         (a' ◁ cDelta FZ u _) ≫ (α_ a' _ _).inv =
       ((a' ◁ cDelta FZ u _) ≫ (α_ a' _ _).inv) ≫
@@ -315,6 +320,7 @@ noncomputable instance centerOplaxModOplaxRightModule
     let a₁ : T := CenterOplaxMod.to FZ m₁
     let a₂ : T := CenterOplaxMod.to FZ m₂
     let f' : a₁ ⟶ a₂ := f
+    -- Unfold `oplaxUnit` and action whiskering in `T`.
     change (f' ▷ _) ≫ (a₂ ◁ cEta FZ) ≫ (ρ_ a₂).hom = ((a₁ ◁ cEta FZ) ≫ (ρ_ a₁).hom) ≫ f'
     rw [← whisker_exchange_assoc, Category.assoc, rightUnitor_naturality]
   oplax_associativity a u v w := by
@@ -322,6 +328,7 @@ noncomputable instance centerOplaxModOplaxRightModule
     let fu := (centerForgetComp FZ).obj u
     let fv := (centerForgetComp FZ).obj v
     let fw := (centerForgetComp FZ).obj w
+    -- Unfold `oplaxAssoc` and action whiskering in `T`.
     change (a' ◁ (centerForgetComp FZ).map (α_ u v w).hom) ≫
         ((a' ◁ cDelta FZ u (v ⊗ w)) ≫ (α_ a' fu _).inv) ≫
         (((a' ⊗ fu) ◁ cDelta FZ v w) ≫ (α_ (a' ⊗ fu) fv fw).inv) =
@@ -343,6 +350,7 @@ noncomputable instance centerOplaxModOplaxRightModule
   oplax_left_unitality a v := by
     let a' : T := CenterOplaxMod.to FZ a
     let fv := (centerForgetComp FZ).obj v
+    -- Unfold `oplaxAssoc` and `oplaxUnit` in `T`.
     change ((a' ◁ cDelta FZ (𝟙_ V) v) ≫ (α_ a' _ fv).inv) ≫
         (((a' ◁ cEta FZ) ≫ (ρ_ a').hom) ▷ fv) =
       a' ◁ (centerForgetComp FZ).map (λ_ v).hom
@@ -361,6 +369,7 @@ noncomputable instance centerOplaxModOplaxRightModule
   oplax_right_unitality a u := by
     let a' : T := CenterOplaxMod.to FZ a
     let fu := (centerForgetComp FZ).obj u
+    -- Unfold `oplaxAssoc` and `oplaxUnit` in `T`.
     change ((a' ◁ cDelta FZ u (𝟙_ V)) ≫ (α_ a' fu _).inv) ≫
         ((a' ⊗ fu) ◁ cEta FZ) ≫ (ρ_ (a' ⊗ fu)).hom =
       a' ◁ (centerForgetComp FZ).map (ρ_ u).hom
@@ -380,6 +389,7 @@ noncomputable instance centerOplaxModOplaxRightModule
 instance centerOplaxMod_stronglyUnital [FZ.OplaxMonoidal] [IsIso (η FZ)] :
     OplaxRightModule.IsStronglyUnital V (CenterOplaxMod FZ) where
   isIso_oplaxUnit a := by
+    -- Unfold `oplaxUnit` as `(a ◁ cEta FZ) ≫ (ρ_ a).hom`, which is a composition of isos.
     change IsIso ((CenterOplaxMod.to FZ a ◁ cEta FZ) ≫ (ρ_ (CenterOplaxMod.to FZ a)).hom)
     infer_instance
 
@@ -404,6 +414,7 @@ noncomputable def qAdjL {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R) (a : Cen
     OplaxRightModule.actFunctor (V := V) a ⊣ qRightAdj FZ R a :=
   (adj.comp (ihom.adjunction (CenterOplaxMod.to FZ a))).ofNatIsoLeft
     (NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => by
+      -- Unfold functor maps on the identity isomorphism components.
       change (CenterOplaxMod.to FZ a ◁ (centerForgetComp FZ).map _) ≫ 𝟙 _ =
         𝟙 _ ≫ (CenterOplaxMod.to FZ a ◁ (centerForgetComp FZ).map _)
       rw [Category.comp_id, Category.id_comp]))
@@ -697,6 +708,431 @@ lemma qHomToV_tensorHom {a b c d : T} (f : a ⟶ b) (g : c ⟶ d) :
   simp only [← Category.assoc] at hid ⊢
   rw [hid]
 
+omit [MonoidalClosed T] [IsIso (η FZ)] in
+private lemma qTensorHom_comp_cDelta4 (u₁ u₂ v₁ v₂ : V) :
+    (centerForgetComp FZ).map
+        ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
+          (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
+          (α_ u₁ u₂ (v₁ ⊗ v₂)).inv) ≫
+      cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂) ≫ (cDelta FZ u₁ u₂ ⊗ₘ cDelta FZ v₁ v₂) =
+    cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂) ≫
+      (α_ ((centerForgetComp FZ).obj u₁) ((centerForgetComp FZ).obj v₁)
+        ((centerForgetComp FZ).obj u₂ ⊗ (centerForgetComp FZ).obj v₂)).hom ≫
+      ((centerForgetComp FZ).obj u₁ ◁
+        ((α_ ((centerForgetComp FZ).obj v₁) ((centerForgetComp FZ).obj u₂)
+          ((centerForgetComp FZ).obj v₂)).inv ≫
+        ((cHalfBraid FZ u₂ ((centerForgetComp FZ).obj v₁)).hom ▷
+          (centerForgetComp FZ).obj v₂) ≫
+        (α_ ((centerForgetComp FZ).obj u₂) ((centerForgetComp FZ).obj v₁)
+          ((centerForgetComp FZ).obj v₂)).hom)) ≫
+      (α_ ((centerForgetComp FZ).obj u₁) ((centerForgetComp FZ).obj u₂)
+        ((centerForgetComp FZ).obj v₁ ⊗ (centerForgetComp FZ).obj v₂)).inv := by
+  let fu₁ : T := (centerForgetComp FZ).obj u₁
+  let fu₂ : T := (centerForgetComp FZ).obj u₂
+  let fv₁ : T := (centerForgetComp FZ).obj v₁
+  let fv₂ : T := (centerForgetComp FZ).obj v₂
+  have hR : (centerForgetComp FZ).map (α_ u₁ u₂ (v₁ ⊗ v₂)).inv ≫
+        cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂) ≫
+        (cDelta FZ u₁ u₂ ▷ (centerForgetComp FZ).obj (v₁ ⊗ v₂)) =
+      cDelta FZ u₁ (u₂ ⊗ (v₁ ⊗ v₂)) ≫ (fu₁ ◁ cDelta FZ u₂ (v₁ ⊗ v₂)) ≫
+        (α_ fu₁ fu₂ ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).inv := by
+    have ha := cDelta_assoc FZ u₁ u₂ (v₁ ⊗ v₂)
+    have h1 := congrArg (fun k => (centerForgetComp FZ).map (α_ u₁ u₂ (v₁ ⊗ v₂)).inv ≫ k ≫
+      (α_ ((centerForgetComp FZ).obj u₁) ((centerForgetComp FZ).obj u₂)
+        ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).inv) ha
+    simp only [← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id,
+      CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id] at h1
+    exact h1.symm
+  have hL : cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫
+        (cDelta FZ u₁ v₁ ▷ (centerForgetComp FZ).obj (u₂ ⊗ v₂)) =
+      (centerForgetComp FZ).map (α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
+        cDelta FZ u₁ (v₁ ⊗ (u₂ ⊗ v₂)) ≫ (fu₁ ◁ cDelta FZ v₁ (u₂ ⊗ v₂)) ≫
+        (α_ fu₁ fv₁ ((centerForgetComp FZ).obj (u₂ ⊗ v₂))).inv := by
+    have ha := cDelta_assoc FZ u₁ v₁ (u₂ ⊗ v₂)
+    have h1 := congrArg (fun k => k ≫
+      (α_ ((centerForgetComp FZ).obj u₁) ((centerForgetComp FZ).obj v₁)
+        ((centerForgetComp FZ).obj (u₂ ⊗ v₂))).inv) ha
+    simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h1
+    exact h1.symm
+  have hmid : (centerForgetComp FZ).map ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫
+          (α_ u₂ v₁ v₂).hom) ≫
+        cDelta FZ u₂ (v₁ ⊗ v₂) ≫ (fu₂ ◁ cDelta FZ v₁ v₂) =
+      cDelta FZ v₁ (u₂ ⊗ v₂) ≫ (fv₁ ◁ cDelta FZ u₂ v₂) ≫
+        (α_ fv₁ fu₂ fv₂).inv ≫ ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom := by
+    simp only [CategoryTheory.Functor.map_comp, Category.assoc]
+    rw [cDelta_assoc FZ u₂ v₁ v₂, cDelta_natural_left_assoc,
+      ← comp_whiskerRight_assoc, cDelta_braided FZ v₁ u₂, comp_whiskerRight_assoc]
+    have ha := cDelta_assoc FZ v₁ u₂ v₂
+    have h1 := congrArg (fun k => (centerForgetComp FZ).map (α_ v₁ u₂ v₂).inv ≫ k ≫
+      (α_ ((centerForgetComp FZ).obj v₁) ((centerForgetComp FZ).obj u₂)
+        ((centerForgetComp FZ).obj v₂)).inv) ha
+    simp only [← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id,
+      CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc, Iso.hom_inv_id,
+      Category.comp_id] at h1
+    have h2 := congrArg (fun k => k ≫ ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫
+      (α_ fu₂ fv₁ fv₂).hom) h1
+    simp only [Category.assoc] at h2
+    exact h2.symm
+  simp only [CategoryTheory.Functor.map_comp, Category.assoc]
+  rw [tensorHom_def (cDelta FZ u₁ u₂), reassoc_of% hR, ← associator_inv_naturality_right,
+    ← whiskerLeft_comp_assoc, cDelta_natural_right_assoc, ← whiskerLeft_comp_assoc,
+    hmid, whiskerLeft_comp_assoc, whiskerLeft_comp_assoc,
+    tensorHom_def (cDelta FZ u₁ v₁)]
+  simp only [Category.assoc]
+  rw [reassoc_of% hL, ← associator_inv_naturality_right_assoc]
+  have hcan : (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv ≫ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom = 𝟙 _ :=
+    Iso.inv_hom_id _
+  rw [reassoc_of% hcan]
+
+omit [BraidedCategory V] [FZ.OplaxBraided] [IsIso (η FZ)] in
+private lemma qTensorHom_comp_lhs (a b c d e f : T) :
+    let u₁ : V := CenterQuotient.of FZ adj a ⟶[V] CenterQuotient.of FZ adj b
+    let u₂ : V := CenterQuotient.of FZ adj b ⟶[V] CenterQuotient.of FZ adj c
+    let v₁ : V := CenterQuotient.of FZ adj d ⟶[V] CenterQuotient.of FZ adj e
+    let v₂ : V := CenterQuotient.of FZ adj e ⟶[V] CenterQuotient.of FZ adj f
+    let fu₁ : T := (centerForgetComp FZ).obj u₁
+    let fu₂ : T := (centerForgetComp FZ).obj u₂
+    let fv₁ : T := (centerForgetComp FZ).obj v₁
+    let fv₂ : T := (centerForgetComp FZ).obj v₂
+    let ea₁ : a ⊗ d ⊗ fu₁ ⟶ (a ⊗ fu₁) ⊗ d :=
+      (a ◁ (cHalfBraid FZ u₁ d).hom) ≫ (α_ a fu₁ d).inv
+    let ea₂ : b ⊗ e ⊗ fu₂ ⟶ (b ⊗ fu₂) ⊗ e :=
+      (b ◁ (cHalfBraid FZ u₂ e).hom) ≫ (α_ b fu₂ e).inv
+    let ev1 : a ⊗ fu₁ ⟶ b := qCounit FZ adj a b
+    let ev2 : b ⊗ fu₂ ⟶ c := qCounit FZ adj b c
+    let ew1 : d ⊗ fv₁ ⟶ e := qCounit FZ adj d e
+    let ew2 : e ⊗ fv₂ ⟶ f := qCounit FZ adj e f
+    ((a ⊗ d) ◁ cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂)) ≫
+      (α_ (a ⊗ d) ((centerForgetComp FZ).obj (u₁ ⊗ v₁))
+        ((centerForgetComp FZ).obj (u₂ ⊗ v₂))).inv ≫
+      (((a ⊗ d) ◁ cDelta FZ u₁ v₁ ≫ (α_ (a ⊗ d) fu₁ fv₁).inv ≫
+        ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫ (α_ (a ⊗ fu₁) d fv₁).hom ≫ (ev1 ⊗ₘ ew1)) ▷
+          ((centerForgetComp FZ).obj (u₂ ⊗ v₂))) ≫
+      ((b ⊗ e) ◁ cDelta FZ u₂ v₂) ≫ (α_ (b ⊗ e) fu₂ fv₂).inv ≫
+      (((α_ b e fu₂).hom ≫ ea₂) ▷ fv₂) ≫ (α_ (b ⊗ fu₂) e fv₂).hom ≫ (ev2 ⊗ₘ ew2) =
+    ((a ⊗ d) ◁ (cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂))) ≫
+      (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
+      (((α_ (a ⊗ d) fu₁ fv₁).inv ≫ ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫
+        (α_ (a ⊗ fu₁) d fv₁).hom) ▷ (fu₂ ⊗ fv₂)) ≫
+      (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
+      ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
+      (((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ▷ fv₂) ≫
+      ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
+      (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom ≫
+      (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
+  intro u₁ u₂ v₁ v₂ fu₁ fu₂ fv₁ fv₂ ea₁ ea₂ ev1 ev2 ew1 ew2
+  rw [whiskerLeft_comp_assoc, tensorHom_def (cDelta FZ u₁ v₁), whiskerLeft_comp_assoc,
+    associator_inv_naturality_right_assoc, associator_inv_naturality_middle_assoc]
+  simp only [comp_whiskerRight_assoc]
+  rw [← whisker_exchange_assoc (ev1 ⊗ₘ ew1) (cDelta FZ u₂ v₂)]
+  rw [← whisker_exchange_assoc (α_ (a ⊗ fu₁) d fv₁).hom (cDelta FZ u₂ v₂)]
+  rw [← whisker_exchange_assoc (ea₁ ▷ fv₁) (cDelta FZ u₂ v₂)]
+  rw [← whisker_exchange_assoc ((α_ a d fu₁).hom ▷ fv₁) (cDelta FZ u₂ v₂)]
+  rw [← whisker_exchange_assoc (α_ (a ⊗ d) fu₁ fv₁).inv (cDelta FZ u₂ v₂)]
+  rw [associator_inv_naturality_left_assoc]
+  have hbraid' : (((ev1 ⊗ₘ ew1) ▷ fu₂) ≫ ((α_ b e fu₂).hom ≫ ea₂)) ▷ fv₂ ≫
+        (α_ (b ⊗ fu₂) e fv₂).hom ≫ (ev2 ⊗ₘ ew2) =
+      ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
+        (((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ▷ fv₂) ≫
+        ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
+        (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom ≫
+        (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
+    have hb1 : ((ev1 ⊗ₘ ew1) ▷ fu₂) ≫ (α_ b e fu₂).hom ≫ ea₂ =
+        (α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ≫
+          ((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ≫
+          (α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ≫ ((ev1 ▷ fu₂) ⊗ₘ ew1) := by
+      dsimp only [ea₂]
+      rw [tensorHom_def ev1 ew1, comp_whiskerRight_assoc, associator_naturality_middle_assoc,
+        associator_naturality_left_assoc, ← whiskerLeft_comp_assoc,
+        cHalfBraid_natural_T FZ u₂ ew1, whiskerLeft_comp_assoc,
+        ← whisker_exchange_assoc ev1, associator_inv_naturality_right,
+        associator_inv_naturality_left_assoc, ← tensorHom_def (ev1 ▷ fu₂) ew1]
+    rw [hb1]
+    simp only [comp_whiskerRight_assoc]
+    rw [tensorHom_def (ev1 ▷ fu₂) ew1, comp_whiskerRight_assoc,
+      associator_naturality_middle_assoc, associator_naturality_left_assoc,
+      ← Category.assoc (ev1 ▷ fu₂ ▷ _), ← tensorHom_def (ev1 ▷ fu₂) (ew1 ▷ fv₂),
+      tensorHom_comp_tensorHom]
+  simp only [← comp_whiskerRight_assoc] at hbraid' ⊢
+  dsimp only [fu₁, fu₂, fv₁, fv₂] at hbraid' ⊢
+  rw [← comp_whiskerRight_assoc ((ev1 ⊗ₘ ew1) ▷ (centerForgetComp FZ).obj u₂), hbraid']
+
+omit [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed T] [FZ.OplaxMonoidal]
+  [FZ.OplaxBraided] [IsIso (η FZ)] in
+private lemma qTensorHom_comp_coherence (a d : T) (u₁ u₂ v₁ v₂ : V) :
+    let fu₁ : T := (centerForgetComp FZ).obj u₁
+    let fu₂ : T := (centerForgetComp FZ).obj u₂
+    let fv₁ : T := (centerForgetComp FZ).obj v₁
+    let fv₂ : T := (centerForgetComp FZ).obj v₂
+    let ea₁ : a ⊗ d ⊗ fu₁ ⟶ (a ⊗ fu₁) ⊗ d :=
+      (a ◁ (cHalfBraid FZ u₁ d).hom) ≫ (α_ a fu₁ d).inv
+    (a ⊗ d) ◁ ((α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
+        (fu₁ ◁ ((α_ fv₁ fu₂ fv₂).inv ≫
+          ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
+        (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
+      (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
+      (((α_ a d (fu₁ ⊗ fu₂)).hom ≫
+        (a ◁ ((α_ d fu₁ fu₂).inv ≫ ((cHalfBraid FZ u₁ d).hom ▷ fu₂) ≫
+          (α_ fu₁ d fu₂).hom ≫ (fu₁ ◁ (cHalfBraid FZ u₂ d).hom) ≫
+          (α_ fu₁ fu₂ d).inv)) ≫
+        (α_ a (fu₁ ⊗ fu₂) d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+      (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom ≫
+      ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) =
+    (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
+      (((α_ (a ⊗ d) fu₁ fv₁).inv ≫ ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫
+        (α_ (a ⊗ fu₁) d fv₁).hom) ▷ (fu₂ ⊗ fv₂)) ≫
+      (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
+      ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
+      (((a ⊗ fu₁) ◁ ((α_ d fv₁ fu₂).hom ≫ (d ◁ (cHalfBraid FZ u₂ fv₁).hom) ≫
+        (α_ d fu₂ fv₁).inv ≫ ((cHalfBraid FZ u₂ d).hom ▷ fv₁) ≫
+        (α_ fu₂ d fv₁).hom)) ▷ fv₂) ≫
+      ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
+      (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom := by
+  intro fu₁ fu₂ fv₁ fv₂ ea₁
+  dsimp only [ea₁]
+  simp only [whiskerLeft_comp, comp_whiskerRight, Category.assoc]
+  let f1 : d ⊗ fu₁ ⟶ fu₁ ⊗ d := (cHalfBraid FZ u₁ d).hom
+  let f2 : fv₁ ⊗ fu₂ ⟶ fu₂ ⊗ fv₁ := (cHalfBraid FZ u₂ fv₁).hom
+  let f3 : d ⊗ fu₂ ⟶ fu₂ ⊗ d := (cHalfBraid FZ u₂ d).hom
+  have hslide1 : ((a ⊗ d) ◁ (fu₁ ◁ (f2 ▷ fv₂))) ≫
+        ((a ⊗ d) ◁ (fu₁ ◁ (α_ fu₂ fv₁ fv₂).hom)) ≫
+        ((a ⊗ d) ◁ (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
+        (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
+        ((α_ a d (fu₁ ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
+        ((a ◁ (α_ d fu₁ fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+        ((a ◁ (f1 ▷ fu₂)) ▷ (fv₁ ⊗ fv₂)) ≫
+        ((a ◁ (α_ fu₁ d fu₂).hom) ▷ (fv₁ ⊗ fv₂)) ≫
+        ((a ◁ (fu₁ ◁ f3)) ▷ (fv₁ ⊗ fv₂)) ≫
+        ((a ◁ (α_ fu₁ fu₂ d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+        ((α_ a (fu₁ ⊗ fu₂) d).inv ▷ (fv₁ ⊗ fv₂)) ≫
+        (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom ≫
+        ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) =
+      ((a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom)) ≫
+        ((a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv) ≫
+        (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
+        ((α_ (a ⊗ d) fu₁ fv₁).inv ▷ (fu₂ ⊗ fv₂)) ≫
+        (((α_ a d fu₁).hom ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+        (((a ◁ f1) ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+        (((α_ a fu₁ d).inv ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+        ((α_ (a ⊗ fu₁) d fv₁).hom ▷ (fu₂ ⊗ fv₂)) ≫
+        (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
+        ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
+        (((a ⊗ fu₁) ◁ (α_ d fv₁ fu₂).hom) ▷ fv₂) ≫
+        (((a ⊗ fu₁) ◁ (d ◁ f2)) ▷ fv₂) ≫
+        (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
+        (((a ⊗ fu₁) ◁ (f3 ▷ fv₁)) ▷ fv₂) ≫
+        (((a ⊗ fu₁) ◁ (α_ fu₂ d fv₁).hom) ▷ fv₂) ≫
+        ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
+        (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom := by
+    have hstep1 : ((a ⊗ d) ◁ (fu₁ ◁ (f2 ▷ fv₂))) ≫
+          ((a ⊗ d) ◁ (fu₁ ◁ (α_ fu₂ fv₁ fv₂).hom)) ≫
+          ((a ⊗ d) ◁ (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
+          (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
+          ((α_ a d (fu₁ ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (α_ d fu₁ fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (f1 ▷ fu₂)) ▷ (fv₁ ⊗ fv₂)) =
+        ((a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom)) ≫
+          ((a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv) ≫
+          (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
+          ((α_ (a ⊗ d) fu₁ fv₁).inv ▷ (fu₂ ⊗ fv₂)) ≫
+          (((α_ a d fu₁).hom ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+          (((a ◁ f1) ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+          (((α_ a fu₁ d).inv ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+          ((α_ (a ⊗ fu₁) d fv₁).hom ▷ (fu₂ ⊗ fv₂)) ≫
+          (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
+          ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
+          (((a ⊗ fu₁) ◁ (α_ d fv₁ fu₂).hom) ▷ fv₂) ≫
+          (((a ⊗ fu₁) ◁ (d ◁ f2)) ▷ fv₂) ≫
+          (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
+          ((α_ (a ⊗ fu₁) (d ⊗ fu₂) fv₁).inv ▷ fv₂) ≫
+          (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fu₂)) fv₁ fv₂).hom ≫
+          ((α_ a fu₁ (d ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (α_ fu₁ d fu₂).inv) ▷ (fv₁ ⊗ fv₂)) := by
+      have hL1 : ((a ⊗ d) ◁ (fu₁ ◁ (f2 ▷ fv₂))) ≫
+            ((a ⊗ d) ◁ (fu₁ ◁ (α_ fu₂ fv₁ fv₂).hom)) ≫
+            ((a ⊗ d) ◁ (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
+            (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
+            ((α_ a d (fu₁ ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
+            ((a ◁ (α_ d fu₁ fu₂).inv) ▷ (fv₁ ⊗ fv₂)) =
+          ((a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom)) ≫
+            ((a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv) ≫
+            (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
+            ((α_ (a ⊗ d) fu₁ fv₁).inv ▷ (fu₂ ⊗ fv₂)) ≫
+            (((α_ a d fu₁).hom ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
+            ((α_ (a ⊗ (d ⊗ fu₁)) fv₁ (fu₂ ⊗ fv₂)).hom) ≫
+            ((a ⊗ (d ⊗ fu₁)) ◁ ((α_ fv₁ fu₂ fv₂).inv ≫ (f2 ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
+            (α_ (a ⊗ (d ⊗ fu₁)) fu₂ (fv₁ ⊗ fv₂)).inv ≫
+            ((α_ a (d ⊗ fu₁) fu₂).hom ▷ (fv₁ ⊗ fv₂)) := by monoidal
+      rw [reassoc_of% hL1]
+      have hswap : ((a ⊗ (d ⊗ fu₁)) ◁ ((α_ fv₁ fu₂ fv₂).inv ≫ (f2 ▷ fv₂) ≫
+              (α_ fu₂ fv₁ fv₂).hom)) ≫
+            (α_ (a ⊗ (d ⊗ fu₁)) fu₂ (fv₁ ⊗ fv₂)).inv ≫
+            ((α_ a (d ⊗ fu₁) fu₂).hom ▷ (fv₁ ⊗ fv₂)) ≫
+            ((a ◁ (f1 ▷ fu₂)) ▷ (fv₁ ⊗ fv₂)) =
+          (((a ◁ f1) ▷ (fv₁ ⊗ (fu₂ ⊗ fv₂)))) ≫
+            ((a ⊗ (fu₁ ⊗ d)) ◁ ((α_ fv₁ fu₂ fv₂).inv ≫ (f2 ▷ fv₂) ≫
+              (α_ fu₂ fv₁ fv₂).hom)) ≫
+            (α_ (a ⊗ (fu₁ ⊗ d)) fu₂ (fv₁ ⊗ fv₂)).inv ≫
+            ((α_ a (fu₁ ⊗ d) fu₂).hom ▷ (fv₁ ⊗ fv₂)) := by
+        rw [← comp_whiskerRight, ← associator_naturality_middle, comp_whiskerRight,
+          ← associator_inv_naturality_left_assoc, ← whisker_exchange_assoc (a ◁ f1)]
+      rw [hswap]
+      have hco1 : (α_ (a ⊗ (d ⊗ fu₁)) fv₁ (fu₂ ⊗ fv₂)).hom ≫
+            ((a ◁ f1) ▷ (fv₁ ⊗ (fu₂ ⊗ fv₂))) =
+          (((a ◁ f1) ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫ (α_ (a ⊗ (fu₁ ⊗ d)) fv₁ (fu₂ ⊗ fv₂)).hom :=
+        (associator_naturality_left (a ◁ f1) fv₁ (fu₂ ⊗ fv₂)).symm
+      rw [reassoc_of% hco1]
+      congr 1; congr 1; congr 1; congr 1; congr 1; congr 1
+      monoidal
+    rw [reassoc_of% hstep1]
+    congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1
+    congr 1; congr 1
+    have hstep2 : (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
+          ((α_ (a ⊗ fu₁) (d ⊗ fu₂) fv₁).inv ▷ fv₂) ≫
+          (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fu₂)) fv₁ fv₂).hom ≫
+          ((α_ a fu₁ (d ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (α_ fu₁ d fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (α_ fu₁ d fu₂).hom) ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (fu₁ ◁ f3)) ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (α_ fu₁ fu₂ d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+          ((α_ a (fu₁ ⊗ fu₂) d).inv ▷ (fv₁ ⊗ fv₂)) ≫
+          (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom ≫
+          ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) =
+        (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
+          (((a ⊗ fu₁) ◁ (f3 ▷ fv₁)) ▷ fv₂) ≫
+          (((a ⊗ fu₁) ◁ (α_ fu₂ d fv₁).hom) ▷ fv₂) ≫
+          ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
+          (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom := by
+      have hcan : ((a ◁ (α_ fu₁ d fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+          ((a ◁ (α_ fu₁ d fu₂).hom) ▷ (fv₁ ⊗ fv₂)) = 𝟙 _ := by
+        rw [← comp_whiskerRight, ← whiskerLeft_comp, Iso.inv_hom_id, whiskerLeft_id,
+          id_whiskerRight]
+      rw [reassoc_of% hcan]
+      have hmove3 : ((α_ a fu₁ (d ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
+            ((a ◁ (fu₁ ◁ f3)) ▷ (fv₁ ⊗ fv₂)) =
+          (((a ⊗ fu₁) ◁ f3) ▷ (fv₁ ⊗ fv₂)) ≫ ((α_ a fu₁ (fu₂ ⊗ d)).hom ▷ (fv₁ ⊗ fv₂)) := by
+        rw [← comp_whiskerRight, ← comp_whiskerRight, associator_naturality_right]
+      rw [reassoc_of% hmove3]
+      have hmove3' : (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fu₂)) fv₁ fv₂).hom ≫
+            (((a ⊗ fu₁) ◁ f3) ▷ (fv₁ ⊗ fv₂)) =
+          ((((a ⊗ fu₁) ◁ f3) ▷ fv₁) ▷ fv₂) ≫ (α_ ((a ⊗ fu₁) ⊗ (fu₂ ⊗ d)) fv₁ fv₂).hom :=
+        (associator_naturality_left ((a ⊗ fu₁) ◁ f3) fv₁ fv₂).symm
+      rw [reassoc_of% hmove3']
+      have hmove3'' : ((α_ (a ⊗ fu₁) (d ⊗ fu₂) fv₁).inv ▷ fv₂) ≫
+            ((((a ⊗ fu₁) ◁ f3) ▷ fv₁) ▷ fv₂) =
+          (((a ⊗ fu₁) ◁ (f3 ▷ fv₁)) ▷ fv₂) ≫ ((α_ (a ⊗ fu₁) (fu₂ ⊗ d) fv₁).inv ▷ fv₂) := by
+        rw [← comp_whiskerRight, ← comp_whiskerRight, associator_inv_naturality_middle]
+      rw [reassoc_of% hmove3'']
+      congr 1; congr 1
+      monoidal
+    exact hstep2
+  rw [hslide1]
+  have hstart : (a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
+        (a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).inv) ≫
+        (a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom) ≫
+        (a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv = 𝟙 _ := by monoidal
+  rw [reassoc_of% hstart]
+
+omit [IsIso (η FZ)] in
+private lemma qTensorHom_comp_rhs (a b c d e f : T) :
+    let u₁ : V := CenterQuotient.of FZ adj a ⟶[V] CenterQuotient.of FZ adj b
+    let u₂ : V := CenterQuotient.of FZ adj b ⟶[V] CenterQuotient.of FZ adj c
+    let v₁ : V := CenterQuotient.of FZ adj d ⟶[V] CenterQuotient.of FZ adj e
+    let v₂ : V := CenterQuotient.of FZ adj e ⟶[V] CenterQuotient.of FZ adj f
+    let fu₁ : T := (centerForgetComp FZ).obj u₁
+    let fu₂ : T := (centerForgetComp FZ).obj u₂
+    let fv₁ : T := (centerForgetComp FZ).obj v₁
+    let fv₂ : T := (centerForgetComp FZ).obj v₂
+    let ea₁ : a ⊗ d ⊗ fu₁ ⟶ (a ⊗ fu₁) ⊗ d :=
+      (a ◁ (cHalfBraid FZ u₁ d).hom) ≫ (α_ a fu₁ d).inv
+    let ev1 : a ⊗ fu₁ ⟶ b := qCounit FZ adj a b
+    let ev2 : b ⊗ fu₂ ⟶ c := qCounit FZ adj b c
+    let ew1 : d ⊗ fv₁ ⟶ e := qCounit FZ adj d e
+    let ew2 : e ⊗ fv₂ ⟶ f := qCounit FZ adj e f
+    (a ⊗ d) ◁ (centerForgetComp FZ).map
+        ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
+          (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
+          (α_ u₁ u₂ (v₁ ⊗ v₂)).inv) ≫
+      ((a ⊗ d) ◁ cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂)) ≫
+      (α_ (a ⊗ d) ((centerForgetComp FZ).obj (u₁ ⊗ u₂))
+        ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).inv ≫
+      (((α_ a d ((centerForgetComp FZ).obj (u₁ ⊗ u₂))).hom ≫
+        (a ◁ (cHalfBraid FZ (u₁ ⊗ u₂) d).hom) ≫
+        (α_ a ((centerForgetComp FZ).obj (u₁ ⊗ u₂)) d).inv) ▷
+          ((centerForgetComp FZ).obj (v₁ ⊗ v₂))) ≫
+      (α_ (a ⊗ (centerForgetComp FZ).obj (u₁ ⊗ u₂)) d
+        ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).hom ≫
+      (((a ◁ cDelta FZ u₁ u₂) ≫ (α_ a fu₁ fu₂).inv ≫ (ev1 ▷ fu₂) ≫ ev2) ⊗ₘ
+        ((d ◁ cDelta FZ v₁ v₂) ≫ (α_ d fv₁ fv₂).inv ≫ (ew1 ▷ fv₂) ≫ ew2)) =
+    ((a ⊗ d) ◁ (cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂))) ≫
+      (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
+      (((α_ (a ⊗ d) fu₁ fv₁).inv ≫ ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫
+        (α_ (a ⊗ fu₁) d fv₁).hom) ▷ (fu₂ ⊗ fv₂)) ≫
+      (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
+      ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
+      (((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ▷ fv₂) ≫
+      ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
+      (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom ≫
+      (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
+  intro u₁ u₂ v₁ v₂ fu₁ fu₂ fv₁ fv₂ ea₁ ev1 ev2 ew1 ew2
+  have hsplit : (((a ◁ cDelta FZ u₁ u₂) ≫ (α_ a fu₁ fu₂).inv ≫ (ev1 ▷ fu₂) ≫ ev2) ⊗ₘ
+        ((d ◁ cDelta FZ v₁ v₂) ≫ (α_ d fv₁ fv₂).inv ≫ (ew1 ▷ fv₂) ≫ ew2)) =
+      ((a ◁ cDelta FZ u₁ u₂) ⊗ₘ (d ◁ cDelta FZ v₁ v₂)) ≫
+        ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) ≫
+        (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
+    simp only [← Category.assoc, tensorHom_comp_tensorHom]
+  rw [hsplit]
+  have hpull : (((α_ a d _).hom ≫ (a ◁ (cHalfBraid FZ (u₁ ⊗ u₂) d).hom) ≫
+          (α_ a _ d).inv) ▷ _) ≫
+        (α_ (a ⊗ _) d _).hom ≫ ((a ◁ cDelta FZ u₁ u₂) ⊗ₘ (d ◁ cDelta FZ v₁ v₂)) =
+      ((((a ⊗ d) ◁ cDelta FZ u₁ u₂) ▷ _) ≫ (((a ⊗ d) ⊗ _) ◁ cDelta FZ v₁ v₂)) ≫
+        (((α_ a d (fu₁ ⊗ fu₂)).hom ≫
+          (a ◁ ((α_ d fu₁ fu₂).inv ≫ ((cHalfBraid FZ u₁ d).hom ▷ fu₂) ≫
+            (α_ fu₁ d fu₂).hom ≫ (fu₁ ◁ (cHalfBraid FZ u₂ d).hom) ≫
+            (α_ fu₁ fu₂ d).inv)) ≫
+          (α_ a (fu₁ ⊗ fu₂) d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
+        (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom := by
+    rw [tensorHom_def (a ◁ cDelta FZ u₁ u₂), ← associator_naturality_left_assoc,
+      ← associator_naturality_right, ← comp_whiskerRight_assoc]
+    have hcomm : ((α_ a d _).hom ≫ (a ◁ (cHalfBraid FZ (u₁ ⊗ u₂) d).hom) ≫
+          (α_ a _ d).inv) ≫ ((a ◁ cDelta FZ u₁ u₂) ▷ d) =
+        ((a ⊗ d) ◁ cDelta FZ u₁ u₂) ≫ (α_ a d (fu₁ ⊗ fu₂)).hom ≫
+          (a ◁ ((α_ d fu₁ fu₂).inv ≫ ((cHalfBraid FZ u₁ d).hom ▷ fu₂) ≫
+            (α_ fu₁ d fu₂).hom ≫ (fu₁ ◁ (cHalfBraid FZ u₂ d).hom) ≫
+            (α_ fu₁ fu₂ d).inv)) ≫
+          (α_ a (fu₁ ⊗ fu₂) d).inv := by
+      rw [Category.assoc, Category.assoc, ← associator_inv_naturality_middle,
+        ← whiskerLeft_comp_assoc, ← cDelta_comm_halfBraid FZ u₁ u₂ d,
+        whiskerLeft_comp_assoc, ← associator_naturality_right_assoc]
+    rw [hcomm, comp_whiskerRight_assoc, ← whisker_exchange_assoc _ (cDelta FZ v₁ v₂)]
+    simp only [Category.assoc]
+    rfl
+  rw [reassoc_of% hpull]
+  have hmerge : (a ⊗ d) ◁ (centerForgetComp FZ).map
+          ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
+            (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
+            (α_ u₁ u₂ (v₁ ⊗ v₂)).inv) ≫
+        ((a ⊗ d) ◁ cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂)) ≫
+        (α_ (a ⊗ d) _ _).inv ≫
+        (((a ⊗ d) ◁ cDelta FZ u₁ u₂) ▷ _) ≫
+        (((a ⊗ d) ⊗ _) ◁ cDelta FZ v₁ v₂) =
+      ((a ⊗ d) ◁ (cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂))) ≫
+        ((a ⊗ d) ◁ ((α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
+          (fu₁ ◁ ((α_ fv₁ fu₂ fv₂).inv ≫
+            ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
+          (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv)) ≫
+        (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv := by
+    rw [← associator_inv_naturality_middle_assoc, ← associator_inv_naturality_right,
+      ← whiskerLeft_comp_assoc (a ⊗ d) (cDelta FZ u₁ u₂ ▷ _), ← tensorHom_def,
+      ← whiskerLeft_comp_assoc, ← whiskerLeft_comp_assoc,
+      Category.assoc ((centerForgetComp FZ).map _), qTensorHom_comp_cDelta4 FZ u₁ u₂ v₁ v₂]
+    simp only [whiskerLeft_comp, Category.assoc]
+    rfl
+  rw [reassoc_of% hmerge, cHalfBraid_monoidal FZ u₂ d fv₁]
+  have hco := qTensorHom_comp_coherence FZ a d u₁ u₂ v₁ v₂
+  rw [reassoc_of% hco]
+
 omit [IsIso (η FZ)] in
 /-- Braided interchange law (`eq:BraidedInterchance`) for `qTensorHom`. -/
 lemma qTensorHom_comp (a b c d e f : T) :
@@ -715,83 +1151,7 @@ lemma qTensorHom_comp (a b c d e f : T) :
   let u₂ : V := CenterQuotient.of FZ adj b ⟶[V] CenterQuotient.of FZ adj c
   let v₁ : V := CenterQuotient.of FZ adj d ⟶[V] CenterQuotient.of FZ adj e
   let v₂ : V := CenterQuotient.of FZ adj e ⟶[V] CenterQuotient.of FZ adj f
-  let fu₁ : T := (centerForgetComp FZ).obj u₁
-  let fu₂ : T := (centerForgetComp FZ).obj u₂
-  let fv₁ : T := (centerForgetComp FZ).obj v₁
-  let fv₂ : T := (centerForgetComp FZ).obj v₂
-  let ea₁ : a ⊗ d ⊗ fu₁ ⟶ (a ⊗ fu₁) ⊗ d :=
-    (a ◁ (cHalfBraid FZ u₁ d).hom) ≫ (α_ a fu₁ d).inv
-  let ea₂ : b ⊗ e ⊗ fu₂ ⟶ (b ⊗ fu₂) ⊗ e :=
-    (b ◁ (cHalfBraid FZ u₂ e).hom) ≫ (α_ b fu₂ e).inv
-  let ev1 : a ⊗ fu₁ ⟶ b := qCounit FZ adj a b
-  let ev2 : b ⊗ fu₂ ⟶ c := qCounit FZ adj b c
-  let ew1 : d ⊗ fv₁ ⟶ e := qCounit FZ adj d e
-  let ew2 : e ⊗ fv₂ ⟶ f := qCounit FZ adj e f
   apply qMateSymm_injective FZ adj
-  have hdelta4 :
-      (centerForgetComp FZ).map
-          ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
-            (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
-            (α_ u₁ u₂ (v₁ ⊗ v₂)).inv) ≫
-        cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂) ≫ (cDelta FZ u₁ u₂ ⊗ₘ cDelta FZ v₁ v₂) =
-      cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂) ≫
-        (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
-        (fu₁ ◁ ((α_ fv₁ fu₂ fv₂).inv ≫
-          ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
-        (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv := by
-    have hR : (centerForgetComp FZ).map (α_ u₁ u₂ (v₁ ⊗ v₂)).inv ≫
-          cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂) ≫
-          (cDelta FZ u₁ u₂ ▷ (centerForgetComp FZ).obj (v₁ ⊗ v₂)) =
-        cDelta FZ u₁ (u₂ ⊗ (v₁ ⊗ v₂)) ≫ (fu₁ ◁ cDelta FZ u₂ (v₁ ⊗ v₂)) ≫
-          (α_ fu₁ fu₂ ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).inv := by
-      have ha := cDelta_assoc FZ u₁ u₂ (v₁ ⊗ v₂)
-      have h1 := congrArg (fun k => (centerForgetComp FZ).map (α_ u₁ u₂ (v₁ ⊗ v₂)).inv ≫ k ≫
-        (α_ ((centerForgetComp FZ).obj u₁) ((centerForgetComp FZ).obj u₂)
-          ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).inv) ha
-      simp only [← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id,
-        CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc, Iso.hom_inv_id,
-        Category.comp_id] at h1
-      exact h1.symm
-    have hL : cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫
-          (cDelta FZ u₁ v₁ ▷ (centerForgetComp FZ).obj (u₂ ⊗ v₂)) =
-        (centerForgetComp FZ).map (α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
-          cDelta FZ u₁ (v₁ ⊗ (u₂ ⊗ v₂)) ≫ (fu₁ ◁ cDelta FZ v₁ (u₂ ⊗ v₂)) ≫
-          (α_ fu₁ fv₁ ((centerForgetComp FZ).obj (u₂ ⊗ v₂))).inv := by
-      have ha := cDelta_assoc FZ u₁ v₁ (u₂ ⊗ v₂)
-      have h1 := congrArg (fun k => k ≫
-        (α_ ((centerForgetComp FZ).obj u₁) ((centerForgetComp FZ).obj v₁)
-          ((centerForgetComp FZ).obj (u₂ ⊗ v₂))).inv) ha
-      simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h1
-      exact h1.symm
-    have hmid : (centerForgetComp FZ).map ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫
-            (α_ u₂ v₁ v₂).hom) ≫
-          cDelta FZ u₂ (v₁ ⊗ v₂) ≫ (fu₂ ◁ cDelta FZ v₁ v₂) =
-        cDelta FZ v₁ (u₂ ⊗ v₂) ≫ (fv₁ ◁ cDelta FZ u₂ v₂) ≫
-          (α_ fv₁ fu₂ fv₂).inv ≫ ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom := by
-      simp only [CategoryTheory.Functor.map_comp, Category.assoc]
-      rw [cDelta_assoc FZ u₂ v₁ v₂, cDelta_natural_left_assoc,
-        ← comp_whiskerRight_assoc, cDelta_braided FZ v₁ u₂, comp_whiskerRight_assoc]
-      have ha := cDelta_assoc FZ v₁ u₂ v₂
-      have h1 := congrArg (fun k => (centerForgetComp FZ).map (α_ v₁ u₂ v₂).inv ≫ k ≫
-        (α_ ((centerForgetComp FZ).obj v₁) ((centerForgetComp FZ).obj u₂)
-          ((centerForgetComp FZ).obj v₂)).inv) ha
-      simp only [← CategoryTheory.Functor.map_comp_assoc, Iso.inv_hom_id,
-        CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc, Iso.hom_inv_id,
-        Category.comp_id] at h1
-      have h2 := congrArg (fun k => k ≫ ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫
-        (α_ fu₂ fv₁ fv₂).hom) h1
-      simp only [Category.assoc] at h2
-      exact h2.symm
-    simp only [CategoryTheory.Functor.map_comp, Category.assoc]
-    rw [tensorHom_def (cDelta FZ u₁ u₂), reassoc_of% hR, ← associator_inv_naturality_right,
-      ← whiskerLeft_comp_assoc, cDelta_natural_right_assoc, ← whiskerLeft_comp_assoc,
-      hmid, whiskerLeft_comp_assoc, whiskerLeft_comp_assoc,
-      tensorHom_def (cDelta FZ u₁ v₁)]
-    simp only [Category.assoc]
-    rw [reassoc_of% hL, ← associator_inv_naturality_right_assoc]
-    have hcan : (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv ≫ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom = 𝟙 _ :=
-      Iso.inv_hom_id _
-    rw [reassoc_of% hcan]
   rw [qMateSymm_tensorHom_comp_eComp, qMateSymm_qTensorHom, qMateSymm_qTensorHom]
   have hgrp : ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
         (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
@@ -811,305 +1171,8 @@ lemma qTensorHom_comp (a b c d e f : T) :
         qTensorHom FZ adj a c d f) := by simp only [Category.assoc]
   rw [hgrp, qMateSymm_comp_left, qMateSymm_tensorHom_comp_qTensorHom, qMateSymm_eComp,
     qMateSymm_eComp]
-  have hLHS : ((a ⊗ d) ◁ cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂)) ≫
-        (α_ (a ⊗ d) ((centerForgetComp FZ).obj (u₁ ⊗ v₁))
-          ((centerForgetComp FZ).obj (u₂ ⊗ v₂))).inv ≫
-        (((a ⊗ d) ◁ cDelta FZ u₁ v₁ ≫ (α_ (a ⊗ d) fu₁ fv₁).inv ≫
-          ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫ (α_ (a ⊗ fu₁) d fv₁).hom ≫ (ev1 ⊗ₘ ew1)) ▷
-            ((centerForgetComp FZ).obj (u₂ ⊗ v₂))) ≫
-        ((b ⊗ e) ◁ cDelta FZ u₂ v₂) ≫ (α_ (b ⊗ e) fu₂ fv₂).inv ≫
-        (((α_ b e fu₂).hom ≫ ea₂) ▷ fv₂) ≫ (α_ (b ⊗ fu₂) e fv₂).hom ≫ (ev2 ⊗ₘ ew2) =
-      ((a ⊗ d) ◁ (cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂))) ≫
-        (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
-        (((α_ (a ⊗ d) fu₁ fv₁).inv ≫ ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫
-          (α_ (a ⊗ fu₁) d fv₁).hom) ▷ (fu₂ ⊗ fv₂)) ≫
-        (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
-        ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
-        (((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ▷ fv₂) ≫
-        ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
-        (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom ≫
-        (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
-    rw [whiskerLeft_comp_assoc, tensorHom_def (cDelta FZ u₁ v₁), whiskerLeft_comp_assoc,
-      associator_inv_naturality_right_assoc, associator_inv_naturality_middle_assoc]
-    simp only [comp_whiskerRight_assoc]
-    rw [← whisker_exchange_assoc (ev1 ⊗ₘ ew1) (cDelta FZ u₂ v₂)]
-    rw [← whisker_exchange_assoc (α_ (a ⊗ fu₁) d fv₁).hom (cDelta FZ u₂ v₂)]
-    rw [← whisker_exchange_assoc (ea₁ ▷ fv₁) (cDelta FZ u₂ v₂)]
-    rw [← whisker_exchange_assoc ((α_ a d fu₁).hom ▷ fv₁) (cDelta FZ u₂ v₂)]
-    rw [← whisker_exchange_assoc (α_ (a ⊗ d) fu₁ fv₁).inv (cDelta FZ u₂ v₂)]
-    rw [associator_inv_naturality_left_assoc]
-    have hbraid' : (((ev1 ⊗ₘ ew1) ▷ fu₂) ≫ ((α_ b e fu₂).hom ≫ ea₂)) ▷ fv₂ ≫
-          (α_ (b ⊗ fu₂) e fv₂).hom ≫ (ev2 ⊗ₘ ew2) =
-        ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
-          (((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ▷ fv₂) ≫
-          ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
-          (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom ≫
-          (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
-      have hb1 : ((ev1 ⊗ₘ ew1) ▷ fu₂) ≫ (α_ b e fu₂).hom ≫ ea₂ =
-          (α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ≫
-            ((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ≫
-            (α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ≫ ((ev1 ▷ fu₂) ⊗ₘ ew1) := by
-        dsimp only [ea₂]
-        rw [tensorHom_def ev1 ew1, comp_whiskerRight_assoc, associator_naturality_middle_assoc,
-          associator_naturality_left_assoc, ← whiskerLeft_comp_assoc,
-          cHalfBraid_natural_T FZ u₂ ew1, whiskerLeft_comp_assoc,
-          ← whisker_exchange_assoc ev1, associator_inv_naturality_right,
-          associator_inv_naturality_left_assoc, ← tensorHom_def (ev1 ▷ fu₂) ew1]
-      rw [hb1]
-      simp only [comp_whiskerRight_assoc]
-      rw [tensorHom_def (ev1 ▷ fu₂) ew1, comp_whiskerRight_assoc,
-        associator_naturality_middle_assoc, associator_naturality_left_assoc,
-        ← Category.assoc (ev1 ▷ fu₂ ▷ _), ← tensorHom_def (ev1 ▷ fu₂) (ew1 ▷ fv₂),
-        tensorHom_comp_tensorHom]
-    simp only [← comp_whiskerRight_assoc] at hbraid' ⊢
-    dsimp only [fu₁, fu₂, fv₁, fv₂] at hbraid' ⊢
-    rw [← comp_whiskerRight_assoc ((ev1 ⊗ₘ ew1) ▷ (centerForgetComp FZ).obj u₂), hbraid']
-  have hRHS : (a ⊗ d) ◁ (centerForgetComp FZ).map
-          ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
-            (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
-            (α_ u₁ u₂ (v₁ ⊗ v₂)).inv) ≫
-        ((a ⊗ d) ◁ cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂)) ≫
-        (α_ (a ⊗ d) ((centerForgetComp FZ).obj (u₁ ⊗ u₂))
-          ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).inv ≫
-        (((α_ a d ((centerForgetComp FZ).obj (u₁ ⊗ u₂))).hom ≫
-          (a ◁ (cHalfBraid FZ (u₁ ⊗ u₂) d).hom) ≫
-          (α_ a ((centerForgetComp FZ).obj (u₁ ⊗ u₂)) d).inv) ▷
-            ((centerForgetComp FZ).obj (v₁ ⊗ v₂))) ≫
-        (α_ (a ⊗ (centerForgetComp FZ).obj (u₁ ⊗ u₂)) d
-          ((centerForgetComp FZ).obj (v₁ ⊗ v₂))).hom ≫
-        (((a ◁ cDelta FZ u₁ u₂) ≫ (α_ a fu₁ fu₂).inv ≫ (ev1 ▷ fu₂) ≫ ev2) ⊗ₘ
-          ((d ◁ cDelta FZ v₁ v₂) ≫ (α_ d fv₁ fv₂).inv ≫ (ew1 ▷ fv₂) ≫ ew2)) =
-      ((a ⊗ d) ◁ (cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂))) ≫
-        (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
-        (((α_ (a ⊗ d) fu₁ fv₁).inv ≫ ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫
-          (α_ (a ⊗ fu₁) d fv₁).hom) ▷ (fu₂ ⊗ fv₂)) ≫
-        (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
-        ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
-        (((a ⊗ fu₁) ◁ (cHalfBraid FZ u₂ (d ⊗ fv₁)).hom) ▷ fv₂) ≫
-        ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
-        (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom ≫
-        (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
-    have hsplit : (((a ◁ cDelta FZ u₁ u₂) ≫ (α_ a fu₁ fu₂).inv ≫ (ev1 ▷ fu₂) ≫ ev2) ⊗ₘ
-          ((d ◁ cDelta FZ v₁ v₂) ≫ (α_ d fv₁ fv₂).inv ≫ (ew1 ▷ fv₂) ≫ ew2)) =
-        ((a ◁ cDelta FZ u₁ u₂) ⊗ₘ (d ◁ cDelta FZ v₁ v₂)) ≫
-          ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) ≫
-          (((ev1 ▷ fu₂) ≫ ev2) ⊗ₘ ((ew1 ▷ fv₂) ≫ ew2)) := by
-      simp only [← Category.assoc, tensorHom_comp_tensorHom]
-    rw [hsplit]
-    have hpull : (((α_ a d _).hom ≫ (a ◁ (cHalfBraid FZ (u₁ ⊗ u₂) d).hom) ≫
-            (α_ a _ d).inv) ▷ _) ≫
-          (α_ (a ⊗ _) d _).hom ≫ ((a ◁ cDelta FZ u₁ u₂) ⊗ₘ (d ◁ cDelta FZ v₁ v₂)) =
-        ((((a ⊗ d) ◁ cDelta FZ u₁ u₂) ▷ _) ≫ (((a ⊗ d) ⊗ _) ◁ cDelta FZ v₁ v₂)) ≫
-          (((α_ a d (fu₁ ⊗ fu₂)).hom ≫
-            (a ◁ ((α_ d fu₁ fu₂).inv ≫ ((cHalfBraid FZ u₁ d).hom ▷ fu₂) ≫
-              (α_ fu₁ d fu₂).hom ≫ (fu₁ ◁ (cHalfBraid FZ u₂ d).hom) ≫
-              (α_ fu₁ fu₂ d).inv)) ≫
-            (α_ a (fu₁ ⊗ fu₂) d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-          (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom := by
-      rw [tensorHom_def (a ◁ cDelta FZ u₁ u₂), ← associator_naturality_left_assoc,
-        ← associator_naturality_right, ← comp_whiskerRight_assoc]
-      have hcomm : ((α_ a d _).hom ≫ (a ◁ (cHalfBraid FZ (u₁ ⊗ u₂) d).hom) ≫
-            (α_ a _ d).inv) ≫ ((a ◁ cDelta FZ u₁ u₂) ▷ d) =
-          ((a ⊗ d) ◁ cDelta FZ u₁ u₂) ≫ (α_ a d (fu₁ ⊗ fu₂)).hom ≫
-            (a ◁ ((α_ d fu₁ fu₂).inv ≫ ((cHalfBraid FZ u₁ d).hom ▷ fu₂) ≫
-              (α_ fu₁ d fu₂).hom ≫ (fu₁ ◁ (cHalfBraid FZ u₂ d).hom) ≫
-              (α_ fu₁ fu₂ d).inv)) ≫
-            (α_ a (fu₁ ⊗ fu₂) d).inv := by
-        rw [Category.assoc, Category.assoc, ← associator_inv_naturality_middle,
-          ← whiskerLeft_comp_assoc, ← cDelta_comm_halfBraid FZ u₁ u₂ d,
-          whiskerLeft_comp_assoc, ← associator_naturality_right_assoc]
-      rw [hcomm, comp_whiskerRight_assoc, ← whisker_exchange_assoc _ (cDelta FZ v₁ v₂)]
-      simp only [Category.assoc]
-      rfl
-    rw [reassoc_of% hpull]
-    have hmerge : (a ⊗ d) ◁ (centerForgetComp FZ).map
-            ((α_ u₁ v₁ (u₂ ⊗ v₂)).hom ≫
-              (u₁ ◁ ((α_ v₁ u₂ v₂).inv ≫ ((β_ v₁ u₂).hom ▷ v₂) ≫ (α_ u₂ v₁ v₂).hom)) ≫
-              (α_ u₁ u₂ (v₁ ⊗ v₂)).inv) ≫
-          ((a ⊗ d) ◁ cDelta FZ (u₁ ⊗ u₂) (v₁ ⊗ v₂)) ≫
-          (α_ (a ⊗ d) _ _).inv ≫
-          (((a ⊗ d) ◁ cDelta FZ u₁ u₂) ▷ _) ≫
-          (((a ⊗ d) ⊗ _) ◁ cDelta FZ v₁ v₂) =
-        ((a ⊗ d) ◁ (cDelta FZ (u₁ ⊗ v₁) (u₂ ⊗ v₂) ≫ (cDelta FZ u₁ v₁ ⊗ₘ cDelta FZ u₂ v₂))) ≫
-          ((a ⊗ d) ◁ ((α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
-            (fu₁ ◁ ((α_ fv₁ fu₂ fv₂).inv ≫
-              ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
-            (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv)) ≫
-          (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv := by
-      rw [← associator_inv_naturality_middle_assoc, ← associator_inv_naturality_right,
-        ← whiskerLeft_comp_assoc (a ⊗ d) (cDelta FZ u₁ u₂ ▷ _), ← tensorHom_def,
-        ← whiskerLeft_comp_assoc, ← whiskerLeft_comp_assoc,
-        Category.assoc ((centerForgetComp FZ).map _), hdelta4]
-      simp only [whiskerLeft_comp, Category.assoc]
-      rfl
-    rw [reassoc_of% hmerge, cHalfBraid_monoidal FZ u₂ d fv₁]
-    have hco : (a ⊗ d) ◁ ((α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
-          (fu₁ ◁ ((α_ fv₁ fu₂ fv₂).inv ≫
-            ((cHalfBraid FZ u₂ fv₁).hom ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
-          (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
-        (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
-        (((α_ a d (fu₁ ⊗ fu₂)).hom ≫
-          (a ◁ ((α_ d fu₁ fu₂).inv ≫ ((cHalfBraid FZ u₁ d).hom ▷ fu₂) ≫
-            (α_ fu₁ d fu₂).hom ≫ (fu₁ ◁ (cHalfBraid FZ u₂ d).hom) ≫
-            (α_ fu₁ fu₂ d).inv)) ≫
-          (α_ a (fu₁ ⊗ fu₂) d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-        (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom ≫
-        ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) =
-      (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
-        (((α_ (a ⊗ d) fu₁ fv₁).inv ≫ ((α_ a d fu₁).hom ≫ ea₁) ▷ fv₁ ≫
-          (α_ (a ⊗ fu₁) d fv₁).hom) ▷ (fu₂ ⊗ fv₂)) ≫
-        (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
-        ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
-        (((a ⊗ fu₁) ◁ ((α_ d fv₁ fu₂).hom ≫ (d ◁ (cHalfBraid FZ u₂ fv₁).hom) ≫
-          (α_ d fu₂ fv₁).inv ≫ ((cHalfBraid FZ u₂ d).hom ▷ fv₁) ≫
-          (α_ fu₂ d fv₁).hom)) ▷ fv₂) ≫
-        ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
-        (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom := by
-      dsimp only [ea₁]
-      simp only [whiskerLeft_comp, comp_whiskerRight, Category.assoc]
-      let f1 : d ⊗ fu₁ ⟶ fu₁ ⊗ d := (cHalfBraid FZ u₁ d).hom
-      let f2 : fv₁ ⊗ fu₂ ⟶ fu₂ ⊗ fv₁ := (cHalfBraid FZ u₂ fv₁).hom
-      let f3 : d ⊗ fu₂ ⟶ fu₂ ⊗ d := (cHalfBraid FZ u₂ d).hom
-      have hslide1 : ((a ⊗ d) ◁ (fu₁ ◁ (f2 ▷ fv₂))) ≫
-            ((a ⊗ d) ◁ (fu₁ ◁ (α_ fu₂ fv₁ fv₂).hom)) ≫
-            ((a ⊗ d) ◁ (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
-            (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
-            ((α_ a d (fu₁ ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
-            ((a ◁ (α_ d fu₁ fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-            ((a ◁ (f1 ▷ fu₂)) ▷ (fv₁ ⊗ fv₂)) ≫
-            ((a ◁ (α_ fu₁ d fu₂).hom) ▷ (fv₁ ⊗ fv₂)) ≫
-            ((a ◁ (fu₁ ◁ f3)) ▷ (fv₁ ⊗ fv₂)) ≫
-            ((a ◁ (α_ fu₁ fu₂ d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-            ((α_ a (fu₁ ⊗ fu₂) d).inv ▷ (fv₁ ⊗ fv₂)) ≫
-            (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom ≫
-            ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) =
-          ((a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom)) ≫
-            ((a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv) ≫
-            (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
-            ((α_ (a ⊗ d) fu₁ fv₁).inv ▷ (fu₂ ⊗ fv₂)) ≫
-            (((α_ a d fu₁).hom ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-            (((a ◁ f1) ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-            (((α_ a fu₁ d).inv ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-            ((α_ (a ⊗ fu₁) d fv₁).hom ▷ (fu₂ ⊗ fv₂)) ≫
-            (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
-            ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
-            (((a ⊗ fu₁) ◁ (α_ d fv₁ fu₂).hom) ▷ fv₂) ≫
-            (((a ⊗ fu₁) ◁ (d ◁ f2)) ▷ fv₂) ≫
-            (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
-            (((a ⊗ fu₁) ◁ (f3 ▷ fv₁)) ▷ fv₂) ≫
-            (((a ⊗ fu₁) ◁ (α_ fu₂ d fv₁).hom) ▷ fv₂) ≫
-            ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
-            (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom := by
-        have hstep1 : ((a ⊗ d) ◁ (fu₁ ◁ (f2 ▷ fv₂))) ≫
-              ((a ⊗ d) ◁ (fu₁ ◁ (α_ fu₂ fv₁ fv₂).hom)) ≫
-              ((a ⊗ d) ◁ (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
-              (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
-              ((α_ a d (fu₁ ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (α_ d fu₁ fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (f1 ▷ fu₂)) ▷ (fv₁ ⊗ fv₂)) =
-            ((a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom)) ≫
-              ((a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv) ≫
-              (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
-              ((α_ (a ⊗ d) fu₁ fv₁).inv ▷ (fu₂ ⊗ fv₂)) ≫
-              (((α_ a d fu₁).hom ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-              (((a ◁ f1) ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-              (((α_ a fu₁ d).inv ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-              ((α_ (a ⊗ fu₁) d fv₁).hom ▷ (fu₂ ⊗ fv₂)) ≫
-              (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fv₁)) fu₂ fv₂).inv ≫
-              ((α_ (a ⊗ fu₁) (d ⊗ fv₁) fu₂).hom ▷ fv₂) ≫
-              (((a ⊗ fu₁) ◁ (α_ d fv₁ fu₂).hom) ▷ fv₂) ≫
-              (((a ⊗ fu₁) ◁ (d ◁ f2)) ▷ fv₂) ≫
-              (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
-              ((α_ (a ⊗ fu₁) (d ⊗ fu₂) fv₁).inv ▷ fv₂) ≫
-              (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fu₂)) fv₁ fv₂).hom ≫
-              ((α_ a fu₁ (d ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (α_ fu₁ d fu₂).inv) ▷ (fv₁ ⊗ fv₂)) := by
-          have hL1 : ((a ⊗ d) ◁ (fu₁ ◁ (f2 ▷ fv₂))) ≫
-                ((a ⊗ d) ◁ (fu₁ ◁ (α_ fu₂ fv₁ fv₂).hom)) ≫
-                ((a ⊗ d) ◁ (α_ fu₁ fu₂ (fv₁ ⊗ fv₂)).inv) ≫
-                (α_ (a ⊗ d) (fu₁ ⊗ fu₂) (fv₁ ⊗ fv₂)).inv ≫
-                ((α_ a d (fu₁ ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
-                ((a ◁ (α_ d fu₁ fu₂).inv) ▷ (fv₁ ⊗ fv₂)) =
-              ((a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom)) ≫
-                ((a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv) ≫
-                (α_ (a ⊗ d) (fu₁ ⊗ fv₁) (fu₂ ⊗ fv₂)).inv ≫
-                ((α_ (a ⊗ d) fu₁ fv₁).inv ▷ (fu₂ ⊗ fv₂)) ≫
-                (((α_ a d fu₁).hom ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫
-                ((α_ (a ⊗ (d ⊗ fu₁)) fv₁ (fu₂ ⊗ fv₂)).hom) ≫
-                ((a ⊗ (d ⊗ fu₁)) ◁ ((α_ fv₁ fu₂ fv₂).inv ≫ (f2 ▷ fv₂) ≫ (α_ fu₂ fv₁ fv₂).hom)) ≫
-                (α_ (a ⊗ (d ⊗ fu₁)) fu₂ (fv₁ ⊗ fv₂)).inv ≫
-                ((α_ a (d ⊗ fu₁) fu₂).hom ▷ (fv₁ ⊗ fv₂)) := by monoidal
-          rw [reassoc_of% hL1]
-          have hswap : ((a ⊗ (d ⊗ fu₁)) ◁ ((α_ fv₁ fu₂ fv₂).inv ≫ (f2 ▷ fv₂) ≫
-                  (α_ fu₂ fv₁ fv₂).hom)) ≫
-                (α_ (a ⊗ (d ⊗ fu₁)) fu₂ (fv₁ ⊗ fv₂)).inv ≫
-                ((α_ a (d ⊗ fu₁) fu₂).hom ▷ (fv₁ ⊗ fv₂)) ≫
-                ((a ◁ (f1 ▷ fu₂)) ▷ (fv₁ ⊗ fv₂)) =
-              (((a ◁ f1) ▷ (fv₁ ⊗ (fu₂ ⊗ fv₂)))) ≫
-                ((a ⊗ (fu₁ ⊗ d)) ◁ ((α_ fv₁ fu₂ fv₂).inv ≫ (f2 ▷ fv₂) ≫
-                  (α_ fu₂ fv₁ fv₂).hom)) ≫
-                (α_ (a ⊗ (fu₁ ⊗ d)) fu₂ (fv₁ ⊗ fv₂)).inv ≫
-                ((α_ a (fu₁ ⊗ d) fu₂).hom ▷ (fv₁ ⊗ fv₂)) := by
-            rw [← comp_whiskerRight, ← associator_naturality_middle, comp_whiskerRight,
-              ← associator_inv_naturality_left_assoc, ← whisker_exchange_assoc (a ◁ f1)]
-          rw [hswap]
-          have hco1 : (α_ (a ⊗ (d ⊗ fu₁)) fv₁ (fu₂ ⊗ fv₂)).hom ≫
-                ((a ◁ f1) ▷ (fv₁ ⊗ (fu₂ ⊗ fv₂))) =
-              (((a ◁ f1) ▷ fv₁) ▷ (fu₂ ⊗ fv₂)) ≫ (α_ (a ⊗ (fu₁ ⊗ d)) fv₁ (fu₂ ⊗ fv₂)).hom :=
-            (associator_naturality_left (a ◁ f1) fv₁ (fu₂ ⊗ fv₂)).symm
-          rw [reassoc_of% hco1]
-          congr 1; congr 1; congr 1; congr 1; congr 1; congr 1
-          monoidal
-        rw [reassoc_of% hstep1]
-        congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1; congr 1
-        congr 1; congr 1
-        have hstep2 : (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
-              ((α_ (a ⊗ fu₁) (d ⊗ fu₂) fv₁).inv ▷ fv₂) ≫
-              (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fu₂)) fv₁ fv₂).hom ≫
-              ((α_ a fu₁ (d ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (α_ fu₁ d fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (α_ fu₁ d fu₂).hom) ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (fu₁ ◁ f3)) ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (α_ fu₁ fu₂ d).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-              ((α_ a (fu₁ ⊗ fu₂) d).inv ▷ (fv₁ ⊗ fv₂)) ≫
-              (α_ (a ⊗ (fu₁ ⊗ fu₂)) d (fv₁ ⊗ fv₂)).hom ≫
-              ((α_ a fu₁ fu₂).inv ⊗ₘ (α_ d fv₁ fv₂).inv) =
-            (((a ⊗ fu₁) ◁ (α_ d fu₂ fv₁).inv) ▷ fv₂) ≫
-              (((a ⊗ fu₁) ◁ (f3 ▷ fv₁)) ▷ fv₂) ≫
-              (((a ⊗ fu₁) ◁ (α_ fu₂ d fv₁).hom) ▷ fv₂) ≫
-              ((α_ (a ⊗ fu₁) fu₂ (d ⊗ fv₁)).inv ▷ fv₂) ≫
-              (α_ ((a ⊗ fu₁) ⊗ fu₂) (d ⊗ fv₁) fv₂).hom := by
-          have hcan : ((a ◁ (α_ fu₁ d fu₂).inv) ▷ (fv₁ ⊗ fv₂)) ≫
-              ((a ◁ (α_ fu₁ d fu₂).hom) ▷ (fv₁ ⊗ fv₂)) = 𝟙 _ := by
-            rw [← comp_whiskerRight, ← whiskerLeft_comp, Iso.inv_hom_id, whiskerLeft_id,
-              id_whiskerRight]
-          rw [reassoc_of% hcan]
-          have hmove3 : ((α_ a fu₁ (d ⊗ fu₂)).hom ▷ (fv₁ ⊗ fv₂)) ≫
-                ((a ◁ (fu₁ ◁ f3)) ▷ (fv₁ ⊗ fv₂)) =
-              (((a ⊗ fu₁) ◁ f3) ▷ (fv₁ ⊗ fv₂)) ≫ ((α_ a fu₁ (fu₂ ⊗ d)).hom ▷ (fv₁ ⊗ fv₂)) := by
-            rw [← comp_whiskerRight, ← comp_whiskerRight, associator_naturality_right]
-          rw [reassoc_of% hmove3]
-          have hmove3' : (α_ ((a ⊗ fu₁) ⊗ (d ⊗ fu₂)) fv₁ fv₂).hom ≫
-                (((a ⊗ fu₁) ◁ f3) ▷ (fv₁ ⊗ fv₂)) =
-              ((((a ⊗ fu₁) ◁ f3) ▷ fv₁) ▷ fv₂) ≫ (α_ ((a ⊗ fu₁) ⊗ (fu₂ ⊗ d)) fv₁ fv₂).hom :=
-            (associator_naturality_left ((a ⊗ fu₁) ◁ f3) fv₁ fv₂).symm
-          rw [reassoc_of% hmove3']
-          have hmove3'' : ((α_ (a ⊗ fu₁) (d ⊗ fu₂) fv₁).inv ▷ fv₂) ≫
-                ((((a ⊗ fu₁) ◁ f3) ▷ fv₁) ▷ fv₂) =
-              (((a ⊗ fu₁) ◁ (f3 ▷ fv₁)) ▷ fv₂) ≫ ((α_ (a ⊗ fu₁) (fu₂ ⊗ d) fv₁).inv ▷ fv₂) := by
-            rw [← comp_whiskerRight, ← comp_whiskerRight, associator_inv_naturality_middle]
-          rw [reassoc_of% hmove3'']
-          congr 1; congr 1
-          monoidal
-        exact hstep2
-      rw [hslide1]
-      have hstart : (a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).hom ≫
-            (a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).inv) ≫
-            (a ⊗ d) ◁ (fu₁ ◁ (α_ fv₁ fu₂ fv₂).hom) ≫
-            (a ⊗ d) ◁ (α_ fu₁ fv₁ (fu₂ ⊗ fv₂)).inv = 𝟙 _ := by monoidal
-      rw [reassoc_of% hstart]
-    rw [reassoc_of% hco]
-  exact hLHS.trans hRHS.symm
+  exact (qTensorHom_comp_lhs FZ adj a b c d e f).trans
+    (qTensorHom_comp_rhs FZ adj a b c d e f).symm
 
 /-- Helper: map a morphism `f : a ⟶ b` in `T` to `ForgetEnrichment V (CenterQuotient FZ adj)`. -/
 @[expose]
@@ -1129,6 +1192,7 @@ lemma homToOf_qForgetHom {a b : T} (f : a ⟶ b) :
 lemma qForgetHom_comp {a b c : T} (f : a ⟶ b) (g : b ⟶ c) :
     qForgetHom FZ adj (f ≫ g) = qForgetHom FZ adj f ≫ qForgetHom FZ adj g := by
   apply forgetEnrichment_hom_ext (V := V)
+  -- Rewrite `ForgetEnrichment.homTo` as `homToOf` on `qForgetHom`.
   change homToOf (qForgetHom FZ adj (f ≫ g)) =
     homToOf (qForgetHom FZ adj f ≫ qForgetHom FZ adj g)
   rw [homToOf_comp, homToOf_qForgetHom, homToOf_qForgetHom, homToOf_qForgetHom]
@@ -1137,6 +1201,7 @@ lemma qForgetHom_comp {a b c : T} (f : a ⟶ b) (g : b ⟶ c) :
 lemma qForgetHom_id (a : T) :
     qForgetHom FZ adj (𝟙 a) = 𝟙 (ForgetEnrichment.of V (CenterQuotient.of FZ adj a)) := by
   apply forgetEnrichment_hom_ext (V := V)
+  -- Rewrite `ForgetEnrichment.homTo` as `homToOf` on `qForgetHom`.
   change homToOf (qForgetHom FZ adj (𝟙 a)) =
     homToOf (𝟙 (ForgetEnrichment.of V (CenterQuotient.of FZ adj a)))
   rw [homToOf_id, homToOf_qForgetHom]
