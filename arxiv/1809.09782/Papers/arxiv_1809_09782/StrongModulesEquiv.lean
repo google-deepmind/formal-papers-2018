@@ -1271,6 +1271,32 @@ theorem strongVModCorrespondence_symm_mk (V : Type uV) [Category.{vV} V] [Monoid
       Quotient.mk _ (strongModToTensored Y) := by
   rfl
 
+/-- Forget tensoredness to oplax tensoredness on `TensoredVCat`. -/
+def TensoredVCat.toOplax {V : Type uV} [Category.{vV} V] [MonoidalCategory V]
+    [MonoidalClosed V] (X : TensoredVCat.{uC, uV, vV} V) : OplaxTensoredVCat.{uC, uV, vV} V where
+  carrier := X.carrier
+  enriched := X.enriched
+  isOplaxTensored := X.isTensored.isOplaxTensored
+
+/-- Forget strength to strong unitality on `StrongVMod`. -/
+def StrongVMod.toOplax {V : Type uV} [Category.{vV} V] [MonoidalCategory V]
+    (Y : StrongVMod.{uC, uV, vV} V) : StronglyUnitalOplaxVMod.{uC, uV, vV} V where
+  carrier := Y.carrier
+  cat := Y.cat
+  mod := Y.mod
+  isStronglyUnital := inferInstance
+  hasRightAdjoints := Y.hasRightAdjoints
+
+/-- **Theorem 1.5 is Theorem 1.4 restricted** ("Under Theorem 1.4"): on tensored `V`-categories,
+the bijection of Theorem 1.4 lands in the classes of strong right `V`-modules, and agrees there
+with the bijection of Theorem 1.5. -/
+theorem oplaxVModCorrespondence_toOplax (V : Type uV) [Category.{vV} V] [MonoidalCategory V]
+    [MonoidalClosed V] (X : TensoredVCat.{uC, uV, vV} V) :
+    oplaxVModCorrespondence V (Quotient.mk _ X.toOplax) =
+      Quotient.mk _ (tensoredToStrongMod X).toOplax := by
+  rw [oplaxVModCorrespondence_mk]
+  rfl
+
 end Theorem15
 
 end
