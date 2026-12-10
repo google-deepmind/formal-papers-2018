@@ -54,20 +54,11 @@ section Helpers
 
 private lemma isIso_map_of {A : Type*} [Category A] {B : Type*} [Category B]
     (F : A ⥤ B) {X Y : A} (f : X ⟶ Y) (hf : IsIso f) : IsIso (F.map f) :=
-  ⟨⟨F.map (@inv _ _ _ _ f hf),
-    by rw [← F.map_comp, @IsIso.hom_inv_id _ _ _ _ f hf, F.map_id],
-    by rw [← F.map_comp, @IsIso.inv_hom_id _ _ _ _ f hf, F.map_id]⟩⟩
+  Functor.map_isIso F f
 
 private lemma isIso_of_equiv_map {A : Type*} [Category A] {B : Type*} [Category B]
-    (E : A ≌ B) {X Y : A} (f : X ⟶ Y) (hf : IsIso (E.functor.map f)) : IsIso f := by
-  have h1 : IsIso (E.inverse.map (E.functor.map f)) := isIso_map_of E.inverse _ hf
-  have hnat := E.unitIso.hom.naturality f
-  have hfac : f = E.unitIso.hom.app X ≫ E.inverse.map (E.functor.map f) ≫ E.unitIso.inv.app Y := by
-    dsimp only [Functor.id_map, Functor.comp_map] at hnat
-    rw [← Category.assoc, ← hnat, Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
-  rw [hfac]
-  exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance
-    (@IsIso.comp_isIso _ _ _ _ _ _ _ h1 inferInstance)
+    (E : A ≌ B) {X Y : A} (f : X ⟶ Y) (hf : IsIso (E.functor.map f)) : IsIso f :=
+  isIso_of_reflects_iso f E.functor
 
 omit [MonoidalClosed V] in
 private lemma homTo_injective {C : Type uC} [EnrichedCategory V C]

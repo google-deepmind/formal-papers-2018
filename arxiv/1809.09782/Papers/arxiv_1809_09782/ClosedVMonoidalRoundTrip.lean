@@ -18,7 +18,7 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 /-!
 # Round-Trip Equivalences and Rigid Transfer for Section 6
 
-This module proves the two round-trip equivalences underlying Theorems 1.1 and 6.10 of
+This module proves the two round-trip equivalences underlying Theorems 1.1 and 6.9 of
 Morrison–Penneys–Plavnik (`arXiv:1809.09782`):
 - **Round-trip 1 (`vMonoidalRoundTripEquiv`)**: for every biclosed `V`-monoidal category `C`
   with `F ⊣ repFunctor V C 1_C`, a strong `V`-monoidal equivalence `C ≃_V C^V // F^Z`.
@@ -988,7 +988,7 @@ private lemma roundTrip_homOf_eId {D : Type uC} [EnrichedCategory V D] (x : D) :
   rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]
   rfl
 
-/-- Round-trip 1 (Theorem 1.1 / 6.10, `C ≃_V C^V // F^Z`): every biclosed `V`-monoidal category
+/-- Round-trip 1 (Theorem 1.1 / 6.9, `C ≃_V C^V // F^Z`): every biclosed `V`-monoidal category
 `C` with `adj1 : F ⊣ repFunctor V C (vUnit V)` is `V`-monoidally equivalent to the center quotient
 `CenterQuotient (centerLiftFunctor hbi adj1) adjFZ`. -/
 noncomputable def vMonoidalRoundTripEquiv :
@@ -1377,7 +1377,7 @@ private lemma centerLift_deltaHom_centerQuotient (u v : V) :
   rw [huu, huuv, hgv, Category.comp_id, ← leftUnitor_naturality (cDelta FZ u v)]
   monoidal
 
-/-- Round-trip 2 (Theorem 1.1 / 6.10, `F^Z ⋙ Z(E) ≅ (T // F^Z)^Z`): along the strong monoidal
+/-- Round-trip 2 (Theorem 1.1 / 6.9, `F^Z ⋙ Z(E) ≅ (T // F^Z)^Z`): along the strong monoidal
 equivalence `E := centerQuotientForgetEquiv FZ adj`, the pushed-forward center functor
 `FZ ⋙ DrinfeldCenter.map E` is oplax monoidally naturally isomorphic to the center lift of
 `T // F^Z`. -/

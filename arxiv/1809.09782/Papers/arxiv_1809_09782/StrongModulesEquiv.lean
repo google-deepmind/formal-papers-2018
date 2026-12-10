@@ -1256,6 +1256,21 @@ noncomputable def strongVModCorrespondence (V : Type uV) [Category.{vV} V]
       (@oplaxRightModuleOfAdj V _ _ _ hE L' adj')
       (roundTripOplaxModule R adj L' adj')⟩
 
+/-- `strongVModCorrespondence` on representatives is the forward construction. -/
+@[simp]
+theorem strongVModCorrespondence_mk (V : Type uV) [Category.{vV} V] [MonoidalCategory V]
+    [MonoidalClosed V] (X : TensoredVCat.{uC, uV, vV} V) :
+    strongVModCorrespondence V (Quotient.mk _ X) = Quotient.mk _ (tensoredToStrongMod X) := by
+  rfl
+
+/-- The inverse of `strongVModCorrespondence` on representatives is the reverse construction. -/
+@[simp]
+theorem strongVModCorrespondence_symm_mk (V : Type uV) [Category.{vV} V] [MonoidalCategory V]
+    [MonoidalClosed V] (Y : StrongVMod.{uC, uV, vV} V) :
+    (strongVModCorrespondence V).symm (Quotient.mk _ Y) =
+      Quotient.mk _ (strongModToTensored Y) := by
+  rfl
+
 end Theorem15
 
 end

@@ -541,6 +541,20 @@ noncomputable def oplaxVModCorrespondence (V : Type uV) [Category.{vV} V]
       (@oplaxRightModuleOfAdj V _ _ _ hE L' adj')
       (roundTripOplaxModule R adj L' adj')⟩
 
+/-- `oplaxVModCorrespondence` on representatives is the forward construction. -/
+@[simp]
+theorem oplaxVModCorrespondence_mk (V : Type uV) [Category.{vV} V] [MonoidalCategory V]
+    (X : OplaxTensoredVCat.{uC, uV, vV} V) :
+    oplaxVModCorrespondence V (Quotient.mk _ X) = Quotient.mk _ (oplaxTensoredToMod X) := by
+  rfl
+
+/-- The inverse of `oplaxVModCorrespondence` on representatives is the reverse construction. -/
+@[simp]
+theorem oplaxVModCorrespondence_symm_mk (V : Type uV) [Category.{vV} V] [MonoidalCategory V]
+    (Y : StronglyUnitalOplaxVMod.{uC, uV, vV} V) :
+    (oplaxVModCorrespondence V).symm (Quotient.mk _ Y) = Quotient.mk _ (oplaxModToTensored Y) := by
+  rfl
+
 end Lemma41AndThm14
 
 /-! ### Part 2: Section 4.1 — Tensored `V`-functors and lifting adjunctions (Theorem 4.5) -/

@@ -13,14 +13,14 @@ module
 public import Papers.arxiv_1809_09782.ClosedVMonoidalRoundTrip
 
 /-!
-# Main Correspondence for Biclosed and Rigid `V`-Monoidal Categories (Theorems 1.1 & 6.10)
+# Main Correspondence for Biclosed and Rigid `V`-Monoidal Categories (Theorems 1.1 & 6.9)
 
 This module packages the forward/reverse constructions, functoriality, and round-trip equivalences
 of Section 6 into the main classification theorems of Morrison–Penneys–Plavnik (`arXiv:1809.09782`):
 - **Theorem 1.1 (`biclosedVMonoidalCorrespondence`)**: the sharp equivalence-class bijection
   between biclosed oplax-tensored `V`-monoidal categories and strongly unital braided oplax
   monoidal functors into Drinfeld centers of biclosed monoidal categories with right adjoint.
-- **Theorem 6.10 (`rigidVMonoidalCorrespondence`)**: the verbatim rigid specialization of
+- **Theorem 6.9 (`rigidVMonoidalCorrespondence`)**: the verbatim rigid specialization of
   Theorem 1.1 (`RigidCategory C^V` and `RigidCategory T`).
 -/
 
@@ -292,6 +292,7 @@ def biclosedCenterFunctorSetoid : Setoid (BiclosedCenterFunctorData.{vV, uV, uC}
   iseqv := biclosedCenterFunctorRel_equiv V
 
 /-- Forward map on bundled data for Theorem 1.1: `C ↦ (C^V, F^Z)`. -/
+@[expose]
 noncomputable def biclosedVMonoidalToCenter (X : BiclosedOplaxVMonoidalData.{vV, uV, uC} V) :
     BiclosedCenterFunctorData.{vV, uV, uC} V := by
   letI := X.enrichedInst; letI := X.vMonoidalInst
@@ -409,15 +410,32 @@ noncomputable def biclosedVMonoidalCorrespondence :
     exact (biclosedCenterFunctorRel_equiv V).symm
       ⟨E, centerQuotientForgetEquivMonoidal A.centerFunctor adjA, αFull, hαFull⟩
 
+/-- `biclosedVMonoidalCorrespondence` on representatives is the forward construction. -/
+@[simp]
+theorem biclosedVMonoidalCorrespondence_mk
+    (X : BiclosedOplaxVMonoidalData.{vV, uV, uC} V) :
+    biclosedVMonoidalCorrespondence V (Quotient.mk _ X) =
+      Quotient.mk _ (biclosedVMonoidalToCenter V X) := by
+  rfl
+
+/-- The inverse of `biclosedVMonoidalCorrespondence` on representatives is the reverse construction.
+-/
+@[simp]
+theorem biclosedVMonoidalCorrespondence_symm_mk
+    (Y : BiclosedCenterFunctorData.{vV, uV, uC} V) :
+    (biclosedVMonoidalCorrespondence V).symm (Quotient.mk _ Y) =
+      Quotient.mk _ (biclosedCenterToVMonoidal V Y) := by
+  rfl
+
 end Theorem1_1
 
-/-! ### Theorem 6.10: Verbatim Rigid Specialization -/
+/-! ### Theorem 6.9: Verbatim Rigid Specialization -/
 
-section Theorem6_10
+section Theorem6_9
 
 variable (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
 
-/-- Bundled left-hand data for Theorem 6.10: a rigid oplax-tensored `V`-monoidal category
+/-- Bundled left-hand data for Theorem 6.9: a rigid oplax-tensored `V`-monoidal category
 (i.e. `RigidCategory C^V` with `R_{1_C}` admitting a left adjoint). -/
 structure RigidOplaxVMonoidalData where
   /-- Underlying type of objects. -/
@@ -453,7 +471,7 @@ def rigidOplaxVMonoidalSetoid : Setoid (RigidOplaxVMonoidalData.{vV, uV, uC} V) 
         let := Z.enrichedInst; let := Z.vMonoidalInst
         exact ⟨e₁.trans e₂⟩ }
 
-/-- Bundled right-hand data for Theorem 6.10: a rigid monoidal category `T` together with a
+/-- Bundled right-hand data for Theorem 6.9: a rigid monoidal category `T` together with a
 strongly unital braided oplax monoidal functor `F^Z : V ⥤ Z(T)` whose underlying functor
 `V ⥤ T` admits a right adjoint. -/
 structure RigidCenterFunctorData where
@@ -509,7 +527,7 @@ def rigidCenterFunctorSetoid : Setoid (RigidCenterFunctorData.{vV, uV, uC} V) wh
       symm := fun h => (biclosedCenterFunctorRel_equiv V).symm h
       trans := fun h₁ h₂ => (biclosedCenterFunctorRel_equiv V).trans h₁ h₂ }
 
-/-- Forward map on bundled rigid data for Theorem 6.10: `C ↦ (C^V, F^Z)`. -/
+/-- Forward map on bundled rigid data for Theorem 6.9: `C ↦ (C^V, F^Z)`. -/
 noncomputable def rigidVMonoidalToCenter (X : RigidOplaxVMonoidalData.{vV, uV, uC} V) :
     RigidCenterFunctorData.{vV, uV, uC} V := by
   letI := X.enrichedInst; letI := X.vMonoidalInst; letI := X.rigidInst
@@ -527,7 +545,7 @@ noncomputable def rigidVMonoidalToCenter (X : RigidOplaxVMonoidalData.{vV, uV, u
       hasRightAdj := ⟨repFunctor V X.Obj (VMonoidalCategory.vUnit V),
         ⟨adj1.ofNatIsoLeft (centerLiftFunctorCompForget rigid_isBiclosedVMonoidal adj1).symm⟩⟩ }
 
-/-- Reverse map on bundled rigid data for Theorem 6.10: `(T, F^Z) ↦ T // F^Z`. -/
+/-- Reverse map on bundled rigid data for Theorem 6.9: `(T, F^Z) ↦ T // F^Z`. -/
 noncomputable def rigidCenterToVMonoidal (A : RigidCenterFunctorData.{vV, uV, uC} V) :
     RigidOplaxVMonoidalData.{vV, uV, uC} V := by
   letI := A.catInst; letI := A.monInst; letI := A.rigidInst
@@ -544,7 +562,7 @@ noncomputable def rigidCenterToVMonoidal (A : RigidCenterFunctorData.{vV, uV, uC
         (centerQuotientForgetEquiv A.centerFunctor adj).functor,
         ⟨centerQuotientRepUnitAdj A.centerFunctor adj⟩⟩ }
 
-/-- **Theorem 6.10** (verbatim rigid form): Equivalence classes of rigid oplax-tensored
+/-- **Theorem 6.9** (verbatim rigid form): Equivalence classes of rigid oplax-tensored
 `V`-monoidal categories are in bijection with equivalence classes of pairs `(T, F^Z)` where `T` is
 a rigid monoidal category and `F^Z : V ⥤ Z(T)` is a strongly unital braided oplax monoidal
 functor whose underlying functor `V ⥤ T` admits a right adjoint. -/
@@ -707,6 +725,22 @@ noncomputable def rigidVMonoidalCorrespondence :
     exact (biclosedCenterFunctorRel_equiv V).symm
       ((biclosedCenterFunctorRel_equiv V).trans hStep1 hStep2)
 
-end Theorem6_10
+/-- `rigidVMonoidalCorrespondence` on representatives is the forward construction. -/
+@[simp]
+theorem rigidVMonoidalCorrespondence_mk
+    (X : RigidOplaxVMonoidalData.{vV, uV, uC} V) :
+    rigidVMonoidalCorrespondence V (Quotient.mk _ X) =
+      Quotient.mk _ (rigidVMonoidalToCenter V X) := by
+  rfl
+
+/-- The inverse of `rigidVMonoidalCorrespondence` on representatives is the reverse construction. -/
+@[simp]
+theorem rigidVMonoidalCorrespondence_symm_mk
+    (Y : RigidCenterFunctorData.{vV, uV, uC} V) :
+    (rigidVMonoidalCorrespondence V).symm (Quotient.mk _ Y) =
+      Quotient.mk _ (rigidCenterToVMonoidal V Y) := by
+  rfl
+
+end Theorem6_9
 
 end Papers.arxiv_1809_09782

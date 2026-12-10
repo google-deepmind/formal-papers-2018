@@ -18,15 +18,15 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 # Equivalences for `V`-Monoidal Completion (Section 8, Lemma 8.4 – Corollary 8.7)
 
 This file completes Section 8 of Morrison–Penneys–Plavnik (`arXiv:1809.09782v1`):
-- **Lemma 8.4** (`lem:TauIsMonoidal`): `tauVMonoidalNatTrans`, proving that
+- **Lemma 8.4**: `tauVMonoidalNatTrans`, proving that
   `τ : id^{C̄} ⇒ id̄^C ∘ I` is a `V`-monoidal natural transformation.
 - **Theorem 8.5 / Corollary 1.7** (`thm:EquivalentConditionsForVMonoidalCComplete`):
   `vMonoidalComplete_tfae`, establishing the four-way equivalence characterizing when a tensored
   biclosed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`.
-- **Corollary 8.7** (`cor:TensoredCompleteWhenVRigid`): `self_vMonoidalEquiv_completion_of_rigid`
+- **Corollary 8.7**: `self_vMonoidalEquiv_completion_of_rigid`
   and `self_vMonoidalEquiv_completion_of_rigid_vadj`. When `V` is rigid, every tensored biclosed
   `V`-monoidal category `C` is `V`-monoidally equivalent to `C̄`.
-- **Corollary 8.6** (`cor:DoubleCompletionVMonoidalEquiv`):
+- **Corollary 8.6**:
   `completion_completion_vMonoidalEquiv_of_rigid`. When `V` is rigid and `C` is a biclosed
   `V`-monoidal category, `C̄` is `V`-monoidally equivalent to `C̄̄`.
 -/
@@ -467,7 +467,7 @@ private lemma tauVMonoidalNatTrans_vTensor (hbi : IsBiclosedVMonoidal V C)
   refine Eq.symm <| hnat.trans <| (congrArg _ hvt).trans ?_
   exact tauVMonoidalNatTrans_vTensor_mate hbi vadj1 x y
 
-/-- **Lemma 8.4 (`lem:TauIsMonoidal`)**: For a biclosed `V`-monoidal category `C` whose unit
+/-- **Lemma 8.4**: For a biclosed `V`-monoidal category `C` whose unit
 representable `R^{1_C}` admits a left `V`-adjoint `L₁`, the `1_V`-graded `V`-natural
 transformation `τ : id^{C̄} ⇒ id̄^C ∘ I` of Lemma 5.9 is `V`-monoidal. -/
 @[expose]
@@ -548,7 +548,7 @@ theorem vMonoidalComplete_tfae (hbi : IsBiclosedVMonoidal V C)
     exact (htfae5.out 4 1).mp heV
   tfae_finish
 
-/-- **Corollary 8.7 (`cor:TensoredCompleteWhenVRigid`), explicit construction**: When `V` is
+/-- **Corollary 8.7, explicit construction**: When `V` is
 rigid and `C` is a biclosed `V`-monoidal category whose unit representable `R^{1_C}` admits a
 left `V`-adjoint `L₁`, `I : C → C̄` and `id̄^C : C̄ → C` form a `V`-monoidal equivalence
 `C ≃_V^⊗ C̄`. -/
@@ -562,7 +562,7 @@ theorem self_vMonoidalEquiv_completion_of_rigid_vadj [LeftRigidCategory V]
   exact (htfae.out 1 4).mp (vRepFunctor_isTensored_of_leftRigid (vTensorLeftVFun L₁)
     (vTensorLeftVAdj hbi vadj1))
 
-/-- **Corollary 8.7 (`cor:TensoredCompleteWhenVRigid`)**: When `V` is rigid, every tensored
+/-- **Corollary 8.7**: When `V` is rigid, every tensored
 biclosed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`. -/
 theorem self_vMonoidalEquiv_completion_of_rigid [RigidCategory V]
     (hbi : IsBiclosedVMonoidal V C) (htens : IsTensored V C) :
@@ -571,7 +571,7 @@ theorem self_vMonoidalEquiv_completion_of_rigid [RigidCategory V]
   obtain ⟨e, _, _⟩ := self_vMonoidalEquiv_completion_of_rigid_vadj hbi vadj1
   exact ⟨e⟩
 
-/-- **Corollary 8.6 (`cor:DoubleCompletionVMonoidalEquiv`)**: When `V` is rigid and `C` is a
+/-- **Corollary 8.6**: When `V` is rigid and `C` is a
 biclosed `V`-monoidal category, `C̄` is `V`-monoidally equivalent to `C̄̄`. -/
 theorem completion_completion_vMonoidalEquiv_of_rigid [RigidCategory V]
     (hbi : IsBiclosedVMonoidal V C) :

@@ -22,7 +22,7 @@ a braided closed monoidal category:
    and `F^Z : V ⥤ Z(T)` is braided strong monoidal whose underlying functor `V ⥤ T` admits a right
    adjoint, then `CenterOplaxMod F^Z` is a strong right `V`-module and `T // F^Z` is tensored.
 2. **Theorem 1.2 (`tensoredBiclosedVMonoidalCorrespondence` &
-   `tensoredRigidVMonoidalCorrespondence`)**: Restriction of Theorem 1.1 / 6.10 to equivalence
+   `tensoredRigidVMonoidalCorrespondence`)**: Restriction of Theorem 1.1 / 6.9 to equivalence
    classes of tensored biclosed (resp. rigid) `V`-monoidal categories ↔ equivalence classes of
    pairs `(T, F^Z)` where `T` is biclosed (resp. rigid) monoidal and `F^Z : V ⥤ Z(T)` is braided
    strong monoidal with `F^Z ⋙ forget` admitting a right adjoint.
@@ -311,6 +311,57 @@ noncomputable def tensoredBiclosedVMonoidalCorrespondence :
       exact (biclosedCenterFunctorSetoid V).iseqv.symm
         ⟨E, centerQuotientForgetEquivMonoidal A.centerFunctor adjA, αFull, hαFull⟩
 
+/-- `tensoredBiclosedVMonoidalCorrespondence` on representatives is the forward construction. -/
+@[simp]
+theorem tensoredBiclosedVMonoidalCorrespondence_mk
+    (X : TensoredBiclosedVMonoidalData.{vV, uV, uC} V) :
+    tensoredBiclosedVMonoidalCorrespondence V (Quotient.mk _ X) =
+      Quotient.mk _ (tensoredBiclosedToCenter V X) := by
+  rfl
+
+/-- The inverse of `tensoredBiclosedVMonoidalCorrespondence` on representatives is the reverse
+construction. -/
+@[simp]
+theorem tensoredBiclosedVMonoidalCorrespondence_symm_mk
+    (Y : StrongBiclosedCenterFunctorData.{vV, uV, uC} V) :
+    (tensoredBiclosedVMonoidalCorrespondence V).symm (Quotient.mk _ Y) =
+      Quotient.mk _ (strongBiclosedCenterToVMonoidal V Y) := by
+  rfl
+
+/-- Forget tensoredness to oplax tensoredness on `TensoredBiclosedVMonoidalData`. -/
+noncomputable def TensoredBiclosedVMonoidalData.toOplax
+    (X : TensoredBiclosedVMonoidalData.{vV, uV, uC} V) :
+    BiclosedOplaxVMonoidalData.{vV, uV, uC} V :=
+  letI := X.enrichedInst; letI := X.vMonoidalInst
+  { Obj := X.Obj
+    enrichedInst := X.enrichedInst
+    vMonoidalInst := X.vMonoidalInst
+    biclosed := X.biclosed
+    hasLeftAdj := ⟨_, ⟨underlyingAdjOfVRepVAdj (Classical.choice
+      (Classical.choose_spec (X.isTensored (VMonoidalCategory.vUnit V))))⟩⟩ }
+
+/-- **Theorem 1.2 is Theorem 1.1 restricted** ("Under Theorem 1.1"): on tensored biclosed
+`V`-monoidal categories, the bijection of Theorem 1.1 lands in the classes of braided *strong*
+monoidal functors, and agrees there with the bijection of Theorem 1.2. -/
+theorem biclosedVMonoidalCorrespondence_toOplax
+    (X : TensoredBiclosedVMonoidalData.{vV, uV, uC} V) :
+    biclosedVMonoidalCorrespondence V (Quotient.mk _ (X.toOplax V)) =
+      Quotient.mk _ ((tensoredBiclosedToCenter V X).toOplax V) := by
+  rw [biclosedVMonoidalCorrespondence_mk]
+  apply Quotient.sound
+  let := X.enrichedInst; let := X.vMonoidalInst
+  have : (repFunctor V X.Obj (VMonoidalCategory.vUnit V)).IsRightAdjoint := (X.toOplax V).hasLeftAdj
+  let adjC := Adjunction.ofIsRightAdjoint (repFunctor V X.Obj (VMonoidalCategory.vUnit V))
+  let adjT := underlyingAdjOfVRepVAdj (Classical.choice
+    (Classical.choose_spec (X.isTensored (VMonoidalCategory.vUnit V))))
+  -- Unfold `centerLiftFunctor` oplax monoidal data.
+  change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V X.Obj) (_ : E.functor.Monoidal)
+    (α : centerLiftFunctor X.biclosed adjC ⋙ DrinfeldCenter.map E ≅
+      centerLiftFunctor X.biclosed adjT), NatTrans.IsOplaxMonoidal α.hom
+  exact ⟨eForgetEquiv (VMonoidalEquivalence.refl V X.Obj), inferInstance,
+    centerLiftEquivIso (VMonoidalEquivalence.refl V X.Obj) X.biclosed X.biclosed adjC adjT,
+    centerLift_equiv_iso_isOplax _ X.biclosed X.biclosed adjC adjT⟩
+
 /-- Bundled left-hand data for Theorem 1.2 (verbatim rigid form): a tensored rigid `V`-monoidal
 category. -/
 structure TensoredRigidVMonoidalData where
@@ -576,6 +627,23 @@ noncomputable def tensoredRigidVMonoidalCorrespondence :
             hbiQ rigid_isBiclosedVMonoidal adjQ adjChosen⟩
       exact (biclosedCenterFunctorSetoid V).iseqv.symm
         ((biclosedCenterFunctorSetoid V).iseqv.trans hStep1 hStep2)
+
+/-- `tensoredRigidVMonoidalCorrespondence` on representatives is the forward construction. -/
+@[simp]
+theorem tensoredRigidVMonoidalCorrespondence_mk
+    (X : TensoredRigidVMonoidalData.{vV, uV, uC} V) :
+    tensoredRigidVMonoidalCorrespondence V (Quotient.mk _ X) =
+      Quotient.mk _ (tensoredRigidToCenter V X) := by
+  rfl
+
+/-- The inverse of `tensoredRigidVMonoidalCorrespondence` on representatives is the reverse
+construction. -/
+@[simp]
+theorem tensoredRigidVMonoidalCorrespondence_symm_mk
+    (Y : StrongRigidCenterFunctorData.{vV, uV, uC} V) :
+    (tensoredRigidVMonoidalCorrespondence V).symm (Quotient.mk _ Y) =
+      Quotient.mk _ (strongRigidCenterToVMonoidal V Y) := by
+  rfl
 
 end Theorem1_2
 

@@ -1045,8 +1045,9 @@ noncomputable def completionExactPairingOfExactPairing {u v : V} [ExactPairing u
         (λ_ (𝟙_ (ForgetEnrichment V C))).hom ≫ (ρ_ (𝟙_ (ForgetEnrichment V C))).inv by monoidal)
     · exact ExactPairing.evaluation_coevaluation' (X := u) (Y := v)
 
-/-- Proposition 8.10 (`prop:CompletionIsClosed`, left-closed half): If `V` is left-rigid and `C`
-is a closed `V`-monoidal category, then `Completion V C` is a closed `V`-monoidal category. -/
+/-- Proposition 8.10 (`prop:ClosedImpliesCompletionClosed`, left-closed half): If `V` is left-rigid
+and `C` is a closed `V`-monoidal category, then `Completion V C` is a closed `V`-monoidal category.
+-/
 theorem completion_isClosedVMonoidal_of_leftRigid [LeftRigidCategory V]
     (hC : IsClosedVMonoidal V C) : IsClosedVMonoidal V (Completion V C) := by
   intro x
@@ -1090,9 +1091,9 @@ theorem completion_isClosedVMonoidal_of_leftRigid [LeftRigidCategory V]
     (vTensorLeft_iso_vNatIso ex)
     adj12
 
-/-- Proposition 8.10 (`prop:CompletionIsClosed`, right-closed half): If `V` is right-rigid and
-`C` is a right-closed `V`-monoidal category, then `Completion V C` is a right-closed `V`-monoidal
-category. -/
+/-- Proposition 8.10 (`prop:ClosedImpliesCompletionClosed`, right-closed half): If `V` is
+right-rigid and `C` is a right-closed `V`-monoidal category, then `Completion V C` is a right-closed
+`V`-monoidal category. -/
 theorem completion_isRightClosedVMonoidal_of_rightRigid [RightRigidCategory V]
     (hC : IsRightClosedVMonoidal V C) : IsRightClosedVMonoidal V (Completion V C) := by
   intro x
@@ -1136,8 +1137,9 @@ theorem completion_isRightClosedVMonoidal_of_rightRigid [RightRigidCategory V]
     (vTensorRight_iso_vNatIso ex)
     adj12
 
-/-- Proposition 8.10 (`prop:CompletionIsClosed`, biclosed version): If `V` is rigid and `C` is a
-biclosed `V`-monoidal category, then `Completion V C` is a biclosed `V`-monoidal category. -/
+/-- Proposition 8.10 (`prop:ClosedImpliesCompletionClosed`, biclosed version): If `V` is rigid and
+`C` is a biclosed `V`-monoidal category, then `Completion V C` is a biclosed `V`-monoidal category.
+-/
 theorem completion_isBiclosedVMonoidal_of_rigid [RigidCategory V]
     (hC : IsBiclosedVMonoidal V C) : IsBiclosedVMonoidal V (Completion V C) :=
   ⟨completion_isClosedVMonoidal_of_leftRigid hC.left,

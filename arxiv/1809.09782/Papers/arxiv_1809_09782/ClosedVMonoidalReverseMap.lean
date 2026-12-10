@@ -19,7 +19,7 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 # Reverse Functoriality for Biclosed `V`-Monoidal Categories (Section 6)
 
 This module establishes well-definedness up to equivalence of the reverse construction
-`(T, F^Z) ↦ T // F` of Theorem 1.1 / Theorem 6.10:
+`(T, F^Z) ↦ T // F` of Theorem 1.1 / Theorem 6.9:
 - `centerQuotientMap`: a strong monoidal equivalence `E : T₁ ≌ T₂` together with an oplax monoidal
   natural isomorphism `α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂` induces a strong `V`-monoidal functor
   `VMonoidalFunctor V (CenterQuotient FZ₁ adj₁) (CenterQuotient FZ₂ adj₂)`.

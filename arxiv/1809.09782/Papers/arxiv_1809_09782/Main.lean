@@ -27,11 +27,13 @@ custom predicates or structures.
 ## Witnesses
 - **`Z2Mon` (self-enriched over `Z2Mon`)**: A concrete 2-object (`⟨false⟩ ≠ ⟨true⟩`) rigid
   symmetric monoidal closed category that is simultaneously a tensored, biclosed, rigid
-  `Z2Mon`-monoidal category, witnessing non-vacuity of Theorems 1.1, 1.2, 1.4, 1.5, 1.6, 5.10,
-  5.12, 5.13, 6.10, 7.5, 8.3, 8.5 (Corollary 1.7), Corollaries 8.6–8.7, and Proposition 8.10.
-- **`InvSet` (self-enriched over `InvSet`)**: A concrete non-rigid symmetric monoidal closed
-  category with distinct objects `invPUnit ≠ invBoolSwap`, witnessing non-vacuity of the non-rigid
-  correspondences and universal properties (Theorems 1.1, 1.2, 1.4, 1.5, 8.3, 8.5).
+  `Z2Mon`-monoidal category, witnessing joint non-vacuity of the hypotheses of Theorems 1.1, 1.2,
+  1.4, 1.5, 1.6 (= 5.12), 6.9, 8.3, 8.5 (= Corollary 1.7), Corollaries 5.16, 5.17, 8.6, 8.7, and
+  Proposition 8.10.
+
+Because `Z2Mon` is rigid, every condition in the equivalences of Theorems 1.6 and 8.5 holds for it;
+the counterexamples in `Counterexamples.lean` (over `InvSet` and `BoolPoset`) supply non-rigid
+instances of the hypotheses of Theorem 4.5 and of Theorem 1.1 with one-sided closure.
 -/
 
 namespace Papers.arxiv_1809_09782
@@ -149,7 +151,7 @@ example :
         ⟨vhatLeftAdj Z2Mon (VMonoidalCategory.vUnit Z2Mon)⟩⟩⟩⟩,
     ⟨⟨Z2Mon, inferInstance, inferInstance, z2Mon_isBiclosedVMonoidal, z2Mon_isTensored⟩⟩⟩
 
-/-- Joint non-vacuity witness for **Theorems 1.6, 5.10, 5.12, 5.13** and **Section 8**
+/-- Joint non-vacuity witness for **Theorem 1.6 (= 5.12), Corollaries 5.16–5.17** and **Section 8**
 (**Theorem 8.3**, **Theorem 8.5 / Corollary 1.7**, **Corollaries 8.6–8.7**, **Proposition 8.10**)
 on the 2-object rigid `Z2Mon`-monoidal category `Z2Mon`. -/
 example :

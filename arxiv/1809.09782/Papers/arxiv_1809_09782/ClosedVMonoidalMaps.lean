@@ -19,7 +19,7 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 # Forward Functoriality for Biclosed `V`-Monoidal Categories (Section 6)
 
 This module establishes well-definedness up to equivalence of the forward construction
-`C ↦ (C^V, F^Z)` of Theorem 1.1 / Theorem 6.10:
+`C ↦ (C^V, F^Z)` of Theorem 1.1 / Theorem 6.9:
 - `eForgetEquiv`: exposed underlying strong monoidal equivalence `C₁^V ≌ C₂^V` of a
   `V`-monoidal equivalence `e : VMonoidalEquivalence V C₁ C₂`.
 - `vEquivMapIso`: every `V`-equivalence acts by isomorphisms on enriched hom-objects.
