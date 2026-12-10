@@ -36,11 +36,114 @@ open CategoryTheory.BraidedCategory CategoryTheory.Functor.OplaxMonoidal
 
 universe vV uV uC
 
+section CentralClosed
+
+variable (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
+variable (C : Type uC) [EnrichedCategory V C] [VMonoidalCategory V C]
+
+/-- The hypothesis of the corrected Theorem 1.1: `C` is closed (Definition 6.6), and for every
+left adjoint `F ⊣ R_{1_C}` the canonical morphisms `e_{a, F(v)} : a F(v) → F(v) a` of
+Section 6.4 (the mates of `η_v ≫ (- ⊗ a)_{1_C → F(v)}`) are invertible. Equivalently, each
+`V`-functor `- ⊗ a` preserves the copowers `1_C ◁ v`. Biclosed (in particular rigid) `V`-monoidal
+categories satisfy it (`IsBiclosedVMonoidal.isCentralClosed`), but one-sided closedness alone does
+not (`mono3_not_isCentralClosedVMonoidal`). -/
+structure IsCentralClosedVMonoidal : Prop where
+  /-- `C` is closed: every `a ⊗ -` has a right `V`-adjoint. -/
+  left : IsClosedVMonoidal V C
+  /-- The canonical half-braidings `e_{a, F(v)}` are invertible. -/
+  isIso_halfBraiding : ∀ (F : V ⥤ ForgetEnrichment V C)
+    (adj1 : F ⊣ repFunctor V C (VMonoidalCategory.vUnit V)) (a : C) (v : V),
+    IsIso (((closedAdjL adj1 a (left a).choose_spec.some).homEquiv v
+      (F.obj v ⊗ ForgetEnrichment.of V a)).symm (rUnit adj1 a v))
+
+variable {V C} in
+/-- The invertibility of the canonical half-braiding does not depend on the choice of left
+adjoint `F ⊣ R_{1_C}`: transporting along `F ≅ F'` conjugates `e_{a, F(v)}` into
+`e_{a, F'(v)}`. -/
+theorem halfBraidingMate_isIso_transport (hcl : IsClosedVMonoidal V C)
+    {F F' : V ⥤ ForgetEnrichment V C} (adj1 : F ⊣ repFunctor V C (VMonoidalCategory.vUnit V))
+    (adj1' : F' ⊣ repFunctor V C (VMonoidalCategory.vUnit V)) (a : C) (v : V)
+    (h : IsIso (((closedAdjL adj1 a (hcl a).choose_spec.some).homEquiv v
+      (F.obj v ⊗ ForgetEnrichment.of V a)).symm (rUnit adj1 a v))) :
+    IsIso (((closedAdjL adj1' a (hcl a).choose_spec.some).homEquiv v
+      (F'.obj v ⊗ ForgetEnrichment.of V a)).symm (rUnit adj1' a v)) := by
+  let hL := (hcl a).choose_spec.some
+  let L := closedAdjL adj1 a hL
+  let L' := closedAdjL adj1' a hL
+  let A := ForgetEnrichment.of V a
+  let φ := adj1.leftAdjointUniq adj1'
+  let e := (L.homEquiv v (F.obj v ⊗ A)).symm (rUnit adj1 a v)
+  let e' := (L'.homEquiv v (F'.obj v ⊗ A)).symm (rUnit adj1' a v)
+  have hφ : adj1.homEquiv v (ForgetEnrichment.of V (ForgetEnrichment.to V (F'.obj v)))
+      (φ.hom.app v) = adj1Unit adj1' v :=
+    (adj1.homEquiv_unit _ _ _).trans (Adjunction.unit_leftAdjointUniq_hom_app adj1 adj1' v)
+  have hR : L.homEquiv v (F.obj v ⊗ A) e ≫ (repFunctor V C a).map (φ.hom.app v ▷ A) =
+      rUnit adj1' a v := by
+    have h2 : L.homEquiv v (F.obj v ⊗ A) e = rUnit adj1 a v := Equiv.apply_symm_apply _ _
+    have h3 := rUnit_comp_whiskerRight adj1 a (b := ForgetEnrichment.to V (F'.obj v))
+      (φ.hom.app v)
+    rw [hφ] at h3
+    rw [h2]
+    exact h3
+  have h5 : L.homEquiv v (A ⊗ F'.obj v) (A ◁ φ.hom.app v) = L'.unit.app v := by
+    have h := closed_adjL_homEquiv_whiskerLeft adj1 a hL (b := ForgetEnrichment.to V (F'.obj v))
+      (φ.hom.app v)
+    rw [hφ] at h
+    exact h.trans (closed_adjL_unit_eq adj1' a hL v).symm
+  have key : (A ◁ φ.hom.app v) ≫ e' = e ≫ (φ.hom.app v ▷ A) := by
+    apply (L.homEquiv v (F'.obj v ⊗ A)).injective
+    refine (L.homEquiv_naturality_right _ _).trans ?_
+    rw [h5]
+    refine ((L'.homEquiv_unit _ _ _).symm.trans (Equiv.apply_symm_apply _ _)).trans ?_
+    exact hR.symm.trans (L.homEquiv_naturality_right _ _).symm
+  have : IsIso e := h
+  have : IsIso ((A ◁ φ.hom.app v) ≫ e') := by rw [key]; infer_instance
+  exact IsIso.of_isIso_comp_left (A ◁ φ.hom.app v) e'
+
+variable {V C} in
+/-- To check the hypothesis of the corrected Theorem 1.1 it suffices to check it for one left
+adjoint `F ⊣ R_{1_C}`. -/
+theorem IsCentralClosedVMonoidal.of_adj (hcl : IsClosedVMonoidal V C)
+    {F₀ : V ⥤ ForgetEnrichment V C} (adj₀ : F₀ ⊣ repFunctor V C (VMonoidalCategory.vUnit V))
+    (h : ∀ (a : C) (v : V), IsIso (((closedAdjL adj₀ a (hcl a).choose_spec.some).homEquiv v
+      (F₀.obj v ⊗ ForgetEnrichment.of V a)).symm (rUnit adj₀ a v))) :
+    IsCentralClosedVMonoidal V C where
+  left := hcl
+  isIso_halfBraiding _ adj1 a v := halfBraidingMate_isIso_transport hcl adj₀ adj1 a v (h a v)
+
+variable {V C} in
+/-- Biclosed `V`-monoidal categories satisfy the hypothesis of the corrected Theorem 1.1: the
+canonical half-braiding is the comparison isomorphism between the two left adjoints
+`F ⋙ tensorLeft a` and `F ⋙ tensorRight a` of `repFunctor V C a`. -/
+theorem IsBiclosedVMonoidal.isCentralClosed (h : IsBiclosedVMonoidal V C) :
+    IsCentralClosedVMonoidal V C where
+  left := h.left
+  isIso_halfBraiding F adj1 a v := by
+    let adjL := closedAdjL adj1 a (h.left a).choose_spec.some
+    let adjR := rightClosedAdjR adj1 a (h.right a).choose_spec.some
+    have he : (adjL.homEquiv v (F.obj v ⊗ ForgetEnrichment.of V a)).symm (rUnit adj1 a v) =
+        (adjL.leftAdjointUniq adjR).hom.app v := by
+      apply (adjL.homEquiv v (F.obj v ⊗ ForgetEnrichment.of V a)).injective
+      refine (Equiv.apply_symm_apply _ _).trans ?_
+      rw [Adjunction.homEquiv_unit, Adjunction.unit_leftAdjointUniq_hom_app]
+      exact (rightClosed_adjR_unit_eq adj1 a (h.right a).choose_spec.some v).symm
+    change IsIso ((adjL.homEquiv v (F.obj v ⊗ ForgetEnrichment.of V a)).symm (rUnit adj1 a v))
+    rw [he]
+    infer_instance
+
+variable {V C} in
+/-- Rigid `V`-monoidal categories satisfy the hypothesis of the corrected Theorem 1.1. -/
+theorem rigid_isCentralClosedVMonoidal [RigidCategory (ForgetEnrichment V C)] :
+    IsCentralClosedVMonoidal V C :=
+  rigid_isBiclosedVMonoidal.isCentralClosed
+
+end CentralClosed
+
 section CenterLift
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
 variable {C : Type uC} [EnrichedCategory V C] [VMonoidalCategory V C]
-variable (hbi : IsBiclosedVMonoidal V C)
+variable (hbi : IsCentralClosedVMonoidal V C)
 variable {F : V ⥤ ForgetEnrichment V C} (adj1 : F ⊣ repFunctor V C (VMonoidalCategory.vUnit V))
 
 /-- Chosen left-closed `V`-adjunction for `a : C`. -/
@@ -48,20 +151,10 @@ noncomputable def biclosedHL (a : C) :
     VAdjunction (vTensorLeft V a) (hbi.left a).choose :=
   (hbi.left a).choose_spec.some
 
-/-- Chosen right-closed `V`-adjunction for `a : C`. -/
-noncomputable def biclosedHR (a : C) :
-    VAdjunction (vTensorRight V a) (hbi.right a).choose :=
-  (hbi.right a).choose_spec.some
-
 /-- Chosen left-closed adjunction `F ⋙ tensorLeft a ⊣ repFunctor V C a`. -/
 noncomputable def biclosedAdjL (a : C) :
     F ⋙ tensorLeft (ForgetEnrichment.of V a) ⊣ repFunctor V C a :=
   closedAdjL adj1 a (biclosedHL hbi a)
-
-/-- Chosen right-closed adjunction `F ⋙ tensorRight a ⊣ repFunctor V C a`. -/
-noncomputable def biclosedAdjR (a : C) :
-    F ⋙ tensorRight (ForgetEnrichment.of V a) ⊣ repFunctor V C a :=
-  rightClosedAdjR adj1 a (biclosedHR hbi a)
 
 /-- Typed unit of `biclosedAdjL`. -/
 @[expose]
@@ -72,11 +165,12 @@ noncomputable def bAdjLUnit (a : C) (v : V) :
 lemma biclosed_adjL_unit_app (a : C) (v : V) :
     (biclosedAdjL hbi adj1 a).unit.app v = bAdjLUnit hbi adj1 a v := by rfl
 
-/-- Typed unit of `biclosedAdjR`. -/
+/-- The right-hand unit formula `rUnit` (the mate of `e_{a, F(v)}`), with the same arguments as
+`bAdjLUnit`. -/
 @[expose]
 noncomputable def bAdjRUnit (a : C) (v : V) :
     v ⟶ (a ⟶[V] VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V (F.obj v)) a) :=
-  adjRUnit adj1 a (biclosedHR hbi a) v
+  rUnit adj1 a v
 
 /-- Typed mate under `adj1 : F ⊣ repFunctor V C (vUnit V)`. -/
 @[expose]
@@ -97,13 +191,20 @@ private lemma adj1Mate_map {u₁ u₂ : V} (f : u₁ ⟶ u₂) :
   rw [Category.comp_id] at h
   exact h.trans (congrArg (f ≫ ·) (adj1Mate_id adj1 u₂))
 
-/-- The canonical right half-braiding `e_{a, F(v)} : a ⊗ F(v) ≅ F(v) ⊗ a` for a biclosed
-`V`-monoidal category, obtained as the unique isomorphism between the two left adjoints
-`F ⋙ tensorLeft a` and `F ⋙ tensorRight a` of `repFunctor V C a`. -/
+/-- The canonical right half-braiding `e_{a, F(v)} : a ⊗ F(v) ≅ F(v) ⊗ a` of Section 6.4: the
+mate of `bAdjRUnit` under `biclosedAdjL`, invertible by hypothesis. -/
 noncomputable def centerHalfBraiding (v : V) (a : ForgetEnrichment V C) :
     a ⊗ F.obj v ≅ F.obj v ⊗ a :=
-  ((biclosedAdjL hbi adj1 (ForgetEnrichment.to V a)).leftAdjointUniq
-    (biclosedAdjR hbi adj1 (ForgetEnrichment.to V a))).app v
+  @asIso _ _ _ _ (((biclosedAdjL hbi adj1 (ForgetEnrichment.to V a)).homEquiv v
+      (F.obj v ⊗ a)).symm (bAdjRUnit adj1 (ForgetEnrichment.to V a) v))
+    (hbi.isIso_halfBraiding F adj1 (ForgetEnrichment.to V a) v)
+
+lemma centerHalfBraiding_hom_eq (v : V) (a : ForgetEnrichment V C) :
+    (centerHalfBraiding hbi adj1 v a).hom =
+      ((closedAdjL adj1 (ForgetEnrichment.to V a)
+        (biclosedHL hbi (ForgetEnrichment.to V a))).homEquiv v (F.obj v ⊗ a)).symm
+        (rUnit adj1 (ForgetEnrichment.to V a) v) := by
+  rfl
 
 lemma centerHalfBraiding_hom_mate (v : V) (a : ForgetEnrichment V C) :
     bAdjLUnit hbi adj1 (ForgetEnrichment.to V a) v ≫
@@ -114,10 +215,35 @@ lemma centerHalfBraiding_hom_mate (v : V) (a : ForgetEnrichment V C) :
           (b := VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V (F.obj v))
             (ForgetEnrichment.to V a))
           (centerHalfBraiding hbi adj1 v a).hom) =
-      bAdjRUnit hbi adj1 (ForgetEnrichment.to V a) v :=
-  Adjunction.unit_leftAdjointUniq_hom_app
-    (biclosedAdjL hbi adj1 (ForgetEnrichment.to V a))
-    (biclosedAdjR hbi adj1 (ForgetEnrichment.to V a)) v
+      bAdjRUnit adj1 (ForgetEnrichment.to V a) v := by
+  have h := (biclosedAdjL hbi adj1 (ForgetEnrichment.to V a)).homEquiv_unit v
+    (F.obj v ⊗ a) (centerHalfBraiding hbi adj1 v a).hom
+  exact h.symm.trans (Equiv.apply_symm_apply _ _)
+
+/-- Naturality of `e_{a, F(v)}` in `v`. -/
+lemma centerHalfBraiding_naturality_left {u v : V} (f : u ⟶ v) (a : ForgetEnrichment V C) :
+    (a ◁ F.map f) ≫ (centerHalfBraiding hbi adj1 v a).hom =
+      (centerHalfBraiding hbi adj1 u a).hom ≫ (F.map f ▷ a) := by
+  let a' := ForgetEnrichment.to V a
+  apply ((biclosedAdjL hbi adj1 a').homEquiv u (F.obj v ⊗ a)).injective
+  have hl := (biclosedAdjL hbi adj1 a').homEquiv_naturality_left f
+    (centerHalfBraiding hbi adj1 v a).hom
+  change ((biclosedAdjL hbi adj1 a').homEquiv u (F.obj v ⊗ a))
+    ((a ◁ F.map f) ≫ (centerHalfBraiding hbi adj1 v a).hom) = _ at hl
+  rw [hl, Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, Functor.map_comp]
+  change f ≫ (bAdjLUnit hbi adj1 a' v ≫ ePostComp (V := V) a'
+      (homToOf (centerHalfBraiding hbi adj1 v a).hom)) =
+    bAdjLUnit hbi adj1 a' u ≫ (ePostComp (V := V) a'
+      (homToOf (centerHalfBraiding hbi adj1 u a).hom) ≫
+      ePostComp (V := V) a' (homToOf (F.map f ▷ a)))
+  rw [centerHalfBraiding_hom_mate, ← Category.assoc (bAdjLUnit hbi adj1 a' u),
+    centerHalfBraiding_hom_mate]
+  change f ≫ rUnit adj1 a' v = rUnit adj1 a' u ≫
+    ePostComp (V := V) a' (homToOf (F.map f ▷ ForgetEnrichment.of V a'))
+  rw [rUnit_comp_whiskerRight adj1 a' (F.map f)]
+  change f ≫ rUnit adj1 a' v = adj1Mate adj1 (F.map f) ≫ _
+  rw [adj1Mate_map]
+  exact (Category.assoc _ _ _).symm
 
 lemma centerHalfBraiding_naturality (v : V) {a b : ForgetEnrichment V C} (f : a ⟶ b) :
     (f ▷ F.obj v) ≫ (centerHalfBraiding hbi adj1 v b).hom =
@@ -147,10 +273,10 @@ lemma centerHalfBraiding_naturality (v : V) {a b : ForgetEnrichment V C} (f : a 
       bAdjLUnit hbi adj1 b' v ≫ ePreComp (V := V) (homToOf f')
         (VMonoidalCategory.vTensorObj V b' fv) :=
     closed_adjL_unit_comp_whiskerRight adj1 (biclosedHL hbi a') (biclosedHL hbi b') f' v
-  have hRnat : bAdjRUnit hbi adj1 a' v ≫ ePostComp (V := V) a' (homToOf wf) =
-      bAdjRUnit hbi adj1 b' v ≫ ePreComp (V := V) (homToOf f')
+  have hRnat : bAdjRUnit adj1 a' v ≫ ePostComp (V := V) a' (homToOf wf) =
+      bAdjRUnit adj1 b' v ≫ ePreComp (V := V) (homToOf f')
         (VMonoidalCategory.vTensorObj V fv b') :=
-    rightClosed_adjR_unit_comp_whiskerLeft adj1 (biclosedHR hbi a') (biclosedHR hbi b') f' v
+    rUnit_comp_whiskerLeft adj1 f' v
   rw [hLnat, Category.assoc, ePreComp_ePostComp, ← Category.assoc (bAdjLUnit hbi adj1 b' v),
     centerHalfBraiding_hom_mate hbi adj1 v b,
     ← Category.assoc (bAdjLUnit hbi adj1 a' v),
@@ -199,7 +325,7 @@ lemma centerHalfBraiding_monoidal (v : V) (a b : ForgetEnrichment V C) :
         (homToOf (a := VMonoidalCategory.vTensorObj V ab' fv)
           (b := VMonoidalCategory.vTensorObj V fv ab')
           (centerHalfBraiding hbi adj1 v (a ⊗ b)).hom) =
-      bAdjRUnit hbi adj1 ab' v :=
+      bAdjRUnit adj1 ab' v :=
     centerHalfBraiding_hom_mate hbi adj1 v (a ⊗ b)
   rw [hmab, ← ePostComp_homToOf_comp, ← ePostComp_homToOf_comp, ← ePostComp_homToOf_comp,
     ← ePostComp_homToOf_comp]
@@ -242,7 +368,7 @@ lemma centerHalfBraiding_monoidal (v : V) (a b : ForgetEnrichment V C) :
           closed_adjL_unit_tensor adj1 a' b' (biclosedHL hbi ab') (biclosedHL hbi b') v
         rw [h1]
         simp only [Category.assoc]
-    _ = bAdjRUnit hbi adj1 b' v ≫
+    _ = bAdjRUnit adj1 b' v ≫
         vTensorLeftMap a' b' (VMonoidalCategory.vTensorObj V fv b') ≫
         ePostComp (V := V) ab' (homToOf (VMonoidalCategory.vAssociator (V := V) a' fv b').inv) ≫
         ePostComp (V := V) ab' (homToOf eab) ≫
@@ -253,21 +379,20 @@ lemma centerHalfBraiding_monoidal (v : V) (a b : ForgetEnrichment V C) :
         vTensorRightMap b' a' (VMonoidalCategory.vTensorObj V a' fv) ≫
         ePostComp (V := V) ab' (homToOf eab) ≫
         ePostComp (V := V) ab' (homToOf (VMonoidalCategory.vAssociator (V := V) fv a' b').hom) := by
-        have h2 : bAdjRUnit hbi adj1 b' v ≫
+        have h2 : bAdjRUnit adj1 b' v ≫
             vTensorLeftMap a' b' (VMonoidalCategory.vTensorObj V fv b') ≫
             ePostComp (V := V) ab' (homToOf (VMonoidalCategory.vAssociator (V := V) a' fv b').inv) =
             bAdjLUnit hbi adj1 a' v ≫
               vTensorRightMap b' a' (VMonoidalCategory.vTensorObj V a' fv) :=
-          rightClosed_adjR_to_closed_adjL_middle adj1 a' b' (biclosedHR hbi b')
-            (biclosedHL hbi a') v
+          rUnit_to_closed_adjL_middle adj1 a' b' (biclosedHL hbi a') v
         rw [reassoc_of% h2]
-    _ = bAdjRUnit hbi adj1 a' v ≫
+    _ = bAdjRUnit adj1 a' v ≫
         vTensorRightMap b' a' (VMonoidalCategory.vTensorObj V fv a') ≫
         ePostComp (V := V) ab' (homToOf (VMonoidalCategory.vAssociator (V := V) fv a' b').hom) := by
         rw [reassoc_of% hstep2, ← Category.assoc (bAdjLUnit _ _ _ _),
           centerHalfBraiding_hom_mate hbi adj1 v a]
-    _ = bAdjRUnit hbi adj1 ab' v :=
-        rightClosed_adjR_unit_tensor adj1 a' b' (biclosedHR hbi a') (biclosedHR hbi ab') v
+    _ = bAdjRUnit adj1 ab' v :=
+        rUnit_tensor adj1 a' b' v
 
 /-- The lifted functor `F^Z : V ⥤ DrinfeldCenter (ForgetEnrichment V C)`. -/
 @[expose]
@@ -277,8 +402,7 @@ noncomputable def centerLiftFunctor : V ⥤ DrinfeldCenter (ForgetEnrichment V C
       (centerHalfBraiding_monoidal hbi adj1 v) (centerHalfBraiding_naturality hbi adj1 v)
   map f :=
     DrinfeldCenter.homOfRightHalfBraiding (F.map f) (fun a => by
-      exact ((biclosedAdjL hbi adj1 (ForgetEnrichment.to V a)).leftAdjointUniq
-        (biclosedAdjR hbi adj1 (ForgetEnrichment.to V a))).hom.naturality f)
+      exact centerHalfBraiding_naturality_left hbi adj1 f a)
   map_id v := DrinfeldCenter.hom_ext_f (F.map_id v)
   map_comp f g := DrinfeldCenter.hom_ext_f (F.map_comp f g)
 
@@ -533,10 +657,8 @@ noncomputable def centerLiftEta :
           ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a').inv)
             (VMonoidalCategory.vTensorObj V c1 a') := by
       rw [← Category.assoc, centerHalfBraiding_hom_mate hbi adj1 (𝟙_ V) a]
-      have hm0 := rightClosed_adjR_homEquiv_whiskerRight adj1 a' (biclosedHR hbi a')
-        (centerLiftEtaIso adj1).hom
-      rw [Adjunction.homEquiv_unit] at hm0
-      have hm : bAdjRUnit hbi adj1 a' (𝟙_ V) ≫ ePostComp (V := V) a' (homToOf ηa) =
+      have hm0 := rUnit_comp_whiskerRight adj1 a' (centerLiftEtaIso adj1).hom
+      have hm : bAdjRUnit adj1 a' (𝟙_ V) ≫ ePostComp (V := V) a' (homToOf ηa) =
           adj1Mate adj1 (centerLiftEtaIso adj1).hom ≫
             vTensorRightMap a' c1 c1 ≫
             ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a').inv)
@@ -612,19 +734,17 @@ noncomputable def centerLiftDelta (u v : V) :
             fu_eav ≫ (VMonoidalCategory.vAssociator (V := V) fu fv a').inv)) =
       bAdjLUnit hbi adj1 a' (u ⊗ v) ≫ ePostComp (V := V) a' (homToOf (eauv ≫ δa))
     have hR : bAdjLUnit hbi adj1 a' (u ⊗ v) ≫ ePostComp (V := V) a' (homToOf (eauv ≫ δa)) =
-        (bAdjRUnit hbi adj1 a' u ⊗ₘ
+        (bAdjRUnit adj1 a' u ⊗ₘ
           (bAdjLUnit hbi adj1 fu v ≫ vTensorRightMap a' fu fufv)) ≫
           eComp V a' fua (VMonoidalCategory.vTensorObj V fufv a') := by
       rw [← ePostComp_homToOf_comp, ← Category.assoc,
         centerHalfBraiding_hom_mate hbi adj1 (u ⊗ v) a]
-      have hm : bAdjRUnit hbi adj1 a' (u ⊗ v) ≫ ePostComp (V := V) a' (homToOf δa) =
+      have hm : bAdjRUnit adj1 a' (u ⊗ v) ≫ ePostComp (V := V) a' (homToOf δa) =
           adj1Mate adj1 (centerLiftDeltaHom adj1 u v) ≫
             vTensorRightMap a' c1 fufv ≫
             ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a').inv)
               (VMonoidalCategory.vTensorObj V fufv a') := by
-        have hm0 := rightClosed_adjR_homEquiv_whiskerRight adj1 a' (biclosedHR hbi a')
-          (centerLiftDeltaHom adj1 u v)
-        rw [Adjunction.homEquiv_unit] at hm0
+        have hm0 := rUnit_comp_whiskerRight adj1 a' (centerLiftDeltaHom adj1 u v)
         exact hm0
       rw [hm, centerLift_deltaHom_mate_eq_comp hbi adj1 u v]
       have hmc : eComp V c1 fu fufv ≫ vTensorRightMap a' c1 fufv =
@@ -637,7 +757,7 @@ noncomputable def centerLiftDelta (u v : V) :
         tensorHom_comp_tensorHom_assoc, tensorHom_comp_tensorHom_assoc, Category.comp_id]
       congr 1; congr 1
       rw [Category.assoc]
-      exact (rightClosed_adjR_unit_eq adj1 a' (biclosedHR hbi a') u).symm
+      rfl
     rw [hR]
     rw [← ePostComp_homToOf_comp (aδ ≫ (VMonoidalCategory.vAssociator (V := V) a' fu fv).inv),
       ← Category.assoc]
@@ -676,7 +796,7 @@ noncomputable def centerLiftDelta (u v : V) :
     have hstep3 : bAdjLUnit hbi adj1 a' v ≫
         vTensorLeftMap fu a' (VMonoidalCategory.vTensorObj V a' fv) ≫
         ePostComp (V := V) fua (homToOf fu_eav) =
-        bAdjRUnit hbi adj1 a' v ≫
+        bAdjRUnit adj1 a' v ≫
           vTensorLeftMap fu a' (VMonoidalCategory.vTensorObj V fv a') := by
       have hfu : homToOf fu_eav = homToOf (ForgetEnrichment.of V fu ◁ eav) := rfl
       rw [hfu, homToOf_whiskerLeft fu eav]
@@ -693,13 +813,12 @@ noncomputable def centerLiftDelta (u v : V) :
     rw [Category.assoc (bAdjLUnit hbi adj1 a' v), hstep3]
     -- Step 4: `(α_ (F u) (F v) a).inv`
     rw [eComp_ePostComp_eq_whiskerLeft, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
-      Category.comp_id, Category.assoc (bAdjRUnit hbi adj1 a' v)]
-    have hstep4 : bAdjRUnit hbi adj1 a' v ≫
+      Category.comp_id, Category.assoc (bAdjRUnit adj1 a' v)]
+    have hstep4 : bAdjRUnit adj1 a' v ≫
         vTensorLeftMap fu a' (VMonoidalCategory.vTensorObj V fv a') ≫
         ePostComp (V := V) fua (homToOf (VMonoidalCategory.vAssociator (V := V) fu fv a').inv) =
         bAdjLUnit hbi adj1 fu v ≫ vTensorRightMap a' fu fufv :=
-      rightClosed_adjR_to_closed_adjL_middle adj1 fu a' (biclosedHR hbi a')
-        (biclosedHL hbi fu) v
+      rUnit_to_closed_adjL_middle adj1 fu a' (biclosedHL hbi fu) v
     rw [hstep4])
 
 /-- Helper: `adj1Mate (δ u v ≫ (h₁ ⊗ₘ h₂)) = (adj1Mate h₁ ⊗ₘ adj1Mate h₂) ≫
@@ -1003,12 +1122,12 @@ instance centerLiftFunctor_oplaxBraided :
     rw [Category.assoc, eComp_ePostComp_eq_whiskerLeft, ← id_tensorHom,
       tensorHom_comp_tensorHom_assoc, Category.comp_id,
       centerHalfBraiding_hom_mate hbi adj1 v (F.obj u)]
-    have hrUnit : bAdjRUnit hbi adj1 fu v =
+    have hrUnit : bAdjRUnit adj1 fu v =
         (ρ_ v).inv ≫ (adj1Unit adj1 v ⊗ₘ eId V fu) ≫
           VMonoidalCategory.vTensorHom c1 fv fu fu ≫
           ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) fu).inv)
             (VMonoidalCategory.vTensorObj V fv fu) :=
-      rightClosed_adjR_unit_tensor_eq adj1 fu (biclosedHR hbi fu) v
+      rUnit_tensor_eq adj1 fu v
     rw [hrUnit, ← Category.assoc (adj1Unit adj1 v ⊗ₘ eId V fu), ← Category.assoc (ρ_ v).inv,
       tensorHom_ePreComp_eComp]
     have hl : adj1Unit adj1 u ≫

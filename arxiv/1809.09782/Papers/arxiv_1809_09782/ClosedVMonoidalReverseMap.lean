@@ -40,8 +40,8 @@ universe vV uV vT₁ uT₁ vT₂ uT₂
 section ReverseFunctoriality
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
-variable {T₁ : Type uT₁} [Category.{vT₁} T₁] [MonoidalCategory T₁] [BiclosedMonoidal T₁]
-variable {T₂ : Type uT₂} [Category.{vT₂} T₂] [MonoidalCategory T₂] [BiclosedMonoidal T₂]
+variable {T₁ : Type uT₁} [Category.{vT₁} T₁] [MonoidalCategory T₁] [MonoidalClosed T₁]
+variable {T₂ : Type uT₂} [Category.{vT₂} T₂] [MonoidalCategory T₂] [MonoidalClosed T₂]
 variable {FZ₁ : V ⥤ DrinfeldCenter T₁} [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)]
 variable {FZ₂ : V ⥤ DrinfeldCenter T₂} [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided] [IsIso (η FZ₂)]
 variable {R₁ : T₁ ⥤ V} (adj₁ : centerForgetComp FZ₁ ⊣ R₁)
@@ -64,7 +64,7 @@ noncomputable def alphaHomF (v : V) :
     E.functor.obj ((centerForgetComp FZ₁).obj v) ⟶ (centerForgetComp FZ₂).obj v :=
   (α.hom.app v).homF
 
-omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
+omit [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed T₁] [MonoidalClosed T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
   [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaInvF_comp_homF (v : V) :
@@ -73,7 +73,7 @@ private lemma alphaInvF_comp_homF (v : V) :
   simp only [DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.Hom.homF_id] at h
   exact h
 
-omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
+omit [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed T₁] [MonoidalClosed T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
   [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaHomF_comp_invF (v : V) :
@@ -82,7 +82,7 @@ private lemma alphaHomF_comp_invF (v : V) :
   simp only [DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.Hom.homF_id] at h
   exact h
 
-omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
+omit [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed T₁] [MonoidalClosed T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
   [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaInvF_natural {u v : V} (g : u ⟶ v) :
@@ -92,7 +92,7 @@ private lemma alphaInvF_natural {u v : V} (g : u ⟶ v) :
   simp only [DrinfeldCenter.Hom.homF_comp] at h
   exact h
 
-omit [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂] [FZ₁.OplaxBraided]
+omit [BraidedCategory V] [MonoidalClosed T₁] [MonoidalClosed T₂] [FZ₁.OplaxBraided]
   [IsIso (η FZ₁)] [FZ₂.OplaxBraided] [IsIso (η FZ₂)] in
 private lemma alphaInvF_cEta :
     alphaInvF E α (𝟙_ V) ≫ E.functor.map (cEta FZ₁) = cEta FZ₂ ≫ ε E.functor := by
@@ -118,7 +118,7 @@ private lemma alphaInvF_cEta :
   rw [← cancel_mono (η E.functor), Category.assoc, Category.assoc, ε_η, Category.comp_id,
     ← h1, ← Category.assoc, alphaInvF_comp_homF, Category.id_comp]
 
-omit [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂] [FZ₁.OplaxBraided]
+omit [BraidedCategory V] [MonoidalClosed T₁] [MonoidalClosed T₂] [FZ₁.OplaxBraided]
   [IsIso (η FZ₁)] [FZ₂.OplaxBraided] [IsIso (η FZ₂)] in
 private lemma alphaInvF_cDelta (u v : V) :
     alphaInvF E α (u ⊗ v) ≫ E.functor.map (cDelta FZ₁ u v) =
@@ -162,7 +162,7 @@ private lemma alphaInvF_cDelta (u v : V) :
     alphaHomF_comp_invF E α v, id_tensorHom_id, Category.comp_id] at h2
   exact h2.symm
 
-omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
+omit [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed T₁] [MonoidalClosed T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
   [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaInvF_comm_halfBraid (v : V) (a : T₁) :
@@ -354,7 +354,7 @@ private lemma centerQuotientMap_forget_map {a b : T₁} (f : a ⟶ b) :
   exact (h1.trans h2).trans (homToOf_qForgetHom FZ₂ adj₂ (E.functor.map f)).symm
 
 private lemma qForgetHom_tensorHom {T : Type uT₁} [Category.{vT₁} T] [MonoidalCategory T]
-    [BiclosedMonoidal T] {FZ : V ⥤ DrinfeldCenter T} [FZ.OplaxMonoidal] [FZ.OplaxBraided]
+    [MonoidalClosed T] {FZ : V ⥤ DrinfeldCenter T} [FZ.OplaxMonoidal] [FZ.OplaxBraided]
     {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R)
     {a b c d : T} (f : a ⟶ b) (g : c ⟶ d) :
     (qForgetHom FZ adj f ⊗ₘ qForgetHom FZ adj g) = qForgetHom FZ adj (f ⊗ₘ g) := by
@@ -369,7 +369,7 @@ private lemma qForgetHom_tensorHom {T : Type uT₁} [Category.{vT₁} T] [Monoid
   rw [homToOf_qForgetHom, homToOf_qForgetHom, homToOf_qForgetHom, qHomToV_tensorHom]
 
 private lemma qForgetHom_whiskerLeft {T : Type uT₁} [Category.{vT₁} T] [MonoidalCategory T]
-    [BiclosedMonoidal T] {FZ : V ⥤ DrinfeldCenter T} [FZ.OplaxMonoidal] [FZ.OplaxBraided]
+    [MonoidalClosed T] {FZ : V ⥤ DrinfeldCenter T} [FZ.OplaxMonoidal] [FZ.OplaxBraided]
     {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R)
     (a : T) {b c : T} (g : b ⟶ c) :
     (ForgetEnrichment.of V (CenterQuotient.of FZ adj a) ◁ qForgetHom FZ adj g) =
@@ -377,7 +377,7 @@ private lemma qForgetHom_whiskerLeft {T : Type uT₁} [Category.{vT₁} T] [Mono
   rw [← id_tensorHom, ← qForgetHom_id FZ adj, qForgetHom_tensorHom, id_tensorHom]
 
 private lemma qForgetHom_whiskerRight {T : Type uT₁} [Category.{vT₁} T] [MonoidalCategory T]
-    [BiclosedMonoidal T] {FZ : V ⥤ DrinfeldCenter T} [FZ.OplaxMonoidal] [FZ.OplaxBraided]
+    [MonoidalClosed T] {FZ : V ⥤ DrinfeldCenter T} [FZ.OplaxMonoidal] [FZ.OplaxBraided]
     {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R)
     {a b : T} (f : a ⟶ b) (c : T) :
     (qForgetHom FZ adj f ▷ ForgetEnrichment.of V (CenterQuotient.of FZ adj c)) =

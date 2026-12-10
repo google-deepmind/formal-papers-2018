@@ -929,6 +929,16 @@ theorem mono3_no_drinfeldCenter_lift :
       hbr ≪≫ (heX ▷ᵢ ForgetEnrichment.of BoolPoset Mono3.c1)
   exact mono3_halfBraiding_not_iso ⟨hiso⟩
 
+/-- **The hypothesis of the corrected Theorem 1.1 cannot be weakened to closedness**: `Mono3` is
+closed (`mono3_isClosedVMonoidal`) with `R_{1_C}` admitting a left `V`-adjoint, but it does not
+satisfy `IsCentralClosedVMonoidal`, because its canonical half-braiding `e_{c₁, F(false)}` cannot
+be invertible. -/
+theorem mono3_not_isCentralClosedVMonoidal : ¬ IsCentralClosedVMonoidal BoolPoset Mono3 := by
+  intro h
+  let adj1 := underlyingAdjOfVRepVAdj mono3UnitLeftVAdj
+  exact mono3_no_drinfeldCenter_lift ⟨centerLiftFunctor h adj1,
+    ⟨centerLiftFunctorCompForget h adj1⟩⟩
+
 end BiclosedCounterexample
 
 end

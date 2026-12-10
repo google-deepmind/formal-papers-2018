@@ -50,7 +50,7 @@ variable {C : Type uC} [EnrichedCategory V C] [VMonoidalCategory V C]
 attribute [local instance] MonoidalClosed.enrichedCategorySelf
 attribute [local instance] vhatVMonoidal
 
-private lemma tauVMonoidalNatTrans_vUnit (hbi : IsBiclosedVMonoidal V C)
+private lemma tauVMonoidalNatTrans_vUnit (hbi : IsCentralClosedVMonoidal V C)
     {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     let idBar := liftToCompletionVMonoidal hbi vadj1 (VMonoidalFunctor.id V C)
@@ -143,7 +143,7 @@ private lemma tauVMonoidalNatTrans_vUnit (hbi : IsBiclosedVMonoidal V C)
     monoidal
   exact hunit
 
-private lemma tauVMonoidalNatTrans_vTensor_RHS (hbi : IsBiclosedVMonoidal V C)
+private lemma tauVMonoidalNatTrans_vTensor_RHS (hbi : IsCentralClosedVMonoidal V C)
     {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     (x y : Completion V C) :
@@ -251,7 +251,7 @@ private lemma tauVMonoidalNatTrans_vTensor_RHS (hbi : IsBiclosedVMonoidal V C)
   rw [reassoc_of% hstep2, hfx]
   monoidal
 
-private lemma tauVMonoidalNatTrans_vTensor_mate (hbi : IsBiclosedVMonoidal V C)
+private lemma tauVMonoidalNatTrans_vTensor_mate (hbi : IsCentralClosedVMonoidal V C)
     {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     (x y : Completion V C) :
@@ -385,7 +385,7 @@ private lemma tauVMonoidalNatTrans_vTensor_mate (hbi : IsBiclosedVMonoidal V C)
   rw [hν]
   monoidal
 
-private lemma tauVMonoidalNatTrans_vTensor (hbi : IsBiclosedVMonoidal V C)
+private lemma tauVMonoidalNatTrans_vTensor (hbi : IsCentralClosedVMonoidal V C)
     {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     (x y : Completion V C) :
@@ -471,7 +471,7 @@ private lemma tauVMonoidalNatTrans_vTensor (hbi : IsBiclosedVMonoidal V C)
 representable `R^{1_C}` admits a left `V`-adjoint `L₁`, the `1_V`-graded `V`-natural
 transformation `τ : id^{C̄} ⇒ id̄^C ∘ I` of Lemma 5.9 is `V`-monoidal. -/
 @[expose]
-noncomputable def tauVMonoidalNatTrans (hbi : IsBiclosedVMonoidal V C)
+noncomputable def tauVMonoidalNatTrans (hbi : IsCentralClosedVMonoidal V C)
     {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     VMonoidalNatTrans (VMonoidalFunctor.id V (Completion V C))
@@ -501,7 +501,7 @@ For a tensored biclosed `V`-monoidal category `C` (given via a left `V`-adjoint 
 3. The `1_V`-graded `V`-monoidal natural transformation `τ : id^{C̄} ⇒ id̄^C ∘ I` is an
    isomorphism.
 4. `I : C → C̄` and `id̄^C : C̄ → C` witness a `V`-monoidal equivalence `C ≃_V^⊗ C̄`. -/
-theorem vMonoidalComplete_tfae (hbi : IsBiclosedVMonoidal V C)
+theorem vMonoidalComplete_tfae (hbi : IsCentralClosedVMonoidal V C)
     {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     let LV := vTensorLeftVFun L₁
@@ -553,7 +553,7 @@ rigid and `C` is a biclosed `V`-monoidal category whose unit representable `R^{1
 left `V`-adjoint `L₁`, `I : C → C̄` and `id̄^C : C̄ → C` form a `V`-monoidal equivalence
 `C ≃_V^⊗ C̄`. -/
 theorem self_vMonoidalEquiv_completion_of_rigid_vadj [LeftRigidCategory V]
-    (hbi : IsBiclosedVMonoidal V C) {L₁ : EnrichedFunctor V V C}
+    (hbi : IsCentralClosedVMonoidal V C) {L₁ : EnrichedFunctor V V C}
     (vadj1 : VAdjunction L₁ (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     ∃ e : VMonoidalEquivalence V C (Completion V C),
       e.functor = inclusionVMonoidalFunctor V C ∧
@@ -565,7 +565,7 @@ theorem self_vMonoidalEquiv_completion_of_rigid_vadj [LeftRigidCategory V]
 /-- **Corollary 8.7**: When `V` is rigid, every tensored
 biclosed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`. -/
 theorem self_vMonoidalEquiv_completion_of_rigid [RigidCategory V]
-    (hbi : IsBiclosedVMonoidal V C) (htens : IsTensored V C) :
+    (hbi : IsCentralClosedVMonoidal V C) (htens : IsTensored V C) :
     Nonempty (VMonoidalEquivalence V C (Completion V C)) := by
   obtain ⟨L₁, ⟨vadj1⟩⟩ := (biclosed_isTensored_iff_repUnit_leftVAdj hbi).mp htens
   obtain ⟨e, _, _⟩ := self_vMonoidalEquiv_completion_of_rigid_vadj hbi vadj1
@@ -577,7 +577,7 @@ theorem completion_completion_vMonoidalEquiv_of_rigid [RigidCategory V]
     (hbi : IsBiclosedVMonoidal V C) :
     Nonempty (VMonoidalEquivalence V (Completion V C) (Completion V (Completion V C))) :=
   self_vMonoidalEquiv_completion_of_rigid
-    (completion_isBiclosedVMonoidal_of_rigid hbi)
+    (completion_isBiclosedVMonoidal_of_rigid hbi).isCentralClosed
     (completion_isTensored (V := V) (C := C))
 
 end VMonoidalEquivalences

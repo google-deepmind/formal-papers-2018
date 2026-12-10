@@ -295,7 +295,7 @@ private lemma homToOf_tensorHom_eq {C : Type uC₁} [EnrichedCategory V C] [VMon
 section CenterLiftEquiv
 
 variable (e : VMonoidalEquivalence V C₁ C₂)
-variable (hbi₁ : IsBiclosedVMonoidal V C₁) (hbi₂ : IsBiclosedVMonoidal V C₂)
+variable (hbi₁ : IsCentralClosedVMonoidal V C₁) (hbi₂ : IsCentralClosedVMonoidal V C₂)
 variable {F₁ : V ⥤ ForgetEnrichment V C₁}
   (adj₁ : F₁ ⊣ repFunctor V C₁ (VMonoidalCategory.vUnit V))
 variable {F₂ : V ⥤ ForgetEnrichment V C₂}
@@ -562,14 +562,14 @@ private lemma centerLiftUnderlyingIso_bAdjL_unit_transport (v : V) (a' : C₁) :
   rw [hL1, hR1]
 
 private lemma centerLiftUnderlyingIso_bAdjR_unit_transport (v : V) (a' : C₁) :
-    bAdjRUnit hbi₁ adj₁ a' v ≫
+    bAdjRUnit adj₁ a' v ≫
         e.functor.toVFunctor.map a' (VMonoidalCategory.vTensorObj V
           (ForgetEnrichment.to V (F₁.obj v)) a') ≫
         ePostComp (V := V) (e.functor.toVFunctor.obj a')
           (homToOf ((e.functor.vTensorIso (ForgetEnrichment.to V (F₁.obj v)) a').hom ≫
             ((centerLiftUnderlyingIso e adj₁ adj₂).hom.app v ▷
               ForgetEnrichment.of V (e.functor.toVFunctor.obj a')))) =
-      bAdjRUnit hbi₂ adj₂ (e.functor.toVFunctor.obj a') v := by
+      bAdjRUnit adj₂ (e.functor.toVFunctor.obj a') v := by
   let Fa' := e.functor.toVFunctor.obj a'
   let f1v' := ForgetEnrichment.to V (F₁.obj v)
   let f2v' := ForgetEnrichment.to V (F₂.obj v)
@@ -584,11 +584,11 @@ private lemma centerLiftUnderlyingIso_bAdjR_unit_transport (v : V) (a' : C₁) :
         (VMonoidalCategory.vTensorObj V (VMonoidalCategory.vUnit V) a')) :=
     e.functor.toVFunctor.forget.map (VMonoidalCategory.vLeftUnitor (V := V) a').inv
   -- Rewrite the right whiskering as `wR` with explicit `ForgetEnrichment.of` endpoints.
-  change bAdjRUnit hbi₁ adj₁ a' v ≫
+  change bAdjRUnit adj₁ a' v ≫
       e.functor.toVFunctor.map a' (VMonoidalCategory.vTensorObj V f1v' a') ≫
       ePostComp (V := V) Fa' (homToOf ((e.functor.vTensorIso f1v' a').hom ≫ wR)) =
-    bAdjRUnit hbi₂ adj₂ Fa' v
-  rw [bAdjRUnit, rightClosed_adjR_unit_tensor_eq, bAdjRUnit, rightClosed_adjR_unit_tensor_eq]
+    bAdjRUnit adj₂ Fa' v
+  rw [bAdjRUnit, rUnit_tensor_eq, bAdjRUnit, rUnit_tensor_eq]
   rw [← ePostComp_homToOf_comp]
   simp only [Category.assoc]
   have hpre : ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) a').inv)
@@ -789,28 +789,28 @@ private lemma centerLiftUnderlyingIso_comm_halfBraiding (v : V) (b : ForgetEnric
     exact centerLiftUnderlyingIso_bAdjL_unit_transport e hbi₁ hbi₂ adj₁ adj₂ v a'
   have hLHS : adjL₁'.homEquiv v (F₂.obj v ⊗ E.functor.obj a)
         (νL.hom ≫ (E.functor.obj a ◁ φv) ≫ (centerHalfBraiding hbi₂ adj₂ v (E.functor.obj a)).hom) =
-      bAdjRUnit hbi₂ adj₂ Fa' v := by
+      bAdjRUnit adj₂ Fa' v := by
     rw [← Category.assoc, adjL₁'.homEquiv_naturality_right, hLHS_pre]
     exact centerHalfBraiding_hom_mate hbi₂ adj₂ v (E.functor.obj a)
   have hRHS : adjL₁'.homEquiv v (F₂.obj v ⊗ E.functor.obj a)
         (E.functor.map (centerHalfBraiding hbi₁ adj₁ v a).hom ≫ νR.hom ≫ (φv ▷ E.functor.obj a)) =
-      bAdjRUnit hbi₂ adj₂ Fa' v := by
+      bAdjRUnit adj₂ Fa' v := by
     rw [adjL₁'.homEquiv_naturality_right, hAdjL₁'_map]
     have hm1 : (biclosedAdjL hbi₁ adj₁ a').homEquiv v (F₁.obj v ⊗ a)
           (centerHalfBraiding hbi₁ adj₁ v a).hom =
-        bAdjRUnit hbi₁ adj₁ a' v := by
+        bAdjRUnit adj₁ a' v := by
       rw [(biclosedAdjL hbi₁ adj₁ a').homEquiv_unit, biclosed_adjL_unit_app]
       exact centerHalfBraiding_hom_mate hbi₁ adj₁ v a
     rw [hm1]
     -- Unfold `(repFunctor V C₂ Fa').map` as `ePostComp` to match the transport lemma.
-    change (bAdjRUnit hbi₁ adj₁ a' v ≫
+    change (bAdjRUnit adj₁ a' v ≫
         e.functor.toVFunctor.map a' (VMonoidalCategory.vTensorObj V f1v' a')) ≫
         ePostComp (V := V) Fa'
           (homToOf ((e.functor.vTensorIso f1v' a').hom ≫
             (φv ▷ ForgetEnrichment.of V Fa'))) =
-      bAdjRUnit hbi₂ adj₂ Fa' v
+      bAdjRUnit adj₂ Fa' v
     rw [Category.assoc]
-    exact centerLiftUnderlyingIso_bAdjR_unit_transport e hbi₁ hbi₂ adj₁ adj₂ v a'
+    exact centerLiftUnderlyingIso_bAdjR_unit_transport e adj₁ adj₂ v a'
   rw [hLHS, hRHS]
 
 /-- Forward functoriality: a `V`-monoidal equivalence `e : C₁ ≃_V C₂` induces a natural
@@ -1021,7 +1021,7 @@ lemma centerLift_equiv_iso_isOplax :
 end CenterLiftEquiv
 
 /-- Independence of `centerLiftFunctor` from the choice of left adjoint `F ⊣ repFunctor V C 1_C`. -/
-noncomputable def centerLiftAdjUniq (hbi : IsBiclosedVMonoidal V C₁)
+noncomputable def centerLiftAdjUniq (hbi : IsCentralClosedVMonoidal V C₁)
     {F₁ : V ⥤ ForgetEnrichment V C₁}
     (adj₁ : F₁ ⊣ repFunctor V C₁ (VMonoidalCategory.vUnit V))
     {F₂ : V ⥤ ForgetEnrichment V C₁}
@@ -1070,28 +1070,28 @@ noncomputable def centerLiftAdjUniq (hbi : IsBiclosedVMonoidal V C₁)
             rfl
           have hLHS : (biclosedAdjL hbi adj₁ b').homEquiv v (F₂.obj v ⊗ b)
                 ((b ◁ φ.hom.app v) ≫ (centerHalfBraiding hbi adj₂ v b).hom) =
-              bAdjRUnit hbi adj₂ b' v := by
+              bAdjRUnit adj₂ b' v := by
             rw [(biclosedAdjL hbi adj₁ b').homEquiv_naturality_right, hLpre]
             exact centerHalfBraiding_hom_mate hbi adj₂ v b
           have hRHS : (biclosedAdjL hbi adj₁ b').homEquiv v (F₂.obj v ⊗ b)
                 ((centerHalfBraiding hbi adj₁ v b).hom ≫ (φ.hom.app v ▷ b)) =
-              bAdjRUnit hbi adj₂ b' v := by
+              bAdjRUnit adj₂ b' v := by
             let f1v := ForgetEnrichment.to V (F₁.obj v)
             let f2v := ForgetEnrichment.to V (F₂.obj v)
             let φv : ForgetEnrichment.of V f1v ⟶ ForgetEnrichment.of V f2v := φ.hom.app v
             rw [(biclosedAdjL hbi adj₁ b').homEquiv_naturality_right]
             have hm1 : (biclosedAdjL hbi adj₁ b').homEquiv v (F₁.obj v ⊗ b)
                   (centerHalfBraiding hbi adj₁ v b).hom =
-                bAdjRUnit hbi adj₁ b' v := by
+                bAdjRUnit adj₁ b' v := by
               rw [(biclosedAdjL hbi adj₁ b').homEquiv_unit, biclosed_adjL_unit_app]
               exact centerHalfBraiding_hom_mate hbi adj₁ v b
             rw [hm1]
             -- Unfold `(repFunctor V C₁ b').map` as `ePostComp` on `homToOf`.
-            change bAdjRUnit hbi adj₁ b' v ≫
+            change bAdjRUnit adj₁ b' v ≫
                 ePostComp (V := V) b' (homToOf (φv ▷ ForgetEnrichment.of V b')) =
-              bAdjRUnit hbi adj₂ b' v
-            rw [bAdjRUnit, rightClosed_adjR_unit_tensor_eq, bAdjRUnit,
-              rightClosed_adjR_unit_tensor_eq]
+              bAdjRUnit adj₂ b' v
+            rw [bAdjRUnit, rUnit_tensor_eq, bAdjRUnit,
+              rUnit_tensor_eq]
             simp only [Category.assoc]
             rw [ePreComp_ePostComp]
             have hw : homToOf (φv ▷ ForgetEnrichment.of V b') =
@@ -1111,7 +1111,7 @@ noncomputable def centerLiftAdjUniq (hbi : IsBiclosedVMonoidal V C₁)
       apply DrinfeldCenter.Hom.ext_homF
       exact (adj₁.leftAdjointUniq adj₂).hom.naturality f)
 
-lemma centerLift_adj_uniq_isOplax (hbi : IsBiclosedVMonoidal V C₁)
+lemma centerLift_adj_uniq_isOplax (hbi : IsCentralClosedVMonoidal V C₁)
     {F₁ : V ⥤ ForgetEnrichment V C₁}
     (adj₁ : F₁ ⊣ repFunctor V C₁ (VMonoidalCategory.vUnit V))
     {F₂ : V ⥤ ForgetEnrichment V C₁}

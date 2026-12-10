@@ -48,7 +48,7 @@ variable {D : Type uD} [EnrichedCategory V D] [VMonoidalCategory V D]
 attribute [local instance] MonoidalClosed.enrichedCategorySelf
 attribute [local instance] vhatVMonoidal
 
-private lemma liftToCompletionVMonoidal_vAssoc_L1 (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftToCompletionVMonoidal_vAssoc_L1 (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x y z : Completion V C) :
@@ -131,7 +131,7 @@ private lemma liftToCompletionVMonoidal_vAssoc_L1 (hbiD : IsBiclosedVMonoidal V 
   rw [h1, hswap]
   monoidal
 
-private lemma liftToCompletionVMonoidal_vAssoc_R1 (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftToCompletionVMonoidal_vAssoc_R1 (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x y z : Completion V C) :
@@ -209,7 +209,7 @@ private lemma liftToCompletionVMonoidal_vAssoc_R1 (hbiD : IsBiclosedVMonoidal V 
     tensorHom_def' (F.vTensorIso (VMonoidalCategory.vTensorObj V a b) c).hom]
   monoidal
 
-private lemma liftToCompletionVMonoidal_vAssociativity (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftToCompletionVMonoidal_vAssociativity (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x y z : Completion V C) :
@@ -370,7 +370,7 @@ private lemma liftToCompletionVMonoidal_vAssociativity (hbiD : IsBiclosedVMonoid
   rw [hfinL, hswap_ef]
   monoidal
 
-private lemma liftToCompletionVMonoidal_vLeftUnitality (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftToCompletionVMonoidal_vLeftUnitality (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x : Completion V C) :
@@ -440,7 +440,7 @@ private lemma liftToCompletionVMonoidal_vLeftUnitality (hbiD : IsBiclosedVMonoid
     tensorHom_def' ((fU ▷ Fa) ≫ (λ_ Fa).hom)]
   monoidal
 
-private lemma liftToCompletionVMonoidal_vRightUnitality (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftToCompletionVMonoidal_vRightUnitality (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x : Completion V C) :
@@ -516,7 +516,7 @@ private lemma liftToCompletionVMonoidal_vRightUnitality (hbiD : IsBiclosedVMonoi
 representable `R^{1_D}` admits a left `V`-adjoint `L₁`, the lifted `V`-functor `F̄ : C̄ → D`
 admits the structure of a strong `V`-monoidal functor. -/
 @[expose]
-noncomputable def liftToCompletionVMonoidal (hbiD : IsBiclosedVMonoidal V D)
+noncomputable def liftToCompletionVMonoidal (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) :
@@ -534,7 +534,7 @@ noncomputable def liftToCompletionVMonoidal (hbiD : IsBiclosedVMonoidal V D)
 /-- **Theorem 8.3 (`thm:UniversalPropertyForVMonoidal`), natural isomorphism**: The `V`-natural
 isomorphism `σ : F ≅ I ∘ F̄` of Proposition 5.7 is a `V`-monoidal natural isomorphism. -/
 @[expose]
-noncomputable def inclusionCompLiftVMonoidalIso (hbiD : IsBiclosedVMonoidal V D)
+noncomputable def inclusionCompLiftVMonoidalIso (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) :
@@ -720,7 +720,7 @@ noncomputable def inclusionCompLiftVMonoidalIso (hbiD : IsBiclosedVMonoidal V D)
 `F : C → D` into a biclosed `V`-monoidal category `D` whose unit representable `R^{1_D}` admits
 a left `V`-adjoint `L₁`, there exists a tensored `V`-monoidal functor `F̄ : C̄ → D` together with
 a `V`-monoidal natural isomorphism `σ : F ≅ I ∘ F̄`. -/
-theorem universalPropertyForVMonoidal (hbiD : IsBiclosedVMonoidal V D)
+theorem universalPropertyForVMonoidal (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) :
@@ -738,7 +738,7 @@ theorem universalPropertyForVMonoidal (hbiD : IsBiclosedVMonoidal V D)
 `V`-monoidal functor `F : C → D` into a tensored biclosed `V`-monoidal category `D`, there
 exists a `V`-monoidal functor `F̄ : C̄ → D` whose underlying `V`-functor is tensored, together
 with a `V`-monoidal natural isomorphism `σ : F ≅ I ∘ F̄`. -/
-theorem universalPropertyForVMonoidal_of_isTensored (hbiD : IsBiclosedVMonoidal V D)
+theorem universalPropertyForVMonoidal_of_isTensored (hbiD : IsCentralClosedVMonoidal V D)
     (htensD : IsTensored V D) (F : VMonoidalFunctor V C D) :
     ∃ (L₁ : EnrichedFunctor V V D)
       (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))

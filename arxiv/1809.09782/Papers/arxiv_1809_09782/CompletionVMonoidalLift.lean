@@ -233,7 +233,7 @@ noncomputable def vTensorLeftVAdjOfClosed
 `vTensorLeft V d ⊣_V R_d` and transporting along `closedRepFunctorIso d hL : R^d ≅ R_d ⋙ R^{1_D}`.
 Its underlying ordinary adjunction agrees on `homEquiv` with `biclosedAdjL`. -/
 @[expose]
-noncomputable def vTensorLeftVAdj (hbi : IsBiclosedVMonoidal V D)
+noncomputable def vTensorLeftVAdj (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V))) (d : D) :
     VAdjunction (vTensorLeftVFun L₁ d) (vRepFunctor V D d) :=
@@ -314,7 +314,7 @@ private lemma vTensorLeftVAdjOfClosed_unit_eq
     (congrArg (_ ≫ ·) hinv).trans <| hfinal.trans (closed_adjL_unit_eq adj1 d hL u).symm)
 
 /-- The unit `vadjUnit` of `vTensorLeftVAdj` equals `bAdjLUnit`. -/
-lemma vTensorLeftVAdj_unit_eq (hbi : IsBiclosedVMonoidal V D)
+lemma vTensorLeftVAdj_unit_eq (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (d : D) (u : V) :
@@ -324,7 +324,7 @@ lemma vTensorLeftVAdj_unit_eq (hbi : IsBiclosedVMonoidal V D)
 
 /-- The underlying ordinary adjunction of `vTensorLeftVAdj` agrees on `homEquiv` with
 `biclosedAdjL`. -/
-lemma vTensorLeftVAdj_homEquiv_eq (hbi : IsBiclosedVMonoidal V D)
+lemma vTensorLeftVAdj_homEquiv_eq (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (d : D) (u : V) (e : D)
@@ -356,7 +356,7 @@ attribute [local instance] vhatVMonoidal
 
 omit [MonoidalClosed V] in
 /-- Compatibility of `(biclosedAdjL a).homEquiv.symm` with post-composition in `D`. -/
-lemma biclosed_symm_ePostComp (hbi : IsBiclosedVMonoidal V D)
+lemma biclosed_symm_ePostComp (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V))
     {a b c : D} {z : V} (g : z ⟶ (a ⟶[V] b))
@@ -374,7 +374,7 @@ lemma biclosed_symm_ePostComp (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Compatibility of `(biclosedAdjL a).homEquiv.symm` with pre-composition in `D`. -/
-lemma biclosed_symm_ePreComp (hbi : IsBiclosedVMonoidal V D)
+lemma biclosed_symm_ePreComp (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V))
     {a₁ a₂ b : D} {z : V} (g : z ⟶ (a₂ ⟶[V] b))
@@ -423,7 +423,7 @@ lemma biclosed_symm_ePreComp (hbi : IsBiclosedVMonoidal V D)
 /-- Mate compatibility of `biclosedAdjL` with `centerLiftDeltaHom` and `vadjHomIso`:
 for `g : (d ⊗ L₁ u) ⊗ L₁ v ⟶ e`, the `biclosedAdjL d`-mate of `(d ◁ δ_{u,v}) ≫ α⁻¹ ≫ g`
 equals `uncurry ((biclosedAdjL (d ⊗ L₁ u)).homEquiv g ≫ (vadjHomIso vadj_D d e u).hom)`. -/
-lemma biclosed_homEquiv_delta_eq_uncurry (hbi : IsBiclosedVMonoidal V D)
+lemma biclosed_homEquiv_delta_eq_uncurry (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (d e : D) (u v : V)
@@ -510,7 +510,7 @@ private lemma eComp_whiskerLeft_ePreComp {a b b' c : D}
 /-- Mate evaluation formula for `liftToCompletion`: the `(biclosedAdjL (F a ⊗ L₁ u))`-mate of
 `Fbar.map (a ◀ u) (c ◀ w)` factors through `μ_{u, H}`, `G(ev_u)`, `δ_{A, w}`, and `evalF a c`. -/
 lemma liftToCompletion_eval_eq {C : Type uC} [EnrichedCategory V C]
-    (hbi : IsBiclosedVMonoidal V D)
+    (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : EnrichedFunctor V C D) (x y : Completion V C) :
@@ -669,7 +669,7 @@ lemma liftToCompletion_eval_eq {C : Type uC} [EnrichedCategory V C]
 /-- Action of `liftToCompletion`'s underlying functor on a morphism `completionMkHom f g`:
 `F̄^V(f ◀ g) = F^V(f) ⊗ L₁^V(g)`. -/
 lemma liftToCompletion_forget_map_completionMkHom {C : Type uC} [EnrichedCategory V C]
-    (hbi : IsBiclosedVMonoidal V D)
+    (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : EnrichedFunctor V C D) {a b : C} {u v : V}
@@ -762,7 +762,7 @@ lemma liftToCompletion_forget_map_completionMkHom {C : Type uC} [EnrichedCategor
 
 /-- Mate form of `F.vTensorIso_natural` under `biclosedAdjL`. -/
 lemma evalF_vTensorIso_natural {C : Type uC} [EnrichedCategory V C] [VMonoidalCategory V C]
-    (hbi : IsBiclosedVMonoidal V D)
+    (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (a b c d : C) :
@@ -940,7 +940,7 @@ attribute [local instance] vhatVMonoidal
 omit [MonoidalClosed V] in
 /-- Explicit formula for `ForgetEnrichment.homOf V (bAdjLUnit hbi adj1 d (𝟙_ V))` in `D^V`:
 it equals `(ρ_ (of d)).inv ≫ (of d ◁ (centerLiftEtaIso adj1).inv)`. -/
-lemma homOf_bAdjLUnit_unit (hbi : IsBiclosedVMonoidal V D)
+lemma homOf_bAdjLUnit_unit (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V)) (d : D) :
     (ForgetEnrichment.homOf V (bAdjLUnit hbi adj1 d (𝟙_ V)) :
@@ -1022,7 +1022,7 @@ lemma homOf_bAdjLUnit_unit (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Half-braiding of `centerLiftFunctor` with the monoidal unit `1_D`. -/
-lemma centerHalfBraiding_tensorUnit (hbi : IsBiclosedVMonoidal V D)
+lemma centerHalfBraiding_tensorUnit (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V)) (u : V) :
     (centerHalfBraiding hbi adj1 u (𝟙_ (ForgetEnrichment V D))).hom =
@@ -1079,7 +1079,7 @@ lemma centerHalfBraiding_tensorUnit (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Half-braiding of `centerLiftFunctor` at `𝟙_ V` composed with `centerLiftEtaIso`. -/
-lemma centerHalfBraiding_unit_comp_eta (hbi : IsBiclosedVMonoidal V D)
+lemma centerHalfBraiding_unit_comp_eta (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V)) (b : ForgetEnrichment V D) :
     (centerHalfBraiding hbi adj1 (𝟙_ V) b).hom ≫ ((centerLiftEtaIso adj1).hom ▷ b) =
@@ -1089,7 +1089,7 @@ lemma centerHalfBraiding_unit_comp_eta (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Half-braiding of `centerLiftFunctor` at `u ⊗ v` composed with `centerLiftDeltaHom`. -/
-lemma centerHalfBraiding_tensor_comp_delta (hbi : IsBiclosedVMonoidal V D)
+lemma centerHalfBraiding_tensor_comp_delta (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V))
     (u v : V) (b : ForgetEnrichment V D) :
@@ -1107,7 +1107,7 @@ lemma centerHalfBraiding_tensor_comp_delta (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Oplax associativity of `centerLiftDeltaHom` in `D^V`. -/
-lemma centerLift_deltaHom_assoc (hbi : IsBiclosedVMonoidal V D)
+lemma centerLift_deltaHom_assoc (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V)) (u v w : V) :
     F.map (α_ u v w).hom ≫ centerLiftDeltaHom adj1 u (v ⊗ w) ≫
@@ -1120,7 +1120,7 @@ lemma centerLift_deltaHom_assoc (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Oplax left unitality of `centerLiftDeltaHom` and `centerLiftEtaIso` in `D^V`. -/
-lemma centerLift_deltaHom_leftUnitality (hbi : IsBiclosedVMonoidal V D)
+lemma centerLift_deltaHom_leftUnitality (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V)) (u : V) :
     centerLiftDeltaHom adj1 (𝟙_ V) u ≫ ((centerLiftEtaIso adj1).hom ▷ F.obj u) ≫
@@ -1146,7 +1146,7 @@ lemma centerLift_deltaHom_leftUnitality (hbi : IsBiclosedVMonoidal V D)
 
 omit [MonoidalClosed V] in
 /-- Oplax right unitality of `centerLiftDeltaHom` and `centerLiftEtaIso` in `D^V`. -/
-lemma centerLift_deltaHom_rightUnitality (hbi : IsBiclosedVMonoidal V D)
+lemma centerLift_deltaHom_rightUnitality (hbi : IsCentralClosedVMonoidal V D)
     {F : V ⥤ ForgetEnrichment V D}
     (adj1 : F ⊣ repFunctor V D (VMonoidalCategory.vUnit V)) (u : V) :
     centerLiftDeltaHom adj1 u (𝟙_ V) ≫ (F.obj u ◁ (centerLiftEtaIso adj1).hom) ≫
@@ -1173,7 +1173,7 @@ lemma centerLift_deltaHom_rightUnitality (hbi : IsBiclosedVMonoidal V D)
 /-- Typed strong tensorator isomorphism `L₁(u ⊗ v) ≅ L₁(u) ⊗ L₁(v)` in `D^V` when `R^{1_D}`
 admits a left `V`-adjoint `L₁`. -/
 @[expose]
-noncomputable def centerLiftDeltaIso (hbi : IsBiclosedVMonoidal V D)
+noncomputable def centerLiftDeltaIso (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V))) (u v : V) :
     ((vhatForgetEquiv V).inverse ⋙ L₁.forget).obj (u ⊗ v) ≅
@@ -1187,7 +1187,7 @@ noncomputable def centerLiftDeltaIso (hbi : IsBiclosedVMonoidal V D)
   inv_hom_id := vMonoidal_leftVAdj_laxitor_comp_delta hbi vadj1 u v
 
 /-- Naturality of `(centerLiftDeltaIso hbi vadj1 u v).inv`. -/
-lemma centerLiftDeltaIso_inv_natural (hbi : IsBiclosedVMonoidal V D)
+lemma centerLiftDeltaIso_inv_natural (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     {s₁ s₂ t₁ t₂ : V} (f : s₁ ⟶ s₂) (g : t₁ ⟶ t₂) :
@@ -1207,7 +1207,7 @@ lemma centerLiftDeltaIso_inv_natural (hbi : IsBiclosedVMonoidal V D)
   exact h1
 
 /-- Associativity of `(centerLiftDeltaIso hbi vadj1 u v).inv`. -/
-lemma centerLiftDeltaIso_inv_assoc (hbi : IsBiclosedVMonoidal V D)
+lemma centerLiftDeltaIso_inv_assoc (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V))) (r s t : V) :
     let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
@@ -1238,7 +1238,7 @@ lemma centerLiftDeltaIso_inv_assoc (hbi : IsBiclosedVMonoidal V D)
   exact ha
 
 /-- Braided compatibility of `(centerLiftDeltaIso hbi vadj1 s t).inv` with `β_ s t`. -/
-lemma centerLiftDeltaIso_inv_braid (hbi : IsBiclosedVMonoidal V D)
+lemma centerLiftDeltaIso_inv_braid (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V))) (s t : V) :
     let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget
@@ -1264,7 +1264,7 @@ lemma centerLiftDeltaIso_inv_braid (hbi : IsBiclosedVMonoidal V D)
 
 /-- Inverse braided compatibility:
 `μ_{t,s} ≫ G(β_{s,t}⁻¹) = (centerHalfBraiding t (G s)).inv ≫ μ_{s,t}`. -/
-lemma centerLiftDeltaIso_inv_braid_inv (hbi : IsBiclosedVMonoidal V D)
+lemma centerLiftDeltaIso_inv_braid_inv (hbi : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V))) (s t : V) :
     let G := (vhatForgetEquiv V).inverse ⋙ L₁.forget

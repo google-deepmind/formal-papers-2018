@@ -45,7 +45,7 @@ attribute [local instance] vhatVMonoidal
 
 /-- Key half-braiding push lemma for `vTensorIso_natural`: pushing `μ ≫ G(ev) ≫ δ` past
 `centerHalfBraiding` of an arbitrary object `b : D^V`. -/
-private lemma centerHalfBraiding_push_mu_ev_delta (hbiD : IsBiclosedVMonoidal V D)
+private lemma centerHalfBraiding_push_mu_ev_delta (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (u H A w : V) (ev : u ⊗ H ⟶ A ⊗ w) (b : ForgetEnrichment V D) :
@@ -95,7 +95,7 @@ private lemma centerHalfBraiding_push_mu_ev_delta (hbiD : IsBiclosedVMonoidal V 
 /-- The oplax tensorator isomorphism `F̄(x ⊗ y) ≅ F̄(x) ⊗ F̄(y)` in `D^V` for the lifted
 `V`-monoidal functor `F̄ : C̄ → D`. -/
 @[expose]
-noncomputable def liftVTensorIso (hbiD : IsBiclosedVMonoidal V D)
+noncomputable def liftVTensorIso (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x y : Completion V C) :
@@ -118,7 +118,7 @@ noncomputable def liftVTensorIso (hbiD : IsBiclosedVMonoidal V D)
 
 
 /-- Inverse associativity for `μ = (centerLiftDeltaIso hbiD vadj1 _ _).inv`. -/
-private lemma centerLiftDeltaIso_inv_assoc_inv (hbiD : IsBiclosedVMonoidal V D)
+private lemma centerLiftDeltaIso_inv_assoc_inv (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (r s t : V) :
@@ -136,7 +136,7 @@ private lemma centerLiftDeltaIso_inv_assoc_inv (hbiD : IsBiclosedVMonoidal V D)
   exact h
 
 /-- Factors 5–8 helper for `liftVTensorIso_nat_comp_G`. -/
-private lemma liftVTensorIso_nat_comp_G_F58 (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_comp_G_F58 (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (a b c d : C) (w z : V) :
@@ -308,7 +308,7 @@ private lemma liftVTensorIso_nat_comp_G_F58 (hbiD : IsBiclosedVMonoidal V D)
 
 /-- Step 2 helper for `liftVTensorIso_natural`: expanding
 `G.map (uncurry (completionVTensorHom))`. -/
-private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_comp_G (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (x₁ y₁ x₂ y₂ : Completion V C) :
@@ -484,7 +484,7 @@ private lemma liftVTensorIso_nat_comp_G (hbiD : IsBiclosedVMonoidal V D)
   monoidal
 
 /-- Mate expansion helper for `liftVTensorIso_nat_LHS`. -/
-private lemma liftVTensorIso_nat_LHS_mate (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_LHS_mate (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :
@@ -605,7 +605,7 @@ private lemma liftVTensorIso_nat_LHS_mate (hbiD : IsBiclosedVMonoidal V D)
 
 /-- Step A helper for `liftVTensorIso_nat_LHS`: isolate `evalF ab cd ≫ F.vTensorIso c d`
 and pair `μ w z` with `δ w z`. -/
-private lemma liftVTensorIso_nat_LHS_stepA (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_LHS_stepA (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (a b c d : C) (w z : V)
@@ -665,7 +665,7 @@ private lemma liftVTensorIso_nat_LHS_stepA (hbiD : IsBiclosedVMonoidal V D)
 
 /-- Step B helper for `liftVTensorIso_nat_LHS`: push `F.vTensorIso a b` past `body` and
 push `evalF b d` onto `centerHalfBraiding w Fd`. -/
-private lemma liftVTensorIso_nat_LHS_stepB (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_LHS_stepB (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (a b c d : C) (w z : V)
@@ -746,7 +746,7 @@ private lemma liftVTensorIso_nat_LHS_stepB (hbiD : IsBiclosedVMonoidal V D)
 
 /-- Step C helper for `liftVTensorIso_nat_LHS`: cancel `e_{w, G B}⁻¹ ≫ e_{w, G B}` and
 commute `e_{A, Fb}` and `evalF a c` into the canonical form. -/
-private lemma liftVTensorIso_nat_LHS_stepC (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_LHS_stepC (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (a b c d : C) (w z : V) :
@@ -895,7 +895,7 @@ private lemma liftVTensorIso_nat_LHS_stepC (hbiD : IsBiclosedVMonoidal V D)
   monoidal
 
 /-- LHS mate computation for `liftVTensorIso_natural`. -/
-private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_LHS (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :
@@ -1081,7 +1081,7 @@ private lemma liftVTensorIso_nat_LHS (hbiD : IsBiclosedVMonoidal V D)
     reassoc_of% hbody_expand, hstepC]
 
 /-- Step R1 helper for `liftVTensorIso_nat_RHS`: rearrange `ν₁`, half-braidings, and `φ₁`. -/
-private lemma liftVTensorIso_nat_RHS_R1 (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_RHS_R1 (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :
@@ -1210,7 +1210,7 @@ private lemma liftVTensorIso_nat_RHS_R1 (hbiD : IsBiclosedVMonoidal V D)
   monoidal
 
 /-- RHS mate computation for `liftVTensorIso_natural`. -/
-private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
+private lemma liftVTensorIso_nat_RHS (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :
@@ -1413,7 +1413,7 @@ private lemma liftVTensorIso_nat_RHS (hbiD : IsBiclosedVMonoidal V D)
   dsimp only [βAw]
   monoidal
 
-theorem liftVTensorIso_natural (hbiD : IsBiclosedVMonoidal V D)
+theorem liftVTensorIso_natural (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
     (F : VMonoidalFunctor V C D) (x₁ y₁ x₂ y₂ : Completion V C) :

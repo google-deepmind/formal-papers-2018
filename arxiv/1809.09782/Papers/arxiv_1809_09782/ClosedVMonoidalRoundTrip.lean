@@ -46,7 +46,7 @@ section RoundTrip1
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
 variable {C : Type uC} [EnrichedCategory V C] [VMonoidalCategory V C]
-variable (hbi : IsBiclosedVMonoidal V C)
+variable (hbi : IsCentralClosedVMonoidal V C)
 variable {F : V ⥤ ForgetEnrichment V C} (adj1 : F ⊣ repFunctor V C (VMonoidalCategory.vUnit V))
 
 private lemma homToOf_whiskerLeft_eq {a b c : C}
@@ -285,7 +285,7 @@ private lemma bAdjLUnit_tensor_ePostComp_assoc (a b : C) (v : V) :
 /-- Associativity helper: `bAdjRUnit c u ≫ (vTensorLeft V a).map c (F u ⊗ c)` post-composed with
 `(α_ a (F u) c).inv` equals `bAdjLUnit a u ≫ (vTensorRight V c).map a (a ⊗ F u)`. -/
 private lemma bAdjRUnit_vTensorLeft_ePostComp_assocInv (a c : C) (u : V) :
-    bAdjRUnit hbi adj1 c u ≫
+    bAdjRUnit adj1 c u ≫
         (vTensorLeft V a).map c
           (VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V (F.obj u)) c) ≫
         ePostComp (V := V) (VMonoidalCategory.vTensorObj V a c)
@@ -296,7 +296,7 @@ private lemma bAdjRUnit_vTensorLeft_ePostComp_assocInv (a c : C) (u : V) :
           (VMonoidalCategory.vTensorObj V a (ForgetEnrichment.to V (F.obj u))) := by
   let fu := ForgetEnrichment.to V (F.obj u)
   let c1 := VMonoidalCategory.vUnit (V := V) (C := C)
-  rw [bAdjRUnit, rightClosed_adjR_unit_tensor_eq, bAdjLUnit, closed_adjL_unit_tensor_eq]
+  rw [bAdjRUnit, rUnit_tensor_eq, bAdjLUnit, closed_adjL_unit_tensor_eq]
   dsimp only [vTensorLeft, vTensorRight]
   simp only [Category.assoc]
   have hpreL : ePreComp (V := V) (homToOf (VMonoidalCategory.vLeftUnitor (V := V) c).inv)
@@ -624,7 +624,7 @@ lemma biclosed_vTensorHom_mate_symm (a c b d : C) :
                 (VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V (F.obj u)) b))
               (ForgetEnrichment.of V a ◁
                 (centerHalfBraiding hbi adj1 u (ForgetEnrichment.of V b)).hom)) =
-        bAdjRUnit hbi adj1 b u ≫ (vTensorLeft V a).map b
+        bAdjRUnit adj1 b u ≫ (vTensorLeft V a).map b
           (VMonoidalCategory.vTensorObj V (ForgetEnrichment.to V (F.obj u)) b) :=
       (congrArg (· ≫ _) (bAdjLUnit_tensor_ePostComp_assoc hbi adj1 a b u)).trans <|
       (Category.assoc _ _ _).trans <|
@@ -646,33 +646,33 @@ lemma biclosed_vTensorHom_mate_symm (a c b d : C) :
     (congrArg₂ (· ⊗ₘ ·) hFac1 hFac2)).trans (vTensorRight_tensor_vTensorLeft_comp a c b d)
 
 private noncomputable def roundTripToMap (a b : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     (a ⟶[V] b) ⟶
       (CenterQuotient.of (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
         (ForgetEnrichment.of V a) ⟶[V]
         CenterQuotient.of (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
           (ForgetEnrichment.of V b)) :=
-  letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   qMate (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
     ((biclosedAdjL hbi adj1 a).counit.app (ForgetEnrichment.of V b))
 
 private noncomputable def roundTripFromMap (a b : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     (CenterQuotient.of (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
         (ForgetEnrichment.of V a) ⟶[V]
       CenterQuotient.of (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
         (ForgetEnrichment.of V b)) ⟶ (a ⟶[V] b) :=
-  letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   (biclosedAdjL hbi adj1 a).homEquiv _ (ForgetEnrichment.of V b)
     (qCounit (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
       (ForgetEnrichment.of V a) (ForgetEnrichment.of V b))
 
 private lemma roundTrip_toMap_symm (a b : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     qMateSymm (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
       (roundTripToMap hbi adj1 a b) =
       (biclosedAdjL hbi adj1 a).counit.app (ForgetEnrichment.of V b) :=
-  letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   qMateSymm_qMate (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)) _
 
 private lemma biclosedAdjL_homEquiv_symm_eq {a b : C} {v : V} (g : v ⟶ (a ⟶[V] b)) :
@@ -683,7 +683,7 @@ private lemma biclosedAdjL_homEquiv_symm_eq {a b : C} {v : V} (g : v ⟶ (a ⟶[
 
 private lemma roundTrip_toFrom (a b : C) :
     roundTripToMap hbi adj1 a b ≫ roundTripFromMap hbi adj1 a b = 𝟙 (a ⟶[V] b) := by
-  let _ : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let _ : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
   apply ((biclosedAdjL hbi adj1 a).homEquiv (a ⟶[V] b) (ForgetEnrichment.of V b)).symm.injective
@@ -701,13 +701,13 @@ private lemma roundTrip_toFrom (a b : C) :
     (roundTrip_toMap_symm hbi adj1 a b).trans (Category.id_comp _).symm
 
 private lemma roundTrip_fromTo (a b : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     let FZ := centerLiftFunctor hbi adj1
     let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
     roundTripFromMap hbi adj1 a b ≫ roundTripToMap hbi adj1 a b =
       𝟙 (CenterQuotient.of FZ adjFZ (ForgetEnrichment.of V a) ⟶[V]
         CenterQuotient.of FZ adjFZ (ForgetEnrichment.of V b)) := by
-  let _ : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let _ : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
   apply qMateSymm_injective FZ adjFZ
@@ -718,11 +718,11 @@ private lemma roundTrip_fromTo (a b : C) :
   exact ((biclosedAdjL hbi adj1 a).homEquiv _ (ForgetEnrichment.of V b)).symm_apply_apply _
 
 private lemma roundTrip_toId (a : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     eId V a ≫ roundTripToMap hbi adj1 a a =
       eId V (CenterQuotient.of (centerLiftFunctor hbi adj1)
         (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)) (ForgetEnrichment.of V a)) := by
-  let _ : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let _ : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   apply qMateSymm_injective (centerLiftFunctor hbi adj1)
     (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
   rw [qMateSymm_comp_left, roundTrip_toMap_symm hbi adj1, qMateSymm_eId]
@@ -735,7 +735,7 @@ private lemma roundTrip_toId (a : C) :
   exact hL.trans (biclosed_adjL_homEquiv_eta hbi adj1 a).symm
 
 private lemma roundTrip_toComp (a b c : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     let FZ := centerLiftFunctor hbi adj1
     let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
     eComp V a b c ≫ roundTripToMap hbi adj1 a c =
@@ -743,7 +743,7 @@ private lemma roundTrip_toComp (a b c : C) :
         eComp V (CenterQuotient.of FZ adjFZ (ForgetEnrichment.of V a))
           (CenterQuotient.of FZ adjFZ (ForgetEnrichment.of V b))
           (CenterQuotient.of FZ adjFZ (ForgetEnrichment.of V c)) := by
-  let _ : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let _ : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
   let u := a ⟶[V] b
@@ -791,10 +791,10 @@ private lemma roundTrip_toComp (a b c : C) :
 
 private lemma roundTrip_homToOf_toMap {a b : C}
     (f : ForgetEnrichment.of V a ⟶ ForgetEnrichment.of V b) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     homToOf f ≫ roundTripToMap hbi adj1 a b =
       qHomToV (centerLiftFunctor hbi adj1) (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)) f := by
-  let _ : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let _ : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   apply qMateSymm_injective (centerLiftFunctor hbi adj1)
     (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
   rw [qMateSymm_comp_left, roundTrip_toMap_symm hbi adj1, qMateSymm_qHomToV]
@@ -817,7 +817,7 @@ private lemma roundTrip_homToOf_toMap {a b : C}
   exact hL.trans hR.symm
 
 private lemma roundTrip_toTensorNat (a b c d : C) :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     let FZ := centerLiftFunctor hbi adj1
     let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
     VMonoidalCategory.vTensorHom a c b d ≫
@@ -826,7 +826,7 @@ private lemma roundTrip_toTensorNat (a b c d : C) :
       (roundTripToMap hbi adj1 a c ⊗ₘ roundTripToMap hbi adj1 b d) ≫
         qTensorHom FZ adjFZ (ForgetEnrichment.of V a) (ForgetEnrichment.of V c)
           (ForgetEnrichment.of V b) (ForgetEnrichment.of V d) := by
-  let _ : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let _ : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   apply qMateSymm_injective (centerLiftFunctor hbi adj1)
     (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))
   rw [qMateSymm_comp_left, roundTrip_toMap_symm hbi adj1, qMateSymm_tensorHom_comp_qTensorHom,
@@ -836,10 +836,10 @@ private lemma roundTrip_toTensorNat (a b c d : C) :
     (biclosed_vTensorHom_mate_symm hbi adj1 a c b d)
 
 private noncomputable def roundTripToVM :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     VMonoidalFunctor V C (CenterQuotient (centerLiftFunctor hbi adj1)
       (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))) := by
-  letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
   let toVF : EnrichedFunctor V C (CenterQuotient FZ adjFZ) :=
@@ -893,10 +893,10 @@ private noncomputable def roundTripToVM :
         exact (hToForget (VMonoidalCategory.vRightUnitor (V := V) a).hom).symm }
 
 private noncomputable def roundTripFromVM :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     VMonoidalFunctor V (CenterQuotient (centerLiftFunctor hbi adj1)
       (adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1))) C := by
-  letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ := adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
   let fromMap := roundTripFromMap hbi adj1
@@ -992,12 +992,12 @@ private lemma roundTrip_homOf_eId {D : Type uC} [EnrichedCategory V D] (x : D) :
 `C` with `adj1 : F ⊣ repFunctor V C (vUnit V)` is `V`-monoidally equivalent to the center quotient
 `CenterQuotient (centerLiftFunctor hbi adj1) adjFZ`. -/
 noncomputable def vMonoidalRoundTripEquiv :
-    letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+    letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     let adjFZ : centerForgetComp (centerLiftFunctor hbi adj1) ⊣
         repFunctor V C (VMonoidalCategory.vUnit V) :=
       adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
     VMonoidalEquivalence V C (CenterQuotient (centerLiftFunctor hbi adj1) adjFZ) := by
-  letI : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ : centerForgetComp FZ ⊣ repFunctor V C (VMonoidalCategory.vUnit V) :=
     adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
@@ -1108,7 +1108,7 @@ end RoundTrip1
 section RoundTrip2
 
 variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
-variable {T : Type uT} [Category.{vT} T] [MonoidalCategory T] [BiclosedMonoidal T]
+variable {T : Type uT} [Category.{vT} T] [MonoidalCategory T] [MonoidalClosed T]
 variable (FZ : V ⥤ DrinfeldCenter T) [FZ.OplaxMonoidal] [FZ.OplaxBraided] [IsIso (η FZ)]
 variable {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R)
 
@@ -1175,16 +1175,17 @@ private lemma qMateSymm_centerQuotient_repUnit_adj_unit (v : V) :
   rw [qMateSymm_comp_ePostComp FZ adj e1u (λ_ ((centerForgetComp FZ).obj v)).hom]
   exact (congrArg (· ≫ (λ_ ((centerForgetComp FZ).obj v)).hom) he1).trans (Category.id_comp _)
 
-private lemma qMateSymm_bAdjLUnit_centerQuotient (a : T) (v : V) :
+private lemma qMateSymm_bAdjLUnit_centerQuotient (a : T)
+    {Ra : EnrichedFunctor V (CenterQuotient FZ adj) (CenterQuotient FZ adj)}
+    (hL : VAdjunction (vTensorLeft V (CenterQuotient.of FZ adj a)) Ra) (v : V) :
     qMateSymm FZ adj
-        (bAdjLUnit (centerQuotient_isBiclosedVMonoidal FZ adj)
-          (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) v) =
+        (adjLUnit (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) hL v) =
       𝟙 (a ⊗ (centerForgetComp FZ).obj v) := by
   let fv := (centerForgetComp FZ).obj v
   let f1 := (centerForgetComp FZ).obj (𝟙_ V)
   let uq : v ⟶ (CenterQuotient.of FZ adj (𝟙_ T) ⟶[V] CenterQuotient.of FZ adj fv) :=
     (centerQuotientRepUnitAdj FZ adj).unit.app v
-  rw [bAdjLUnit, closed_adjL_unit_tensor_eq] -- unfold `vTensorHom`/`vRightUnitor`
+  rw [closed_adjL_unit_tensor_eq] -- unfold `vTensorHom`/`vRightUnitor`
   change qMateSymm FZ adj ((λ_ v).inv ≫
       (eId V (CenterQuotient.of FZ adj a) ⊗ₘ uq) ≫
       qTensorHom FZ adj a a (𝟙_ T) fv ≫
@@ -1222,14 +1223,13 @@ private lemma qMateSymm_bAdjLUnit_centerQuotient (a : T) (v : V) :
 
 private lemma qMateSymm_bAdjRUnit_centerQuotient (a : T) (v : V) :
     qMateSymm FZ adj
-        (bAdjRUnit (centerQuotient_isBiclosedVMonoidal FZ adj)
-          (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) v) =
+        (bAdjRUnit (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) v) =
       (cHalfBraid FZ v a).hom := by
   let fv := (centerForgetComp FZ).obj v
   let f1 := (centerForgetComp FZ).obj (𝟙_ V)
   let uq : v ⟶ (CenterQuotient.of FZ adj (𝟙_ T) ⟶[V] CenterQuotient.of FZ adj fv) :=
     (centerQuotientRepUnitAdj FZ adj).unit.app v
-  rw [bAdjRUnit, rightClosed_adjR_unit_tensor_eq] -- unfold `vTensorHom`/`vLeftUnitor`
+  rw [bAdjRUnit, rUnit_tensor_eq] -- unfold `vTensorHom`/`vLeftUnitor`
   change qMateSymm FZ adj ((ρ_ v).inv ≫
       (uq ⊗ₘ eId V (CenterQuotient.of FZ adj a)) ≫
       qTensorHom FZ adj (𝟙_ T) fv a a ≫
@@ -1266,47 +1266,56 @@ private lemma qMateSymm_bAdjRUnit_centerQuotient (a : T) (v : V) :
     rw [reassoc_of% ha, hb, leftUnitor_naturality, Iso.inv_hom_id_assoc]
   exact h4
 
-private lemma centerHalfBraiding_centerQuotient (v : V) (a : T) :
-    (centerHalfBraiding (centerQuotient_isBiclosedVMonoidal FZ adj)
-        (centerQuotientRepUnitAdj FZ adj) v
-        (ForgetEnrichment.of V (CenterQuotient.of FZ adj a))).hom =
+/-- In `T // F^Z` (with the canonical left adjoint of `R_{1}`), the canonical morphism
+`e_{a, F(v)}` of Section 6.4 is the half-braiding of `F^Z(v)`, transported along
+`T ≃ (T // F^Z)^V`. -/
+private lemma centerQuotient_halfBraidingMate (a : T)
+    {Ra : EnrichedFunctor V (CenterQuotient FZ adj) (CenterQuotient FZ adj)}
+    (hL : VAdjunction (vTensorLeft V (CenterQuotient.of FZ adj a)) Ra) (v : V) :
+    ((closedAdjL (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) hL).homEquiv v
+        ((centerForgetComp FZ ⋙ (centerQuotientForgetEquiv FZ adj).functor).obj v ⊗
+          ForgetEnrichment.of V (CenterQuotient.of FZ adj a))).symm
+        (rUnit (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) v) =
       qForgetHom FZ adj (cHalfBraid FZ v a).hom := by
-  let hbi_Q := centerQuotient_isBiclosedVMonoidal FZ adj
-  let adj_Q := centerQuotientRepUnitAdj FZ adj
-  let hq : ForgetEnrichment.of V (CenterQuotient.of FZ adj a) ⊗
-        (centerForgetComp FZ ⋙ (centerQuotientForgetEquiv FZ adj).functor).obj v ⟶
-      (centerForgetComp FZ ⋙ (centerQuotientForgetEquiv FZ adj).functor).obj v ⊗
-        ForgetEnrichment.of V (CenterQuotient.of FZ adj a) :=
-    qForgetHom FZ adj (cHalfBraid FZ v a).hom -- rewrite RHS as `hq`
-  change (centerHalfBraiding hbi_Q adj_Q v
-    (ForgetEnrichment.of V (CenterQuotient.of FZ adj a))).hom = hq
-  apply ((biclosedAdjL hbi_Q adj_Q (CenterQuotient.of FZ adj a)).homEquiv v _).injective
-  rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit, biclosed_adjL_unit_app]
-  have hL : bAdjLUnit hbi_Q adj_Q (CenterQuotient.of FZ adj a) v ≫
-        ePostComp (V := V) (CenterQuotient.of FZ adj a)
-          (homToOf (centerHalfBraiding hbi_Q adj_Q v
-            (ForgetEnrichment.of V (CenterQuotient.of FZ adj a))).hom) =
-      bAdjRUnit hbi_Q adj_Q (CenterQuotient.of FZ adj a) v :=
-    centerHalfBraiding_hom_mate hbi_Q adj_Q v (ForgetEnrichment.of V (CenterQuotient.of FZ adj a))
+  refine (Equiv.symm_apply_eq _).mpr ?_
+  refine Eq.trans ?_ (Adjunction.homEquiv_unit _ _ _ _).symm
   let gL : v ⟶ (CenterQuotient.of FZ adj a ⟶[V]
       CenterQuotient.of FZ adj (a ⊗ (centerForgetComp FZ).obj v)) :=
-    bAdjLUnit hbi_Q adj_Q (CenterQuotient.of FZ adj a) v
+    adjLUnit (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) hL v
   let gR : v ⟶ (CenterQuotient.of FZ adj a ⟶[V]
       CenterQuotient.of FZ adj ((centerForgetComp FZ).obj v ⊗ a)) :=
-    bAdjRUnit hbi_Q adj_Q (CenterQuotient.of FZ adj a) v -- unfold `repFunctor.map`
-  change bAdjLUnit hbi_Q adj_Q (CenterQuotient.of FZ adj a) v ≫
-      ePostComp (V := V) (CenterQuotient.of FZ adj a)
-        (homToOf (centerHalfBraiding hbi_Q adj_Q v
-          (ForgetEnrichment.of V (CenterQuotient.of FZ adj a))).hom) =
-    gL ≫ ePostComp (V := V) (CenterQuotient.of FZ adj a) (qHomToV FZ adj (cHalfBraid FZ v a).hom)
-  rw [hL] -- rewrite LHS as `gR`
+    rUnit (centerQuotientRepUnitAdj FZ adj) (CenterQuotient.of FZ adj a) v
   change gR = gL ≫ ePostComp (V := V) (CenterQuotient.of FZ adj a)
     (qHomToV FZ adj (cHalfBraid FZ v a).hom)
   apply qMateSymm_injective FZ adj
   rw [qMateSymm_comp_ePostComp FZ adj gL (cHalfBraid FZ v a).hom]
   exact (qMateSymm_bAdjRUnit_centerQuotient FZ adj a v).trans <|
     (Category.id_comp _).symm.trans
-      (congrArg (· ≫ (cHalfBraid FZ v a).hom) (qMateSymm_bAdjLUnit_centerQuotient FZ adj a v).symm)
+      (congrArg (· ≫ (cHalfBraid FZ v a).hom)
+        (qMateSymm_bAdjLUnit_centerQuotient FZ adj a hL v).symm)
+
+/-- **Reverse direction of the corrected Theorem 1.1**: for `T` closed (one-sided), `T // F^Z`
+satisfies the hypothesis `IsCentralClosedVMonoidal`: it is closed (Proposition 6.17), and its
+canonical half-braidings are the (invertible) half-braidings of `F^Z`. -/
+theorem centerQuotient_isCentralClosed :
+    IsCentralClosedVMonoidal V (CenterQuotient FZ adj) :=
+  IsCentralClosedVMonoidal.of_adj (centerQuotient_isClosedVMonoidal FZ adj)
+    (centerQuotientRepUnitAdj FZ adj) fun a v => by
+      let a₀ := CenterQuotient.to FZ adj a
+      have h := centerQuotient_halfBraidingMate FZ adj a₀
+        ((centerQuotient_isClosedVMonoidal FZ adj a).choose_spec.some) v
+      have hi := (qForgetIso FZ adj (cHalfBraid FZ v a₀)).isIso_hom
+      change IsIso (qForgetHom FZ adj (cHalfBraid FZ v a₀).hom) at hi
+      rw [← h] at hi
+      exact hi
+
+private lemma centerHalfBraiding_centerQuotient (v : V) (a : T) :
+    (centerHalfBraiding (centerQuotient_isCentralClosed FZ adj)
+        (centerQuotientRepUnitAdj FZ adj) v
+        (ForgetEnrichment.of V (CenterQuotient.of FZ adj a))).hom =
+      qForgetHom FZ adj (cHalfBraid FZ v a).hom :=
+  (centerHalfBraiding_hom_eq _ _ v _).trans (centerQuotient_halfBraidingMate FZ adj a
+    (biclosedHL (centerQuotient_isCentralClosed FZ adj) (CenterQuotient.of FZ adj a)) v)
 
 private lemma centerLift_etaIso_centerQuotient :
     (centerLiftEtaIso (centerQuotientRepUnitAdj FZ adj)).hom =
@@ -1337,7 +1346,7 @@ private lemma centerLift_etaIso_centerQuotient :
 private lemma centerLift_deltaHom_centerQuotient (u v : V) :
     centerLiftDeltaHom (centerQuotientRepUnitAdj FZ adj) u v =
       qForgetHom FZ adj (cDelta FZ u v) := by
-  let hbi_Q := centerQuotient_isBiclosedVMonoidal FZ adj
+  let hbi_Q := centerQuotient_isCentralClosed FZ adj
   let adj_Q := centerQuotientRepUnitAdj FZ adj
   let hq : (centerForgetComp FZ ⋙ (centerQuotientForgetEquiv FZ adj).functor).obj (u ⊗ v) ⟶
       (centerForgetComp FZ ⋙ (centerQuotientForgetEquiv FZ adj).functor).obj u ⊗
@@ -1373,7 +1382,8 @@ private lemma centerLift_deltaHom_centerQuotient (u v : V) :
   have huuv : qMateSymm FZ adj uuv = (λ_ ((centerForgetComp FZ).obj (u ⊗ v))).hom :=
     qMateSymm_centerQuotient_repUnit_adj_unit FZ adj (u ⊗ v)
   have hgv : qMateSymm FZ adj gv = 𝟙 ((centerForgetComp FZ).obj u ⊗ (centerForgetComp FZ).obj v) :=
-    qMateSymm_bAdjLUnit_centerQuotient FZ adj ((centerForgetComp FZ).obj u) v
+    qMateSymm_bAdjLUnit_centerQuotient FZ adj ((centerForgetComp FZ).obj u)
+      (biclosedHL hbi_Q (CenterQuotient.of FZ adj ((centerForgetComp FZ).obj u))) v
   rw [huu, huuv, hgv, Category.comp_id, ← leftUnitor_naturality (cDelta FZ u v)]
   monoidal
 
@@ -1383,12 +1393,12 @@ equivalence `E := centerQuotientForgetEquiv FZ adj`, the pushed-forward center f
 `T // F^Z`. -/
 noncomputable def centerFunctorRoundTripIso :
     FZ ⋙ DrinfeldCenter.map (centerQuotientForgetEquiv FZ adj) ≅
-      centerLiftFunctor (centerQuotient_isBiclosedVMonoidal FZ adj)
+      centerLiftFunctor (centerQuotient_isCentralClosed FZ adj)
         (centerQuotientRepUnitAdj FZ adj) :=
   NatIso.ofComponents
     (fun v =>
       let E := centerQuotientForgetEquiv FZ adj
-      let hbi_Q := centerQuotient_isBiclosedVMonoidal FZ adj
+      let hbi_Q := centerQuotient_isCentralClosed FZ adj
       let adj_Q := centerQuotientRepUnitAdj FZ adj
       let h : (FZ ⋙ DrinfeldCenter.map E).obj v ⟶ (centerLiftFunctor hbi_Q adj_Q).obj v :=
         DrinfeldCenter.mkHom (𝟙 (E.functor.obj ((centerForgetComp FZ).obj v))) (fun b => by

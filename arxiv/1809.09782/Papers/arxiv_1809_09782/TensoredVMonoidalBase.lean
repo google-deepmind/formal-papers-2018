@@ -496,7 +496,7 @@ attribute [local instance] vhatVMonoidal
 `adj1 := underlyingAdjOfVRepVAdj vadj`, for any `g : F u ⊗ F v ⟶ of b`,
 `adj1Mate adj1 (centerLiftDeltaHom adj1 u v ≫ g)` equals
 `uncurry (biclosedMate g ≫ (vadj.homIso u b).hom)`. -/
-private lemma adj1Mate_delta_comp_eq_uncurry_vadj (hbi : IsBiclosedVMonoidal V C)
+private lemma adj1Mate_delta_comp_eq_uncurry_vadj (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     (u v : V) {b : C}
@@ -538,7 +538,7 @@ private lemma adj1Mate_delta_comp_eq_uncurry_vadj (hbi : IsBiclosedVMonoidal V C
       (congrArg (a1 ⊗ₘ ·) h2)).trans (uncurry_comp_vadj_hom vadj u b _).symm
 
 /-- **Lemma 7.2 (1), first inverse identity**: `ν_{u,v} ≫ μ^L_{u,v} = 𝟙 (L(u ⊗ v))`. -/
-lemma vMonoidal_leftVAdj_delta_comp_laxitor (hbi : IsBiclosedVMonoidal V C)
+lemma vMonoidal_leftVAdj_delta_comp_laxitor (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -614,7 +614,7 @@ lemma vMonoidal_leftVAdj_delta_comp_laxitor (hbi : IsBiclosedVMonoidal V C)
   exact (Category.comp_id _).symm
 
 /-- **Lemma 7.2 (1), second inverse identity**: `μ^L_{u,v} ≫ ν_{u,v} = 𝟙 (L u ⊗ L v)`. -/
-lemma vMonoidal_leftVAdj_laxitor_comp_delta (hbi : IsBiclosedVMonoidal V C)
+lemma vMonoidal_leftVAdj_laxitor_comp_delta (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -645,7 +645,7 @@ lemma vMonoidal_leftVAdj_laxitor_comp_delta (hbi : IsBiclosedVMonoidal V C)
   exact ((biclosedAdjL hbi adj1 (L.obj u)).homEquiv v (ForgetEnrichment.of V b)).injective h2
 
 /-- **Lemma 7.2 (1)**: `L : V̂ → C` is a tensored `V`-functor. -/
-lemma vMonoidal_leftVAdj_isTensoredVFunctor (hbi : IsBiclosedVMonoidal V C)
+lemma vMonoidal_leftVAdj_isTensoredVFunctor (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -659,7 +659,7 @@ lemma vMonoidal_leftVAdj_isTensoredVFunctor (hbi : IsBiclosedVMonoidal V C)
 
 /-- **Lemma 7.2 (2), `IsIso δ`**: `δ (centerLiftFunctor hbi adj1) u v` is an isomorphism in
 `DrinfeldCenter (ForgetEnrichment V C)`. -/
-lemma centerLiftFunctor_isIso_delta (hbi : IsBiclosedVMonoidal V C)
+lemma centerLiftFunctor_isIso_delta (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v : V) :
     IsIso (δ (centerLiftFunctor hbi (underlyingAdjOfVRepVAdj vadj)) u v) := by
@@ -678,7 +678,7 @@ lemma centerLiftFunctor_isIso_delta (hbi : IsBiclosedVMonoidal V C)
 /-- **Lemma 7.2 (2), strong monoidal**: `centerLiftFunctor` is strong monoidal when `R^{1_C}`
 admits a left `V`-adjoint. -/
 @[expose, instance_reducible]
-noncomputable def centerLiftFunctorMonoidalOfLeftVAdj (hbi : IsBiclosedVMonoidal V C)
+noncomputable def centerLiftFunctorMonoidalOfLeftVAdj (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     (centerLiftFunctor hbi (underlyingAdjOfVRepVAdj vadj)).Monoidal :=
@@ -695,7 +695,7 @@ noncomputable def centerLiftFunctorMonoidalOfLeftVAdj (hbi : IsBiclosedVMonoidal
 /-- **Lemma 7.2 (2), braided strong monoidal**: `centerLiftFunctor` is braided strong monoidal
 when `R^{1_C}` admits a left `V`-adjoint. -/
 @[expose, instance_reducible]
-noncomputable def centerLiftFunctorBraidedOfLeftVAdj (hbi : IsBiclosedVMonoidal V C)
+noncomputable def centerLiftFunctorBraidedOfLeftVAdj (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     letI := centerLiftFunctorMonoidalOfLeftVAdj hbi vadj
@@ -713,7 +713,7 @@ noncomputable def centerLiftFunctorBraidedOfLeftVAdj (hbi : IsBiclosedVMonoidal 
 
 /-- Equation `(eq:MateOf F u to w)` from Lemma 7.2(3):
 `(F u ◁ F (L.map u w)) ≫ ε_{F u, F w} = μ^L_{u, [u,w]} ≫ F (ev_{u,w})`. -/
-private lemma vMonoidal_leftVAdj_eval_eq (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidal_leftVAdj_eval_eq (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u w : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -771,7 +771,7 @@ private lemma vMonoidal_leftVAdj_eval_eq (hbi : IsBiclosedVMonoidal V C)
     exact (congrArg (· ≫ L.map u w) htri).trans (Category.id_comp _)
   exact hL.trans hR.symm
 
-private lemma vMonoidalFunctorOfLeftVAdj_vAssociativity (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidalFunctorOfLeftVAdj_vAssociativity (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v w : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -791,7 +791,7 @@ private lemma vMonoidalFunctorOfLeftVAdj_vAssociativity (hbi : IsBiclosedVMonoid
       (F.obj u ◁ centerLiftDeltaHom adj1 v w) at h
   exact h.symm
 
-private lemma vMonoidalFunctorOfLeftVAdj_vLeftUnitality (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidalFunctorOfLeftVAdj_vLeftUnitality (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -820,7 +820,7 @@ private lemma vMonoidalFunctorOfLeftVAdj_vLeftUnitality (hbi : IsBiclosedVMonoid
     Iso.hom_inv_id, F.map_id, Category.id_comp] at h1
   exact h1
 
-private lemma vMonoidalFunctorOfLeftVAdj_vRightUnitality (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidalFunctorOfLeftVAdj_vRightUnitality (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -849,7 +849,7 @@ private lemma vMonoidalFunctorOfLeftVAdj_vRightUnitality (hbi : IsBiclosedVMonoi
     Iso.hom_inv_id, F.map_id, Category.id_comp] at h1
   exact h1
 
-private noncomputable def vMonoidalLeftVAdjLaxitor (hbi : IsBiclosedVMonoidal V C)
+private noncomputable def vMonoidalLeftVAdjLaxitor (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (s t : V) :
     ((vhatForgetEquiv V).inverse ⋙ L.forget).obj s ⊗
@@ -859,7 +859,7 @@ private noncomputable def vMonoidalLeftVAdjLaxitor (hbi : IsBiclosedVMonoidal V 
     (fun a => ((vhatForgetEquiv V).inverse ⋙ L.forget) ⋙ tensorLeft (ForgetEnrichment.of V a))
     (biclosedAdjL hbi (underlyingAdjOfVRepVAdj vadj)) L (ForgetEnrichment.of V s) t
 
-private lemma delta_comp_vMonoidalLeftVAdjLaxitor (hbi : IsBiclosedVMonoidal V C)
+private lemma delta_comp_vMonoidalLeftVAdjLaxitor (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (s t : V) :
     centerLiftDeltaHom (underlyingAdjOfVRepVAdj vadj) s t ≫
@@ -867,7 +867,7 @@ private lemma delta_comp_vMonoidalLeftVAdjLaxitor (hbi : IsBiclosedVMonoidal V C
       𝟙 (((vhatForgetEquiv V).inverse ⋙ L.forget).obj (s ⊗ t)) :=
   vMonoidal_leftVAdj_delta_comp_laxitor hbi vadj s t
 
-private lemma vMonoidalLeftVAdjLaxitor_comp_delta (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidalLeftVAdjLaxitor_comp_delta (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (s t : V) :
     vMonoidalLeftVAdjLaxitor hbi vadj s t ≫
@@ -876,7 +876,7 @@ private lemma vMonoidalLeftVAdjLaxitor_comp_delta (hbi : IsBiclosedVMonoidal V C
         ((vhatForgetEquiv V).inverse ⋙ L.forget).obj t) :=
   vMonoidal_leftVAdj_laxitor_comp_delta hbi vadj s t
 
-private lemma vMonoidal_leftVAdj_laxitor_natural (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidal_leftVAdj_laxitor_natural (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     {s₁ s₂ t₁ t₂ : V} (f : s₁ ⟶ s₂) (g : t₁ ⟶ t₂) :
@@ -898,7 +898,7 @@ private lemma vMonoidal_leftVAdj_laxitor_natural (hbi : IsBiclosedVMonoidal V C)
     vMonoidalLeftVAdjLaxitor_comp_delta hbi vadj s₁ t₁, Category.id_comp] at h1
   exact h1
 
-private lemma vMonoidal_leftVAdj_laxitor_assoc (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidal_leftVAdj_laxitor_assoc (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (r s t : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -936,7 +936,7 @@ private lemma vMonoidal_leftVAdj_laxitor_assoc (hbi : IsBiclosedVMonoidal V C)
   rw [hμ_eq, hμ_eq, hμ_eq, hμ_eq] at h
   exact h
 
-private lemma vMonoidal_leftVAdj_laxitor_braid (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidal_leftVAdj_laxitor_braid (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (s t : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
@@ -963,7 +963,7 @@ private lemma vMonoidal_leftVAdj_laxitor_braid (hbi : IsBiclosedVMonoidal V C)
     vMonoidalLeftVAdjLaxitor_comp_delta hbi vadj s t, Category.id_comp] at h
   exact h
 
-private lemma biclosedAdjL_homEquiv_symm_ePostComp (hbi : IsBiclosedVMonoidal V C)
+private lemma biclosedAdjL_homEquiv_symm_ePostComp (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     {a b c : C} {z : V} (g : z ⟶ (a ⟶[V] b))
@@ -982,7 +982,7 @@ private lemma biclosedAdjL_homEquiv_symm_ePostComp (hbi : IsBiclosedVMonoidal V 
     (ForgetEnrichment.of V b)).apply_symm_apply g
   exact h1.trans ((congrArg (· ≫ ePostComp (V := V) a (homToOf k)) h3.symm).trans h2.symm)
 
-private lemma biclosedAdjL_homEquiv_symm_ePreComp (hbi : IsBiclosedVMonoidal V C)
+private lemma biclosedAdjL_homEquiv_symm_ePreComp (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V)))
     {a₁ a₂ b : C} {z : V} (g : z ⟶ (a₂ ⟶[V] b))
@@ -1049,7 +1049,7 @@ private lemma biclosedAdjL_homEquiv_symm_ePreComp (hbi : IsBiclosedVMonoidal V C
   exact ((congrArg (g ≫ ·) hc.symm).trans (congrArg (g ≫ ·) hu.symm)).trans hnatL.symm
 
 private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural_rhs_push
-    (hbi : IsBiclosedVMonoidal V C) {L : EnrichedFunctor V V C}
+    (hbi : IsCentralClosedVMonoidal V C) {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v w x : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
     let adj1 := underlyingAdjOfVRepVAdj vadj
@@ -1145,7 +1145,7 @@ private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural_rhs_push
   rw [reassoc_of% hmv, hstep, hEval_uw, hEval_vx]
 
 private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural_lhs_end
-    (hbi : IsBiclosedVMonoidal V C) {L : EnrichedFunctor V V C}
+    (hbi : IsCentralClosedVMonoidal V C) {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v w x : V) :
     let F := (vhatForgetEquiv V).inverse ⋙ L.forget
     let adj1 := underlyingAdjOfVRepVAdj vadj
@@ -1257,7 +1257,7 @@ private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural_lhs_end
     ← tensorHom_def_assoc evuw, ← tensorHom_id (μ u A),
     tensorHom_comp_tensorHom_assoc, Category.id_comp]
 
-private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural (hbi : IsBiclosedVMonoidal V C)
+private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) (u v w x : V) :
     let adj1 := underlyingAdjOfVRepVAdj vadj
@@ -1395,7 +1395,7 @@ private lemma vMonoidalFunctorOfLeftVAdj_vTensorIso_natural (hbi : IsBiclosedVMo
 
 /-- **Lemma 7.2 (3)**: The isomorphisms `η : L(1_V) ≅ 1_C` and `ν_{u,v} : L(u ⊗ v) ≅ L u ⊗ L v`
 endow `L : V̂ → C` with the structure of a `V`-monoidal functor. -/
-noncomputable def vMonoidalFunctorOfLeftVAdj (hbi : IsBiclosedVMonoidal V C)
+noncomputable def vMonoidalFunctorOfLeftVAdj (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     VMonoidalFunctor V V C := by
@@ -1420,13 +1420,13 @@ noncomputable def vMonoidalFunctorOfLeftVAdj (hbi : IsBiclosedVMonoidal V C)
 
 /-- **Lemma 7.2 (4)**: If `C` is a biclosed `V`-monoidal category and `R^{1_C}` admits a left
 `V`-adjoint, then `C` is tensored (`IsTensored V C`). -/
-lemma isTensored_of_repUnit_leftVAdj (hbi : IsBiclosedVMonoidal V C)
+lemma isTensored_of_repUnit_leftVAdj (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
     IsTensored V C := by
   let F := (vhatForgetEquiv V).inverse ⋙ L.forget
   let adj1 := underlyingAdjOfVRepVAdj vadj
-  let : BiclosedMonoidal (ForgetEnrichment V C) := biclosedVMonoidalBiclosedMonoidal hbi
+  let : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
   let FZ := centerLiftFunctor hbi adj1
   let adjFZ : centerForgetComp FZ ⊣ repFunctor V C (VMonoidalCategory.vUnit V) :=
     adj1.ofNatIsoLeft (centerLiftIsoF hbi adj1)
@@ -1456,7 +1456,7 @@ lemma isTensored_of_repUnit_leftVAdj (hbi : IsBiclosedVMonoidal V C)
 
 /-- **Corollary 7.3**: A biclosed `V`-monoidal category `C` is tensored if and only if
 `R^{1_C} = C(1_C → -) : C → V̂` admits a left `V`-adjoint. -/
-theorem biclosed_isTensored_iff_repUnit_leftVAdj (hbi : IsBiclosedVMonoidal V C) :
+theorem biclosed_isTensored_iff_repUnit_leftVAdj (hbi : IsCentralClosedVMonoidal V C) :
     IsTensored V C ↔
       ∃ L : EnrichedFunctor V V C,
         Nonempty (VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :=

@@ -17,7 +17,7 @@ public import Papers.arxiv_1809_09782.ClosedVMonoidalRoundTrip
 
 This module packages the forward/reverse constructions, functoriality, and round-trip equivalences
 of Section 6 into the main classification theorems of Morrison–Penneys–Plavnik (`arXiv:1809.09782`):
-- **Theorem 1.1 (`biclosedVMonoidalCorrespondence`)**: the sharp equivalence-class bijection
+- **Theorem 1.1 (`closedVMonoidalCorrespondence`)**: the sharp equivalence-class bijection
   between biclosed oplax-tensored `V`-monoidal categories and strongly unital braided oplax
   monoidal functors into Drinfeld centers of biclosed monoidal categories with right adjoint.
 - **Theorem 6.9 (`rigidVMonoidalCorrespondence`)**: the verbatim rigid specialization of
@@ -47,9 +47,9 @@ variable {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R)
 (transported along the strict-on-objects strong monoidal equivalence `T ≌ (T // F)^V`). -/
 @[instance_reducible]
 noncomputable def centerQuotientRigidCategory :
-    letI : BiclosedMonoidal T := rigidBiclosedMonoidal
+    letI : MonoidalClosed T := rigidBiclosedMonoidal.toMonoidalClosed
     RigidCategory (ForgetEnrichment V (CenterQuotient FZ adj)) := by
-  letI : BiclosedMonoidal T := rigidBiclosedMonoidal
+  letI : MonoidalClosed T := rigidBiclosedMonoidal.toMonoidalClosed
   have hWhiskL : ∀ {a b c : T} (g : b ⟶ c),
       ForgetEnrichment.of V (CenterQuotient.of FZ adj a) ◁ qForgetHom FZ adj g =
         qForgetHom FZ adj (a ◁ g) := fun {a b c} g => by
@@ -161,7 +161,7 @@ variable (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V
 /-- Bundled left-hand data for Theorem 1.1: a biclosed oplax-tensored `V`-monoidal category
 (equivalently, by Lemma 6.8, a biclosed `V`-monoidal category where `R_{1_C}` admits a left
 adjoint). -/
-structure BiclosedOplaxVMonoidalData where
+structure ClosedOplaxVMonoidalData where
   /-- Underlying type of objects. -/
   Obj : Type uC
   /-- `V`-enriched category structure. -/
@@ -169,23 +169,23 @@ structure BiclosedOplaxVMonoidalData where
   /-- `V`-monoidal structure. -/
   vMonoidalInst : @VMonoidalCategory V _ _ _ Obj enrichedInst
   /-- Biclosedness (`IsBiclosedVMonoidal V Obj`). -/
-  biclosed : @IsBiclosedVMonoidal V _ _ _ Obj enrichedInst vMonoidalInst
+  central : @IsCentralClosedVMonoidal V _ _ _ Obj enrichedInst vMonoidalInst
   /-- Existence of a left adjoint to `repFunctor V Obj 1_C` (equivalently `IsOplaxTensored`). -/
   hasLeftAdj :
     @CategoryTheory.Functor.IsRightAdjoint _ _ _ _
       (@repFunctor V _ _ Obj enrichedInst (@VMonoidalCategory.vUnit V _ _ _ Obj enrichedInst
         vMonoidalInst))
 
-/-- Equivalence relation on `BiclosedOplaxVMonoidalData`: existence of a `V`-monoidal
+/-- Equivalence relation on `ClosedOplaxVMonoidalData`: existence of a `V`-monoidal
 equivalence `C₁ ≃_V C₂`. -/
-def biclosedOplaxVMonoidalRel (X Y : BiclosedOplaxVMonoidalData.{vV, uV, uC} V) : Prop :=
+def closedOplaxVMonoidalRel (X Y : ClosedOplaxVMonoidalData.{vV, uV, uC} V) : Prop :=
   letI := X.enrichedInst; letI := X.vMonoidalInst
   letI := Y.enrichedInst; letI := Y.vMonoidalInst
   Nonempty (VMonoidalEquivalence V X.Obj Y.Obj)
 
 /-- Setoid of biclosed oplax-tensored `V`-monoidal categories up to `V`-monoidal equivalence. -/
-def biclosedOplaxVMonoidalSetoid : Setoid (BiclosedOplaxVMonoidalData.{vV, uV, uC} V) where
-  r := biclosedOplaxVMonoidalRel V
+def closedOplaxVMonoidalSetoid : Setoid (ClosedOplaxVMonoidalData.{vV, uV, uC} V) where
+  r := closedOplaxVMonoidalRel V
   iseqv :=
     { refl := fun X => by
         let := X.enrichedInst; let := X.vMonoidalInst
@@ -203,7 +203,7 @@ def biclosedOplaxVMonoidalSetoid : Setoid (BiclosedOplaxVMonoidalData.{vV, uV, u
 /-- Bundled right-hand data for Theorem 1.1: a biclosed monoidal category `T` together with a
 strongly unital braided oplax monoidal functor `F^Z : V ⥤ Z(T)` whose underlying functor
 `F^Z ⋙ forget : V ⥤ T` admits a right adjoint. -/
-structure BiclosedCenterFunctorData where
+structure ClosedCenterFunctorData where
   /-- Underlying monoidal category `T`. -/
   Obj : Type uC
   /-- Category structure on `T`. -/
@@ -211,7 +211,7 @@ structure BiclosedCenterFunctorData where
   /-- Monoidal structure on `T`. -/
   monInst : @MonoidalCategory Obj catInst
   /-- Biclosed monoidal structure on `T`. -/
-  biclosedInst : @BiclosedMonoidal Obj catInst monInst
+  closedInst : @MonoidalClosed Obj catInst monInst
   /-- Center functor `F^Z : V ⥤ Z(T)`. -/
   centerFunctor : letI := catInst; letI := monInst; V ⥤ DrinfeldCenter Obj
   /-- Oplax monoidal structure on `F^Z`. -/
@@ -224,18 +224,18 @@ structure BiclosedCenterFunctorData where
   hasRightAdj :
     letI := catInst; letI := monInst; (centerForgetComp centerFunctor).IsLeftAdjoint
 
-/-- Equivalence relation on `BiclosedCenterFunctorData`: a strong monoidal equivalence
+/-- Equivalence relation on `ClosedCenterFunctorData`: a strong monoidal equivalence
 `E : T₁ ≌ T₂` together with an oplax monoidal natural isomorphism `F₁^Z ⋙ Z(E) ≅ F₂^Z`. -/
 @[expose]
-def biclosedCenterFunctorRel (A B : BiclosedCenterFunctorData.{vV, uV, uC} V) : Prop :=
+def closedCenterFunctorRel (A B : ClosedCenterFunctorData.{vV, uV, uC} V) : Prop :=
   letI := A.catInst; letI := A.monInst; letI := A.oplaxInst
   letI := B.catInst; letI := B.monInst; letI := B.oplaxInst
   ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal)
     (α : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ B.centerFunctor),
     NatTrans.IsOplaxMonoidal α.hom
 
-lemma biclosedCenterFunctorRel_equiv :
-    Equivalence (biclosedCenterFunctorRel.{vV, uV, uC} V) where
+lemma closedCenterFunctorRel_equiv :
+    Equivalence (closedCenterFunctorRel.{vV, uV, uC} V) where
   refl A := by
     let := A.catInst; let := A.monInst; let := A.oplaxInst
     have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso A.Obj).hom :=
@@ -287,14 +287,14 @@ lemma biclosedCenterFunctorRel_equiv :
 `F^Z ⋙ forget` admitting a right adjoint) up to strong monoidal equivalence and oplax monoidal
 natural isomorphism. -/
 @[expose]
-def biclosedCenterFunctorSetoid : Setoid (BiclosedCenterFunctorData.{vV, uV, uC} V) where
-  r := biclosedCenterFunctorRel V
-  iseqv := biclosedCenterFunctorRel_equiv V
+def closedCenterFunctorSetoid : Setoid (ClosedCenterFunctorData.{vV, uV, uC} V) where
+  r := closedCenterFunctorRel V
+  iseqv := closedCenterFunctorRel_equiv V
 
 /-- Forward map on bundled data for Theorem 1.1: `C ↦ (C^V, F^Z)`. -/
 @[expose]
-noncomputable def biclosedVMonoidalToCenter (X : BiclosedOplaxVMonoidalData.{vV, uV, uC} V) :
-    BiclosedCenterFunctorData.{vV, uV, uC} V := by
+noncomputable def closedVMonoidalToCenter (X : ClosedOplaxVMonoidalData.{vV, uV, uC} V) :
+    ClosedCenterFunctorData.{vV, uV, uC} V := by
   letI := X.enrichedInst; letI := X.vMonoidalInst
   letI : (repFunctor V X.Obj (VMonoidalCategory.vUnit V)).IsRightAdjoint := X.hasLeftAdj
   let adj1 := Adjunction.ofIsRightAdjoint (repFunctor V X.Obj (VMonoidalCategory.vUnit V))
@@ -302,18 +302,18 @@ noncomputable def biclosedVMonoidalToCenter (X : BiclosedOplaxVMonoidalData.{vV,
     { Obj := ForgetEnrichment V X.Obj
       catInst := inferInstance
       monInst := inferInstance
-      biclosedInst := biclosedVMonoidalBiclosedMonoidal X.biclosed
-      centerFunctor := centerLiftFunctor X.biclosed adj1
+      closedInst := closedVMonoidalMonoidalClosed X.central.left
+      centerFunctor := centerLiftFunctor X.central adj1
       oplaxInst := inferInstance
       braidedInst := inferInstance
       isIsoEta := inferInstance
       hasRightAdj := ⟨repFunctor V X.Obj (VMonoidalCategory.vUnit V),
-        ⟨adj1.ofNatIsoLeft (centerLiftFunctorCompForget X.biclosed adj1).symm⟩⟩ }
+        ⟨adj1.ofNatIsoLeft (centerLiftFunctorCompForget X.central adj1).symm⟩⟩ }
 
 /-- Reverse map on bundled data for Theorem 1.1: `(T, F^Z) ↦ T // F^Z`. -/
-noncomputable def biclosedCenterToVMonoidal (A : BiclosedCenterFunctorData.{vV, uV, uC} V) :
-    BiclosedOplaxVMonoidalData.{vV, uV, uC} V := by
-  letI := A.catInst; letI := A.monInst; letI := A.biclosedInst
+noncomputable def closedCenterToVMonoidal (A : ClosedCenterFunctorData.{vV, uV, uC} V) :
+    ClosedOplaxVMonoidalData.{vV, uV, uC} V := by
+  letI := A.catInst; letI := A.monInst; letI := A.closedInst
   letI := A.oplaxInst; letI := A.braidedInst; letI := A.isIsoEta
   letI : (centerForgetComp A.centerFunctor).IsLeftAdjoint := A.hasRightAdj
   let adj := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
@@ -321,7 +321,7 @@ noncomputable def biclosedCenterToVMonoidal (A : BiclosedCenterFunctorData.{vV, 
     { Obj := CenterQuotient A.centerFunctor adj
       enrichedInst := inferInstance
       vMonoidalInst := inferInstance
-      biclosed := centerQuotient_isBiclosedVMonoidal A.centerFunctor adj
+      central := centerQuotient_isCentralClosed A.centerFunctor adj
       hasLeftAdj := ⟨centerForgetComp A.centerFunctor ⋙
         (centerQuotientForgetEquiv A.centerFunctor adj).functor,
         ⟨centerQuotientRepUnitAdj A.centerFunctor adj⟩⟩ }
@@ -330,11 +330,11 @@ noncomputable def biclosedCenterToVMonoidal (A : BiclosedCenterFunctorData.{vV, 
 `V`-monoidal categories are in bijection with equivalence classes of pairs `(T, F^Z)` where `T` is
 a biclosed monoidal category and `F^Z : V ⥤ Z(T)` is a strongly unital braided oplax monoidal
 functor whose underlying functor `V ⥤ T` admits a right adjoint. -/
-noncomputable def biclosedVMonoidalCorrespondence :
-    Quotient (biclosedOplaxVMonoidalSetoid.{vV, uV, uC} V) ≃
-      Quotient (biclosedCenterFunctorSetoid.{vV, uV, uC} V) where
+noncomputable def closedVMonoidalCorrespondence :
+    Quotient (closedOplaxVMonoidalSetoid.{vV, uV, uC} V) ≃
+      Quotient (closedCenterFunctorSetoid.{vV, uV, uC} V) where
   toFun := Quotient.lift
-    (fun X => Quotient.mk _ (biclosedVMonoidalToCenter V X))
+    (fun X => Quotient.mk _ (closedVMonoidalToCenter V X))
     (fun X Y ⟨e⟩ => Quotient.sound <| by
       let := X.enrichedInst; let := X.vMonoidalInst
       let := Y.enrichedInst; let := Y.vMonoidalInst
@@ -344,17 +344,17 @@ noncomputable def biclosedVMonoidalCorrespondence :
       let adjY := Adjunction.ofIsRightAdjoint (repFunctor V Y.Obj (VMonoidalCategory.vUnit V))
       -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
-        (α : centerLiftFunctor X.biclosed adjX ⋙ DrinfeldCenter.map E ≅
-          centerLiftFunctor Y.biclosed adjY), NatTrans.IsOplaxMonoidal α.hom
+        (α : centerLiftFunctor X.central adjX ⋙ DrinfeldCenter.map E ≅
+          centerLiftFunctor Y.central adjY), NatTrans.IsOplaxMonoidal α.hom
       exact ⟨eForgetEquiv e, inferInstance,
-        centerLiftEquivIso e X.biclosed Y.biclosed adjX adjY,
-        centerLift_equiv_iso_isOplax e X.biclosed Y.biclosed adjX adjY⟩)
+        centerLiftEquivIso e X.central Y.central adjX adjY,
+        centerLift_equiv_iso_isOplax e X.central Y.central adjX adjY⟩)
   invFun := Quotient.lift
-    (fun A => Quotient.mk _ (biclosedCenterToVMonoidal V A))
+    (fun A => Quotient.mk _ (closedCenterToVMonoidal V A))
     (fun A B ⟨E, hE, α, hα⟩ => Quotient.sound <| by
-      let := A.catInst; let := A.monInst; let := A.biclosedInst
+      let := A.catInst; let := A.monInst; let := A.closedInst
       let := A.oplaxInst; let := A.braidedInst; have := A.isIsoEta
-      let := B.catInst; let := B.monInst; let := B.biclosedInst
+      let := B.catInst; let := B.monInst; let := B.closedInst
       let := B.oplaxInst; let := B.braidedInst; have := B.isIsoEta
       let := hE; have := hα
       have : (centerForgetComp A.centerFunctor).IsLeftAdjoint := A.hasRightAdj
@@ -366,15 +366,15 @@ noncomputable def biclosedVMonoidalCorrespondence :
     let := X.enrichedInst; let := X.vMonoidalInst
     have : (repFunctor V X.Obj (VMonoidalCategory.vUnit V)).IsRightAdjoint := X.hasLeftAdj
     let adjX := Adjunction.ofIsRightAdjoint (repFunctor V X.Obj (VMonoidalCategory.vUnit V))
-    let : BiclosedMonoidal (ForgetEnrichment V X.Obj) :=
-      biclosedVMonoidalBiclosedMonoidal X.biclosed
-    let FZ := centerLiftFunctor X.biclosed adjX
+    let : MonoidalClosed (ForgetEnrichment V X.Obj) :=
+      closedVMonoidalMonoidalClosed X.central.left
+    let FZ := centerLiftFunctor X.central adjX
     let adjFZ : centerForgetComp FZ ⊣ repFunctor V X.Obj (VMonoidalCategory.vUnit V) :=
-      adjX.ofNatIsoLeft (centerLiftIsoF X.biclosed adjX)
+      adjX.ofNatIsoLeft (centerLiftIsoF X.central adjX)
     have : (centerForgetComp FZ).IsLeftAdjoint := ⟨_, ⟨adjFZ⟩⟩
     let adjChosen := Adjunction.ofIsLeftAdjoint (centerForgetComp FZ)
     let eRT : VMonoidalEquivalence V X.Obj (CenterQuotient FZ adjFZ) :=
-      vMonoidalRoundTripEquiv X.biclosed adjX
+      vMonoidalRoundTripEquiv X.central adjX
     have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)).hom :=
       DrinfeldCenter.map_refl_iso_isOplax (ForgetEnrichment V X.Obj)
     let αId : FZ ⋙ DrinfeldCenter.map (CategoryTheory.Equivalence.refl
@@ -387,11 +387,11 @@ noncomputable def biclosedVMonoidalCorrespondence :
       centerQuotientEquiv adjFZ adjChosen CategoryTheory.Equivalence.refl αId
     exact ⟨(eRT.trans eAdj).symm⟩
   right_inv := Quotient.ind fun A => Quotient.sound <| by
-    let := A.catInst; let := A.monInst; let := A.biclosedInst
+    let := A.catInst; let := A.monInst; let := A.closedInst
     let := A.oplaxInst; let := A.braidedInst; have := A.isIsoEta
     have : (centerForgetComp A.centerFunctor).IsLeftAdjoint := A.hasRightAdj
     let adjA := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
-    let hbiQ := centerQuotient_isBiclosedVMonoidal A.centerFunctor adjA
+    let hbiQ := centerQuotient_isCentralClosed A.centerFunctor adjA
     let adjQ := centerQuotientRepUnitAdj A.centerFunctor adjA
     have : (repFunctor V (CenterQuotient A.centerFunctor adjA)
         (VMonoidalCategory.vUnit V)).IsRightAdjoint := ⟨_, ⟨adjQ⟩⟩
@@ -407,24 +407,24 @@ noncomputable def biclosedVMonoidalCorrespondence :
         centerLiftAdjUniq hbiQ adjQ adjChosen
     have hαFull : NatTrans.IsOplaxMonoidal αFull.hom := by
       dsimp only [αFull, Iso.trans_hom]; infer_instance
-    exact (biclosedCenterFunctorRel_equiv V).symm
+    exact (closedCenterFunctorRel_equiv V).symm
       ⟨E, centerQuotientForgetEquivMonoidal A.centerFunctor adjA, αFull, hαFull⟩
 
-/-- `biclosedVMonoidalCorrespondence` on representatives is the forward construction. -/
+/-- `closedVMonoidalCorrespondence` on representatives is the forward construction. -/
 @[simp]
-theorem biclosedVMonoidalCorrespondence_mk
-    (X : BiclosedOplaxVMonoidalData.{vV, uV, uC} V) :
-    biclosedVMonoidalCorrespondence V (Quotient.mk _ X) =
-      Quotient.mk _ (biclosedVMonoidalToCenter V X) := by
+theorem closedVMonoidalCorrespondence_mk
+    (X : ClosedOplaxVMonoidalData.{vV, uV, uC} V) :
+    closedVMonoidalCorrespondence V (Quotient.mk _ X) =
+      Quotient.mk _ (closedVMonoidalToCenter V X) := by
   rfl
 
-/-- The inverse of `biclosedVMonoidalCorrespondence` on representatives is the reverse construction.
+/-- The inverse of `closedVMonoidalCorrespondence` on representatives is the reverse construction.
 -/
 @[simp]
-theorem biclosedVMonoidalCorrespondence_symm_mk
-    (Y : BiclosedCenterFunctorData.{vV, uV, uC} V) :
-    (biclosedVMonoidalCorrespondence V).symm (Quotient.mk _ Y) =
-      Quotient.mk _ (biclosedCenterToVMonoidal V Y) := by
+theorem closedVMonoidalCorrespondence_symm_mk
+    (Y : ClosedCenterFunctorData.{vV, uV, uC} V) :
+    (closedVMonoidalCorrespondence V).symm (Quotient.mk _ Y) =
+      Quotient.mk _ (closedCenterToVMonoidal V Y) := by
   rfl
 
 end Theorem1_1
@@ -496,23 +496,23 @@ structure RigidCenterFunctorData where
     letI := catInst; letI := monInst; (centerForgetComp centerFunctor).IsLeftAdjoint
 
 /-- Forget rigidity to biclosedness on `RigidOplaxVMonoidalData`. -/
-def RigidOplaxVMonoidalData.toBiclosed (X : RigidOplaxVMonoidalData.{vV, uV, uC} V) :
-    BiclosedOplaxVMonoidalData.{vV, uV, uC} V :=
+def RigidOplaxVMonoidalData.toClosed (X : RigidOplaxVMonoidalData.{vV, uV, uC} V) :
+    ClosedOplaxVMonoidalData.{vV, uV, uC} V :=
   letI := X.enrichedInst; letI := X.vMonoidalInst; letI := X.rigidInst
   { Obj := X.Obj
     enrichedInst := X.enrichedInst
     vMonoidalInst := X.vMonoidalInst
-    biclosed := rigid_isBiclosedVMonoidal
+    central := rigid_isCentralClosedVMonoidal
     hasLeftAdj := X.hasLeftAdj }
 
 /-- Forget rigidity to biclosedness on `RigidCenterFunctorData`. -/
-noncomputable def RigidCenterFunctorData.toBiclosed (A : RigidCenterFunctorData.{vV, uV, uC} V) :
-    BiclosedCenterFunctorData.{vV, uV, uC} V :=
+noncomputable def RigidCenterFunctorData.toClosed (A : RigidCenterFunctorData.{vV, uV, uC} V) :
+    ClosedCenterFunctorData.{vV, uV, uC} V :=
   letI := A.catInst; letI := A.monInst; letI := A.rigidInst
   { Obj := A.Obj
     catInst := A.catInst
     monInst := A.monInst
-    biclosedInst := rigidBiclosedMonoidal
+    closedInst := rigidBiclosedMonoidal.toMonoidalClosed
     centerFunctor := A.centerFunctor
     oplaxInst := A.oplaxInst
     braidedInst := A.braidedInst
@@ -521,11 +521,11 @@ noncomputable def RigidCenterFunctorData.toBiclosed (A : RigidCenterFunctorData.
 
 /-- Setoid of strongly unital braided oplax monoidal functors `V ⥤ Z(T)` for rigid `T`. -/
 def rigidCenterFunctorSetoid : Setoid (RigidCenterFunctorData.{vV, uV, uC} V) where
-  r A B := biclosedCenterFunctorRel V (A.toBiclosed V) (B.toBiclosed V)
+  r A B := closedCenterFunctorRel V (A.toClosed V) (B.toClosed V)
   iseqv :=
-    { refl := fun A => (biclosedCenterFunctorRel_equiv V).refl (A.toBiclosed V)
-      symm := fun h => (biclosedCenterFunctorRel_equiv V).symm h
-      trans := fun h₁ h₂ => (biclosedCenterFunctorRel_equiv V).trans h₁ h₂ }
+    { refl := fun A => (closedCenterFunctorRel_equiv V).refl (A.toClosed V)
+      symm := fun h => (closedCenterFunctorRel_equiv V).symm h
+      trans := fun h₁ h₂ => (closedCenterFunctorRel_equiv V).trans h₁ h₂ }
 
 /-- Forward map on bundled rigid data for Theorem 6.9: `C ↦ (C^V, F^Z)`. -/
 noncomputable def rigidVMonoidalToCenter (X : RigidOplaxVMonoidalData.{vV, uV, uC} V) :
@@ -538,18 +538,19 @@ noncomputable def rigidVMonoidalToCenter (X : RigidOplaxVMonoidalData.{vV, uV, u
       catInst := inferInstance
       monInst := inferInstance
       rigidInst := X.rigidInst
-      centerFunctor := centerLiftFunctor rigid_isBiclosedVMonoidal adj1
+      centerFunctor := centerLiftFunctor rigid_isCentralClosedVMonoidal adj1
       oplaxInst := inferInstance
       braidedInst := inferInstance
       isIsoEta := inferInstance
       hasRightAdj := ⟨repFunctor V X.Obj (VMonoidalCategory.vUnit V),
-        ⟨adj1.ofNatIsoLeft (centerLiftFunctorCompForget rigid_isBiclosedVMonoidal adj1).symm⟩⟩ }
+        ⟨adj1.ofNatIsoLeft
+          (centerLiftFunctorCompForget rigid_isCentralClosedVMonoidal adj1).symm⟩⟩ }
 
 /-- Reverse map on bundled rigid data for Theorem 6.9: `(T, F^Z) ↦ T // F^Z`. -/
 noncomputable def rigidCenterToVMonoidal (A : RigidCenterFunctorData.{vV, uV, uC} V) :
     RigidOplaxVMonoidalData.{vV, uV, uC} V := by
   letI := A.catInst; letI := A.monInst; letI := A.rigidInst
-  letI : BiclosedMonoidal A.Obj := rigidBiclosedMonoidal
+  letI : MonoidalClosed A.Obj := rigidBiclosedMonoidal.toMonoidalClosed
   letI := A.oplaxInst; letI := A.braidedInst; letI := A.isIsoEta
   letI : (centerForgetComp A.centerFunctor).IsLeftAdjoint := A.hasRightAdj
   let adj := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
@@ -580,19 +581,20 @@ noncomputable def rigidVMonoidalCorrespondence :
       let adjY := Adjunction.ofIsRightAdjoint (repFunctor V Y.Obj (VMonoidalCategory.vUnit V))
       -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
-        (α : centerLiftFunctor rigid_isBiclosedVMonoidal adjX ⋙ DrinfeldCenter.map E ≅
-          centerLiftFunctor rigid_isBiclosedVMonoidal adjY), NatTrans.IsOplaxMonoidal α.hom
+        (α : centerLiftFunctor rigid_isCentralClosedVMonoidal adjX ⋙ DrinfeldCenter.map E ≅
+          centerLiftFunctor rigid_isCentralClosedVMonoidal adjY), NatTrans.IsOplaxMonoidal α.hom
       exact ⟨eForgetEquiv e, inferInstance,
-        centerLiftEquivIso e rigid_isBiclosedVMonoidal rigid_isBiclosedVMonoidal adjX adjY,
-        centerLift_equiv_iso_isOplax e rigid_isBiclosedVMonoidal rigid_isBiclosedVMonoidal
+        centerLiftEquivIso e rigid_isCentralClosedVMonoidal rigid_isCentralClosedVMonoidal
+          adjX adjY,
+        centerLift_equiv_iso_isOplax e rigid_isCentralClosedVMonoidal rigid_isCentralClosedVMonoidal
           adjX adjY⟩)
   invFun := Quotient.lift
     (fun A => Quotient.mk _ (rigidCenterToVMonoidal V A))
     (fun A B h => Quotient.sound <| by
       let := A.catInst; let := A.monInst; let := A.rigidInst
       let := B.catInst; let := B.monInst; let := B.rigidInst
-      let : BiclosedMonoidal A.Obj := rigidBiclosedMonoidal
-      let : BiclosedMonoidal B.Obj := rigidBiclosedMonoidal
+      let : MonoidalClosed A.Obj := rigidBiclosedMonoidal.toMonoidalClosed
+      let : MonoidalClosed B.Obj := rigidBiclosedMonoidal.toMonoidalClosed
       let := A.oplaxInst; let := A.braidedInst; have := A.isIsoEta
       let := B.oplaxInst; let := B.braidedInst; have := B.isIsoEta
       have : (centerForgetComp A.centerFunctor).IsLeftAdjoint := A.hasRightAdj
@@ -612,7 +614,7 @@ noncomputable def rigidVMonoidalCorrespondence :
     let := X.enrichedInst; let := X.vMonoidalInst; let := X.rigidInst
     have : (repFunctor V X.Obj (VMonoidalCategory.vUnit V)).IsRightAdjoint := X.hasLeftAdj
     let adjX := Adjunction.ofIsRightAdjoint (repFunctor V X.Obj (VMonoidalCategory.vUnit V))
-    let hbiX : IsBiclosedVMonoidal V X.Obj := rigid_isBiclosedVMonoidal
+    let hbiX : IsCentralClosedVMonoidal V X.Obj := rigid_isCentralClosedVMonoidal
     let FZ := centerLiftFunctor hbiX adjX
     let adjFZ : centerForgetComp FZ ⊣ repFunctor V X.Obj (VMonoidalCategory.vUnit V) :=
       adjX.ofNatIsoLeft (centerLiftIsoF hbiX adjX)
@@ -620,10 +622,10 @@ noncomputable def rigidVMonoidalCorrespondence :
     let adjChosen := Adjunction.ofIsLeftAdjoint (centerForgetComp FZ)
     let eRT : @VMonoidalEquivalence V _ _ _ X.Obj _ _ (CenterQuotient FZ adjFZ)
         (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _
-          (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ adjFZ)
+          (closedVMonoidalMonoidalClosed hbiX.left) FZ _ _ adjFZ)
         (@centerQuotientVMonoidal V _ _ _ (ForgetEnrichment V X.Obj) _ _
-          (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ _ adjFZ) := by
-      let : BiclosedMonoidal (ForgetEnrichment V X.Obj) := biclosedVMonoidalBiclosedMonoidal hbiX
+          (closedVMonoidalMonoidalClosed hbiX.left) FZ _ _ _ adjFZ) := by
+      let : MonoidalClosed (ForgetEnrichment V X.Obj) := closedVMonoidalMonoidalClosed hbiX.left
       exact vMonoidalRoundTripEquiv hbiX adjX
     have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)).hom :=
       DrinfeldCenter.map_refl_iso_isOplax (ForgetEnrichment V X.Obj)
@@ -635,26 +637,26 @@ noncomputable def rigidVMonoidalCorrespondence :
       dsimp only [αId, Iso.trans_hom, Functor.isoWhiskerLeft_hom]; infer_instance
     let eAdj : @VMonoidalEquivalence V _ _ _ (CenterQuotient FZ adjFZ)
         (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _
-          (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ adjFZ)
+          (closedVMonoidalMonoidalClosed hbiX.left) FZ _ _ adjFZ)
         (@centerQuotientVMonoidal V _ _ _ (ForgetEnrichment V X.Obj) _ _
-          (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ _ adjFZ)
+          (closedVMonoidalMonoidalClosed hbiX.left) FZ _ _ _ adjFZ)
         (CenterQuotient FZ adjChosen)
         (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _
           rigidBiclosedMonoidal.toMonoidalClosed FZ _ _ adjChosen)
         (@centerQuotientVMonoidal V _ _ _ (ForgetEnrichment V X.Obj) _ _
           rigidBiclosedMonoidal.toMonoidalClosed FZ _ _ _ adjChosen) :=
       @centerQuotientEquiv V _ _ _ (ForgetEnrichment V X.Obj) _ _
-        (biclosedVMonoidalBiclosedMonoidal hbiX) (ForgetEnrichment V X.Obj) _ _
-        rigidBiclosedMonoidal FZ _ _ FZ _ _ _ adjFZ _ adjChosen
+        (closedVMonoidalMonoidalClosed hbiX.left) (ForgetEnrichment V X.Obj) _ _
+        rigidBiclosedMonoidal.toMonoidalClosed FZ _ _ FZ _ _ _ adjFZ _ adjChosen
         CategoryTheory.Equivalence.refl inferInstance αId inferInstance
-    let : BiclosedMonoidal (ForgetEnrichment V X.Obj) := rigidBiclosedMonoidal
+    let : MonoidalClosed (ForgetEnrichment V X.Obj) := rigidBiclosedMonoidal.toMonoidalClosed
     -- Unfold `CenterQuotient` functor/equivalence definition.
     change Nonempty (VMonoidalEquivalence V (CenterQuotient FZ adjChosen) X.Obj)
     exact ⟨(@VMonoidalEquivalence.trans V _ _ _ X.Obj _ _ (CenterQuotient FZ adjFZ)
       (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _
-        (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ adjFZ)
+        (closedVMonoidalMonoidalClosed hbiX.left) FZ _ _ adjFZ)
       (@centerQuotientVMonoidal V _ _ _ (ForgetEnrichment V X.Obj) _ _
-        (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ _ adjFZ)
+        (closedVMonoidalMonoidalClosed hbiX.left) FZ _ _ _ adjFZ)
       (CenterQuotient FZ adjChosen)
       (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _
         rigidBiclosedMonoidal.toMonoidalClosed FZ _ _ adjChosen)
@@ -662,11 +664,11 @@ noncomputable def rigidVMonoidalCorrespondence :
         rigidBiclosedMonoidal.toMonoidalClosed FZ _ _ _ adjChosen) eRT eAdj).symm⟩
   right_inv := Quotient.ind fun A => Quotient.sound <| by
     let := A.catInst; let := A.monInst; let := A.rigidInst
-    let : BiclosedMonoidal A.Obj := rigidBiclosedMonoidal
+    let : MonoidalClosed A.Obj := rigidBiclosedMonoidal.toMonoidalClosed
     let := A.oplaxInst; let := A.braidedInst; have := A.isIsoEta
     have : (centerForgetComp A.centerFunctor).IsLeftAdjoint := A.hasRightAdj
     let adjA := Adjunction.ofIsLeftAdjoint (centerForgetComp A.centerFunctor)
-    let hbiQ := centerQuotient_isBiclosedVMonoidal A.centerFunctor adjA
+    let hbiQ := centerQuotient_isCentralClosed A.centerFunctor adjA
     let adjQ := centerQuotientRepUnitAdj A.centerFunctor adjA
     let : RigidCategory (ForgetEnrichment V (CenterQuotient A.centerFunctor adjA)) :=
       centerQuotientRigidCategory A.centerFunctor adjA
@@ -679,18 +681,18 @@ noncomputable def rigidVMonoidalCorrespondence :
       centerFunctor_roundTrip_iso_isOplax A.centerFunctor adjA
     have : NatTrans.IsOplaxMonoidal
         (centerLiftEquivIso (VMonoidalEquivalence.refl V (CenterQuotient A.centerFunctor adjA))
-          hbiQ rigid_isBiclosedVMonoidal adjQ adjChosen).hom :=
+          hbiQ rigid_isCentralClosedVMonoidal adjQ adjChosen).hom :=
       centerLift_equiv_iso_isOplax
         (VMonoidalEquivalence.refl V (CenterQuotient A.centerFunctor adjA))
-        hbiQ rigid_isBiclosedVMonoidal adjQ adjChosen
+        hbiQ rigid_isCentralClosedVMonoidal adjQ adjChosen
     let eRefl : ForgetEnrichment V (CenterQuotient A.centerFunctor adjA) ≌
         ForgetEnrichment V (CenterQuotient A.centerFunctor adjA) :=
       eForgetEquiv (VMonoidalEquivalence.refl V (CenterQuotient A.centerFunctor adjA))
-    have hStep1 : biclosedCenterFunctorRel V (A.toBiclosed V)
+    have hStep1 : closedCenterFunctorRel V (A.toClosed V)
         { Obj := ForgetEnrichment V (CenterQuotient A.centerFunctor adjA)
           catInst := inferInstance
           monInst := inferInstance
-          biclosedInst := rigidBiclosedMonoidal
+          closedInst := rigidBiclosedMonoidal.toMonoidalClosed
           centerFunctor := centerLiftFunctor hbiQ adjQ
           oplaxInst := inferInstance
           braidedInst := inferInstance
@@ -700,30 +702,30 @@ noncomputable def rigidVMonoidalCorrespondence :
       ⟨E, centerQuotientForgetEquivMonoidal A.centerFunctor adjA,
         centerFunctorRoundTripIso A.centerFunctor adjA,
         centerFunctor_roundTrip_iso_isOplax A.centerFunctor adjA⟩
-    have hStep2 : biclosedCenterFunctorRel V
+    have hStep2 : closedCenterFunctorRel V
         { Obj := ForgetEnrichment V (CenterQuotient A.centerFunctor adjA)
           catInst := inferInstance
           monInst := inferInstance
-          biclosedInst := rigidBiclosedMonoidal
+          closedInst := rigidBiclosedMonoidal.toMonoidalClosed
           centerFunctor := centerLiftFunctor hbiQ adjQ
           oplaxInst := inferInstance
           braidedInst := inferInstance
           isIsoEta := inferInstance
           hasRightAdj := ⟨_, ⟨adjQ.ofNatIsoLeft (centerLiftFunctorCompForget hbiQ adjQ).symm⟩⟩ }
-        ((rigidVMonoidalToCenter V (rigidCenterToVMonoidal V A)).toBiclosed V) := by
+        ((rigidVMonoidalToCenter V (rigidCenterToVMonoidal V A)).toClosed V) := by
       dsimp only [rigidVMonoidalToCenter, rigidCenterToVMonoidal,
-        RigidCenterFunctorData.toBiclosed]
+        RigidCenterFunctorData.toClosed]
       exact ⟨eRefl,
         inferInstanceAs
           ((eForgetEquiv (VMonoidalEquivalence.refl V
             (CenterQuotient A.centerFunctor adjA))).functor.Monoidal),
         centerLiftEquivIso (VMonoidalEquivalence.refl V (CenterQuotient A.centerFunctor adjA))
-          hbiQ rigid_isBiclosedVMonoidal adjQ adjChosen,
+          hbiQ rigid_isCentralClosedVMonoidal adjQ adjChosen,
         centerLift_equiv_iso_isOplax
           (VMonoidalEquivalence.refl V (CenterQuotient A.centerFunctor adjA))
-          hbiQ rigid_isBiclosedVMonoidal adjQ adjChosen⟩
-    exact (biclosedCenterFunctorRel_equiv V).symm
-      ((biclosedCenterFunctorRel_equiv V).trans hStep1 hStep2)
+          hbiQ rigid_isCentralClosedVMonoidal adjQ adjChosen⟩
+    exact (closedCenterFunctorRel_equiv V).symm
+      ((closedCenterFunctorRel_equiv V).trans hStep1 hStep2)
 
 /-- `rigidVMonoidalCorrespondence` on representatives is the forward construction. -/
 @[simp]

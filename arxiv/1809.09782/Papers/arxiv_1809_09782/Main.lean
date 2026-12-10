@@ -138,18 +138,22 @@ example :
   ⟨z2Mon_nondegenerate, fun a => ⟨vhatLeftFunctor Z2Mon a, ⟨vhatLeftAdj Z2Mon a⟩⟩,
     z2Mon_isTensored⟩
 
-/-- Joint non-vacuity witness for **Theorems 1.1 & 1.2** (`biclosedVMonoidalCorrespondence`,
-`rigidVMonoidalCorrespondence`, `tensoredBiclosedVMonoidalCorrespondence`,
+/-- `Z2Mon` satisfies the hypothesis of the corrected Theorems 1.1 and 1.2. -/
+theorem z2Mon_isCentralClosed : IsCentralClosedVMonoidal Z2Mon Z2Mon :=
+  z2Mon_isBiclosedVMonoidal.isCentralClosed
+
+/-- Joint non-vacuity witness for **Theorems 1.1 & 1.2** (`closedVMonoidalCorrespondence`,
+`rigidVMonoidalCorrespondence`, `tensoredClosedVMonoidalCorrespondence`,
 `tensoredRigidVMonoidalCorrespondence`) on `Z2Mon`. -/
 example :
     (⟨false⟩ : Z2Mon) ≠ ⟨true⟩ ∧
-      Nonempty (BiclosedOplaxVMonoidalData.{0, 0, 0} Z2Mon) ∧
-      Nonempty (TensoredBiclosedVMonoidalData.{0, 0, 0} Z2Mon) :=
+      Nonempty (ClosedOplaxVMonoidalData.{0, 0, 0} Z2Mon) ∧
+      Nonempty (TensoredClosedVMonoidalData.{0, 0, 0} Z2Mon) :=
   ⟨z2Mon_nondegenerate,
-    ⟨⟨Z2Mon, inferInstance, inferInstance, z2Mon_isBiclosedVMonoidal,
+    ⟨⟨Z2Mon, inferInstance, inferInstance, z2Mon_isCentralClosed,
       ⟨vhatLeftFunctor Z2Mon (VMonoidalCategory.vUnit Z2Mon),
         ⟨vhatLeftAdj Z2Mon (VMonoidalCategory.vUnit Z2Mon)⟩⟩⟩⟩,
-    ⟨⟨Z2Mon, inferInstance, inferInstance, z2Mon_isBiclosedVMonoidal, z2Mon_isTensored⟩⟩⟩
+    ⟨⟨Z2Mon, inferInstance, inferInstance, z2Mon_isCentralClosed, z2Mon_isTensored⟩⟩⟩
 
 /-- Joint non-vacuity witness for **Theorem 1.6 (= 5.12), Corollaries 5.16–5.17** and **Section 8**
 (**Theorem 8.3**, **Theorem 8.5 / Corollary 1.7**, **Corollaries 8.6–8.7**, **Proposition 8.10**)
@@ -165,7 +169,7 @@ example :
         (Completion Z2Mon (Completion Z2Mon Z2Mon))) := by
   have h1 : Nonempty (VEquivalence Z2Mon Z2Mon (Completion Z2Mon Z2Mon)) := by
     obtain ⟨e, _, _⟩ := self_vEquivalence_completion_of_leftRigid (vTensorLeftVFun
-      (EnrichedFunctor.id Z2Mon Z2Mon)) (vTensorLeftVAdj z2Mon_isBiclosedVMonoidal z2MonUnitVAdj)
+      (EnrichedFunctor.id Z2Mon Z2Mon)) (vTensorLeftVAdj z2Mon_isCentralClosed z2MonUnitVAdj)
     exact ⟨e⟩
   have h2 : Nonempty (VEquivalence Z2Mon (Completion Z2Mon Z2Mon)
       (Completion Z2Mon (Completion Z2Mon Z2Mon))) := by
@@ -173,7 +177,7 @@ example :
     exact ⟨e⟩
   exact ⟨z2Mon_nondegenerate, h1, h2,
     completion_isBiclosedVMonoidal_of_rigid z2Mon_isBiclosedVMonoidal,
-    self_vMonoidalEquiv_completion_of_rigid z2Mon_isBiclosedVMonoidal z2Mon_isTensored,
+    self_vMonoidalEquiv_completion_of_rigid z2Mon_isCentralClosed z2Mon_isTensored,
     completion_completion_vMonoidalEquiv_of_rigid z2Mon_isBiclosedVMonoidal⟩
 
 /-- Joint non-vacuity witness for **Theorem 8.3** (`universalPropertyForVMonoidal`) and
@@ -184,13 +188,13 @@ example :
           ((inclusionVMonoidalFunctor Z2Mon Z2Mon).comp Fbar))) ∧
       (∀ x : Completion Z2Mon Z2Mon,
         IsIso (ForgetEnrichment.homOf Z2Mon
-          ((tauVMonoidalNatTrans z2Mon_isBiclosedVMonoidal z2MonUnitVAdj).toVNatTrans.app x))) := by
-  obtain ⟨Fbar, _, hσ⟩ := universalPropertyForVMonoidal z2Mon_isBiclosedVMonoidal z2MonUnitVAdj
+          ((tauVMonoidalNatTrans z2Mon_isCentralClosed z2MonUnitVAdj).toVNatTrans.app x))) := by
+  obtain ⟨Fbar, _, hσ⟩ := universalPropertyForVMonoidal z2Mon_isCentralClosed z2MonUnitVAdj
     (VMonoidalFunctor.id Z2Mon Z2Mon)
-  have htfae := vMonoidalComplete_tfae z2Mon_isBiclosedVMonoidal z2MonUnitVAdj
+  have htfae := vMonoidalComplete_tfae z2Mon_isCentralClosed z2MonUnitVAdj
   have h3 := (htfae.out 1 3).mp (vRepFunctor_isTensored_of_leftRigid
     (vTensorLeftVFun (EnrichedFunctor.id Z2Mon Z2Mon))
-    (vTensorLeftVAdj z2Mon_isBiclosedVMonoidal z2MonUnitVAdj))
+    (vTensorLeftVAdj z2Mon_isCentralClosed z2MonUnitVAdj))
   exact ⟨⟨Fbar, hσ⟩, h3⟩
 
 end Z2MonWitness
