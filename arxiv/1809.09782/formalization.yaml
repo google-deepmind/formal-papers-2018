@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1809.09782"
+  description: "Lean 4 formalization of \"Completion for braided enriched monoidal categories\" (arXiv:1809.09782v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Completion for braided enriched monoidal categories"
+    authors:
+      - "Scott Morrison"
+      - "David Penneys"
+      - "Julia Plavnik"
+    id: "arxiv:1809.09782"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1809.09782"
+    source_category: "arxiv"
+    arxiv: "1809.09782"
+    arxiv_version: "v1"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+classification:
+  arxiv:
+    - "math.CT"
+    - "math.QA"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Complete formalization of Sections 1–8 of arXiv:1809.09782v1 (Theorems 1.1, 1.2, 1.4, 1.5, 1.6, Corollary 1.7, and all supporting definitions, lemmas, propositions, and corollaries), plus concrete non-degenerate witnesses and formal counterexamples for three discovered source discrepancies."
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_1809_09782.oplaxVModCorrespondence"
+      file: "Papers/arxiv_1809_09782/TensoredStrongEquiv.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.vAdjunction_iff_isTensoredVFunctor_and_unit_vNatural"
+      file: "Papers/arxiv_1809_09782/TensoredStrongEquiv.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.strongVModCorrespondence"
+      file: "Papers/arxiv_1809_09782/StrongModulesEquiv.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.liftToCompletion"
+      file: "Papers/arxiv_1809_09782/CompletionVCat.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.whenTensoredIsEquivalentToCompletion"
+      file: "Papers/arxiv_1809_09782/CompletionRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.vhat_all_vRepFunctor_isTensored_iff_leftRigid"
+      file: "Papers/arxiv_1809_09782/CompletionRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.completion_completion_vEquivalence_of_leftRigid"
+      file: "Papers/arxiv_1809_09782/CompletionRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.self_vEquivalence_completion_of_leftRigid"
+      file: "Papers/arxiv_1809_09782/CompletionRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.biclosedVMonoidalCorrespondence"
+      file: "Papers/arxiv_1809_09782/ClosedVMonoidalEquiv.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.rigidVMonoidalCorrespondence"
+      file: "Papers/arxiv_1809_09782/ClosedVMonoidalEquiv.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.tensoredBiclosedVMonoidalCorrespondence"
+      file: "Papers/arxiv_1809_09782/TensoredVMonoidal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.tensoredRigidVMonoidalCorrespondence"
+      file: "Papers/arxiv_1809_09782/TensoredVMonoidal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.completion_isBiclosedVMonoidal_of_rigid"
+      file: "Papers/arxiv_1809_09782/CompletionVMonoidalClosed.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.universalPropertyForVMonoidal"
+      file: "Papers/arxiv_1809_09782/CompletionVMonoidalUniversal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.tauVMonoidalNatTrans"
+      file: "Papers/arxiv_1809_09782/CompletionVMonoidal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.vMonoidalComplete_tfae"
+      file: "Papers/arxiv_1809_09782/CompletionVMonoidal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.completion_completion_vMonoidalEquiv_of_rigid"
+      file: "Papers/arxiv_1809_09782/CompletionVMonoidal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1809_09782.self_vMonoidalEquiv_completion_of_rigid"
+      file: "Papers/arxiv_1809_09782/CompletionVMonoidal.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Three minor source discrepancies were discovered and sharply repaired, each accompanied by a formal counterexample in Papers/arxiv_1809_09782/Counterexamples.lean: (1) Definition 2.2 requires both left and right unitality triangles for oplax right modules; (2) Lemma 4.4 / Theorem 4.5 / Corollary 4.6 require V-naturality of the adjunction unit η^V; (3) Theorems 1.1, 1.2, 6.10, 7.5, and Section 8 require biclosedness (both a ⊗ - and - ⊗ a admitting right V-adjoints) rather than one-sided closure (automatically satisfied in the rigid case). See README.md for details."
+
+review:
+  status: "agent-reviewed"
