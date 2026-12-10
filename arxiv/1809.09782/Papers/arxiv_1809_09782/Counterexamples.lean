@@ -261,6 +261,26 @@ theorem rightUnitality_independent :
   change (false && true) = true at h1 -- unfold Boolean hom/composition
   cases h1
 
+/-- Right unitality is *derivable* from the remaining axioms of Definition 2.2 under the
+introduction's notion of strong unitality (`ρ_m` invertible and `α_{m,w,1_V}` invertible for all
+`m`, `w`). Hence the omission in Definition 2.2 only matters for oplax modules that are not strongly
+unital in this sense, such as `rightUnitalityCounterexample`, where `α_{*,⟨true⟩,1_V}` is not
+invertible. -/
+theorem OplaxRightModuleWithoutRightUnit.right_unitality_of_isIso {V : Type*} [Category V]
+    [MonoidalCategory V] {M : Type*} [Category M] (P : OplaxRightModuleWithoutRightUnit V M)
+    [hρ : ∀ m, IsIso (P.oplaxUnit m)] [hα : ∀ m w, IsIso (P.oplaxAssoc m w (𝟙_ V))]
+    (m : M) (u : V) :
+    P.oplaxAssoc m u (𝟙_ V) ≫ P.oplaxUnit (P.actObj m u) = P.actWhiskerLeft m (ρ_ u).hom := by
+  -- Whiskering by `1_V` is faithful because `ρ` is a natural isomorphism.
+  have faithful {x y : M} (f g : x ⟶ y)
+      (h : P.actWhiskerRight f (𝟙_ V) = P.actWhiskerRight g (𝟙_ V)) : f = g := by
+    rw [← cancel_epi (P.oplaxUnit x), ← P.oplaxUnit_natural, ← P.oplaxUnit_natural, h]
+  apply faithful
+  rw [← cancel_epi (P.oplaxAssoc m (u ⊗ 𝟙_ V) (𝟙_ V)), P.comp_actWhiskerRight,
+    ← P.oplaxAssoc_natural_mid, ← reassoc_of% (P.oplax_associativity m u (𝟙_ V) (𝟙_ V)),
+    P.oplax_left_unitality, ← P.oplaxAssoc_natural_right, ← Category.assoc,
+    ← P.actWhiskerLeft_comp, MonoidalCategory.triangle]
+
 end Def22Counterexample
 
 /-! ### Part 2: Counterexample to Lemma 4.4 and Unsharpened Theorem 4.5 (`V = InvSet`) -/
