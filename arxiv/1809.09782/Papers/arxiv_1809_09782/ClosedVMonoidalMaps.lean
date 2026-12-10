@@ -158,6 +158,12 @@ noncomputable def vEquivMapIso (e : VEquivalence V C₁ C₂) (a b : C₁) :
       inv_hom_id := by
         rw [← cancel_mono (g ≫ h), Category.assoc, hcomp_fg, Category.comp_id, Category.id_comp] }
 
+omit [BraidedCategory V] [VMonoidalCategory V C₁] [VMonoidalCategory V C₂] in
+/-- The forward component of `vEquivMapIso` is the action of `e.functor` on hom-objects. -/
+lemma vEquivMapIso_hom (e : VEquivalence V C₁ C₂) (a b : C₁) :
+    (vEquivMapIso e a b).hom = e.functor.map a b := by
+  rfl
+
 /-- Natural isomorphism `E.inverse ⋙ repFunctor V C₁ a ≅ repFunctor V C₂ (e.functor.obj a)`
 compatible with `E.toAdjunction`. -/
 noncomputable def eRepIsoGeneral (e : VMonoidalEquivalence V C₁ C₂) (a : C₁) :
@@ -248,7 +254,7 @@ noncomputable def eRepUnitIso (e : VMonoidalEquivalence V C₁ C₂) :
             ePostComp (V := V) _ (homToOf f)
         exact (ePreComp_ePostComp _ _).symm)
 
-private lemma eRepIsoGeneral_hom_postComp (e : VMonoidalEquivalence V C₁ C₂)
+lemma eRepIsoGeneral_hom_postComp (e : VMonoidalEquivalence V C₁ C₂)
     (a : C₁) (x : ForgetEnrichment V C₁) :
     (repFunctor V C₁ a).map ((eForgetEquiv e).unitIso.hom.app x) ≫
         (eRepIsoGeneral e a).hom.app ((eForgetEquiv e).functor.obj x) =
@@ -561,7 +567,7 @@ private lemma centerLiftUnderlyingIso_bAdjL_unit_transport (v : V) (a' : C₁) :
   simp only [Category.assoc] at hL1 hR1 ⊢
   rw [hL1, hR1]
 
-private lemma centerLiftUnderlyingIso_bAdjR_unit_transport (v : V) (a' : C₁) :
+lemma centerLiftUnderlyingIso_bAdjR_unit_transport (v : V) (a' : C₁) :
     bAdjRUnit adj₁ a' v ≫
         e.functor.toVFunctor.map a' (VMonoidalCategory.vTensorObj V
           (ForgetEnrichment.to V (F₁.obj v)) a') ≫
