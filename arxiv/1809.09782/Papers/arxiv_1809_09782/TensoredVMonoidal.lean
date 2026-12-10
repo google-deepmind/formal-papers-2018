@@ -13,18 +13,18 @@ module
 public import Papers.arxiv_1809_09782.TensoredVMonoidalBase
 
 /-!
-# Theorem 1.2: Classification of Tensored Biclosed and Rigid `V`-Monoidal Categories
+# Theorem 1.2: Classification of Tensored Centrally Closed and Rigid `V`-Monoidal Categories
 
 This module completes Section 7 of Morrison–Penneys–Plavnik (`arXiv:1809.09782`), assuming `V` is
 a braided closed monoidal category:
 
-1. **Converse direction (`centerQuotient_isTensored_of_monoidal`)**: If `T` is biclosed monoidal
+1. **Converse direction (`centerQuotient_isTensored_of_monoidal`)**: If `T` is closed monoidal
    and `F^Z : V ⥤ Z(T)` is braided strong monoidal whose underlying functor `V ⥤ T` admits a right
    adjoint, then `CenterOplaxMod F^Z` is a strong right `V`-module and `T // F^Z` is tensored.
 2. **Theorem 1.2 (`tensoredClosedVMonoidalCorrespondence` &
    `tensoredRigidVMonoidalCorrespondence`)**: Restriction of Theorem 1.1 / 6.9 to equivalence
-   classes of tensored biclosed (resp. rigid) `V`-monoidal categories ↔ equivalence classes of
-   pairs `(T, F^Z)` where `T` is biclosed (resp. rigid) monoidal and `F^Z : V ⥤ Z(T)` is braided
+   classes of tensored centrally closed (resp. rigid) `V`-monoidal categories ↔ equivalence classes
+   of pairs `(T, F^Z)` where `T` is closed (resp. rigid) monoidal and `F^Z : V ⥤ Z(T)` is braided
    strong monoidal with `F^Z ⋙ forget` admitting a right adjoint.
 -/
 
@@ -46,7 +46,7 @@ variable {V : Type uV} [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V
 
 /-- Converse step of Theorem 1.2: if `FZ : V ⥤ Z(T)` is braided strong monoidal and
 `FZ ⋙ forget ⊣ R`, then `CenterOplaxMod FZ` is a strong right `V`-module and
-`CenterQuotient FZ adj` is a tensored biclosed `V`-monoidal category. -/
+`CenterQuotient FZ adj` is a tensored centrally closed `V`-monoidal category. -/
 lemma centerQuotient_isTensored_of_monoidal {T : Type uT} [Category.{vV} T] [MonoidalCategory T]
     [MonoidalClosed T] (FZ : V ⥤ DrinfeldCenter T) [FZ.Braided]
     {R : T ⥤ V} (adj : centerForgetComp FZ ⊣ R) :
@@ -64,14 +64,15 @@ lemma centerQuotient_isTensored_of_monoidal {T : Type uT} [Category.{vV} T] [Mon
 
 end CenterQuotientTensored
 
-/-! ### Part 2: Theorem 1.2 — Classification of Tensored Biclosed & Rigid `V`-Monoidal Categories -/
+/-! ### Part 2: Theorem 1.2 — Classification of Tensored Centrally Closed & Rigid `V`-Monoidal
+Categories -/
 
 section Theorem1_2
 
 variable (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V] [MonoidalClosed V]
 
-/-- Bundled left-hand data for Theorem 1.2 (biclosed form): a tensored biclosed `V`-monoidal
-category. -/
+/-- Bundled left-hand data for Theorem 1.2 (centrally closed form): a tensored centrally closed
+`V`-monoidal category. -/
 structure TensoredClosedVMonoidalData where
   /-- Underlying type of objects. -/
   Obj : Type uC
@@ -79,12 +80,12 @@ structure TensoredClosedVMonoidalData where
   enrichedInst : EnrichedCategory V Obj
   /-- `V`-monoidal structure. -/
   vMonoidalInst : @VMonoidalCategory V _ _ _ Obj enrichedInst
-  /-- Biclosedness of `C`. -/
+  /-- Closedness of `C` with invertible canonical half-braidings. -/
   central : @IsCentralClosedVMonoidal V _ _ _ Obj enrichedInst vMonoidalInst
   /-- Tensoredness of `C` (every `R^a` admits a left `V`-adjoint). -/
   isTensored : @IsTensored V _ _ _ Obj enrichedInst
 
-/-- Setoid of tensored biclosed `V`-monoidal categories up to `V`-monoidal equivalence. -/
+/-- Setoid of tensored centrally closed `V`-monoidal categories up to `V`-monoidal equivalence. -/
 @[expose]
 def tensoredClosedVMonoidalSetoid : Setoid (TensoredClosedVMonoidalData.{vV, uV, uC} V) where
   r X Y :=
@@ -105,7 +106,7 @@ def tensoredClosedVMonoidalSetoid : Setoid (TensoredClosedVMonoidalData.{vV, uV,
         let := Z.enrichedInst; let := Z.vMonoidalInst
         exact ⟨e₁.trans e₂⟩ }
 
-/-- Bundled right-hand data for Theorem 1.2 (biclosed form): a biclosed monoidal category `T`
+/-- Bundled right-hand data for Theorem 1.2 (centrally closed form): a closed monoidal category `T`
 together with a braided strong monoidal functor `F^Z : V ⥤ Z(T)` whose underlying functor
 `F^Z ⋙ forget : V ⥤ T` admits a right adjoint. -/
 structure StrongClosedCenterFunctorData where
@@ -115,7 +116,7 @@ structure StrongClosedCenterFunctorData where
   catInst : Category.{vV} Obj
   /-- Monoidal structure on `T`. -/
   monInst : @MonoidalCategory Obj catInst
-  /-- Biclosed monoidal structure on `T`. -/
+  /-- Closed monoidal structure on `T`. -/
   closedInst : @MonoidalClosed Obj catInst monInst
   /-- Center functor `F^Z : V ⥤ Z(T)`. -/
   centerFunctor : letI := catInst; letI := monInst; V ⥤ DrinfeldCenter Obj
@@ -170,7 +171,7 @@ lemma strongClosedCenterFunctorRel_iff_oplax
     let := hE
     exact ⟨E, hE, α, (NatTrans.isOplaxMonoidal_iff_isMonoidal α.hom).mp hα⟩
 
-/-- Setoid of braided strong monoidal functors `V ⥤ Z(T)` (with `T` biclosed and `F^Z ⋙ forget`
+/-- Setoid of braided strong monoidal functors `V ⥤ Z(T)` (with `T` closed and `F^Z ⋙ forget`
 admitting a right adjoint) up to strong monoidal equivalence and monoidal natural isomorphism. -/
 @[expose]
 def strongClosedCenterFunctorSetoid :
@@ -187,7 +188,7 @@ def strongClosedCenterFunctorSetoid :
           ((strongClosedCenterFunctorRel_iff_oplax V A B).mp h₁)
           ((strongClosedCenterFunctorRel_iff_oplax V B C).mp h₂)) }
 
-/-- Forward map on bundled data for Theorem 1.2 (biclosed): `C ↦ (C^V, F^Z)`. -/
+/-- Forward map on bundled data for Theorem 1.2 (centrally closed): `C ↦ (C^V, F^Z)`. -/
 noncomputable def tensoredClosedToCenter (X : TensoredClosedVMonoidalData.{vV, uV, uC} V) :
     StrongClosedCenterFunctorData.{vV, uV, uC} V :=
   letI := X.enrichedInst; letI := X.vMonoidalInst
@@ -202,7 +203,7 @@ noncomputable def tensoredClosedToCenter (X : TensoredClosedVMonoidalData.{vV, u
     hasRightAdj := ⟨repFunctor V X.Obj (VMonoidalCategory.vUnit V),
       ⟨adj1.ofNatIsoLeft (centerLiftFunctorCompForget X.central adj1).symm⟩⟩ }
 
-/-- Reverse map on bundled data for Theorem 1.2 (biclosed): `(T, F^Z) ↦ T // F^Z`. -/
+/-- Reverse map on bundled data for Theorem 1.2 (centrally closed): `(T, F^Z) ↦ T // F^Z`. -/
 noncomputable def strongClosedCenterToVMonoidal
     (A : StrongClosedCenterFunctorData.{vV, uV, uC} V) :
     TensoredClosedVMonoidalData.{vV, uV, uC} V :=
@@ -215,10 +216,10 @@ noncomputable def strongClosedCenterToVMonoidal
     central := centerQuotient_isCentralClosed A.centerFunctor adj
     isTensored := centerQuotient_isTensored_of_monoidal A.centerFunctor adj }
 
-/-- **Theorem 1.2** (sharp biclosed form): For a braided closed monoidal category `V`, equivalence
-classes of tensored biclosed `V`-monoidal categories are in bijection with equivalence classes of
-pairs `(T, F^Z)` where `T` is a biclosed monoidal category and `F^Z : V ⥤ Z(T)` is a braided
-strong monoidal functor whose underlying functor `V ⥤ T` admits a right adjoint. -/
+/-- **Theorem 1.2** (sharp form): For a braided closed monoidal category `V`, equivalence
+classes of tensored centrally closed `V`-monoidal categories are in bijection with equivalence
+classes of pairs `(T, F^Z)` where `T` is a closed monoidal category and `F^Z : V ⥤ Z(T)` is a
+braided strong monoidal functor whose underlying functor `V ⥤ T` admits a right adjoint. -/
 noncomputable def tensoredClosedVMonoidalCorrespondence :
     Quotient (tensoredClosedVMonoidalSetoid.{vV, uV, uC} V) ≃
       Quotient (strongClosedCenterFunctorSetoid.{vV, uV, uC} V) where
@@ -340,7 +341,7 @@ noncomputable def TensoredClosedVMonoidalData.toOplax
     hasLeftAdj := ⟨_, ⟨underlyingAdjOfVRepVAdj (Classical.choice
       (Classical.choose_spec (X.isTensored (VMonoidalCategory.vUnit V))))⟩⟩ }
 
-/-- **Theorem 1.2 is Theorem 1.1 restricted** ("Under Theorem 1.1"): on tensored biclosed
+/-- **Theorem 1.2 is Theorem 1.1 restricted** ("Under Theorem 1.1"): on tensored centrally closed
 `V`-monoidal categories, the bijection of Theorem 1.1 lands in the classes of braided *strong*
 monoidal functors, and agrees there with the bijection of Theorem 1.2. -/
 theorem closedVMonoidalCorrespondence_toOplax
@@ -417,7 +418,7 @@ structure StrongRigidCenterFunctorData where
   hasRightAdj :
     letI := catInst; letI := monInst; (centerForgetComp centerFunctor).IsLeftAdjoint
 
-/-- Forget rigidity to biclosedness on `StrongRigidCenterFunctorData`. -/
+/-- Forget rigidity to central closedness on `StrongRigidCenterFunctorData`. -/
 @[expose]
 noncomputable def StrongRigidCenterFunctorData.toClosed
     (A : StrongRigidCenterFunctorData.{vV, uV, uC} V) :

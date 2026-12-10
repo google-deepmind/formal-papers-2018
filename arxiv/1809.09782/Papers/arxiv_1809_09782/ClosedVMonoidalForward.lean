@@ -16,10 +16,10 @@ public import PaperLib.CategoryTheory.Monoidal.HopfMonad.Basic
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 /-!
-# Forward Direction for Biclosed `V`-Monoidal Categories (Sections 6.3–6.4)
+# Forward Direction for Centrally Closed `V`-Monoidal Categories (Sections 6.3–6.4)
 
-Given a biclosed `V`-monoidal category `C` (`IsBiclosedVMonoidal V C`) and a left adjoint
-`F ⊣ repFunctor V C (vUnit V)`, this module formalizes:
+Given a centrally closed `V`-monoidal category `C` (`IsCentralClosedVMonoidal V C`) and a left
+adjoint `F ⊣ repFunctor V C (vUnit V)`, this module formalizes:
 - The canonical right half-braiding `centerHalfBraiding v a : a ⊗ F(v) ≅ F(v) ⊗ a`
 - The lifted functor `centerLiftFunctor : V ⥤ DrinfeldCenter (ForgetEnrichment V C)`
 - Remark 6.13 (`vMonoidal_oplaxAssoc_eq_whiskerLeft_delta`)

@@ -22,7 +22,7 @@ This module formalizes the core constructions of Section 7.1 of Morrison–Penne
 
 1. **Transfer of `IsTensored` along `V`-equivalences** (`vEquiv_functor_map_isIso`,
    `isTensored_of_vEquiv`).
-2. **Lemma 7.2 (`lem:VMonoidalAdjoint`)**: For a biclosed `V`-monoidal category `C` where
+2. **Lemma 7.2 (`lem:VMonoidalAdjoint`)**: For a centrally closed `V`-monoidal category `C` where
    `R^{1_C} = C(1_C → -) : C → V̂` admits a left `V`-adjoint `L : V̂ → C`:
    - (1) `L` is tensored with `(μ^L_{u,v})⁻¹ = ν_{u,v}` (`vMonoidal_leftVAdj_delta_comp_laxitor`,
      `vMonoidal_leftVAdj_laxitor_comp_delta`, `vMonoidal_leftVAdj_isTensoredVFunctor`);
@@ -31,7 +31,7 @@ This module formalizes the core constructions of Section 7.1 of Morrison–Penne
      `centerLiftFunctorBraidedOfLeftVAdj`);
    - (3) `(L, ν)` is a `V`-monoidal functor `V̂ → C` (`vMonoidalFunctorOfLeftVAdj`);
    - (4) `C` is tensored (`isTensored_of_repUnit_leftVAdj`).
-3. **Corollary 7.3 (`biclosed_isTensored_iff_repUnit_leftVAdj`)**: A biclosed `V`-monoidal
+3. **Corollary 7.3 (`biclosed_isTensored_iff_repUnit_leftVAdj`)**: A centrally closed `V`-monoidal
    category `C` is tensored if and only if `R^{1_C}` admits a left `V`-adjoint.
 -/
 
@@ -1418,8 +1418,8 @@ noncomputable def vMonoidalFunctorOfLeftVAdj (hbi : IsCentralClosedVMonoidal V C
       vRightUnitality := vMonoidalFunctorOfLeftVAdj_vRightUnitality hbi vadj
       vTensorIso_natural := vMonoidalFunctorOfLeftVAdj_vTensorIso_natural hbi vadj }
 
-/-- **Lemma 7.2 (4)**: If `C` is a biclosed `V`-monoidal category and `R^{1_C}` admits a left
-`V`-adjoint, then `C` is tensored (`IsTensored V C`). -/
+/-- **Lemma 7.2 (4)**: If `C` is a centrally closed `V`-monoidal category and `R^{1_C}` admits a
+left `V`-adjoint, then `C` is tensored (`IsTensored V C`). -/
 lemma isTensored_of_repUnit_leftVAdj (hbi : IsCentralClosedVMonoidal V C)
     {L : EnrichedFunctor V V C}
     (vadj : VAdjunction L (vRepFunctor V C (VMonoidalCategory.vUnit V))) :
@@ -1454,7 +1454,7 @@ lemma isTensored_of_repUnit_leftVAdj (hbi : IsCentralClosedVMonoidal V C)
       unitIso := eRT.unitIso.toVNatIso
       counitIso := eRT.counitIso.toVNatIso } hTensQ
 
-/-- **Corollary 7.3**: A biclosed `V`-monoidal category `C` is tensored if and only if
+/-- **Corollary 7.3**: A centrally closed `V`-monoidal category `C` is tensored if and only if
 `R^{1_C} = C(1_C → -) : C → V̂` admits a left `V`-adjoint. -/
 theorem biclosed_isTensored_iff_repUnit_leftVAdj (hbi : IsCentralClosedVMonoidal V C) :
     IsTensored V C ↔

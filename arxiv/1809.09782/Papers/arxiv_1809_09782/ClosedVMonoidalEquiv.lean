@@ -13,13 +13,13 @@ module
 public import Papers.arxiv_1809_09782.ClosedVMonoidalRoundTrip
 
 /-!
-# Main Correspondence for Biclosed and Rigid `V`-Monoidal Categories (Theorems 1.1 & 6.9)
+# Main Correspondence for Centrally Closed and Rigid `V`-Monoidal Categories (Theorems 1.1 & 6.9)
 
 This module packages the forward/reverse constructions, functoriality, and round-trip equivalences
 of Section 6 into the main classification theorems of Morrison–Penneys–Plavnik (`arXiv:1809.09782`):
 - **Theorem 1.1 (`closedVMonoidalCorrespondence`)**: the sharp equivalence-class bijection
-  between biclosed oplax-tensored `V`-monoidal categories and strongly unital braided oplax
-  monoidal functors into Drinfeld centers of biclosed monoidal categories with right adjoint.
+  between centrally closed oplax-tensored `V`-monoidal categories and strongly unital braided oplax
+  monoidal functors into Drinfeld centers of closed monoidal categories with right adjoint.
 - **Theorem 6.9 (`rigidVMonoidalCorrespondence`)**: the verbatim rigid specialization of
   Theorem 1.1 (`RigidCategory C^V` and `RigidCategory T`).
 -/
@@ -152,14 +152,14 @@ noncomputable def centerQuotientRigidCategory :
 
 end RigidTransfer
 
-/-! ### Theorem 1.1: Bijection for Biclosed `V`-Monoidal Categories -/
+/-! ### Theorem 1.1: Bijection for Centrally Closed `V`-Monoidal Categories -/
 
 section Theorem1_1
 
 variable (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
 
-/-- Bundled left-hand data for Theorem 1.1: a biclosed oplax-tensored `V`-monoidal category
-(equivalently, by Lemma 6.8, a biclosed `V`-monoidal category where `R_{1_C}` admits a left
+/-- Bundled left-hand data for Theorem 1.1: a centrally closed oplax-tensored `V`-monoidal category
+(equivalently, by Lemma 6.8, a centrally closed `V`-monoidal category where `R_{1_C}` admits a left
 adjoint). -/
 structure ClosedOplaxVMonoidalData where
   /-- Underlying type of objects. -/
@@ -168,7 +168,8 @@ structure ClosedOplaxVMonoidalData where
   enrichedInst : EnrichedCategory V Obj
   /-- `V`-monoidal structure. -/
   vMonoidalInst : @VMonoidalCategory V _ _ _ Obj enrichedInst
-  /-- Biclosedness (`IsBiclosedVMonoidal V Obj`). -/
+  /-- Closedness with invertible canonical half-braidings
+    (`IsCentralClosedVMonoidal V Obj`). -/
   central : @IsCentralClosedVMonoidal V _ _ _ Obj enrichedInst vMonoidalInst
   /-- Existence of a left adjoint to `repFunctor V Obj 1_C` (equivalently `IsOplaxTensored`). -/
   hasLeftAdj :
@@ -183,7 +184,8 @@ def closedOplaxVMonoidalRel (X Y : ClosedOplaxVMonoidalData.{vV, uV, uC} V) : Pr
   letI := Y.enrichedInst; letI := Y.vMonoidalInst
   Nonempty (VMonoidalEquivalence V X.Obj Y.Obj)
 
-/-- Setoid of biclosed oplax-tensored `V`-monoidal categories up to `V`-monoidal equivalence. -/
+/-- Setoid of centrally closed oplax-tensored `V`-monoidal categories up to `V`-monoidal
+equivalence. -/
 def closedOplaxVMonoidalSetoid : Setoid (ClosedOplaxVMonoidalData.{vV, uV, uC} V) where
   r := closedOplaxVMonoidalRel V
   iseqv :=
@@ -200,7 +202,7 @@ def closedOplaxVMonoidalSetoid : Setoid (ClosedOplaxVMonoidalData.{vV, uV, uC} V
         let := Z.enrichedInst; let := Z.vMonoidalInst
         exact ⟨e₁.trans e₂⟩ }
 
-/-- Bundled right-hand data for Theorem 1.1: a biclosed monoidal category `T` together with a
+/-- Bundled right-hand data for Theorem 1.1: a closed monoidal category `T` together with a
 strongly unital braided oplax monoidal functor `F^Z : V ⥤ Z(T)` whose underlying functor
 `F^Z ⋙ forget : V ⥤ T` admits a right adjoint. -/
 structure ClosedCenterFunctorData where
@@ -210,7 +212,7 @@ structure ClosedCenterFunctorData where
   catInst : Category.{vV} Obj
   /-- Monoidal structure on `T`. -/
   monInst : @MonoidalCategory Obj catInst
-  /-- Biclosed monoidal structure on `T`. -/
+  /-- Closed monoidal structure on `T`. -/
   closedInst : @MonoidalClosed Obj catInst monInst
   /-- Center functor `F^Z : V ⥤ Z(T)`. -/
   centerFunctor : letI := catInst; letI := monInst; V ⥤ DrinfeldCenter Obj
@@ -283,7 +285,7 @@ lemma closedCenterFunctorRel_equiv :
       Iso.symm_hom]
     infer_instance
 
-/-- Setoid of strongly unital braided oplax monoidal functors `V ⥤ Z(T)` (with `T` biclosed and
+/-- Setoid of strongly unital braided oplax monoidal functors `V ⥤ Z(T)` (with `T` closed and
 `F^Z ⋙ forget` admitting a right adjoint) up to strong monoidal equivalence and oplax monoidal
 natural isomorphism. -/
 @[expose]
@@ -326,9 +328,9 @@ noncomputable def closedCenterToVMonoidal (A : ClosedCenterFunctorData.{vV, uV, 
         (centerQuotientForgetEquiv A.centerFunctor adj).functor,
         ⟨centerQuotientRepUnitAdj A.centerFunctor adj⟩⟩ }
 
-/-- **Theorem 1.1** (sharp biclosed form): Equivalence classes of biclosed oplax-tensored
+/-- **Theorem 1.1** (sharp form): Equivalence classes of centrally closed oplax-tensored
 `V`-monoidal categories are in bijection with equivalence classes of pairs `(T, F^Z)` where `T` is
-a biclosed monoidal category and `F^Z : V ⥤ Z(T)` is a strongly unital braided oplax monoidal
+a closed monoidal category and `F^Z : V ⥤ Z(T)` is a strongly unital braided oplax monoidal
 functor whose underlying functor `V ⥤ T` admits a right adjoint. -/
 noncomputable def closedVMonoidalCorrespondence :
     Quotient (closedOplaxVMonoidalSetoid.{vV, uV, uC} V) ≃
@@ -495,7 +497,7 @@ structure RigidCenterFunctorData where
   hasRightAdj :
     letI := catInst; letI := monInst; (centerForgetComp centerFunctor).IsLeftAdjoint
 
-/-- Forget rigidity to biclosedness on `RigidOplaxVMonoidalData`. -/
+/-- Forget rigidity to central closedness on `RigidOplaxVMonoidalData`. -/
 def RigidOplaxVMonoidalData.toClosed (X : RigidOplaxVMonoidalData.{vV, uV, uC} V) :
     ClosedOplaxVMonoidalData.{vV, uV, uC} V :=
   letI := X.enrichedInst; letI := X.vMonoidalInst; letI := X.rigidInst
@@ -505,7 +507,7 @@ def RigidOplaxVMonoidalData.toClosed (X : RigidOplaxVMonoidalData.{vV, uV, uC} V
     central := rigid_isCentralClosedVMonoidal
     hasLeftAdj := X.hasLeftAdj }
 
-/-- Forget rigidity to biclosedness on `RigidCenterFunctorData`. -/
+/-- Forget rigidity to central closedness on `RigidCenterFunctorData`. -/
 noncomputable def RigidCenterFunctorData.toClosed (A : RigidCenterFunctorData.{vV, uV, uC} V) :
     ClosedCenterFunctorData.{vV, uV, uC} V :=
   letI := A.catInst; letI := A.monInst; letI := A.rigidInst

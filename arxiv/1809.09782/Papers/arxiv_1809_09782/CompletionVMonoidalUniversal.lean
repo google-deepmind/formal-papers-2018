@@ -20,7 +20,7 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 This file formalizes **Theorem 8.3** (`thm:UniversalPropertyForVMonoidal`) of
 Morrison–Penneys–Plavnik (`arXiv:1809.09782v1`):
 - `liftVTensorIso` and `liftToCompletionVMonoidal`: given a `V`-monoidal functor `F : C → D`
-  into a biclosed `V`-monoidal category `D` whose unit representable `R^{1_D}` admits a left
+  into a centrally closed `V`-monoidal category `D` whose unit representable `R^{1_D}` admits a left
   `V`-adjoint `L₁`, the lifted `V`-functor `F̄ : C̄ → D` admits a strong `V`-monoidal structure.
 - `inclusionCompLiftVMonoidalIso`: the `V`-natural isomorphism `σ : F ≅ I ∘ F̄` of
   Proposition 5.7 is `V`-monoidal.
@@ -512,7 +512,7 @@ private lemma liftToCompletionVMonoidal_vRightUnitality (hbiD : IsCentralClosedV
   monoidal
 
 /-- **Theorem 8.3 (`thm:UniversalPropertyForVMonoidal`), functor construction**: Given a
-`V`-monoidal functor `F : C → D` into a biclosed `V`-monoidal category `D` whose unit
+`V`-monoidal functor `F : C → D` into a centrally closed `V`-monoidal category `D` whose unit
 representable `R^{1_D}` admits a left `V`-adjoint `L₁`, the lifted `V`-functor `F̄ : C̄ → D`
 admits the structure of a strong `V`-monoidal functor. -/
 @[expose]
@@ -717,9 +717,9 @@ noncomputable def inclusionCompLiftVMonoidalIso (hbiD : IsCentralClosedVMonoidal
     monoidal
 
 /-- **Theorem 8.3 (`thm:UniversalPropertyForVMonoidal`)**: For any `V`-monoidal functor
-`F : C → D` into a biclosed `V`-monoidal category `D` whose unit representable `R^{1_D}` admits
-a left `V`-adjoint `L₁`, there exists a tensored `V`-monoidal functor `F̄ : C̄ → D` together with
-a `V`-monoidal natural isomorphism `σ : F ≅ I ∘ F̄`. -/
+`F : C → D` into a centrally closed `V`-monoidal category `D` whose unit representable `R^{1_D}`
+admits a left `V`-adjoint `L₁`, there exists a tensored `V`-monoidal functor `F̄ : C̄ → D` together
+with a `V`-monoidal natural isomorphism `σ : F ≅ I ∘ F̄`. -/
 theorem universalPropertyForVMonoidal (hbiD : IsCentralClosedVMonoidal V D)
     {L₁ : EnrichedFunctor V V D}
     (vadj1 : VAdjunction L₁ (vRepFunctor V D (VMonoidalCategory.vUnit V)))
@@ -735,7 +735,7 @@ theorem universalPropertyForVMonoidal (hbiD : IsCentralClosedVMonoidal V D)
     ⟨inclusionCompLiftVMonoidalIso hbiD vadj1 F⟩⟩
 
 /-- **Theorem 8.3 (`thm:UniversalPropertyForVMonoidal`), `IsTensored` formulation**: Given any
-`V`-monoidal functor `F : C → D` into a tensored biclosed `V`-monoidal category `D`, there
+`V`-monoidal functor `F : C → D` into a tensored centrally closed `V`-monoidal category `D`, there
 exists a `V`-monoidal functor `F̄ : C̄ → D` whose underlying `V`-functor is tensored, together
 with a `V`-monoidal natural isomorphism `σ : F ≅ I ∘ F̄`. -/
 theorem universalPropertyForVMonoidal_of_isTensored (hbiD : IsCentralClosedVMonoidal V D)

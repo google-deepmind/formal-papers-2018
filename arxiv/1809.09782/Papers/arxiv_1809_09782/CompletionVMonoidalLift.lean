@@ -21,7 +21,7 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 This file provides the canonical `V`-adjunction family and mate-calculus infrastructure needed
 for the `V`-monoidal universal property of completion (Theorem 8.3) and Lemma 8.4 in
 Morrison–Penneys–Plavnik (`arXiv:1809.09782v1`):
-- `vTensorLeftVFun` and `vTensorLeftVAdj`: for a biclosed `V`-monoidal category `D` whose
+- `vTensorLeftVFun` and `vTensorLeftVAdj`: for a centrally closed `V`-monoidal category `D` whose
   unit representable `R^{1_D}` admits a left `V`-adjoint `L₁ : V̂ → D`, the canonical
   `V`-adjunction family `d ↦ (u ↦ d ⊗ L₁ u) ⊣_V R^d` whose underlying ordinary adjunction agrees
   with `biclosedAdjL`.
@@ -43,7 +43,7 @@ universe vV uV uC uD
 
 public section
 
-/-! ### Part 1: Canonical `V`-Adjunction Family `d ↦ (d ⊗ L₁ -)` for Biclosed `D` -/
+/-! ### Part 1: Canonical `V`-Adjunction Family `d ↦ (d ⊗ L₁ -)` for Centrally Closed `D` -/
 
 section CanonicalVAdjFamily
 

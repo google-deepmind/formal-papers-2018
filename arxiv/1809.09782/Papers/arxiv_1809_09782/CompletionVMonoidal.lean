@@ -22,10 +22,10 @@ This file completes Section 8 of Morrison–Penneys–Plavnik (`arXiv:1809.09782
   `τ : id^{C̄} ⇒ id̄^C ∘ I` is a `V`-monoidal natural transformation.
 - **Theorem 8.5 / Corollary 1.7** (`thm:EquivalentConditionsForVMonoidalCComplete`):
   `vMonoidalComplete_tfae`, establishing the four-way equivalence characterizing when a tensored
-  biclosed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`.
+  centrally closed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`.
 - **Corollary 8.7**: `self_vMonoidalEquiv_completion_of_rigid`
-  and `self_vMonoidalEquiv_completion_of_rigid_vadj`. When `V` is rigid, every tensored biclosed
-  `V`-monoidal category `C` is `V`-monoidally equivalent to `C̄`.
+  and `self_vMonoidalEquiv_completion_of_rigid_vadj`. When `V` is rigid, every tensored centrally
+  closed `V`-monoidal category `C` is `V`-monoidally equivalent to `C̄`.
 - **Corollary 8.6**:
   `completion_completion_vMonoidalEquiv_of_rigid`. When `V` is rigid and `C` is a biclosed
   `V`-monoidal category, `C̄` is `V`-monoidally equivalent to `C̄̄`.
@@ -467,7 +467,7 @@ private lemma tauVMonoidalNatTrans_vTensor (hbi : IsCentralClosedVMonoidal V C)
   refine Eq.symm <| hnat.trans <| (congrArg _ hvt).trans ?_
   exact tauVMonoidalNatTrans_vTensor_mate hbi vadj1 x y
 
-/-- **Lemma 8.4**: For a biclosed `V`-monoidal category `C` whose unit
+/-- **Lemma 8.4**: For a centrally closed `V`-monoidal category `C` whose unit
 representable `R^{1_C}` admits a left `V`-adjoint `L₁`, the `1_V`-graded `V`-natural
 transformation `τ : id^{C̄} ⇒ id̄^C ∘ I` of Lemma 5.9 is `V`-monoidal. -/
 @[expose]
@@ -494,7 +494,7 @@ attribute [local instance] MonoidalClosed.enrichedCategorySelf
 attribute [local instance] vhatVMonoidal
 
 /-- **Theorem 8.5 / Corollary 1.7 (`thm:EquivalentConditionsForVMonoidalCComplete`)**:
-For a tensored biclosed `V`-monoidal category `C` (given via a left `V`-adjoint `L₁` to
+For a tensored centrally closed `V`-monoidal category `C` (given via a left `V`-adjoint `L₁` to
 `R^{1_C}`), the following four conditions are equivalent:
 1. Every `V`-representable functor `R^a : C → V̂` is tensored.
 2. The inclusion `V`-monoidal functor `I : C → C̄` is tensored.
@@ -549,8 +549,8 @@ theorem vMonoidalComplete_tfae (hbi : IsCentralClosedVMonoidal V C)
   tfae_finish
 
 /-- **Corollary 8.7, explicit construction**: When `V` is
-rigid and `C` is a biclosed `V`-monoidal category whose unit representable `R^{1_C}` admits a
-left `V`-adjoint `L₁`, `I : C → C̄` and `id̄^C : C̄ → C` form a `V`-monoidal equivalence
+rigid and `C` is a centrally closed `V`-monoidal category whose unit representable `R^{1_C}` admits
+a left `V`-adjoint `L₁`, `I : C → C̄` and `id̄^C : C̄ → C` form a `V`-monoidal equivalence
 `C ≃_V^⊗ C̄`. -/
 theorem self_vMonoidalEquiv_completion_of_rigid_vadj [LeftRigidCategory V]
     (hbi : IsCentralClosedVMonoidal V C) {L₁ : EnrichedFunctor V V C}
@@ -563,7 +563,7 @@ theorem self_vMonoidalEquiv_completion_of_rigid_vadj [LeftRigidCategory V]
     (vTensorLeftVAdj hbi vadj1))
 
 /-- **Corollary 8.7**: When `V` is rigid, every tensored
-biclosed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`. -/
+centrally closed `V`-monoidal category `C` is `V`-monoidally equivalent to its completion `C̄`. -/
 theorem self_vMonoidalEquiv_completion_of_rigid [RigidCategory V]
     (hbi : IsCentralClosedVMonoidal V C) (htens : IsTensored V C) :
     Nonempty (VMonoidalEquivalence V C (Completion V C)) := by

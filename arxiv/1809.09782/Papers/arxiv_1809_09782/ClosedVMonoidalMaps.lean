@@ -16,7 +16,7 @@ public import Papers.arxiv_1809_09782.DrinfeldCenterEquiv
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 /-!
-# Forward Functoriality for Biclosed `V`-Monoidal Categories (Section 6)
+# Forward Functoriality for Centrally Closed `V`-Monoidal Categories (Section 6)
 
 This module establishes well-definedness up to equivalence of the forward construction
 `C ↦ (C^V, F^Z)` of Theorem 1.1 / Theorem 6.9:

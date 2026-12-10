@@ -31,13 +31,14 @@ necessity of the three sharp hypotheses added in our formalization of Morrison�
    - `uadj.unit` is not `V`-natural (`invSet_unit_not_vNatural`);
    - the formula of Lemma 4.4 (`lem:MateOfTheta`) fails verbatim (`invSet_lemma44_fails`);
    - `uadj` does not lift to a `V`-adjunction (`invSet_uadj_not_vAdjunction`).
-3. **Theorems 1.1 & 1.2 (Biclosedness vs. one-sided closure)**: Using `V = BoolPoset` (the
+3. **Theorems 1.1 & 1.2 (one-sided closure is not enough)**: Using `V = BoolPoset` (the
    2-element Boolean poset as a symmetric monoidal closed category) and `C = Mono3` (the
    3-element poset `{c₀ < id < c₁}` of monotone maps `Bool → Bool` with reverse composition
    `f ⊗ g = g ∘ f`), we prove that `Mono3` is left-closed (`mono3_isClosedVMonoidal`) and
    tensored (`mono3_isTensored`, with explicit `L₁ ⊣_V R^{1_C}`), yet `Mono3` is not
    right-closed (`mono3_not_isRightClosedVMonoidal`) and `L₁` admits no lift to the Drinfeld
-   center `Z(Mono3^V)` (`mono3_no_drinfeldCenter_lift`).
+   center `Z(Mono3^V)` (`mono3_no_drinfeldCenter_lift`). In particular `Mono3` fails the
+   hypothesis of the corrected Theorem 1.1 (`mono3_not_isCentralClosedVMonoidal`).
 -/
 
 namespace Papers.arxiv_1809_09782

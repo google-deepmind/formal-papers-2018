@@ -20,9 +20,9 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 This module proves the two round-trip equivalences underlying Theorems 1.1 and 6.9 of
 Morrison–Penneys–Plavnik (`arXiv:1809.09782`):
-- **Round-trip 1 (`vMonoidalRoundTripEquiv`)**: for every biclosed `V`-monoidal category `C`
+- **Round-trip 1 (`vMonoidalRoundTripEquiv`)**: for every centrally closed `V`-monoidal category `C`
   with `F ⊣ repFunctor V C 1_C`, a strong `V`-monoidal equivalence `C ≃_V C^V // F^Z`.
-- **Round-trip 2 (`centerFunctorRoundTripIso`)**: for every biclosed monoidal category `T` and
+- **Round-trip 2 (`centerFunctorRoundTripIso`)**: for every closed monoidal category `T` and
   strongly unital braided oplax monoidal functor `F^Z : V ⥤ Z(T)` with `F^Z ⋙ forget ⊣ R`, an
   oplax monoidal natural isomorphism `F^Z ⋙ Z(E) ≅ (T // F^Z)^Z` along the strong monoidal
   equivalence `E : T ≌ (T // F^Z)^V`.
@@ -988,9 +988,9 @@ private lemma roundTrip_homOf_eId {D : Type uC} [EnrichedCategory V D] (x : D) :
   rw [ForgetEnrichment.homTo_homOf, ForgetEnrichment.homTo_id]
   rfl
 
-/-- Round-trip 1 (Theorem 1.1 / 6.9, `C ≃_V C^V // F^Z`): every biclosed `V`-monoidal category
-`C` with `adj1 : F ⊣ repFunctor V C (vUnit V)` is `V`-monoidally equivalent to the center quotient
-`CenterQuotient (centerLiftFunctor hbi adj1) adjFZ`. -/
+/-- Round-trip 1 (Theorem 1.1 / 6.9, `C ≃_V C^V // F^Z`): every centrally closed `V`-monoidal
+category `C` with `adj1 : F ⊣ repFunctor V C (vUnit V)` is `V`-monoidally equivalent to the
+center quotient `CenterQuotient (centerLiftFunctor hbi adj1) adjFZ`. -/
 noncomputable def vMonoidalRoundTripEquiv :
     letI : MonoidalClosed (ForgetEnrichment V C) := closedVMonoidalMonoidalClosed hbi.left
     let adjFZ : centerForgetComp (centerLiftFunctor hbi adj1) ⊣

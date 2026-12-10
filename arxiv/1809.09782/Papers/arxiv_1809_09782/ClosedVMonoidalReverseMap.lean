@@ -16,7 +16,7 @@ public import Papers.arxiv_1809_09782.DrinfeldCenterEquiv
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 /-!
-# Reverse Functoriality for Biclosed `V`-Monoidal Categories (Section 6)
+# Reverse Functoriality for Centrally Closed `V`-Monoidal Categories (Section 6)
 
 This module establishes well-definedness up to equivalence of the reverse construction
 `(T, F^Z) ↦ T // F` of Theorem 1.1 / Theorem 6.9:

@@ -19,8 +19,9 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 # Closed, Biclosed, and Rigid `V`-Monoidal Categories (Section 6.2)
 
 This module formalizes Definition 6.6, Example 6.7, and Lemma 6.8 of
-Morrison–Penneys–Plavnik (arXiv:1809.09782), together with the sharp biclosed condition
-(`IsBiclosedVMonoidal` and `BiclosedMonoidal`) needed for Theorems 1.1 and 1.2.
+Morrison–Penneys–Plavnik (arXiv:1809.09782), together with the biclosed condition
+(`IsBiclosedVMonoidal` and `BiclosedMonoidal`), a sufficient condition for the hypothesis
+`IsCentralClosedVMonoidal` of the corrected Theorems 1.1 and 1.2.
 -/
 
 public section
@@ -657,7 +658,7 @@ def IsRightClosedVMonoidal (V : Type uV) [Category.{vV} V] [MonoidalCategory V] 
     (C : Type uC) [EnrichedCategory V C] [VMonoidalCategory V C] : Prop :=
   ∀ a : C, ∃ (R : EnrichedFunctor V C C), Nonempty (VAdjunction (vTensorRight V a) R)
 
-/-- Sharp repair for Theorems 1.1 and 1.2: A `V`-monoidal category `C` is *biclosed* if both
+/-- A `V`-monoidal category `C` is *biclosed* if both
 `a ⊗ -` and `- ⊗ a` admit right `V`-adjoints for every `a : C`. -/
 @[expose]
 def IsBiclosedVMonoidal (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
