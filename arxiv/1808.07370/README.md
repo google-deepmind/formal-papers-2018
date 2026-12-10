@@ -38,31 +38,31 @@ zero external axioms or `sorry`s.
 
 | Source item | Lean module & declaration(s) |
 |:--- |:--- |
-| Definition 1.1 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra` |
-| Example 1.2 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra.powerType1` |
-| Example 1.3 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra.powerType2` |
+| Definition 1.1 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra` |
+| Example 1.2 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra.powerType1` |
+| Example 1.3 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra.powerType2` |
 | Example 1.4 (Eq. (1.1)) | `Papers.arxiv_1808_07370.Examples`: `FourElemUP`, `FourElemUP.instUPAlgebra` |
-| Proposition 1.5 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `upOp_self`, `upOp_trans_zero`, `upOp_left_zero_of_eq_zero`, `upOp_right_zero_of_eq_zero`, `upOp_self_right`, `upOp_right_eq_zero_iff`, `upOp_upOp_self` |
-| Theorem 1.6 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `ofThreeAxioms`, `threeAxioms_iff` |
-| Definition 1.7 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `PaperLib.Logic.UPAlgebra.Ideal` |
+| Proposition 1.5 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `upOp_self`, `upOp_trans_zero`, `upOp_left_zero_of_eq_zero`, `upOp_right_zero_of_eq_zero`, `upOp_self_right`, `upOp_right_eq_zero_iff`, `upOp_upOp_self` |
+| Theorem 1.6 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `ofThreeAxioms`, `threeAxioms_iff` |
+| Definition 1.7 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `PaperLib.Logic.UPAlgebra.Ideal` |
 | Example 1.8 (Eq. (1.2)) | `Papers.arxiv_1808_07370.Examples`: `FiveElemUP`, `FiveElemUP.instUPAlgebra`, `FiveElemUP.idealAB`, `FiveElemUP.idealAC` |
-| Theorem 1.9 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.mem_of_upOp_mem`, `Ideal.subset_of_image_upOp_subset`, `Ideal.upOp_mem_right`, `Ideal.image_upOp_subset`, `Ideal.upOp_double_mem` |
-| Theorem 1.10 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.instCompleteLattice`, `Ideal.mem_iInf`, `Ideal.span` |
-| Definition 1.11 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra.Subalgebra` |
-| Proposition 1.12 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `Subalgebra.ofNonemptyClosed`, `Subalgebra.exists_subalgebra_eq_iff_closed` |
-| Theorem 1.13 | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `Subalgebra.instCompleteLattice`, `Subalgebra.mem_iInf` |
-| Theorem 1.14 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.image2_upOp_subset`, `Ideal.toSubalgebra` |
-| Theorem 1.15 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.ofDoubleMem`, `Subalgebra.idealOfDoubleMem` |
-| Definition 1.16 (Eq. (1.3)) | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.rel` |
-| Definition 1.17 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `PaperLib.Logic.UPAlgebra.Con` |
-| Proposition 1.18 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.toCon` |
-| Theorem 1.19 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Con.zeroClassIdeal`, `Con.zeroClassSubalgebra`, `Con.exists_ideal_eq_classOf_iff`, `Con.exists_subalgebra_eq_classOf_iff` |
-| Theorem 1.20 | `PaperLib.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.zeroClass_toCon_eq`, `Ideal.exists_ideal_eq_classOf_toCon_iff`, `Ideal.exists_subalgebra_eq_classOf_toCon_iff`, `Ideal.Quotient`, `Ideal.Quotient.instUPAlgebra` |
-| Definition 1.21 | `PaperLib.Logic.NonClassical.UPAlgebra.Hom`: `PaperLib.Logic.UPAlgebra.Hom`, `PaperLib.Logic.UPAlgebra.Equiv`, `Hom.range`, `Hom.ker` |
-| Theorem 1.22 | `PaperLib.Logic.NonClassical.UPAlgebra.Hom`: `Equiv.refl`, `Equiv.symm`, `Equiv.trans` |
-| Theorem 1.23 | `PaperLib.Logic.NonClassical.UPAlgebra.Hom`: `Ideal.mkHom`, `Ideal.mkHom_surjective` |
-| Proposition 1.24 (Eq. (1.4)) | `PaperLib.Logic.NonClassical.UPAlgebra.Basic`: `UPAlgebra.upLe`, `UPAlgebra.toPartialOrder`, `UPAlgebra.toOrderTop` |
-| Theorem 1.25 | `PaperLib.Logic.NonClassical.UPAlgebra.Hom`: `Hom.map_upZero`, `Hom.map_upLe`, `Subalgebra.map`, `Hom.range`, `Subalgebra.comap`, `Hom.kerSubalgebra`, `Ideal.mapRange`, `Ideal.mapOfSurjective`, `Ideal.comap`, `Hom.ker`, `Hom.ker_eq_bot_iff_injective` |
+| Theorem 1.9 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.mem_of_upOp_mem`, `Ideal.subset_of_image_upOp_subset`, `Ideal.upOp_mem_right`, `Ideal.image_upOp_subset`, `Ideal.upOp_double_mem` |
+| Theorem 1.10 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.instCompleteLattice`, `Ideal.mem_iInf`, `Ideal.span` |
+| Definition 1.11 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `PaperLib.Logic.UPAlgebra.Subalgebra` |
+| Proposition 1.12 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `Subalgebra.ofNonemptyClosed`, `Subalgebra.exists_subalgebra_eq_iff_closed` |
+| Theorem 1.13 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `Subalgebra.instCompleteLattice`, `Subalgebra.mem_iInf` |
+| Theorem 1.14 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.image2_upOp_subset`, `Ideal.toSubalgebra` |
+| Theorem 1.15 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.ofDoubleMem`, `Subalgebra.idealOfDoubleMem` |
+| Definition 1.16 (Eq. (1.3)) | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.rel` |
+| Definition 1.17 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `PaperLib.Logic.UPAlgebra.Con` |
+| Proposition 1.18 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.toCon` |
+| Theorem 1.19 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Con.zeroClassIdeal`, `Con.zeroClassSubalgebra`, `Con.exists_ideal_eq_classOf_iff`, `Con.exists_subalgebra_eq_classOf_iff` |
+| Theorem 1.20 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal`: `Ideal.zeroClass_toCon_eq`, `Ideal.exists_ideal_eq_classOf_toCon_iff`, `Ideal.exists_subalgebra_eq_classOf_toCon_iff`, `Ideal.Quotient`, `Ideal.Quotient.instUPAlgebra` |
+| Definition 1.21 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Hom`: `PaperLib.Logic.UPAlgebra.Hom`, `PaperLib.Logic.UPAlgebra.Equiv`, `Hom.range`, `Hom.ker` |
+| Theorem 1.22 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Hom`: `Equiv.refl`, `Equiv.symm`, `Equiv.trans` |
+| Theorem 1.23 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Hom`: `Ideal.mkHom`, `Ideal.mkHom_surjective` |
+| Proposition 1.24 (Eq. (1.4)) | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic`: `UPAlgebra.upLe`, `UPAlgebra.toPartialOrder`, `UPAlgebra.toOrderTop` |
+| Theorem 1.25 | `Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Hom`: `Hom.map_upZero`, `Hom.map_upLe`, `Subalgebra.map`, `Hom.range`, `Subalgebra.comap`, `Hom.kerSubalgebra`, `Ideal.mapRange`, `Ideal.mapOfSurjective`, `Ideal.comap`, `Hom.ker`, `Hom.ker_eq_bot_iff_injective` |
 
 ### Section 2: Main Results (`Papers.arxiv_1808_07370.IsomorphismTheorems`)
 

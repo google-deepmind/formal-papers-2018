@@ -34,6 +34,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://gist.github.com/aspiwack/628761dab886728bf4db"
+    name: "BoundedHeightDomain.coq (Coq formalization by Arnaud Spiwack)"
+    relationship: "independent"
+    url: "https://gist.github.com/aspiwack/628761dab886728bf4db"
+    note: "Author's original Coq formalization of Section 1 (bounded height domains, least fixed points, naturality, and Bekic's lemma) accompanying arXiv:1807.07159 (2018); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
