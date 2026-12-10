@@ -34,71 +34,6 @@ open CategoryTheory.Functor.LaxMonoidal CategoryTheory.Functor.Monoidal
 
 universe vV uV uC uT₁ vT₁ uT₂ vT₂ uT₃ vT₃ uT₄ vT₄
 
-/-! ### Private `IsOplaxMonoidalNatTrans` Structural Helpers -/
-
-section OplaxNatHelpers
-
-instance isOplaxMonoidalNatTrans_whiskerLeft'
-    {C₁ : Type uT₁} [Category.{vT₁} C₁] [MonoidalCategory C₁]
-    {C₂ : Type uT₂} [Category.{vT₂} C₂] [MonoidalCategory C₂]
-    {C₃ : Type uT₃} [Category.{vT₃} C₃] [MonoidalCategory C₃]
-    (L : C₁ ⥤ C₂) [L.OplaxMonoidal] {G₁ G₂ : C₂ ⥤ C₃} [G₁.OplaxMonoidal] [G₂.OplaxMonoidal]
-    (τ : G₁ ⟶ G₂) [IsOplaxMonoidalNatTrans τ] :
-    IsOplaxMonoidalNatTrans (Functor.whiskerLeft L τ) where
-  unit := by
-    simp only [Functor.whiskerLeft_app, Functor.OplaxMonoidal.comp_η]
-    rw [← Category.assoc, ← τ.naturality, Category.assoc, IsOplaxMonoidalNatTrans.unit (τ := τ)]
-  tensor X Y := by
-    simp only [Functor.whiskerLeft_app, Functor.OplaxMonoidal.comp_δ, Category.assoc]
-    rw [← Category.assoc (τ.app _), ← τ.naturality, Category.assoc,
-      IsOplaxMonoidalNatTrans.tensor (τ := τ)]
-
-private instance instIsOplaxMonoidalNatTransWhiskerRight
-    {C₁ : Type uT₁} [Category.{vT₁} C₁] [MonoidalCategory C₁]
-    {C₂ : Type uT₂} [Category.{vT₂} C₂] [MonoidalCategory C₂]
-    {C₃ : Type uT₃} [Category.{vT₃} C₃] [MonoidalCategory C₃]
-    {F₁ F₂ : C₁ ⥤ C₂} [F₁.OplaxMonoidal] [F₂.OplaxMonoidal]
-    (τ : F₁ ⟶ F₂) [IsOplaxMonoidalNatTrans τ] (R : C₂ ⥤ C₃) [R.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.whiskerRight τ R) where
-  unit := by
-    simp only [Functor.whiskerRight_app, Functor.OplaxMonoidal.comp_η]
-    rw [← Category.assoc, ← R.map_comp, IsOplaxMonoidalNatTrans.unit (τ := τ)]
-  tensor X Y := by
-    simp only [Functor.whiskerRight_app, Functor.OplaxMonoidal.comp_δ, Category.assoc]
-    rw [← Category.assoc (R.map _), ← R.map_comp, IsOplaxMonoidalNatTrans.tensor (τ := τ),
-      R.map_comp, Category.assoc, ← Functor.OplaxMonoidal.δ_natural]
-
-instance isOplaxMonoidalNatTrans_rightUnitor'
-    {C₁ : Type uT₁} [Category.{vT₁} C₁] [MonoidalCategory C₁]
-    {C₂ : Type uT₂} [Category.{vT₂} C₂] [MonoidalCategory C₂]
-    (F : C₁ ⥤ C₂) [F.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.rightUnitor F).hom where
-  unit := by simp [Functor.OplaxMonoidal.comp_η]
-  tensor X Y := by simp [Functor.OplaxMonoidal.comp_δ]
-
-private instance isOplaxMonoidalNatTrans_associator
-    {C₁ : Type uT₁} [Category.{vT₁} C₁] [MonoidalCategory C₁]
-    {C₂ : Type uT₂} [Category.{vT₂} C₂] [MonoidalCategory C₂]
-    {C₃ : Type uT₃} [Category.{vT₃} C₃] [MonoidalCategory C₃]
-    {C₄ : Type uT₄} [Category.{vT₄} C₄] [MonoidalCategory C₄]
-    (F : C₁ ⥤ C₂) [F.OplaxMonoidal] (G : C₂ ⥤ C₃) [G.OplaxMonoidal]
-    (H : C₃ ⥤ C₄) [H.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.associator F G H).hom where
-  unit := by simp [Functor.OplaxMonoidal.comp_η]
-  tensor X Y := by simp [Functor.OplaxMonoidal.comp_δ]
-
-private instance instIsOplaxMonoidalNatTransAssociatorInv
-    {C₁ : Type uT₁} [Category.{vT₁} C₁] [MonoidalCategory C₁]
-    {C₂ : Type uT₂} [Category.{vT₂} C₂] [MonoidalCategory C₂]
-    {C₃ : Type uT₃} [Category.{vT₃} C₃] [MonoidalCategory C₃]
-    {C₄ : Type uT₄} [Category.{vT₄} C₄] [MonoidalCategory C₄]
-    (F : C₁ ⥤ C₂) [F.OplaxMonoidal] (G : C₂ ⥤ C₃) [G.OplaxMonoidal]
-    (H : C₃ ⥤ C₄) [H.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.associator F G H).inv :=
-  isOplaxMonoidalNatTrans_inv (Functor.associator F G H)
-
-end OplaxNatHelpers
-
 /-! ### Transfer of Rigidity to `CenterQuotient` -/
 
 section RigidTransfer
@@ -297,13 +232,13 @@ def biclosedCenterFunctorRel (A B : BiclosedCenterFunctorData.{vV, uV, uC} V) : 
   letI := B.catInst; letI := B.monInst; letI := B.oplaxInst
   ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal)
     (α : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ B.centerFunctor),
-    IsOplaxMonoidalNatTrans α.hom
+    NatTrans.IsOplaxMonoidal α.hom
 
 lemma biclosedCenterFunctorRel_equiv :
     Equivalence (biclosedCenterFunctorRel.{vV, uV, uC} V) where
   refl A := by
     let := A.catInst; let := A.monInst; let := A.oplaxInst
-    have : IsOplaxMonoidalNatTrans (DrinfeldCenter.mapReflIso A.Obj).hom :=
+    have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso A.Obj).hom :=
       DrinfeldCenter.map_refl_iso_isOplax A.Obj
     let α : A.centerFunctor ⋙ DrinfeldCenter.map (CategoryTheory.Equivalence.refl (C := A.Obj)) ≅
         A.centerFunctor :=
@@ -319,8 +254,7 @@ lemma biclosedCenterFunctorRel_equiv :
     let := hE
     have := hα
     let : E.symm.functor.Monoidal := E.inverseMonoidal
-    have : IsOplaxMonoidalNatTrans α.inv := isOplaxMonoidalNatTrans_inv α
-    have : IsOplaxMonoidalNatTrans (DrinfeldCenter.mapSymmCompIso E).hom :=
+    have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapSymmCompIso E).hom :=
       DrinfeldCenter.map_symm_comp_iso_isOplax E
     let α' : B.centerFunctor ⋙ DrinfeldCenter.map E.symm ≅ A.centerFunctor :=
       Functor.isoWhiskerRight α.symm (DrinfeldCenter.map E.symm) ≪≫
@@ -337,7 +271,7 @@ lemma biclosedCenterFunctorRel_equiv :
     let := B.catInst; let := B.monInst; let := B.oplaxInst
     let := C.catInst; let := C.monInst; let := C.oplaxInst
     let := hE₁; let := hE₂; have := hα₁; have := hα₂
-    have : IsOplaxMonoidalNatTrans (DrinfeldCenter.mapTransIso E₁ E₂).hom :=
+    have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapTransIso E₁ E₂).hom :=
       DrinfeldCenter.map_trans_iso_isOplax E₁ E₂
     let α : A.centerFunctor ⋙ DrinfeldCenter.map (E₁.trans E₂) ≅ C.centerFunctor :=
       Functor.isoWhiskerLeft A.centerFunctor (DrinfeldCenter.mapTransIso E₁ E₂) ≪≫
@@ -410,7 +344,7 @@ noncomputable def biclosedVMonoidalCorrespondence :
       -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
         (α : centerLiftFunctor X.biclosed adjX ⋙ DrinfeldCenter.map E ≅
-          centerLiftFunctor Y.biclosed adjY), IsOplaxMonoidalNatTrans α.hom
+          centerLiftFunctor Y.biclosed adjY), NatTrans.IsOplaxMonoidal α.hom
       exact ⟨eForgetEquiv e, inferInstance,
         centerLiftEquivIso e X.biclosed Y.biclosed adjX adjY,
         centerLift_equiv_iso_isOplax e X.biclosed Y.biclosed adjX adjY⟩)
@@ -440,13 +374,13 @@ noncomputable def biclosedVMonoidalCorrespondence :
     let adjChosen := Adjunction.ofIsLeftAdjoint (centerForgetComp FZ)
     let eRT : VMonoidalEquivalence V X.Obj (CenterQuotient FZ adjFZ) :=
       vMonoidalRoundTripEquiv X.biclosed adjX
-    have : IsOplaxMonoidalNatTrans (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)).hom :=
+    have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)).hom :=
       DrinfeldCenter.map_refl_iso_isOplax (ForgetEnrichment V X.Obj)
     let αId : FZ ⋙ DrinfeldCenter.map (CategoryTheory.Equivalence.refl
         (C := ForgetEnrichment V X.Obj)) ≅ FZ :=
       Functor.isoWhiskerLeft FZ (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)) ≪≫
         Functor.rightUnitor FZ
-    have : IsOplaxMonoidalNatTrans αId.hom := by
+    have : NatTrans.IsOplaxMonoidal αId.hom := by
       dsimp only [αId, Iso.trans_hom, Functor.isoWhiskerLeft_hom]; infer_instance
     let eAdj : VMonoidalEquivalence V (CenterQuotient FZ adjFZ) (CenterQuotient FZ adjChosen) :=
       centerQuotientEquiv adjFZ adjChosen CategoryTheory.Equivalence.refl αId
@@ -463,14 +397,14 @@ noncomputable def biclosedVMonoidalCorrespondence :
     let adjChosen := Adjunction.ofIsRightAdjoint
       (repFunctor V (CenterQuotient A.centerFunctor adjA) (VMonoidalCategory.vUnit V))
     let E := centerQuotientForgetEquiv A.centerFunctor adjA
-    have : IsOplaxMonoidalNatTrans (centerFunctorRoundTripIso A.centerFunctor adjA).hom :=
+    have : NatTrans.IsOplaxMonoidal (centerFunctorRoundTripIso A.centerFunctor adjA).hom :=
       centerFunctor_roundTrip_iso_isOplax A.centerFunctor adjA
-    have : IsOplaxMonoidalNatTrans (centerLiftAdjUniq hbiQ adjQ adjChosen).hom :=
+    have : NatTrans.IsOplaxMonoidal (centerLiftAdjUniq hbiQ adjQ adjChosen).hom :=
       centerLift_adj_uniq_isOplax hbiQ adjQ adjChosen
     let αFull : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ centerLiftFunctor hbiQ adjChosen :=
       centerFunctorRoundTripIso A.centerFunctor adjA ≪≫
         centerLiftAdjUniq hbiQ adjQ adjChosen
-    have hαFull : IsOplaxMonoidalNatTrans αFull.hom := by
+    have hαFull : NatTrans.IsOplaxMonoidal αFull.hom := by
       dsimp only [αFull, Iso.trans_hom]; infer_instance
     exact (biclosedCenterFunctorRel_equiv V).symm
       ⟨E, centerQuotientForgetEquivMonoidal A.centerFunctor adjA, αFull, hαFull⟩
@@ -629,7 +563,7 @@ noncomputable def rigidVMonoidalCorrespondence :
       -- Unfold `centerLiftFunctor` oplax monoidal data.
       change ∃ (E : ForgetEnrichment V X.Obj ≌ ForgetEnrichment V Y.Obj) (_ : E.functor.Monoidal)
         (α : centerLiftFunctor rigid_isBiclosedVMonoidal adjX ⋙ DrinfeldCenter.map E ≅
-          centerLiftFunctor rigid_isBiclosedVMonoidal adjY), IsOplaxMonoidalNatTrans α.hom
+          centerLiftFunctor rigid_isBiclosedVMonoidal adjY), NatTrans.IsOplaxMonoidal α.hom
       exact ⟨eForgetEquiv e, inferInstance,
         centerLiftEquivIso e rigid_isBiclosedVMonoidal rigid_isBiclosedVMonoidal adjX adjY,
         centerLift_equiv_iso_isOplax e rigid_isBiclosedVMonoidal rigid_isBiclosedVMonoidal
@@ -649,7 +583,7 @@ noncomputable def rigidVMonoidalCorrespondence :
       let adjB := Adjunction.ofIsLeftAdjoint (centerForgetComp B.centerFunctor)
       change ∃ (E : A.Obj ≌ B.Obj) (_ : E.functor.Monoidal) -- unfold setoid equivalence relation
         (α : A.centerFunctor ⋙ DrinfeldCenter.map E ≅ B.centerFunctor),
-        IsOplaxMonoidalNatTrans α.hom at h
+        NatTrans.IsOplaxMonoidal α.hom at h
       rcases h with ⟨E, hE, α, hα⟩
       let : E.functor.Monoidal := hE; have := hα
       -- Unfold `CenterQuotient` functor/equivalence definition.
@@ -673,13 +607,13 @@ noncomputable def rigidVMonoidalCorrespondence :
           (biclosedVMonoidalBiclosedMonoidal hbiX).toMonoidalClosed FZ _ _ _ adjFZ) := by
       let : BiclosedMonoidal (ForgetEnrichment V X.Obj) := biclosedVMonoidalBiclosedMonoidal hbiX
       exact vMonoidalRoundTripEquiv hbiX adjX
-    have : IsOplaxMonoidalNatTrans (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)).hom :=
+    have : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)).hom :=
       DrinfeldCenter.map_refl_iso_isOplax (ForgetEnrichment V X.Obj)
     let αId : FZ ⋙ DrinfeldCenter.map (CategoryTheory.Equivalence.refl
         (C := ForgetEnrichment V X.Obj)) ≅ FZ :=
       Functor.isoWhiskerLeft FZ (DrinfeldCenter.mapReflIso (ForgetEnrichment V X.Obj)) ≪≫
         Functor.rightUnitor FZ
-    have : IsOplaxMonoidalNatTrans αId.hom := by
+    have : NatTrans.IsOplaxMonoidal αId.hom := by
       dsimp only [αId, Iso.trans_hom, Functor.isoWhiskerLeft_hom]; infer_instance
     let eAdj : @VMonoidalEquivalence V _ _ _ (CenterQuotient FZ adjFZ)
         (@centerQuotientEnriched V _ _ (ForgetEnrichment V X.Obj) _ _
@@ -723,9 +657,9 @@ noncomputable def rigidVMonoidalCorrespondence :
     let adjChosen := Adjunction.ofIsRightAdjoint
       (repFunctor V (CenterQuotient A.centerFunctor adjA) (VMonoidalCategory.vUnit V))
     let E := centerQuotientForgetEquiv A.centerFunctor adjA
-    have : IsOplaxMonoidalNatTrans (centerFunctorRoundTripIso A.centerFunctor adjA).hom :=
+    have : NatTrans.IsOplaxMonoidal (centerFunctorRoundTripIso A.centerFunctor adjA).hom :=
       centerFunctor_roundTrip_iso_isOplax A.centerFunctor adjA
-    have : IsOplaxMonoidalNatTrans
+    have : NatTrans.IsOplaxMonoidal
         (centerLiftEquivIso (VMonoidalEquivalence.refl V (CenterQuotient A.centerFunctor adjA))
           hbiQ rigid_isBiclosedVMonoidal adjQ adjChosen).hom :=
       centerLift_equiv_iso_isOplax

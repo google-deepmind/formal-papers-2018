@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_1809_09782.CompletionRigidity
 public import Mathlib.CategoryTheory.Monoidal.Center
 public import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
+public import PaperLib.CategoryTheory.Monoidal.Bimonad
 public import PaperLib.CategoryTheory.Monoidal.HopfMonad.Basic
 
 /-!
@@ -49,42 +50,6 @@ universe uV vV uC uD uE uT vT uT₁ vT₁ uT₂ vT₂
 /-! ### Oplax Monoidal Natural Transformations & Drinfeld Center Convention -/
 
 section DrinfeldCenterSec
-
-/-- A natural transformation `τ : F₁ ⟶ F₂` between oplax monoidal functors is oplax monoidal if it
-commutes with `η` and `δ`. -/
-class IsOplaxMonoidalNatTrans {C : Type uT₁} [Category.{vT₁} C] [MonoidalCategory C]
-    {D : Type uT₂} [Category.{vT₂} D] [MonoidalCategory D]
-    {F₁ F₂ : C ⥤ D} [F₁.OplaxMonoidal] [F₂.OplaxMonoidal] (τ : F₁ ⟶ F₂) : Prop where
-  unit : τ.app (𝟙_ C) ≫ η F₂ = η F₁
-  tensor (X Y : C) : τ.app (X ⊗ Y) ≫ δ F₂ X Y = δ F₁ X Y ≫ (τ.app X ⊗ₘ τ.app Y)
-
-attribute [reassoc (attr := simp)] IsOplaxMonoidalNatTrans.unit IsOplaxMonoidalNatTrans.tensor
-
-instance isOplaxMonoidalNatTrans_id {C : Type uT₁} [Category.{vT₁} C] [MonoidalCategory C]
-    {D : Type uT₂} [Category.{vT₂} D] [MonoidalCategory D]
-    (F : C ⥤ D) [F.OplaxMonoidal] : IsOplaxMonoidalNatTrans (𝟙 F) where
-  unit := by simp
-  tensor X Y := by simp
-
-instance isOplaxMonoidalNatTrans_comp {C : Type uT₁} [Category.{vT₁} C] [MonoidalCategory C]
-    {D : Type uT₂} [Category.{vT₂} D] [MonoidalCategory D]
-    {F₁ F₂ F₃ : C ⥤ D} [F₁.OplaxMonoidal] [F₂.OplaxMonoidal] [F₃.OplaxMonoidal]
-    (τ₁ : F₁ ⟶ F₂) (τ₂ : F₂ ⟶ F₃) [IsOplaxMonoidalNatTrans τ₁] [IsOplaxMonoidalNatTrans τ₂] :
-    IsOplaxMonoidalNatTrans (τ₁ ≫ τ₂) where
-  unit := by simp
-  tensor X Y := by simp [tensorHom_comp_tensorHom]
-
-instance isOplaxMonoidalNatTrans_inv {C : Type uT₁} [Category.{vT₁} C] [MonoidalCategory C]
-    {D : Type uT₂} [Category.{vT₂} D] [MonoidalCategory D]
-    {F₁ F₂ : C ⥤ D} [F₁.OplaxMonoidal] [F₂.OplaxMonoidal]
-    (e : F₁ ≅ F₂) [IsOplaxMonoidalNatTrans e.hom] : IsOplaxMonoidalNatTrans e.inv where
-  unit := by
-    rw [← IsOplaxMonoidalNatTrans.unit (τ := e.hom), ← Category.assoc, e.inv_hom_id_app,
-      Category.id_comp]
-  tensor X Y := by
-    rw [← cancel_epi (e.hom.app (X ⊗ Y)), e.hom_inv_id_app_assoc,
-      IsOplaxMonoidalNatTrans.tensor_assoc, tensorHom_comp_tensorHom,
-      e.hom_inv_id_app, e.hom_inv_id_app, tensorHom_id, id_whiskerRight, Category.comp_id]
 
 /-- Wrapper around Mathlib's `Center T` carrying the reverse braiding `(β_ Y X).inv`, which
 corresponds to right half-braidings `e_{a, X} := (X.2.β a).inv : a ⊗ X ≅ X ⊗ a` and braiding

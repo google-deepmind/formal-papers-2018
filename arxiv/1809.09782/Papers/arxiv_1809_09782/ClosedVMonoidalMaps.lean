@@ -834,8 +834,8 @@ noncomputable def centerLiftEquivIso :
 
 /-- `centerLiftEquivIso` is an oplax monoidal natural isomorphism. -/
 lemma centerLift_equiv_iso_isOplax :
-    IsOplaxMonoidalNatTrans (centerLiftEquivIso e hbi₁ hbi₂ adj₁ adj₂).hom where
-  unit := by
+    NatTrans.IsOplaxMonoidal (centerLiftEquivIso e hbi₁ hbi₂ adj₁ adj₂).hom where
+  counit := by
     apply DrinfeldCenter.Hom.ext_homF
     let E := eForgetEquiv e
     let φ1 : E.functor.obj (F₁.obj (𝟙_ V)) ⟶ F₂.obj (𝟙_ V) :=
@@ -874,7 +874,7 @@ lemma centerLift_equiv_iso_isOplax :
     rw [← Category.assoc (eId V _), e.functor.toVFunctor.map_id, eId_comp_ePreComp_assoc,
       homToOf_comp_ePostComp, Iso.inv_hom_id]
     exact (ForgetEnrichment.homTo_id V (ForgetEnrichment.of V (VMonoidalCategory.vUnit V))).symm
-  tensor u v := by
+  comul u v := by
     apply DrinfeldCenter.Hom.ext_homF
     let E := eForgetEquiv e
     let φ : ∀ w : V, E.functor.obj (F₁.obj w) ⟶ F₂.obj w :=
@@ -1116,8 +1116,8 @@ lemma centerLift_adj_uniq_isOplax (hbi : IsBiclosedVMonoidal V C₁)
     (adj₁ : F₁ ⊣ repFunctor V C₁ (VMonoidalCategory.vUnit V))
     {F₂ : V ⥤ ForgetEnrichment V C₁}
     (adj₂ : F₂ ⊣ repFunctor V C₁ (VMonoidalCategory.vUnit V)) :
-    IsOplaxMonoidalNatTrans (centerLiftAdjUniq hbi adj₁ adj₂).hom where
-  unit := by
+    NatTrans.IsOplaxMonoidal (centerLiftAdjUniq hbi adj₁ adj₂).hom where
+  counit := by
     apply DrinfeldCenter.Hom.ext_homF
     let φ := adj₁.leftAdjointUniq adj₂
     -- Unfold `centerLiftAdjUniq` and oplax unit components via `φ` and `centerLiftEtaIso`.
@@ -1126,7 +1126,7 @@ lemma centerLift_adj_uniq_isOplax (hbi : IsBiclosedVMonoidal V C₁)
     rw [adj₁.homEquiv_naturality_right, adj₁.homEquiv_leftAdjointUniq_hom_app adj₂,
       ← adj₂.homEquiv_unit]
     exact (centerLift_etaIso_hom_mate adj₂).trans (centerLift_etaIso_hom_mate adj₁).symm
-  tensor u v := by
+  comul u v := by
     apply DrinfeldCenter.Hom.ext_homF
     let φ := adj₁.leftAdjointUniq adj₂
     let f1u := ForgetEnrichment.to V (F₁.obj u)

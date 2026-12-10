@@ -50,7 +50,7 @@ variable {R₂ : T₂ ⥤ V} (adj₂ : centerForgetComp FZ₂ ⊣ R₂)
 section QuotientMap
 
 variable (E : T₁ ≌ T₂) [E.functor.Monoidal]
-variable (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) [IsOplaxMonoidalNatTrans α.hom]
+variable (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) [NatTrans.IsOplaxMonoidal α.hom]
 
 /-- Typed underlying morphism `FZ₂(v) ⟶ E(FZ₁(v))` of `α.inv.app v`. -/
 @[expose]
@@ -66,7 +66,7 @@ noncomputable def alphaHomF (v : V) :
 
 omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
-  [IsIso (η FZ₂)] [IsOplaxMonoidalNatTrans α.hom] in
+  [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaInvF_comp_homF (v : V) :
     alphaInvF E α v ≫ alphaHomF E α v = 𝟙 ((centerForgetComp FZ₂).obj v) := by
   have h := congrArg DrinfeldCenter.Hom.homF (α.inv_hom_id_app v)
@@ -75,7 +75,7 @@ private lemma alphaInvF_comp_homF (v : V) :
 
 omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
-  [IsIso (η FZ₂)] [IsOplaxMonoidalNatTrans α.hom] in
+  [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaHomF_comp_invF (v : V) :
     alphaHomF E α v ≫ alphaInvF E α v = 𝟙 (E.functor.obj ((centerForgetComp FZ₁).obj v)) := by
   have h := congrArg DrinfeldCenter.Hom.homF (α.hom_inv_id_app v)
@@ -84,7 +84,7 @@ private lemma alphaHomF_comp_invF (v : V) :
 
 omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
-  [IsIso (η FZ₂)] [IsOplaxMonoidalNatTrans α.hom] in
+  [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaInvF_natural {u v : V} (g : u ⟶ v) :
     (centerForgetComp FZ₂).map g ≫ alphaInvF E α v =
       alphaInvF E α u ≫ E.functor.map ((centerForgetComp FZ₁).map g) := by
@@ -98,7 +98,7 @@ private lemma alphaInvF_cEta :
     alphaInvF E α (𝟙_ V) ≫ E.functor.map (cEta FZ₁) = cEta FZ₂ ≫ ε E.functor := by
   have h1 : alphaHomF E α (𝟙_ V) ≫ cEta FZ₂ =
       (η (FZ₁ ⋙ DrinfeldCenter.map E)).homF := by
-    have h0 := congrArg DrinfeldCenter.Hom.homF (IsOplaxMonoidalNatTrans.unit (τ := α.hom))
+    have h0 := congrArg DrinfeldCenter.Hom.homF (NatTrans.IsOplaxMonoidal.counit (τ := α.hom))
     simp only [DrinfeldCenter.Hom.homF_comp] at h0
     exact h0
   let ηM : E.functor.obj (𝟙_ T₁) ⟶ 𝟙_ T₂ := (η (DrinfeldCenter.map E)).homF
@@ -127,7 +127,7 @@ private lemma alphaInvF_cDelta (u v : V) :
   have h1 : alphaHomF E α (u ⊗ v) ≫ cDelta FZ₂ u v =
       (δ (FZ₁ ⋙ DrinfeldCenter.map E) u v).homF ≫
         (alphaHomF E α u ⊗ₘ alphaHomF E α v) := by
-    have h0 := congrArg DrinfeldCenter.Hom.homF (IsOplaxMonoidalNatTrans.tensor (τ := α.hom) u v)
+    have h0 := congrArg DrinfeldCenter.Hom.homF (NatTrans.IsOplaxMonoidal.comul (τ := α.hom) u v)
     simp only [DrinfeldCenter.Hom.homF_comp, DrinfeldCenter.Hom.homF_tensorHom] at h0
     exact h0
   let fu₁ := (centerForgetComp FZ₁).obj u
@@ -164,7 +164,7 @@ private lemma alphaInvF_cDelta (u v : V) :
 
 omit [MonoidalCategory V] [BraidedCategory V] [BiclosedMonoidal T₁] [BiclosedMonoidal T₂]
   [FZ₁.OplaxMonoidal] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxMonoidal] [FZ₂.OplaxBraided]
-  [IsIso (η FZ₂)] [IsOplaxMonoidalNatTrans α.hom] in
+  [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma alphaInvF_comm_halfBraid (v : V) (a : T₁) :
     (E.functor.obj a ◁ alphaInvF E α v) ≫ μ E.functor a ((centerForgetComp FZ₁).obj v) ≫
         E.functor.map (cHalfBraid FZ₁ v a).hom =
@@ -226,7 +226,7 @@ noncomputable def qMapHom (a b : T₁) :
       E.functor.map (qCounit FZ₁ adj₁ a b))
 
 omit [BraidedCategory V] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxBraided]
-  [IsIso (η FZ₂)] [IsOplaxMonoidalNatTrans α.hom] in
+  [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma qMateSymm_qMapHom (a b : T₁) :
     qMateSymm FZ₂ adj₂ (qMapHom adj₁ adj₂ E α a b) =
       (E.functor.obj a ◁ alphaInvF E α _) ≫
@@ -236,7 +236,7 @@ private lemma qMateSymm_qMapHom (a b : T₁) :
   qMateSymm_qMate FZ₂ adj₂ _
 
 omit [BraidedCategory V] [FZ₁.OplaxBraided] [IsIso (η FZ₁)] [FZ₂.OplaxBraided]
-  [IsIso (η FZ₂)] [IsOplaxMonoidalNatTrans α.hom] in
+  [IsIso (η FZ₂)] [NatTrans.IsOplaxMonoidal α.hom] in
 private lemma qMateSymm_comp_qMapHom {v : V} {a b : T₁}
     (g : v ⟶ (CenterQuotient.of FZ₁ adj₁ a ⟶[V] CenterQuotient.of FZ₁ adj₁ b)) :
     qMateSymm FZ₂ adj₂ (g ≫ qMapHom adj₁ adj₂ E α a b) =
@@ -860,7 +860,7 @@ private lemma centerQuotientEquiv_counit_inv_nat (E : T₁ ≌ T₂) [E.functor.
 natural isomorphism `α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂` induce a `V`-monoidal equivalence
 `VMonoidalEquivalence V (CenterQuotient FZ₁ adj₁) (CenterQuotient FZ₂ adj₂)`. -/
 noncomputable def centerQuotientEquiv (E : T₁ ≌ T₂) [E.functor.Monoidal]
-    (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) [IsOplaxMonoidalNatTrans α.hom] :
+    (α : FZ₁ ⋙ DrinfeldCenter.map E ≅ FZ₂) [NatTrans.IsOplaxMonoidal α.hom] :
     VMonoidalEquivalence V (CenterQuotient FZ₁ adj₁) (CenterQuotient FZ₂ adj₂) := by
   letI : E.inverse.Monoidal := E.inverseMonoidal
   let α' : FZ₂ ⋙ DrinfeldCenter.map E.symm ≅ FZ₁ :=
@@ -868,22 +868,11 @@ noncomputable def centerQuotientEquiv (E : T₁ ≌ T₂) [E.functor.Monoidal]
       Functor.associator FZ₁ (DrinfeldCenter.map E) (DrinfeldCenter.map E.symm) ≪≫
       Functor.isoWhiskerLeft FZ₁ (DrinfeldCenter.mapSymmCompIso E) ≪≫
       FZ₁.rightUnitor
-  haveI : IsOplaxMonoidalNatTrans α.inv := isOplaxMonoidalNatTrans_inv α
-  haveI : IsOplaxMonoidalNatTrans
-      (Functor.isoWhiskerRight α.symm (DrinfeldCenter.map E.symm)).hom :=
-    isOplaxMonoidalNatTrans_whiskerRight α.inv (DrinfeldCenter.map E.symm)
-  haveI : IsOplaxMonoidalNatTrans
-      (Functor.associator FZ₁ (DrinfeldCenter.map E) (DrinfeldCenter.map E.symm)).hom :=
-    isOplaxMonoidalNatTrans_associator_hom FZ₁ (DrinfeldCenter.map E) (DrinfeldCenter.map E.symm)
-  haveI : IsOplaxMonoidalNatTrans (DrinfeldCenter.mapSymmCompIso E).hom :=
+  haveI : NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapSymmCompIso E).hom :=
     DrinfeldCenter.map_symm_comp_iso_isOplax E
-  haveI : IsOplaxMonoidalNatTrans
-      (Functor.isoWhiskerLeft FZ₁ (DrinfeldCenter.mapSymmCompIso E)).hom :=
-    isOplaxMonoidalNatTrans_whiskerLeft FZ₁ (DrinfeldCenter.mapSymmCompIso E).hom
-  haveI : IsOplaxMonoidalNatTrans FZ₁.rightUnitor.hom :=
-    isOplaxMonoidalNatTrans_rightUnitor_hom FZ₁
-  haveI : IsOplaxMonoidalNatTrans α'.hom := by
-    dsimp only [α', Iso.trans_hom]
+  haveI : NatTrans.IsOplaxMonoidal α'.hom := by
+    dsimp only [α', Iso.trans_hom, Functor.isoWhiskerRight_hom, Functor.isoWhiskerLeft_hom,
+      Iso.symm_hom]
     infer_instance
   let F := centerQuotientMap adj₁ adj₂ E α
   let G := centerQuotientMap adj₂ adj₁ E.symm α'

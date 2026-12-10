@@ -1431,8 +1431,8 @@ noncomputable def centerFunctorRoundTripIso :
       rw [Category.comp_id, Category.id_comp])
 
 lemma centerFunctor_roundTrip_iso_isOplax :
-    IsOplaxMonoidalNatTrans (centerFunctorRoundTripIso FZ adj).hom where
-  unit := by
+    NatTrans.IsOplaxMonoidal (centerFunctorRoundTripIso FZ adj).hom where
+  counit := by
     apply DrinfeldCenter.Hom.ext_homF
     let E := centerQuotientForgetEquiv FZ adj
     have hηE : (η (DrinfeldCenter.map E)).homF = η E.functor := by
@@ -1451,7 +1451,7 @@ lemma centerFunctor_roundTrip_iso_isOplax :
       qForgetHom FZ adj (cEta FZ) ≫ η E.functor
     rw [hη, Category.comp_id]
     exact centerLift_etaIso_centerQuotient FZ adj
-  tensor u v := by
+  comul u v := by
     apply DrinfeldCenter.Hom.ext_homF
     let E := centerQuotientForgetEquiv FZ adj
     have hδE : ∀ X Y : DrinfeldCenter T, (δ (DrinfeldCenter.map E) X Y).homF =

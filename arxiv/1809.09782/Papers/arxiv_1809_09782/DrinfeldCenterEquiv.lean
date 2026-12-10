@@ -19,7 +19,7 @@ import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 # Functoriality of `DrinfeldCenter` on Monoidal Equivalences
 
 This helper module provides:
-- Closure of `IsOplaxMonoidalNatTrans` under whiskering, associators, and unitors.
+- Closure of `NatTrans.IsOplaxMonoidal` under whiskering, associators, and unitors.
 - Typed `DrinfeldCenter.obj` / `DrinfeldCenter.rBraid` / `DrinfeldCenter.mkHom` helpers.
 - Functoriality `DrinfeldCenter.map E : DrinfeldCenter T₁ ⥤ DrinfeldCenter T₂` for a strong
   monoidal equivalence `E : T₁ ≌ T₂`, its strong monoidal structure, and oplax monoidal
@@ -34,81 +34,6 @@ open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.BraidedCatego
 open Functor.OplaxMonoidal Functor.LaxMonoidal Functor.Monoidal
 
 universe uT₁ vT₁ uT₂ vT₂ uT₃ vT₃ uT₄ vT₄
-
-/-! ### Oplax Monoidal Natural Transformation Combinators -/
-
-section OplaxNatTransCombinators
-
-variable {C : Type uT₁} [Category.{vT₁} C] [MonoidalCategory C]
-variable {D : Type uT₂} [Category.{vT₂} D] [MonoidalCategory D]
-variable {E : Type uT₃} [Category.{vT₃} E] [MonoidalCategory E]
-variable {F : Type uT₄} [Category.{vT₄} F] [MonoidalCategory F]
-
-lemma isOplaxMonoidalNatTrans_whiskerLeft (L : C ⥤ D) [L.OplaxMonoidal]
-    {G₁ G₂ : D ⥤ E} [G₁.OplaxMonoidal] [G₂.OplaxMonoidal]
-    (τ : G₁ ⟶ G₂) [IsOplaxMonoidalNatTrans τ] :
-    IsOplaxMonoidalNatTrans (Functor.whiskerLeft L τ) where
-  unit := by
-    simp only [Functor.whiskerLeft_app, comp_η, ← τ.naturality_assoc,
-      IsOplaxMonoidalNatTrans.unit]
-  tensor X Y := by
-    simp only [Functor.whiskerLeft_app, comp_δ, Category.assoc, ← τ.naturality_assoc,
-      IsOplaxMonoidalNatTrans.tensor]
-
-lemma isOplaxMonoidalNatTrans_whiskerRight {G₁ G₂ : C ⥤ D} [G₁.OplaxMonoidal] [G₂.OplaxMonoidal]
-    (τ : G₁ ⟶ G₂) [IsOplaxMonoidalNatTrans τ] (R : D ⥤ E) [R.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.whiskerRight τ R) where
-  unit := by
-    simp only [Functor.whiskerRight_app, comp_η, ← Category.assoc, ← R.map_comp,
-      IsOplaxMonoidalNatTrans.unit]
-  tensor X Y := by
-    simp only [Functor.whiskerRight_app, comp_δ]
-    rw [← Category.assoc, ← R.map_comp, IsOplaxMonoidalNatTrans.tensor, R.map_comp,
-      Category.assoc, ← δ_natural, Category.assoc]
-
-lemma isOplaxMonoidalNatTrans_associator_hom (L : C ⥤ D) (M : D ⥤ E) (R : E ⥤ F)
-    [L.OplaxMonoidal] [M.OplaxMonoidal] [R.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.associator L M R).hom where
-  unit := by
-    simp only [Functor.associator_hom_app, comp_η, Category.id_comp, R.map_comp, Category.assoc]
-    rfl
-  tensor X Y := by
-    simp only [Functor.associator_hom_app, comp_δ, Category.id_comp, id_tensorHom_id,
-      Category.comp_id, R.map_comp, Category.assoc]
-    rfl
-
-lemma isOplaxMonoidalNatTrans_associator_inv (L : C ⥤ D) (M : D ⥤ E) (R : E ⥤ F)
-    [L.OplaxMonoidal] [M.OplaxMonoidal] [R.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans (Functor.associator L M R).inv :=
-  letI := isOplaxMonoidalNatTrans_associator_hom L M R
-  isOplaxMonoidalNatTrans_inv (Functor.associator L M R)
-
-lemma isOplaxMonoidalNatTrans_rightUnitor_hom (L : C ⥤ D) [L.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans L.rightUnitor.hom where
-  unit := by
-    change 𝟙 (L.obj (𝟙_ C)) ≫ η L = η L ≫ 𝟙 (𝟙_ D) -- unfold oplax/monoidal coherence
-    rw [Category.id_comp, Category.comp_id]
-  tensor X Y := by
-    -- Unfold oplax/monoidal functor coherence components.
-    change 𝟙 (L.obj (X ⊗ Y)) ≫ δ L X Y = (δ L X Y ≫ 𝟙 (L.obj X ⊗ L.obj Y)) ≫ (𝟙 _ ⊗ₘ 𝟙 _)
-    rw [Category.id_comp, Category.comp_id, id_tensorHom_id, Category.comp_id]
-
-lemma isOplaxMonoidalNatTrans_rightUnitor_inv (L : C ⥤ D) [L.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans L.rightUnitor.inv :=
-  letI := isOplaxMonoidalNatTrans_rightUnitor_hom L
-  isOplaxMonoidalNatTrans_inv L.rightUnitor
-
-lemma isOplaxMonoidalNatTrans_leftUnitor_hom (L : C ⥤ D) [L.OplaxMonoidal] :
-    IsOplaxMonoidalNatTrans L.leftUnitor.hom where
-  unit := by
-    change 𝟙 (L.obj (𝟙_ C)) ≫ η L = L.map (𝟙 (𝟙_ C)) ≫ η L -- unfold oplax/monoidal coherence
-    rw [L.map_id]
-  tensor X Y := by
-    -- Unfold oplax/monoidal functor coherence components.
-    change 𝟙 (L.obj (X ⊗ Y)) ≫ δ L X Y = (L.map (𝟙 (X ⊗ Y)) ≫ δ L X Y) ≫ (𝟙 _ ⊗ₘ 𝟙 _)
-    rw [L.map_id, id_tensorHom_id, Category.comp_id]
-
-end OplaxNatTransCombinators
 
 /-! ### `DrinfeldCenter` Typed Object & Half-Braiding Helpers -/
 
@@ -640,8 +565,8 @@ noncomputable def DrinfeldCenter.mapReflIso (T : Type uT₁) [Category.{vT₁} T
       simp)
 
 lemma DrinfeldCenter.map_refl_iso_isOplax (T : Type uT₁) [Category.{vT₁} T] [MonoidalCategory T] :
-    IsOplaxMonoidalNatTrans (DrinfeldCenter.mapReflIso T).hom where
-  unit := by
+    NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapReflIso T).hom where
+  counit := by
     apply DrinfeldCenter.Hom.ext_homF
     let ηF : 𝟙_ T ⟶ 𝟙_ T :=
       (η (DrinfeldCenter.map (CategoryTheory.Equivalence.refl (C := T)))).homF
@@ -655,7 +580,7 @@ lemma DrinfeldCenter.map_refl_iso_isOplax (T : Type uT₁) [Category.{vT₁} T] 
     change 𝟙 (𝟙_ T) ≫ 𝟙 (𝟙_ T) = ηF -- unfold definitional equality
     rw [Category.comp_id]
     exact h.symm
-  tensor X Y := by
+  comul X Y := by
     apply DrinfeldCenter.Hom.ext_homF
     let δF : X.obj ⊗ Y.obj ⟶ X.obj ⊗ Y.obj :=
       (δ (DrinfeldCenter.map (CategoryTheory.Equivalence.refl (C := T))) X Y).homF
@@ -738,8 +663,8 @@ noncomputable def DrinfeldCenter.mapTransIso (E₁ : T₁ ≌ T₂) (E₂ : T₂
 
 lemma DrinfeldCenter.map_trans_iso_isOplax (E₁ : T₁ ≌ T₂) (E₂ : T₂ ≌ T₃)
     [E₁.functor.Monoidal] [E₂.functor.Monoidal] :
-    IsOplaxMonoidalNatTrans (DrinfeldCenter.mapTransIso E₁ E₂).hom where
-  unit := by
+    NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapTransIso E₁ E₂).hom where
+  counit := by
     apply DrinfeldCenter.Hom.ext_homF
     let η1 : E₂.functor.obj (E₁.functor.obj (𝟙_ T₁)) ⟶ 𝟙_ T₃ :=
       (η (DrinfeldCenter.map (E₁.trans E₂))).homF
@@ -764,7 +689,7 @@ lemma DrinfeldCenter.map_trans_iso_isOplax (E₁ : T₁ ≌ T₂) (E₂ : T₂ �
     change 𝟙 _ ≫ η2 = η1 -- unfold definitional equality
     rw [Category.id_comp, ← cancel_epi (ε (E₁.functor ⋙ E₂.functor))]
     exact h2.trans h1.symm
-  tensor X Y := by
+  comul X Y := by
     apply DrinfeldCenter.Hom.ext_homF
     let x := X.obj
     let y := Y.obj
@@ -883,7 +808,7 @@ lemma DrinfeldCenter.map_symm_comp_iso_hom_app_homF (E : T₁ ≌ T₂) [E.funct
 
 lemma DrinfeldCenter.map_symm_comp_iso_isOplax (E : T₁ ≌ T₂) [E.functor.Monoidal] :
     letI := E.inverseMonoidal
-    IsOplaxMonoidalNatTrans (DrinfeldCenter.mapSymmCompIso E).hom := by
+    NatTrans.IsOplaxMonoidal (DrinfeldCenter.mapSymmCompIso E).hom := by
   let _ : E.inverse.Monoidal := E.inverseMonoidal
   refine ⟨?_, ?_⟩
   · ext
