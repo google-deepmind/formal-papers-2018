@@ -40,7 +40,7 @@ automation:
   notes: "Lean code written by an AI coding agent directed by one of the authors of the paper."
 
 status:
-  scope: "All numbered results of the paper and of its supplementary material (Sections A-F), including Proposition E.1, with the definitions they depend on (local independence, compensators, Markov properties) and the claims made in the text of Sections A, B and C. The examples and the results cited from the literature (existence of compensators, equivalence of pairwise and global Markov properties, existence of faithful distributions) are not formalized."
+  scope: "Every numbered definition, theorem, proposition, lemma and corollary of the paper and of its supplementary material (Sections A-F), including Proposition E.1, and the arguments given in the text of the supplementary material without a numbered statement (equation (A.1), DMGs with all loops, Markov property and faithfulness for time series, the innovation theorem). Not formalized: the examples and the remarks that rest on them, a number of statements made in the running text (listed in README.md, Formalization Notes, Scope), and the results cited from the literature (existence of compensators, Markov properties for point processes and DAGs, existence of faithful distributions)."
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:

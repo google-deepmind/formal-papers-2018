@@ -81,14 +81,55 @@ continuous paths is predictable.
 
 ## Formalization Notes
 
-**Scope.** The formalization covers all numbered results of the paper and of its
-supplementary material (Sections A–F), the definitions they depend on, and the claims made in
-the text of Sections A, B and C. Not formalized are the examples and the results from the
-literature that the paper cites: the existence and uniqueness of compensators (Rogers and
-Williams), the equivalence of the pairwise and global Markov properties for point processes
-(Didelez, 2008) and for the distributions of a time series (Section C), and the existence of
-faithful distributions (Meek, 1995). Where the paper applies one of these results, its
-conclusion is a hypothesis of the Lean statement; see the notes on Sections C and E below.
+**Scope.** The formalization covers every numbered definition, theorem, proposition, lemma
+and corollary of the paper and of its supplementary material (Sections A–F). It also covers
+the arguments that are given in the text of the supplementary material without a numbered
+statement: equation (A.1) and the remarks on δ- and δ*-separation in Section A; the bijection
+`s`, the two formulations of the global Markov property and the claim on DMGs with all loops
+in Section B; the global Markov property and faithfulness of the local independence model of a
+time series in Section C; and the innovation theorem in Section E.
+
+The following parts of the paper are not formalized.
+- *Examples.* Examples 2.3, 3.7, 4.2, 4.11, 4.12 and 5.13, and the remarks in the text that
+  rest on examples or figures: that the local independence model is in general not symmetric
+  (Section 2.1); that the inverse of a `μ`-connecting walk need not be `μ`-connecting, and
+  that there can be a `μ`-connecting walk but no `μ`-connecting path (Section 3.1); that DGs
+  are not closed under marginalization (Section 3.2); that the conditions of Lemmas 5.4 and
+  5.8 are necessary (Section 5.3); that a Markov equivalence class need not have a least
+  element, and that not every subset of the dashed edges of a DMEG can be removed
+  (Section 5.4).
+- *Statements made in the running text.*
+  - Section 2.1: the identity `E(X_t^β ∣ F_t^C) = X_t^β` for `β ∈ C`. Only the adaptedness of
+    `X^β` to `F^C` is proved (`measurable_filtration`).
+  - Section 2.3: DAGs, ADMGs and complete graphs are not defined; no formalized statement
+    uses them.
+  - Section 3.1: that a route is a path, a cycle, or the composition of a path and a cycle.
+  - Section 3.2: the canonical DG `C(G)`, and the claim that a DMG satisfying (3.3) is the
+    latent projection of its canonical DG.
+  - Section 4.1: that `pa(β) ⊆ D(α, β)` when there is no directed edge from `α` to `β`, with
+    equality in a DG.
+  - Sections 5.3 and 5.4: that `α` is a potential parent and a potential sibling of itself if
+    and only if `α ∈ u(α, I(G))`, so that in a maximal DMG either both loops at a node are
+    present or neither; and that one of the two loops is present in every Markov equivalent
+    DMG satisfying (3.3).
+  - Section 5.5: that the DMEG can be constructed from the maximal DMG with a number of
+    separation tests that is linear in the number of edges. Propositions 4.10, 5.11 and 5.12,
+    on which this rests, are formalized.
+  - Section C: that the unrolled graph `D_T(G)` is acyclic; the structural equations of the
+    time series and the pairwise Markov property of `D_T(G)` that they imply; and the
+    concluding statement that for every DG there is a time series whose local independence
+    model is faithful to it.
+  - Section E: the statements on the optional and the predictable projection in the
+    discussion preceding Proposition E.1, other than the innovation theorem; and the
+    reformulation of Proposition E.1 in terms of indistinguishable optional projections.
+- *Results cited from the literature.* The existence and uniqueness of compensators (Rogers
+  and Williams), the global Markov property for point processes (Didelez, 2008), the
+  equivalence of the pairwise and global Markov properties for DAGs (Section C), and the
+  existence of faithful distributions (Meek, 1995).
+
+Where a formalized argument of the paper applies one of the statements that are not
+formalized, its conclusion is a hypothesis of the Lean statement; see the notes on Sections C
+and E below.
 
 **Modelling choices.**
 - A DMG on a node type `V` is a set of directed edges and a symmetric set of bidirected edges
