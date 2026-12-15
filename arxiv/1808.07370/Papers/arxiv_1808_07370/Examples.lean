@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.NonClassical.UPAlgebra.Basic
-public import PaperLib.Logic.NonClassical.UPAlgebra.Ideal
-public import PaperLib.Logic.NonClassical.UPAlgebra.Hom
+public import Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Basic
+public import Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Ideal
+public import Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra.Hom
 public import Papers.arxiv_1808_07370.IsomorphismTheorems
 
 /-!

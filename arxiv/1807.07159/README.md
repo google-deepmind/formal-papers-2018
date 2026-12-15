@@ -54,3 +54,7 @@ All declarations live in `namespace Papers.arxiv_1807_07159` and are re-exported
 ## Upstream Dependencies
 
 This formalization builds directly on Mathlib's canonical order-theoretic and topos-theoretic carriers, including `WithBot`, `OrderHom`, `OmegaCompletePartialOrder`, `CategoryTheory.CartesianMonoidalCategory`, `CategoryTheory.Monoidal.Cartesian.FunctorCategory`, `CategoryTheory.Monoidal.Closed.FunctorToTypes`, `CategoryTheory.Subfunctor`, `CategoryTheory.Topos.Sheaf` (`Presheaf.classifier`), and `CategoryTheory.Category.Preorder`.
+
+## Related formalizations
+
+- **BoundedHeightDomain.coq (Coq formalization by Arnaud Spiwack)** ([https://gist.github.com/aspiwack/628761dab886728bf4db](https://gist.github.com/aspiwack/628761dab886728bf4db)) — Author's original Coq formalization of Section 1 (bounded height domains, least fixed points, naturality, and Bekic's lemma) accompanying arXiv:1807.07159 (2018); this Lean 4 package is an independent AI-generated formalization from the paper.
