@@ -54,7 +54,7 @@ variable {G G' : DMG V} {M : Set V}
 private theorem hnil {O : Set V} {b : V} {h : Prop} : (Walk.nil b : G.Walk b b).NoCollFrom O h :=
   Walk.noCollFrom_nil.2 trivial
 
-/-- Edges of a subgraph are hnilly endpoint-identical walks in the larger graph. -/
+/-- Edges of a subgraph are trivially endpoint-identical walks in the larger graph. -/
 private theorem segments_of_le {O : Set V} (hd : ∀ a b : V, G.dir a b → G'.dir a b)
     (hb : ∀ a b : V, G.bi a b → G'.bi a b) (a b : V) (T : G.Step a b) :
     ∃ (x : V) (s0 : G'.Step a x) (u : G'.Walk x b),
@@ -84,57 +84,90 @@ private theorem triroute_segment_reverse {O : Set V} {α m β : V} (s₁ : G.Ste
   triroute_segment s₂.reverse s₁.reverse hm (by simpa [and_comm] using hnc) p q
     (by simpa using hp) (by simpa using hq)
 
-/-- An iteration of the algorithm does not change the latent projection. -/
-theorem latentProjection_eq_of_algStep (h : AlgStep M G G') :
-    G'.latentProjection Mᶜ = G.latentProjection Mᶜ := by
-  have key : ∀ (a b : V) (T : G'.Step a b), ∃ (x : V) (s0 : G.Step a x) (u : G.Walk x b),
+/-- Every edge of the graph after an iteration is, in the graph before the iteration, an
+endpoint-identical walk without colliders whose non-endpoint nodes are in `M`: an old edge is
+itself such a walk, and the added edge is endpoint-identical to the chosen noncolliding
+triroute. -/
+private theorem exists_segment_of_algStep (h : AlgStep M G G') (a b : V) (T : G'.Step a b) :
+    ∃ (x : V) (s0 : G.Step a x) (u : G.Walk x b),
       u.NoCollFrom Mᶜ s0.HeadAtTarget ∧ (s0.HeadAtSource ↔ T.HeadAtSource) ∧
         (u.LastHead s0.HeadAtTarget ↔ T.HeadAtTarget) := by
-    cases h with
-    | @dir α m β s₁ s₂ hm hα hβ hnc h₁ h₂ hnew =>
-      have hm' : m ∉ Mᶜ := fun hc => hc hm
-      intro a b T
-      cases T with
-      | fwd h =>
-        rcases addDir_dir_iff.1 h with h | ⟨rfl, rfl⟩
-        · exact ⟨b, .fwd h, .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
-        · exact triroute_segment s₁ s₂ hm' hnc _ _ (by simp [h₁]) (by simp [h₂])
-      | bwd h =>
-        rcases addDir_dir_iff.1 h with h | ⟨rfl, rfl⟩
-        · exact ⟨b, .bwd h, .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
-        · exact triroute_segment_reverse s₁ s₂ hm' hnc _ _ (by simp [h₂]) (by simp [h₁])
-      | bi h =>
-        exact ⟨b, .bi (addDir_bi_iff.1 h), .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
-    | @bi α m β s₁ s₂ hm hα hβ hnc h₁ h₂ hnew =>
-      have hm' : m ∉ Mᶜ := fun hc => hc hm
-      intro a b T
-      cases T with
-      | fwd h =>
-        exact ⟨b, .fwd (addBi_dir_iff.1 h), .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
-      | bwd h =>
-        exact ⟨b, .bwd (addBi_dir_iff.1 h), .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
-      | bi h =>
-        rcases addBi_bi_iff.1 h with h | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact ⟨b, .bi h, .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
-        · exact triroute_segment s₁ s₂ hm' hnc _ _ (by simp [h₁]) (by simp [h₂])
-        · exact triroute_segment_reverse s₁ s₂ hm' hnc _ _ (by simp [h₂]) (by simp [h₁])
-  have hle : (∀ a b : V, G.dir a b → G'.dir a b) ∧ (∀ a b : V, G.bi a b → G'.bi a b) := by
-    cases h with
-    | dir => exact ⟨fun a b hab => addDir_dir_iff.2 (.inl hab), fun a b hab => addDir_bi_iff.2 hab⟩
-    | bi => exact ⟨fun a b hab => addBi_dir_iff.2 hab, fun a b hab => addBi_bi_iff.2 (.inl hab)⟩
-  ext a b
-  · exact ⟨latentProjection_dir_of_segments key,
-      latentProjection_dir_of_segments (segments_of_le hle.1 hle.2)⟩
-  · exact ⟨latentProjection_bi_of_segments key,
-      latentProjection_bi_of_segments (segments_of_le hle.1 hle.2)⟩
+  cases h with
+  | @dir α m β s₁ s₂ hm hα hβ hnc h₁ h₂ hnew =>
+    have hm' : m ∉ Mᶜ := fun hc => hc hm
+    cases T with
+    | fwd h =>
+      rcases addDir_dir_iff.1 h with h | ⟨rfl, rfl⟩
+      · exact ⟨b, .fwd h, .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
+      · exact triroute_segment s₁ s₂ hm' hnc _ _ (by simp [h₁]) (by simp [h₂])
+    | bwd h =>
+      rcases addDir_dir_iff.1 h with h | ⟨rfl, rfl⟩
+      · exact ⟨b, .bwd h, .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
+      · exact triroute_segment_reverse s₁ s₂ hm' hnc _ _ (by simp [h₂]) (by simp [h₁])
+    | bi h =>
+      exact ⟨b, .bi (addDir_bi_iff.1 h), .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
+  | @bi α m β s₁ s₂ hm hα hβ hnc h₁ h₂ hnew =>
+    have hm' : m ∉ Mᶜ := fun hc => hc hm
+    cases T with
+    | fwd h =>
+      exact ⟨b, .fwd (addBi_dir_iff.1 h), .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
+    | bwd h =>
+      exact ⟨b, .bwd (addBi_dir_iff.1 h), .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
+    | bi h =>
+      rcases addBi_bi_iff.1 h with h | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact ⟨b, .bi h, .nil _, hnil, by simp, by simp [Walk.LastHead]⟩
+      · exact triroute_segment s₁ s₂ hm' hnc _ _ (by simp [h₁]) (by simp [h₂])
+      · exact triroute_segment_reverse s₁ s₂ hm' hnc _ _ (by simp [h₂]) (by simp [h₁])
 
-/-- A run of the algorithm does not change the latent projection. -/
-theorem latentProjection_eq_of_reflTransGen_algStep
-    (h : Relation.ReflTransGen (AlgStep M) G G') :
-    G'.latentProjection Mᶜ = G.latentProjection Mᶜ := by
+/-- If every edge of `G'` is an endpoint-identical walk in `G` without colliders and with all
+non-endpoint nodes outside `O`, then so is every such walk of `G'`. -/
+private theorem exists_segment_of_segments {G G' : DMG V} {O : Set V}
+    (hseg : ∀ (a b : V) (T : G'.Step a b), ∃ (x : V) (s0 : G.Step a x) (u : G.Walk x b),
+      u.NoCollFrom O s0.HeadAtTarget ∧ (s0.HeadAtSource ↔ T.HeadAtSource) ∧
+        (u.LastHead s0.HeadAtTarget ↔ T.HeadAtTarget))
+    {a x b : V} (s : G'.Step a x) (w : G'.Walk x b) (hw : w.NoCollFrom O s.HeadAtTarget) :
+    ∃ (x' : V) (s0 : G.Step a x') (u : G.Walk x' b),
+      u.NoCollFrom O s0.HeadAtTarget ∧ (s0.HeadAtSource ↔ s.HeadAtSource) ∧
+        (u.LastHead s0.HeadAtTarget ↔ w.LastHead s.HeadAtTarget) := by
+  obtain ⟨x', s0, u, hu, hs0, hl0⟩ := hseg _ _ s
+  obtain ⟨W', hW', hL'⟩ := exists_walk_of_segments hseg _ w hw
+  refine ⟨x', s0, u.append W',
+    Walk.noCollFrom_append_walk _ u W' hu (by rw [propext hl0]; exact hW'), hs0, ?_⟩
+  rw [Walk.lastHead_append_walk, propext hl0]
+  exact hL'
+
+/-- The second inclusion in the proof of Proposition 3.13. An edge of a graph reached by the
+algorithm that is not in the input graph `G` is endpoint-identical to a noncolliding triroute
+through a node of `M` in the graph to which it was added. By repeatedly using this, every
+edge of a graph reached by the algorithm is endpoint-identical to a walk in `G` without
+colliders whose non-endpoint nodes are in `M`. -/
+private theorem exists_segment_of_run (h : Relation.ReflTransGen (AlgStep M) G G') :
+    ∀ (a b : V) (T : G'.Step a b), ∃ (x : V) (s0 : G.Step a x) (u : G.Walk x b),
+      u.NoCollFrom Mᶜ s0.HeadAtTarget ∧ (s0.HeadAtSource ↔ T.HeadAtSource) ∧
+        (u.LastHead s0.HeadAtTarget ↔ T.HeadAtTarget) := by
   induction h with
-  | refl => rfl
-  | tail _ hstep ih => rw [latentProjection_eq_of_algStep hstep, ih]
+  | refl =>
+    intro a b T
+    exact ⟨b, T, .nil _, hnil, Iff.rfl, Iff.rfl⟩
+  | tail _ hstep ih =>
+    intro a b T
+    obtain ⟨x, s0, u, hu, hs, hl⟩ := exists_segment_of_algStep hstep a b T
+    obtain ⟨x', s0', u', hu', hs', hl'⟩ := exists_segment_of_segments ih s0 u hu
+    exact ⟨x', s0', u', hu', hs'.trans hs, hl'.trans hl⟩
+
+/-- The algorithm only adds edges: every graph reached is a supergraph of the input graph. -/
+private theorem le_of_run (h : Relation.ReflTransGen (AlgStep M) G G') :
+    (∀ a b : V, G.dir a b → G'.dir a b) ∧ (∀ a b : V, G.bi a b → G'.bi a b) := by
+  induction h with
+  | refl => exact ⟨fun _ _ h => h, fun _ _ h => h⟩
+  | tail _ hstep ih =>
+    cases hstep with
+    | dir =>
+      exact ⟨fun a b hab => addDir_dir_iff.2 (.inl (ih.1 a b hab)),
+        fun a b hab => addDir_bi_iff.2 (ih.2 a b hab)⟩
+    | bi =>
+      exact ⟨fun a b hab => addBi_dir_iff.2 (ih.1 a b hab),
+        fun a b hab => addBi_bi_iff.2 (.inl (ih.2 a b hab))⟩
 
 /-- When the algorithm has terminated, every noncolliding triroute through a node of `M` has
 an endpoint-identical edge. -/
@@ -161,10 +194,16 @@ private theorem exists_step_of_terminal (hterm : ∀ G' : DMG V, ¬ AlgStep M G 
       exact hterm _ (.dir s₁ s₂ hm hα hβ hnc h₁ h₂ hnew)
     exact ⟨.fwd hdir, by simp [h₁], by simp [h₂]⟩
 
-/-- When the algorithm has terminated, every walk between nodes of `O = V \ M` without
-colliders and with all non-endpoint nodes in `M` has an endpoint-identical edge. Loops at
-non-endpoint nodes are skipped, and each remaining pair of consecutive edges at the start of
-the walk is a noncolliding triroute. -/
+/-- The first inclusion in the proof of Proposition 3.13. When the algorithm has terminated,
+every walk `α ∼ γ₁ ∼ ⋯ ∼ γₙ ∼ β` between nodes of `O = V \ M` without colliders and with
+`γᵢ ∈ M` has an endpoint-identical edge: if the edge `eₗ` between `α` and `γₗ` that is
+endpoint-identical to the subwalk from `α` to `γₗ` is present, then `α ∼ γₗ ∼ γₗ₊₁` is a
+noncolliding triroute and `eₗ₊₁` is present.
+
+The source applies this step for all `l`. It does not apply when `γₗ = γₗ₊₁`, that is, when
+the walk has a loop at a node of `M`, since a triroute has a middle node different from its
+endpoints. Such a loop is skipped here: removing it from the walk creates no collider and
+does not change the marks at the endpoints. -/
 private theorem exists_step_of_walk_of_terminal (hterm : ∀ G' : DMG V, ¬ AlgStep M G G')
     {α b : V} (hα : α ∈ Mᶜ) (hb : b ∈ Mᶜ) (n : ℕ) :
     ∀ {x : V} (s0 : G.Step α x) (u : G.Walk x b), u.length ≤ n →
@@ -206,40 +245,47 @@ private theorem exists_step_of_walk_of_terminal (hterm : ∀ G' : DMG V, ¬ AlgS
         rw [propext hT₁t] at hTt
         exact ⟨T, hTs.trans hT₁s, hTt⟩
 
-/-- When the algorithm has terminated, the subgraph induced by `O = V \ M` is the latent
-projection on `O` of the final graph. -/
-theorem induce_eq_latentProjection_of_terminal (hterm : ∀ G' : DMG V, ¬ AlgStep M G G') :
-    G.induce Mᶜ = G.latentProjection Mᶜ := by
+/-- **Proposition 3.13** (correctness). If a run of Algorithm 1 started in `G` ends in a graph
+`G'` in which no further iteration is possible, then the output `(G')_O`, the subgraph induced
+by `O = V \ M`, is the latent projection of `G` on `O`.
+
+As in the source, the two edge sets are shown to be equal by two inclusions. An edge of the
+latent projection comes from a walk `α ∼ γ₁ ∼ ⋯ ∼ γₙ ∼ β` in `G` without colliders and with
+`γᵢ ∈ M`; this is also a walk in `G'`, where the edge between `α` and `γₗ₊₁` is present
+whenever the edge between `α` and `γₗ` is, because no further iteration is possible
+(`exists_step_of_walk_of_terminal`). Conversely, an edge of the output is endpoint-identical
+to such a walk in `G` by `exists_segment_of_run`. -/
+theorem algStep_output (hrun : Relation.ReflTransGen (AlgStep M) G G')
+    (hterm : ∀ G'' : DMG V, ¬ AlgStep M G' G'') :
+    G'.induce Mᶜ = G.latentProjection Mᶜ := by
+  have hle := le_of_run hrun
   ext a b
   · rw [induce_dir_iff, latentProjection_dir_iff]
     constructor
     · intro h
-      exact ⟨b.1, .fwd h, .nil _, by simp, hnil, by simp [Walk.LastHead]⟩
+      obtain ⟨x, s0, u, hu, hs, hl⟩ := exists_segment_of_run hrun a.1 b.1 (.fwd h)
+      exact ⟨x, s0, u, by simpa using hs, hu, by simpa using hl⟩
     · rintro ⟨x, s, w, hs, hw, hl⟩
-      obtain ⟨T, hTs, hTt⟩ := exists_step_of_walk_of_terminal hterm a.2 b.2 _ s w le_rfl hw
+      obtain ⟨x', s', w', hw', hs', hl'⟩ :=
+        exists_segment_of_segments (segments_of_le hle.1 hle.2) s w hw
+      obtain ⟨T, hTs, hTt⟩ := exists_step_of_walk_of_terminal hterm a.2 b.2 _ s' w' le_rfl hw'
       cases T with
       | fwd h => exact h
-      | bwd h => simp [hl] at hTt
-      | bi h => simp [hs] at hTs
+      | bwd h => simp [hl', hl] at hTt
+      | bi h => simp [hs', hs] at hTs
   · rw [induce_bi_iff, latentProjection_bi_iff]
     constructor
     · intro h
-      exact ⟨b.1, .bi h, .nil _, by simp, hnil, by simp [Walk.LastHead]⟩
+      obtain ⟨x, s0, u, hu, hs, hl⟩ := exists_segment_of_run hrun a.1 b.1 (.bi h)
+      exact ⟨x, s0, u, by simpa using hs, hu, by simpa using hl⟩
     · rintro ⟨x, s, w, hs, hw, hl⟩
-      obtain ⟨T, hTs, hTt⟩ := exists_step_of_walk_of_terminal hterm a.2 b.2 _ s w le_rfl hw
+      obtain ⟨x', s', w', hw', hs', hl'⟩ :=
+        exists_segment_of_segments (segments_of_le hle.1 hle.2) s w hw
+      obtain ⟨T, hTs, hTt⟩ := exists_step_of_walk_of_terminal hterm a.2 b.2 _ s' w' le_rfl hw'
       cases T with
-      | fwd h => simp [hs] at hTs
-      | bwd h => simp [hl] at hTt
+      | fwd h => simp [hs', hs] at hTs
+      | bwd h => simp [hl', hl] at hTt
       | bi h => exact h
-
-/-- **Proposition 3.13** (correctness). If a run of Algorithm 1 started in `G` ends in a graph
-`G'` in which no further iteration is possible, then the output `(G')_O`, the subgraph induced
-by `O = V \ M`, is the latent projection of `G` on `O`. -/
-theorem algStep_output (hrun : Relation.ReflTransGen (AlgStep M) G G')
-    (hterm : ∀ G'' : DMG V, ¬ AlgStep M G' G'') :
-    G'.induce Mᶜ = G.latentProjection Mᶜ := by
-  rw [induce_eq_latentProjection_of_terminal hterm,
-    latentProjection_eq_of_reflTransGen_algStep hrun]
 
 /-- The edges of a graph, as a set, for the termination argument. -/
 private def edgeSet (G : DMG V) : Set ((V × V) ⊕ (V × V)) :=

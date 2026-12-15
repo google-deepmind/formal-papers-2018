@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1802.10163"
-  description: "Lean 4 formalization of the graph-theoretical results of arxiv:1802.10163."
+  description: "Lean 4 formalization of arxiv:1802.10163."
   authors:
     - "Niels Richard Hansen"
   license: "Apache-2.0"
@@ -40,7 +40,7 @@ automation:
   notes: "Lean code written by an AI coding agent directed by one of the authors of the paper."
 
 status:
-  scope: "Graph-theoretical results of Sections 2-5 and of Sections C, D and F of the supplementary material. The probabilistic parts (local independence, Section B, Proposition E.1), Section A and the examples are not formalized."
+  scope: "All numbered results of the paper and of its supplementary material (Sections A-F), including Proposition E.1, with the definitions they depend on (local independence, compensators, Markov properties) and the claims made in the text of Sections A, B and C. The examples and the results cited from the literature (existence of compensators, equivalence of pairwise and global Markov properties, existence of faithful distributions) are not formalized."
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -74,9 +74,21 @@ status:
     - declaration: "Papers.arxiv_1802_10163.DMG.muSep_iff_undirSep_augmented"
       file: "Papers/arxiv_1802_10163/AugmentedGraph.lean"
       sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.muSep_union_iff_deltaSep"
+      file: "Papers/arxiv_1802_10163/DeltaSeparation.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.indepModel_inter_triplesS_eq_iff"
+      file: "Papers/arxiv_1802_10163/MarkovProperties.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.faithful_localIndepModelTS"
+      file: "Papers/arxiv_1802_10163/TimeSeries.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.locallyIndependent_of_condExp_density"
+      file: "Papers/arxiv_1802_10163/Compensators.lean"
+      sorry_count: 0
 
 fidelity:
-  divergences: "Proposition 3.13: algorithm steps are not applied to loops at the eliminated node (repairs a gap in the termination argument). Lemma C.3: large enough T is uniform in A, B, C on a finite node set. Proposition D.4: Richardson's augmentation criterion is proved directly, in a walk formulation. See README.md, Formalization Notes."
+  divergences: "Proposition 3.13: loops at nodes of M on the walk are skipped in the first inclusion of the correctness proof (repairs a gap in the written proof; statement unaffected). Lemma C.3: large enough T is uniform in A, B, C on a finite node set (T >= 3(|E|+1)+1 as in the written proof). Proposition D.4: the cited Theorem 1 of Richardson (2003) is proved in the package, for DMGs with loops allowed. Equation (A.1): the written proof has a gap (a collider on the subwalk need not be an ancestor of C in the bereaved graph), repaired by rerouting along a directed path into B; stated for DMGs and disjoint A, B. Section B: the unproved claim on DMGs with all loops is proved. Section C: global Markov property and faithfulness of the finite-dimensional distributions with respect to the unrolled graphs are hypotheses; faithfulness is applied per coordinate of B. Section 2.1 and Proposition E.1: time index [0, infinity) instead of [0, T]; finite and integrable variation is stated as domination of the total variation by an integrable random variable; an F^C-adapted version of the optional projection is read as a right-continuous F^C-adapted process m with m_t = E(lambda_t | F_t^{A u C}) a.s. for all t; the source gives no proof of Proposition E.1. See README.md, Formalization Notes."
 
 review:
   status: "agent-reviewed"

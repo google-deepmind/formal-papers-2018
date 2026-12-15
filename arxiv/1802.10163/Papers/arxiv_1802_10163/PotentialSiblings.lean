@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import Papers.arxiv_1802_10163.InducingPath
+public import Papers.arxiv_1802_10163.WalkMap
 
 /-!
 # Potential siblings
@@ -58,14 +58,6 @@ theorem mem_indepModel_singleton_iff {γ δ : V} {C : Set V} :
       ¬ ∃ w : G.Walk γ δ, w.MuConnecting C := by
   rw [mem_indepModel, muSep_singleton_iff]
 
-/-- If `β` is inseparable from `α`, there is a `μ`-connecting walk from `α` to `β` given any
-`C` not containing `α`. -/
-theorem exists_muConnecting_of_mem_u {α β : V} (h : α ∈ G.indepModel.u β) {C : Set V}
-    (hC : α ∉ C) : ∃ w : G.Walk α β, w.MuConnecting C := by
-  by_contra hno
-  exact IndepModel.mem_u.1 h
-    (IndepModel.separable_iff.2 ⟨C, hC, mem_indepModel_singleton_iff.2 hno⟩)
-
 /-- **Proposition 5.2.** In the independence model induced by `G`, `α` and `β` are potential
 siblings if and only if (gs1)--(gs3) hold. -/
 theorem potentialSiblings_iff_graphical (α β : V) :
@@ -104,67 +96,124 @@ theorem potentialSiblings_of_bi {α β : V} (h : G.bi α β) :
     exact ⟨_, hw.append_step (.bi h) (by simp) (fun _ => G.subset_An C hα)
       (fun hn => absurd (by simp) hn)⟩
 
-/-- The step of the proof of Lemma 5.4 for the new edge: an open walk from `γ` to `x` is
-extended across a new bidirected edge from `x` to `x'`, where `x'` is inseparable from `x` and
-`μ`-connecting walks into `x` given a set containing `x` can be redirected to `x'`. -/
-private theorem exists_prefix_extend_potentialSibling {C : Set V} {γ x x' : V} (m : Prop)
-    (hu : x ∈ G.indepModel.u x')
+/-- The case analysis in the proof of Lemma 5.4 for a `μ`-connecting route `ρ` in
+`G⁺ = G + (α ↔ β)` on which the new edge `e` occurs. The route is the composition of `ρ₁ = P`
+from `γ` to `x` in `G`, the edge `e` from `x` to `x'`, and `Q` from `x'` to `δ`, where `e` is
+not on `ρ₁` and `(x, x')` is `(α, β)` or `(β, α)`. With `ν₁` an inducing path from `x` to `x'`
+and `ν₂` one from `x'` to `x`, which exist by (gs1) and Proposition 4.10:
+
+* if `e` occurs once, so that `Q = ρ₂` is a walk in `G`: if `x ∉ C` then `e` is replaced by the
+  `ν₁`-induced open walk (Proposition 4.5), and if `x ∈ C` then `x` is a collider, `ρ₁` is
+  `μ`-connecting from `γ` to `x`, and (gs3), respectively (gs2), gives a `μ`-connecting walk
+  from `γ` to `x'` that is composed with `ρ₂`;
+* if `e` occurs twice then, `ρ` being a route, `ρ` is `ρ₁` followed by `x ↔ x' ↔ x`, and
+  `δ = x`. Either `ρ₁` has a head at `x` and is itself `μ`-connecting from `γ` to `δ`, or
+  `x ∉ C` and `ρ₁` is composed with the `ν₁`-induced open walk; if `x' ∈ C` the result follows
+  from (gs2), respectively (gs3), and if `x' ∉ C` the `ν₂`-induced open walk is appended. -/
+private theorem exists_muConnecting_of_split_addBi {α β γ δ x x' : V} {C : Set V}
+    (hxx' : (x = α ∧ x' = β) ∨ (x = β ∧ x' = α))
+    (hu : x ∈ G.indepModel.u x') (hu' : x' ∈ G.indepModel.u x)
     (hgs : ∀ (γ : V) (C : Set V), x ∈ C → (∃ w : G.Walk γ x, w.MuConnecting C) →
       ∃ w : G.Walk γ x', w.MuConnecting C)
-    (hinv : ∃ P : G.Walk γ x, P.InteriorFrom (G.An C) C False ∧ (P.LastHead False ↔ m))
-    (h1 : m → x ∈ G.An C) (h2 : ¬ m → x ∉ C) :
-    ∃ P : G.Walk γ x', P.InteriorFrom (G.An C) C False ∧ P.LastHead False := by
-  by_cases hxC : x ∈ C
-  · have hm : m := by
-      by_contra hm
-      exact h2 hm hxC
-    obtain ⟨P, hP, hPm⟩ := hinv
-    obtain ⟨Q, hQ⟩ := hgs γ C hxC ⟨P, Walk.muConnecting_iff_interiorFrom.2 ⟨hP, hPm.2 hm⟩⟩
-    exact ⟨Q, Walk.muConnecting_iff_interiorFrom.1 hQ⟩
-  · obtain ⟨π, hπ⟩ := exists_muConnecting_of_mem_u hu hxC
-    exact exists_prefix_extend_walk π hπ m hinv h1
+    (hgs' : ∀ (γ : V) (C : Set V), x' ∈ C → (∃ w : G.Walk γ x', w.MuConnecting C) →
+      ∃ w : G.Walk γ x, w.MuConnecting C)
+    (P : G.Walk γ x) (hb : (G.addBi α β).bi x x') (Q : (G.addBi α β).Walk x' δ)
+    (hρ : ((P.map (dir_addBi α β) (bi_addBi α β)).append (.cons (.bi hb) Q)).MuConnecting C)
+    (hnd : ((P.map (dir_addBi α β) (bi_addBi α β)).append
+      (.cons (.bi hb) Q)).sources.Nodup) :
+    ∃ w : G.Walk γ δ, w.MuConnecting C := by
+  rw [Walk.muConnecting_iff_interiorFrom, An_addBi, Walk.interiorFrom_append,
+    Walk.lastHead_append_walk, Walk.interiorFrom_cons, Walk.map_interiorFrom,
+    Walk.map_lastHead] at hρ
+  obtain ⟨⟨hP, hx1, hx2, hQi⟩, hQl⟩ := hρ
+  replace hx1 : P.LastHead False → x ∈ G.An C := fun h => hx1 ⟨h, by simp⟩
+  replace hx2 : ¬ P.LastHead False → x ∉ C := fun h => hx2 fun hh => h hh.1
+  change Q.LastHead (Step.bi hb).HeadAtTarget at hQl
+  rw [Step.headAtTarget_bi] at hQi hQl
+  have hQ : Q.OpenFrom (G.An C) C True := Walk.openFrom_iff_interiorFrom_lastHead.2 ⟨hQi, hQl⟩
+  rw [Walk.sources_append, Walk.sources_cons, Walk.map_sources] at hnd
+  have hnd' := (List.nodup_append.1 hnd).2.1
+  rw [List.nodup_cons] at hnd'
+  obtain ⟨hxQ, hQnd⟩ := hnd'
+  -- the inducing paths of (gs1)
+  obtain ⟨ν₁, hν₁⟩ := exists_isInducing_of_mem_u hu
+  obtain ⟨ν₂, hν₂⟩ := exists_isInducing_of_mem_u hu'
+  rcases Walk.exists_split_addBi Q with ⟨ρ₂, rfl⟩ | ⟨y, y', P₂, hb₂, Q₂, hyy', rfl⟩
+  · -- `e` occurs once on `ρ`
+    rw [Walk.map_openFrom] at hQ
+    by_cases hxC : x ∈ C
+    · have hPl : P.LastHead False := by
+        by_contra h
+        exact hx2 h hxC
+      obtain ⟨X, hX⟩ := hgs γ C hxC ⟨P, Walk.muConnecting_iff_interiorFrom.2 ⟨hP, hPl⟩⟩
+      exact ⟨X.append ρ₂, hX.append_openFrom ρ₂ hQ⟩
+    · obtain ⟨π, hπ, -⟩ := exists_muConnecting_of_isInducing ν₁ hν₁ hxC
+      exact ⟨(P.append π).append ρ₂,
+        (Walk.muConnecting_append P π hP hπ hx1).append_openFrom ρ₂ hQ⟩
+  · -- `e` occurs twice on `ρ`
+    rw [Walk.sources_append, Walk.sources_cons, Walk.map_sources] at hxQ hQnd
+    have hyx : y ≠ x := fun h => hxQ (by simp [h])
+    obtain ⟨hy, hy'⟩ : x' = y ∧ x = y' := by
+      rcases hxx' with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hyy' with ⟨h3, h4⟩ | ⟨h3, h4⟩
+      · exact absurd (h3.trans h1.symm) hyx
+      · exact ⟨h2.trans h3.symm, h1.trans h4.symm⟩
+      · exact ⟨h2.trans h3.symm, h1.trans h4.symm⟩
+      · exact absurd (h3.trans h1.symm) hyx
+    subst hy hy'
+    cases P₂ with
+    | cons t p =>
+      rw [Walk.sources_cons, List.cons_append, List.nodup_cons] at hQnd
+      exact absurd (by simp) hQnd.1
+    | nil =>
+      cases Q₂ with
+      | cons t q => exact absurd (by simp) hxQ
+      | nil =>
+        rw [Walk.map_nil, Walk.nil_append, Walk.interiorFrom_cons] at hQi
+        have hx'An : x' ∈ G.An C := hQi.1 ⟨trivial, by simp⟩
+        by_cases hPl : P.LastHead False
+        · exact ⟨P, Walk.muConnecting_iff_interiorFrom.2 ⟨hP, hPl⟩⟩
+        · -- here `δ = x`
+          have hxC : δ ∉ C := hx2 hPl
+          obtain ⟨π₁, hπ₁, -⟩ := exists_muConnecting_of_isInducing ν₁ hν₁ hxC
+          have h1 : (P.append π₁).MuConnecting C :=
+            Walk.muConnecting_append P π₁ hP hπ₁ fun h => absurd h hPl
+          by_cases hx'C : x' ∈ C
+          · exact hgs' γ C hx'C ⟨_, h1⟩
+          · obtain ⟨π₂, hπ₂, -⟩ := exists_muConnecting_of_isInducing ν₂ hν₂ hx'C
+            exact ⟨(P.append π₁).append π₂, Walk.muConnecting_append _ π₂
+              (Walk.muConnecting_iff_interiorFrom.1 h1).1 hπ₂ fun _ => hx'An⟩
 
 /-- **Lemma 5.4.** Assume that `α` and `β` are potential siblings in `I(G)` and let `G⁺` be
-the DMG obtained from `G` by adding `α ↔ β`. Then `I(G) = I(G⁺)`. -/
+the DMG obtained from `G` by adding `α ↔ β`. Then `I(G) = I(G⁺)`.
+
+As in the source, the inclusion `I(G) ⊆ I(G⁺)` is proved by taking a `μ`-connecting route in
+`G⁺` (Proposition 3.5) and distinguishing whether the new edge `e` occurs on it not at all,
+once or twice (`exists_muConnecting_of_split_addBi`). -/
 theorem indepModel_addBi_of_potentialSiblings {α β : V}
     (h : G.indepModel.PotentialSiblings α β) :
     G.indepModel = (G.addBi α β).indepModel := by
+  classical
   rw [potentialSiblings_iff_graphical] at h
   obtain ⟨⟨hβα, hαβ⟩, hgs2, hgs3⟩ := h
   ext ⟨A, B, C⟩
   rw [mem_indepModel, mem_indepModel, muSep_iff, muSep_iff]
   constructor
   · intro hs a ha b hb W hW
-    cases W with
-    | nil => exact Walk.not_muConnecting_nil hW
-    | cons T W =>
-      rw [Walk.muConnecting_cons, G.An_addBi α β C] at hW
-      have hopen : (Walk.cons T W).OpenFrom (G.An C) C False :=
-        (Walk.openFrom_cons T W).2 ⟨fun hh => hh.1.elim, fun _ => hW.1, hW.2⟩
-      obtain ⟨P, hP⟩ := exists_muConnecting_of_extend (G := G) (γ := a)
-        (fun x x' T m hinv h1 h2 => by
-        cases T with
-        | fwd hd =>
-          exact exists_prefix_extend_of_step (.fwd hd) (.fwd (addBi_dir_iff.1 hd)) (by simp)
-            (by simp) m hinv h1 h2
-        | bwd hd =>
-          exact exists_prefix_extend_of_step (.bwd hd) (.bwd (addBi_dir_iff.1 hd)) (by simp)
-            (by simp) m hinv h1 h2
-        | bi hb' =>
-          rcases addBi_bi_iff.1 hb' with hb'' | ⟨hx, hx'⟩ | ⟨hx, hx'⟩
-          · exact exists_prefix_extend_of_step (.bi hb') (.bi hb'') (by simp) (by simp) m hinv
-              h1 h2
-          · obtain rfl : α = x := hx.symm
-            obtain rfl : β = x' := hx'.symm
-            obtain ⟨P, hP, hPl⟩ := exists_prefix_extend_potentialSibling m hαβ hgs3 hinv
-              (fun hm => h1 ⟨hm, by simp⟩) (fun hm => h2 fun hh => hm hh.1)
-            exact ⟨P, hP, by simpa using hPl⟩
-          · obtain rfl : β = x := hx.symm
-            obtain rfl : α = x' := hx'.symm
-            obtain ⟨P, hP, hPl⟩ := exists_prefix_extend_potentialSibling m hβα hgs2 hinv
-              (fun hm => h1 ⟨hm, by simp⟩) (fun hm => h2 fun hh => hm hh.1)
-            exact ⟨P, hP, by simpa using hPl⟩) (.cons T W) hopen
-      exact hs a ha b hb P hP
+    obtain ⟨ρ, hρ, hroute, -⟩ := exists_muConnecting_route W hW
+    have hnd := hroute.nodup_sources
+    rcases Walk.exists_split_addBi ρ with ⟨ρ', rfl⟩ | ⟨x, x', P, hbi, Q, hxx', rfl⟩
+    · -- `e` is not on `ρ`, and `ρ` is a `μ`-connecting walk in `G`
+      refine hs a ha b hb ρ' ?_
+      rw [Walk.muConnecting_iff_interiorFrom, An_addBi, Walk.map_interiorFrom,
+        Walk.map_lastHead] at hρ
+      exact Walk.muConnecting_iff_interiorFrom.2 hρ
+    · obtain ⟨w, hw⟩ : ∃ w : G.Walk a b, w.MuConnecting C := by
+        rcases hxx' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · exact exists_muConnecting_of_split_addBi (.inl ⟨rfl, rfl⟩) hαβ hβα hgs3 hgs2 P hbi Q
+            hρ hnd
+        · exact exists_muConnecting_of_split_addBi (.inr ⟨rfl, rfl⟩) hβα hαβ hgs2 hgs3 P hbi Q
+            hρ hnd
+      exact hs a ha b hb w hw
   · intro hs a ha b hb w hw
     obtain ⟨w', hw'⟩ := exists_muConnecting_of_le (G' := G.addBi α β)
       (fun a b h => addBi_dir_iff.2 h) (fun a b h => addBi_bi_iff.2 (.inl h)) w hw

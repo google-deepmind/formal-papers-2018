@@ -1,0 +1,296 @@
+/-
+Copyright (c) 2026 Niels Richard Hansen. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+module
+
+public import Papers.arxiv_1802_10163.Unrolled
+public import Papers.arxiv_1802_10163.MarkovProperties
+public import Mathlib.Probability.Independence.Conditional
+
+/-!
+# Local independence for time series
+
+The second half of Section C of the supplementary material of arXiv:1802.10163v2: local
+independence for a multivariate time series (Definition C.4), faithfulness (Definition C.5),
+and the argument that the local independence model satisfies the global Markov property with
+respect to a DG `G` and is faithful to `G`, when the finite-dimensional distributions satisfy
+the global Markov property with respect to the unrolled graphs `D_T(G)` and one of them is
+faithful to `D_T(G)` for `T ≥ 3(|E| + 1) + 1`.
+
+The time series is a family `X s α : Ω → E` of random variables indexed by time `s : ℕ` and
+`α : V`. The structural equations of the source, the pairwise Markov property of the unrolled
+graphs that follows from them, and the cited results on the equivalence of the pairwise and
+global Markov properties and on the existence of faithful distributions are not formalized;
+the global Markov property and faithfulness for the unrolled graphs enter as hypotheses.
+-/
+
+namespace Papers.arxiv_1802_10163
+
+public section
+
+universe u
+
+open MeasureTheory ProbabilityTheory
+
+variable {V : Type u}
+
+/-- Conditional independence of `m₁` and `m₂` given `m'` is preserved when a `σ`-algebra
+`m₀ ≤ m'` is added to `m₁`. -/
+private theorem condIndep_sup_of_le {Ω : Type*} {m' m₁ m₂ m₀ mΩ : MeasurableSpace Ω}
+    [StandardBorelSpace Ω] {hm' : m' ≤ mΩ} {μ : Measure Ω} [IsFiniteMeasure μ] (h₁ : m₁ ≤ mΩ)
+    (h₂ : m₂ ≤ mΩ) (h : CondIndep m' m₁ m₂ hm' μ) (h₀ : m₀ ≤ m') :
+    CondIndep m' (m₁ ⊔ m₀) m₂ hm' μ := by
+  have hp1 : IsPiSystem {x : Set Ω | ∃ s u, MeasurableSet[m₁] s ∧ MeasurableSet[m₀] u ∧
+      x = s ∩ u} := by
+    rintro _ ⟨s, u, hs, hu, rfl⟩ _ ⟨s', u', hs', hu', rfl⟩ -
+    exact ⟨s ∩ s', u ∩ u', hs.inter hs', hu.inter hu', Set.inter_inter_inter_comm s u s' u'⟩
+  have hgen1 : m₁ ⊔ m₀ = MeasurableSpace.generateFrom {x : Set Ω | ∃ s u,
+      MeasurableSet[m₁] s ∧ MeasurableSet[m₀] u ∧ x = s ∩ u} := by
+    apply le_antisymm
+    · refine sup_le (fun s hs => ?_) (fun u hu => ?_)
+      · exact MeasurableSpace.measurableSet_generateFrom
+          ⟨s, Set.univ, hs, MeasurableSet.univ, (Set.inter_univ s).symm⟩
+      · exact MeasurableSpace.measurableSet_generateFrom
+          ⟨Set.univ, u, MeasurableSet.univ, hu, (Set.univ_inter u).symm⟩
+    · refine MeasurableSpace.generateFrom_le ?_
+      rintro _ ⟨s, u, hs, hu, rfl⟩
+      exact MeasurableSet.inter (le_sup_left (a := m₁) (b := m₀) s hs)
+        (le_sup_right (a := m₁) (b := m₀) u hu)
+  refine CondIndepSets.condIndep (sup_le h₁ (h₀.trans hm')) h₂ hp1
+    (@MeasurableSpace.isPiSystem_measurableSet Ω m₂) hgen1
+    (@MeasurableSpace.generateFrom_measurableSet Ω m₂).symm ?_
+  rw [condIndepSets_iff]
+  · rintro _ t ⟨s, u, hs, hu, rfl⟩ ht
+    have hu' : MeasurableSet[m'] u := h₀ u hu
+    have key := (condIndep_iff m' m₁ m₂ hm' h₁ h₂ μ).1 h s t hs ht
+    have e1 : (s ∩ u ∩ t).indicator (fun _ => (1 : ℝ)) =
+        u.indicator ((s ∩ t).indicator fun _ => (1 : ℝ)) := by
+      rw [Set.indicator_indicator]
+      congr 1
+      ext x
+      simp only [Set.mem_inter_iff]
+      tauto
+    have e2 : (s ∩ u).indicator (fun _ => (1 : ℝ)) =
+        u.indicator (s.indicator fun _ => (1 : ℝ)) := by
+      rw [Set.indicator_indicator, Set.inter_comm]
+    have hA : μ[(s ∩ u ∩ t).indicator (fun _ => (1 : ℝ)) | m'] =ᵐ[μ]
+        u.indicator (μ[(s ∩ t).indicator (fun _ => (1 : ℝ)) | m']) := by
+      rw [e1]
+      exact condExp_indicator ((integrable_const (1 : ℝ)).indicator
+        ((h₁ s hs).inter (h₂ t ht))) hu'
+    have hB : μ[(s ∩ u).indicator (fun _ => (1 : ℝ)) | m'] =ᵐ[μ]
+        u.indicator (μ[s.indicator (fun _ => (1 : ℝ)) | m']) := by
+      rw [e2]
+      exact condExp_indicator ((integrable_const (1 : ℝ)).indicator (h₁ s hs)) hu'
+    filter_upwards [hA, hB, key] with ω hAω hBω hkω
+    rw [hAω, Pi.mul_apply, hBω]
+    by_cases hω : ω ∈ u
+    · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω, hkω, Pi.mul_apply]
+    · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω, zero_mul]
+  · rintro _ ⟨s, u, hs, hu, rfl⟩
+    exact (h₁ s hs).inter (hm' u (h₀ u hu))
+  · exact fun t ht => h₂ t ht
+
+section TimeSeries
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {E : Type*} [MeasurableSpace E]
+
+/-- Rewriting the `σ`-algebras in a conditional independence statement. -/
+private theorem condIndep_of_eq {Ω : Type*} {m' n' m₁ n₁ m₂ n₂ mΩ : MeasurableSpace Ω}
+    [StandardBorelSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ] (h' : m' = n') (h1 : m₁ = n₁)
+    (h2 : m₂ = n₂) {hm' : m' ≤ mΩ} {hn' : n' ≤ mΩ} (h : CondIndep m' m₁ m₂ hm' μ) :
+    CondIndep n' n₁ n₂ hn' μ := by
+  subst h' h1 h2
+  exact h
+
+/-- The `σ`-algebra generated by `X^D_{s<t} = {X_s^α : α ∈ D, s < t}`. -/
+@[instance_reducible]
+def pastSigma (X : ℕ → V → Ω → E) (D : Set V) (t : ℕ) : MeasurableSpace Ω :=
+  ⨆ (s : ℕ) (_ : s < t) (α : V) (_ : α ∈ D), MeasurableSpace.comap (X s α) inferInstance
+
+/-- The `σ`-algebra generated by the variables `X_s^α` for nodes `x_s^α` of the unrolled
+graph in the set `D`. -/
+@[instance_reducible]
+def nodeSigma (X : ℕ → V → Ω → E) {T : ℕ} (D : Set (Fin (T + 1) × V)) : MeasurableSpace Ω :=
+  ⨆ (x : Fin (T + 1) × V) (_ : x ∈ D), MeasurableSpace.comap (X x.1 x.2) inferInstance
+
+theorem pastSigma_le {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α)) (D : Set V)
+    (t : ℕ) : pastSigma X D t ≤ mΩ :=
+  iSup_le fun s => iSup_le fun _ => iSup_le fun α => iSup_le fun _ => (hX s α).comap_le
+
+theorem nodeSigma_le {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α)) {T : ℕ}
+    (D : Set (Fin (T + 1) × V)) : nodeSigma X D ≤ mΩ :=
+  iSup_le fun x => iSup_le fun _ => (hX x.1 x.2).comap_le
+
+theorem pastSigma_mono (X : ℕ → V → Ω → E) {D D' : Set V} (h : D ⊆ D') (t : ℕ) :
+    pastSigma X D t ≤ pastSigma X D' t :=
+  iSup_le fun s => iSup_le fun hs => iSup_le fun α => iSup_le fun hα =>
+    le_iSup₂_of_le s hs (le_iSup₂_of_le α (h hα) le_rfl)
+
+/-- The variables at the nodes `D_{0:(t-1)}` generate the `σ`-algebra of `X^D_{s<t}`. -/
+theorem nodeSigma_slicesBelow (X : ℕ → V → Ω → E) (D : Set V) (t : ℕ) :
+    nodeSigma X (DMG.slicesBelow t D) = pastSigma X D t := by
+  apply le_antisymm
+  · exact iSup_le fun x => iSup_le fun hx =>
+      le_iSup₂_of_le (x.1 : ℕ) (DMG.mem_slicesBelow.1 hx).2
+        (le_iSup₂_of_le x.2 (DMG.mem_slicesBelow.1 hx).1 le_rfl)
+  · refine iSup_le fun s => iSup_le fun hs => iSup_le fun α => iSup_le fun hα => ?_
+    exact le_iSup₂_of_le ((⟨s, by omega⟩ : Fin (t + 1)), α) (DMG.mem_slicesBelow.2 ⟨hα, hs⟩)
+      le_rfl
+
+/-- The variable `X_t^β` is one of the variables at the nodes `B_t` when `β ∈ B`. -/
+theorem comap_le_nodeSigma_sliceAt (X : ℕ → V → Ω → E) {B : Set V} {β : V} (hβ : β ∈ B)
+    (t : ℕ) :
+    MeasurableSpace.comap (X t β) inferInstance ≤ nodeSigma X (DMG.sliceAt t B) :=
+  le_iSup₂_of_le (Fin.last t, β) (DMG.mem_sliceAt.2 ⟨hβ, rfl⟩) le_rfl
+
+/-- The variables at the nodes `{β}_t` generate the `σ`-algebra of `X_t^β`. -/
+theorem nodeSigma_sliceAt_singleton (X : ℕ → V → Ω → E) (β : V) (t : ℕ) :
+    nodeSigma X (DMG.sliceAt t {β}) = MeasurableSpace.comap (X t β) inferInstance := by
+  apply le_antisymm
+  · refine iSup_le fun x => iSup_le fun hx => ?_
+    obtain ⟨hx1, hx2⟩ := DMG.mem_sliceAt.1 hx
+    have heq : MeasurableSpace.comap (X x.1 x.2) inferInstance =
+        MeasurableSpace.comap (X t β) inferInstance := by
+      rw [show x.2 = β from hx1, hx2]
+    exact heq.le
+  · exact comap_le_nodeSigma_sliceAt X rfl t
+
+variable [StandardBorelSpace Ω]
+
+/-- Local independence for a time series (Definition C.4): `X^B` is locally independent of
+`X^A` given `X^C` if for all `t` and all `β ∈ B`, `X^A_{s<t}` and `X_t^β` are conditionally
+independent given `X^C_{s<t}`. -/
+def LocallyIndependentTS {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α)) (μ : Measure Ω)
+    [IsFiniteMeasure μ] (A B C : Set V) : Prop :=
+  ∀ (t : ℕ) (β : V), β ∈ B →
+    CondIndep (pastSigma X C t) (pastSigma X A t) (MeasurableSpace.comap (X t β) inferInstance)
+      (pastSigma_le hX C t) μ
+
+/-- The local independence model of a time series (Section C). -/
+def localIndepModelTS {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α)) (μ : Measure Ω)
+    [IsFiniteMeasure μ] : IndepModel V :=
+  {t | LocallyIndependentTS hX μ t.1 t.2.1 t.2.2}
+
+theorem mem_localIndepModelTS {X : ℕ → V → Ω → E} {hX : ∀ s α, Measurable (X s α)}
+    {μ : Measure Ω} [IsFiniteMeasure μ] {A B C : Set V} :
+    (A, B, C) ∈ localIndepModelTS hX μ ↔ LocallyIndependentTS hX μ A B C := Iff.rfl
+
+/-- Faithfulness (Definition C.5): `I` and `G` are faithful if `I = I(G)`. -/
+def IndepModel.Faithful (I : IndepModel V) (G : DMG V) : Prop := I = G.indepModel
+
+theorem IndepModel.faithful_iff {I : IndepModel V} {G : DMG V} :
+    I.Faithful G ↔ I = G.indepModel := Iff.rfl
+
+/-- The global Markov property of the distribution of `X_{s ≤ T}` with respect to a graph `D`
+on the nodes `x_s^α`, `s ≤ T`: for disjoint sets of nodes, `m`-separation in `D` implies
+conditional independence of the corresponding variables. -/
+def GlobalMarkovAt {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α)) (μ : Measure Ω)
+    [IsFiniteMeasure μ] {T : ℕ} (D : DMG (Fin (T + 1) × V)) : Prop :=
+  ∀ A B C : Set (Fin (T + 1) × V), Disjoint A B → Disjoint A C → Disjoint B C → D.MSep A B C →
+    CondIndep (nodeSigma X C) (nodeSigma X A) (nodeSigma X B) (nodeSigma_le hX C) μ
+
+/-- Faithfulness of the distribution of `X_{s ≤ T}` and a graph `D` on the nodes `x_s^α`,
+`s ≤ T`, in the direction that is not the global Markov property: for disjoint sets of nodes,
+conditional independence of the corresponding variables implies `m`-separation in `D`. -/
+def FaithfulAt {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α)) (μ : Measure Ω)
+    [IsFiniteMeasure μ] {T : ℕ} (D : DMG (Fin (T + 1) × V)) : Prop :=
+  ∀ A B C : Set (Fin (T + 1) × V), Disjoint A B → Disjoint A C → Disjoint B C →
+    CondIndep (nodeSigma X C) (nodeSigma X A) (nodeSigma X B) (nodeSigma_le hX C) μ →
+    D.MSep A B C
+
+private theorem disjoint_slicesBelow_sliceAt (T : ℕ) (D D' : Set V) :
+    Disjoint (DMG.slicesBelow T D) (DMG.sliceAt T D') :=
+  Set.disjoint_left.2 fun _ hx hx' =>
+    absurd (DMG.mem_sliceAt.1 hx').2 (Nat.ne_of_lt (DMG.mem_slicesBelow.1 hx).2)
+
+private theorem disjoint_slicesBelow_of_disjoint (T : ℕ) {D D' : Set V} (h : Disjoint D D') :
+    Disjoint (DMG.slicesBelow T D) (DMG.slicesBelow T D') :=
+  Set.disjoint_left.2 fun _ hx hx' =>
+    Set.disjoint_left.1 h (DMG.mem_slicesBelow.1 hx).1 (DMG.mem_slicesBelow.1 hx').1
+
+/-- The global Markov property of the local independence model of a time series (Section C).
+Let `G` be a DMG such that for every `T` the distribution of `X_{s ≤ T}` satisfies the global
+Markov property with respect to the unrolled graph `D_T(G)`. If `B` is `μ`-separated from `A`
+by `C` in `G`, then `X^B` is locally independent of `X^A` given `X^C`.
+
+As in the source, Lemma C.3 gives the `m`-separation of `(A \ C)_{s<T}` and `B_T` by
+`C_{s<T}` in `D_T(G)` for every `T`, hence `A \ C ↛ B | C`, and it follows that
+`A ↛ B | C`. -/
+theorem locallyIndependentTS_of_muSep {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α))
+    (μ : Measure Ω) [IsFiniteMeasure μ] (G : DMG V)
+    (hGM : ∀ T : ℕ, GlobalMarkovAt hX μ (G.unrolled T)) {A B C : Set V}
+    (h : G.MuSep A B C) : LocallyIndependentTS hX μ A B C := by
+  intro t β hβ
+  have hsep := DMG.mSep_unrolled_of_muSep G t A B C h
+  have hci := hGM t _ _ _ (disjoint_slicesBelow_sliceAt t (A \ C) B)
+    (disjoint_slicesBelow_of_disjoint t Set.disjoint_sdiff_left)
+    (disjoint_slicesBelow_sliceAt t C B).symm hsep
+  have hci' : CondIndep (pastSigma X C t) (pastSigma X (A \ C) t)
+      (MeasurableSpace.comap (X t β) inferInstance) (pastSigma_le hX C t) μ := by
+    exact condIndep_of_eq (nodeSigma_slicesBelow X C t) (nodeSigma_slicesBelow X (A \ C) t) rfl
+      (condIndep_of_condIndep_of_le_right hci (comap_le_nodeSigma_sliceAt X hβ t))
+  have haug := condIndep_sup_of_le (pastSigma_le hX (A \ C) t) (hX t β).comap_le hci'
+    (le_refl (pastSigma X C t))
+  refine condIndep_of_condIndep_of_le_left haug ?_
+  refine iSup_le fun s => iSup_le fun hs => iSup_le fun α => iSup_le fun hα => ?_
+  by_cases hαC : α ∈ C
+  · exact le_sup_of_le_right (le_iSup₂_of_le s hs (le_iSup₂_of_le α hαC le_rfl))
+  · exact le_sup_of_le_left (le_iSup₂_of_le s hs (le_iSup₂_of_le α ⟨hα, hαC⟩ le_rfl))
+
+/-- The converse for a faithful distribution (Section C). Let `G` be a DG on a finite node set
+with edge set `E`, let `T ≥ 3(|E| + 1) + 1`, and assume that the distribution of `X_{s ≤ T}`
+and the unrolled graph `D_T(G)` are faithful. If `X^B` is locally independent of `X^A` given
+`X^C`, then `B` is `μ`-separated from `A` by `C` in `G`.
+
+The source passes through the conditional independence of `X^{A \ C}_{s<T}` and the vector
+`X^B_T` given `X^C_{s<T}`. Here faithfulness is applied for each `β ∈ B` separately, which
+suffices since `m`-separation from `B_T` is `m`-separation from every node of `B_T`. -/
+theorem muSep_of_locallyIndependentTS [Finite V] {X : ℕ → V → Ω → E}
+    (hX : ∀ s α, Measurable (X s α)) (μ : Measure Ω) [IsFiniteMeasure μ] {G : DMG V}
+    (hG : G.IsDG) {T : ℕ} (hT : 3 * (G.dirSet.ncard + 1) + 1 ≤ T)
+    (hF : FaithfulAt hX μ (G.unrolled T)) {A B C : Set V}
+    (h : LocallyIndependentTS hX μ A B C) : G.MuSep A B C := by
+  refine DMG.muSep_of_mSep_unrolled hG hT A B C ?_
+  rw [DMG.mSep_iff]
+  intro a ha b hb w hw
+  have hci := condIndep_of_condIndep_of_le_left (h T b.2 (DMG.mem_sliceAt.1 hb).1)
+    (pastSigma_mono X (Set.sdiff_subset (s := A) (t := C)) T)
+  have hsep := hF _ _ _ (disjoint_slicesBelow_sliceAt T (A \ C) {b.2})
+    (disjoint_slicesBelow_of_disjoint T Set.disjoint_sdiff_left)
+    (disjoint_slicesBelow_sliceAt T C {b.2}).symm
+    (condIndep_of_eq (nodeSigma_slicesBelow X C T).symm (nodeSigma_slicesBelow X (A \ C) T).symm
+      (nodeSigma_sliceAt_singleton X b.2 T).symm hci)
+  exact DMG.mSep_iff.1 hsep a ha b (DMG.mem_sliceAt.2 ⟨rfl, (DMG.mem_sliceAt.1 hb).2⟩) w hw
+
+/-- Faithfulness of the local independence model of a time series and the DG `G`
+(Section C): if for every `T` the distribution of `X_{s ≤ T}` satisfies the global Markov
+property with respect to `D_T(G)`, and for some `T ≥ 3(|E| + 1) + 1` the distribution of
+`X_{s ≤ T}` and `D_T(G)` are faithful, then the local independence model and `G` are
+faithful. -/
+theorem faithful_localIndepModelTS [Finite V] {X : ℕ → V → Ω → E}
+    (hX : ∀ s α, Measurable (X s α)) (μ : Measure Ω) [IsFiniteMeasure μ] {G : DMG V}
+    (hG : G.IsDG) (hGM : ∀ T : ℕ, GlobalMarkovAt hX μ (G.unrolled T)) {T : ℕ}
+    (hT : 3 * (G.dirSet.ncard + 1) + 1 ≤ T) (hF : FaithfulAt hX μ (G.unrolled T)) :
+    (localIndepModelTS hX μ).Faithful G := by
+  rw [IndepModel.faithful_iff]
+  ext ⟨A, B, C⟩
+  rw [mem_localIndepModelTS, DMG.mem_indepModel]
+  exact ⟨muSep_of_locallyIndependentTS hX μ hG hT hF,
+    locallyIndependentTS_of_muSep hX μ G hGM⟩
+
+/-- The local independence model of a time series satisfies the global Markov property
+(Definition B.2) with respect to `G`, under the hypothesis of
+`locallyIndependentTS_of_muSep`. -/
+theorem globalMarkov_localIndepModelTS {X : ℕ → V → Ω → E} (hX : ∀ s α, Measurable (X s α))
+    (μ : Measure Ω) [IsFiniteMeasure μ] (G : DMG V)
+    (hGM : ∀ T : ℕ, GlobalMarkovAt hX μ (G.unrolled T)) :
+    (localIndepModelTS hX μ).GlobalMarkov G :=
+  IndepModel.globalMarkov_iff.2 fun _ _ _ h => locallyIndependentTS_of_muSep hX μ G hGM h
+
+end TimeSeries
+
+end
+
+end Papers.arxiv_1802_10163

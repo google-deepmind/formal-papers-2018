@@ -168,12 +168,6 @@ private def Walk.AllFwd : {a b : V} → G.Walk a b → Prop
   | _, _, .nil _ => True
   | _, _, .cons s w => ¬ s.HeadAtSource ∧ Walk.AllFwd w
 
-private theorem lastHead_of_allFwd {x z : V} (π : G.Walk x z) (h : Prop) (hπ : π.AllFwd)
-    (hh : h) : π.LastHead h := by
-  induction π generalizing h with
-  | nil _ => exact hh
-  | cons t π ih => exact ih _ hπ.2 (t.headAtTarget_of_not_headAtSource hπ.1)
-
 /-- A directed walk starting in a node that is not an ancestor of `C` is open given `C`. -/
 private theorem openFrom_of_allFwd {C : Set V} {x z : V} (π : G.Walk x z) (h : Prop)
     (hπ : π.AllFwd) (hx : x ∉ G.An C) (hh : h) : π.OpenFrom (G.An C) C h := by
@@ -687,40 +681,92 @@ theorem support_subset_An_of_interiorFrom {C : Set V} {a b c : V} (h : Prop)
           (mem_An_of_interiorFrom _ w hw.2.2 ht)
       · exact An_of_dir (t.dir_of_not_headAtTarget ht) hb
 
-/-- If there is no collider walk from `α` to `β`, then on a walk into `β` that is open given
-`D(α, β)` and whose nodes are in `An(α, β)`, every non-endpoint node is a collider. -/
-private theorem collFrom_of_openFrom_D {α β : V}
-    (hno : ¬ ∃ w : G.Walk α β, 0 < w.length ∧ w.NoNoncolliders ∧ w.HeadAtEnd ∧
-      ∀ v ∈ w.support, v ∈ G.An {α, β}) :
-    ∀ {x y : V} (t : G.Step x y) (w : G.Walk y β) (h : Prop),
-      (Walk.cons t w).OpenFrom (G.An (G.D α β)) (G.D α β) h →
-      (∀ v ∈ w.support, v ∈ G.An {α, β}) →
-      w.CollFrom t.HeadAtTarget ∧ w.LastHead t.HeadAtTarget
-  | _, _, t, .nil _, h, hw, _ => by
-    rw [Walk.openFrom_cons, Walk.openFrom_nil] at hw
-    exact ⟨trivial, hw.2.2⟩
-  | _, y, t, .cons t' w', h, hw, hAn => by
-    rw [Walk.openFrom_cons] at hw
-    obtain ⟨hc, hl⟩ := collFrom_of_openFrom_D hno t' w' _ hw.2.2
-      (fun v hv => hAn v (by simp [hv]))
-    have hy : y ∈ G.An {α, β} := hAn y (by simp)
-    by_cases hyα : y = α
-    · subst hyα
-      exact absurd ⟨.cons t' w', by simp, hc, hl, hAn⟩ hno
-    · have hyD : y ∈ G.D α β := mem_D.2 ⟨⟨hy, .cons t' w', by simp, hc, hl⟩, hyα⟩
-      have hw' := (Walk.openFrom_cons t' w').1 hw.2.2
-      have hcol : t.HeadAtTarget ∧ t'.HeadAtSource := by
-        by_contra hn
-        exact hw'.2.1 hn hyD
-      exact ⟨⟨hcol, hc⟩, hl⟩
+/-- The index `j` in the proof of Proposition 4.10. Let `γ_i ∼ ⋯ ∼ γ_m ∗→ β` be a final
+segment of a walk `ω` with a head at `β`, given by its first edge `t` and the remainder `w`.
+As `ω` has a head at `β`, the node `γ_i` is directedly collider-connected to `β` along `ω`
+exactly when `γ_{i+1}, …, γ_m` are colliders. One of the following holds.
+
+* Every node `γ_i, …, γ_m` is in `An(α, β)` and is directedly collider-connected to `β` along
+  `ω`.
+* The largest index `j ≥ i` for which this fails is `j = m`, and then `γ_m ∉ An(α, β)`, as
+  `γ_m` is always directedly collider-connected to `β` along `ω`.
+* The largest index `j ≥ i` for which this fails satisfies `j < m`: the segment is
+  `γ_i ∼ ⋯ ∼ γ_j ∼ γ_{j+1} ∼ ⋯ ∗→ β` (the walk `P` from `γ_i` to `γ_j`, the edge `t'` and
+  the final segment from `γ_{j+1}` given by `t''` and `w''`). -/
+private theorem allGood_or_exists_last_bad {α β : V} :
+    ∀ {x y : V} (t : G.Step x y) (w : G.Walk y β),
+      ((∀ v ∈ (Walk.cons t w).support, v ∈ G.An {α, β}) ∧ w.CollFrom t.HeadAtTarget) ∨
+      (∃ (x' : V) (P : G.Walk x x') (t' : G.Step x' β),
+        Walk.cons t w = P.append (.cons t' (.nil β)) ∧ x' ∉ G.An {α, β}) ∨
+      (∃ (x' y' z' : V) (P : G.Walk x x') (t' : G.Step x' y') (t'' : G.Step y' z')
+        (w'' : G.Walk z' β), Walk.cons t w = P.append (.cons t' (.cons t'' w'')) ∧
+          ¬ (x' ∈ G.An {α, β} ∧ (Walk.cons t'' w'').CollFrom t'.HeadAtTarget) ∧
+          (∀ v ∈ (Walk.cons t'' w'').support, v ∈ G.An {α, β}) ∧
+          w''.CollFrom t''.HeadAtTarget)
+  | x, _, t, .nil _ => by
+    by_cases hx : x ∈ G.An {α, β}
+    · refine .inl ⟨fun v hv => ?_, Walk.collFrom_nil.2 trivial⟩
+      rw [Walk.support_cons, List.mem_cons] at hv
+      rcases hv with hv | hv
+      · exact hv ▸ hx
+      · obtain rfl : v = β := by simpa using hv
+        exact G.subset_An _ (Or.inr rfl)
+    · exact .inr (.inl ⟨x, .nil _, t, (Walk.nil_append _).symm, hx⟩)
+  | x, y, t, .cons t'' w'' => by
+    rcases allGood_or_exists_last_bad (α := α) t'' w'' with
+      hgood | ⟨x', P, t', hP, hx'⟩ | ⟨x', y', z', P, t', t₂, w₂, hP, hbad, hsupp, hcoll⟩
+    · by_cases hx : x ∈ G.An {α, β} ∧ (Walk.cons t'' w'').CollFrom t.HeadAtTarget
+      · refine .inl ⟨fun v hv => ?_, hx.2⟩
+        rw [Walk.support_cons, List.mem_cons] at hv
+        rcases hv with hv | hv
+        · exact hv ▸ hx.1
+        · exact hgood.1 v hv
+      · exact .inr (.inr ⟨x, y, _, .nil _, t, t'', w'', (Walk.nil_append _).symm, hx,
+          hgood.1, hgood.2⟩)
+    · exact .inr (.inl ⟨x', .cons t P, t', by rw [Walk.cons_append, hP], hx'⟩)
+    · exact .inr (.inr ⟨x', y', z', .cons t P, t', t₂, w₂, by rw [Walk.cons_append, hP],
+        hbad, hsupp, hcoll⟩)
+
+/-- The second case in the proof of Proposition 4.10: if `γ_0 ∈ S` and `γ_j ∉ S`, where `S`
+is a set containing the parents of its nodes (below `S = An(α, β)`), then there is some
+`k ∈ {1, …, j}` such that `γ_k ∉ S` and `γ_k` is a collider, when the edge following `γ_j` has
+a head at `γ_j`. This is found by following the walk backwards from `γ_j` as long as the edges
+have a tail at the node `γ_k ∉ S` that is left, in which case `γ_{k-1} ∉ S`.
+
+The statement is the contrapositive for the walk `P` from `γ_0` to `γ_j`: if every collider
+among `γ_1, …, γ_{j-1}` is in `D ⊆ S`, then the last edge of `P` has a head at `γ_j`. -/
+private theorem lastHead_of_notMem {S D C : Set V}
+    (hS : ∀ u v : V, G.dir u v → v ∈ S → u ∈ S) (hD : D ⊆ S) :
+    ∀ {a x : V} (P : G.Walk a x) (h : Prop), P.InteriorFrom D C h → (a ∈ S ∨ h) → x ∉ S →
+      P.LastHead h
+  | _, _, .nil _, _, _, ha, hx => ha.resolve_left hx
+  | a, _, .cons t P, h, hP, ha, hx => by
+    rw [Walk.interiorFrom_cons] at hP
+    change P.LastHead t.HeadAtTarget
+    refine lastHead_of_notMem hS hD P _ hP.2.2 ?_ hx
+    by_cases ht : t.HeadAtTarget
+    · exact .inr ht
+    · have hts : t.HeadAtSource := by
+        cases t with
+        | fwd _ => simp at ht
+        | bwd _ => simp
+        | bi _ => simp
+      have haS : a ∈ S := ha.elim id fun hh => hD (hP.1 ⟨hh, hts⟩)
+      exact .inl (hS _ _ (t.dir_of_not_headAtTarget ht) haS)
 
 /-- **Proposition 4.10.** If there is no inducing path from `α` to `β` in `G`, then `β` is
-separated from `α` by `D(α, β)`. -/
+separated from `α` by `D(α, β)`.
+
+The proof follows the source. Let `ω` be a walk `α = γ_0 ∼ γ_1 ∼ ⋯ ∼ γ_m ∗→ β` with a head at
+`β`. If every `γ_i` is directedly collider-connected to `β` along `ω` and in `An(α, β)`, then
+`ω` can be shortened to an inducing path from `α` to `β`
+(`exists_isInducing_of_collider_walk`). Otherwise let `j` be the largest index for which this
+fails (`allGood_or_exists_last_bad`). If `γ_j` is not directedly collider-connected to `β`
+along `ω`, then `γ_{j+1}` is a noncollider and `ω` is closed in `γ_{j+1} ∈ D(α, β)`. If
+`γ_j ∉ An(α, β)`, then `ω` is closed in a collider `γ_k ∉ An(α, β)` with `k ∈ {1, …, j}`
+(`lastHead_of_notMem`). -/
 theorem muSep_D_of_not_isInducing {α β : V} (h : ¬ ∃ ν : G.Walk α β, ν.IsInducing) :
     G.MuSep {α} {β} (G.D α β) := by
-  have hno : ¬ ∃ w : G.Walk α β, 0 < w.length ∧ w.NoNoncolliders ∧ w.HeadAtEnd ∧
-      ∀ v ∈ w.support, v ∈ G.An {α, β} := fun ⟨w, hlen, hnc, hend, hAn⟩ =>
-    h (exists_isInducing_of_collider_walk w hlen hnc hend hAn)
   rw [muSep_iff]
   intro a ha b hb ω hω
   obtain rfl : α = a := (ha : a = α).symm
@@ -729,24 +775,50 @@ theorem muSep_D_of_not_isInducing {α β : V} (h : ¬ ∃ ν : G.Walk α β, ν.
   | nil => exact Walk.not_muConnecting_nil hω
   | @cons _ y _ s w =>
     rw [Walk.muConnecting_cons] at hω
-    have hD : G.D α β ⊆ G.An {α, β} := fun v hv => (mem_D.1 hv).1.1
-    have hAnD : G.An (G.D α β ∪ {α, β}) ⊆ G.An {α, β} :=
-      An_subset_An_of_subset_An (Set.union_subset hD (G.subset_An _))
-    have hy : y ∈ G.An (G.D α β ∪ {α, β}) := by
-      by_cases hs : s.HeadAtTarget
-      · exact G.An_mono (Set.union_subset_union_right _ fun x hx => Or.inr hx)
-          (mem_An_of_interiorFrom _ w hω.2.interiorFrom hs)
-      · exact An_of_dir (s.dir_of_not_headAtTarget hs) (G.subset_An _ (Or.inr (Or.inl rfl)))
-    have hsupp : ∀ v ∈ w.support, v ∈ G.An {α, β} := fun v hv =>
-      hAnD (support_subset_An_of_interiorFrom _ w hω.2.interiorFrom hy v hv)
+    have hend : w.LastHead s.HeadAtTarget := hω.2.lastHead
     have hopen : (Walk.cons s w).OpenFrom (G.An (G.D α β)) (G.D α β) False :=
       (Walk.openFrom_cons s w).2 ⟨fun hh => hh.1.elim, fun _ => hω.1, hω.2⟩
-    obtain ⟨hc, hl⟩ := collFrom_of_openFrom_D hno s w False hopen hsupp
-    refine hno ⟨.cons s w, by simp, hc, hl, fun v hv => ?_⟩
-    rw [Walk.support_cons, List.mem_cons] at hv
-    rcases hv with rfl | hv
-    · exact G.subset_An _ (Or.inl rfl)
-    · exact hsupp v hv
+    have hDS : G.An (G.D α β) ⊆ G.An {α, β} :=
+      An_subset_An_of_subset_An fun v hv => (mem_D.1 hv).1.1
+    -- the case `γ_j ∉ An(α, β)`, where `γ_{j+1} ∈ An(α, β)` or `j = m`
+    have case2 : ∀ {x' y' : V} (P : G.Walk α x') (t' : G.Step x' y') (rest : G.Walk y' β),
+        Walk.cons s w = P.append (.cons t' rest) → x' ∉ G.An {α, β} → y' ∈ G.An {α, β} →
+        False := by
+      intro x' y' P t' rest hsplit hx' hy'
+      rw [hsplit, Walk.openFrom_append, Walk.openFrom_cons] at hopen
+      have hts : t'.HeadAtSource := by
+        by_contra hn
+        exact hx' (An_of_dir (t'.dir_of_not_headAtSource hn) hy')
+      have hl := lastHead_of_notMem (fun u v huv hv => An_of_dir huv hv) hDS P False hopen.1
+        (.inl (G.subset_An _ (Or.inl rfl))) hx'
+      exact hx' (hDS (hopen.2.1 ⟨hl, hts⟩))
+    rcases allGood_or_exists_last_bad (α := α) s w with
+      ⟨hsupp, hcoll⟩ | ⟨x', P, t', hsplit, hx'⟩ |
+        ⟨x', y', z', P, t', t'', w'', hsplit, hbad, hsupp, hcoll⟩
+    · -- there must exist an index `i` as in the source
+      exact h (exists_isInducing_of_collider_walk (.cons s w) (by simp) hcoll hend hsupp)
+    · -- `j = m`
+      exact case2 P t' (.nil _) hsplit hx' (G.subset_An _ (Or.inr rfl))
+    · have hy' : y' ∈ G.An {α, β} := hsupp y' (by
+        rw [Walk.support_cons]
+        exact List.mem_cons_self)
+      by_cases hx' : x' ∈ G.An {α, β}
+      · -- `γ_j` is not directedly collider-connected to `β` along `ω`
+        have hend' : w''.LastHead t''.HeadAtTarget := by
+          have hlast : (Walk.cons s w).LastHead False := hend
+          rw [hsplit, Walk.lastHead_append_walk] at hlast
+          exact hlast
+        have hnc : ¬ (t'.HeadAtTarget ∧ t''.HeadAtSource) := fun hc =>
+          hbad ⟨hx', (Walk.collFrom_cons t'' w'').2 ⟨hc, hcoll⟩⟩
+        have hyα : y' ≠ α := by
+          intro hyα
+          subst hyα
+          exact h (exists_isInducing_of_collider_walk (.cons t'' w'') (by simp) hcoll hend'
+            hsupp)
+        have hyD : y' ∈ G.D α β := mem_D.2 ⟨⟨hy', .cons t'' w'', by simp, hcoll, hend'⟩, hyα⟩
+        rw [hsplit, Walk.openFrom_append, Walk.openFrom_cons, Walk.openFrom_cons] at hopen
+        exact hopen.2.2.2.2.1 hnc hyD
+      · exact case2 P t' (.cons t'' w'') hsplit hx' hy'
 
 /-- A walk of bidirected edges can be transferred to any graph containing its edges. -/
 theorem Walk.exists_map_allBi {G G' : DMG V} (hb : ∀ a b : V, G.bi a b → G'.bi a b) {x z : V}

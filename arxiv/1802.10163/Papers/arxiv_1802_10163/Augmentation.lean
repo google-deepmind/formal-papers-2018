@@ -301,20 +301,6 @@ theorem muSep_iff_mSep_historyVersion (G : DMG V) (A B C : Set V) :
         fun hn ⟨c', hc', hcγ⟩ => c2 (fun hh => hn ⟨hl'.2 hh.1, hts.2 hh.2⟩)
           (Sum.inl.inj hcγ ▸ hc'), Walk.interiorFrom_nil.2 trivial⟩
 
-/-- A version of Proposition D.2 for walks: `B` is `μ`-separated from `A` given `C` in `G` if
-and only if there is no walk in `G(B)` between `A \ C` and `B^p` on which every collider is in
-`An(C)` and no noncollider is in `C`. -/
-theorem muSep_iff_forall_not_mInterior (G : DMG V) (A B C : Set V) :
-    G.MuSep A B C ↔ ∀ x ∈ Sum.inl '' (A \ C), ∀ y ∈ Set.range (Sum.inr : B → V ⊕ B),
-      ∀ W : (G.historyVersion B).Walk x y, ¬ W.MInterior (Sum.inl '' C) := by
-  constructor
-  · rw [muSep_iff]
-    rintro hsep _ ⟨α, ⟨hαA, hαC⟩, rfl⟩ _ ⟨b, rfl⟩ W
-    exact not_mInterior_of_forall hsep hαA hαC b W
-  · intro h
-    rw [muSep_iff_mSep_historyVersion, mSep_iff]
-    exact fun x hx y hy W hW => h x hx y hy W hW.2
-
 end DMG
 
 end

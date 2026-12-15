@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Papers.arxiv_1802_10163.Augmentation
+public import Papers.arxiv_1802_10163.WalkMap
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
 
 /-!
@@ -13,8 +14,10 @@ public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
 From Section D of the supplementary material of arXiv:1802.10163v2: the augmented graph of a
 DMG (Definition D.3) and the augmentation criterion for `μ`-separation (Proposition D.4).
 
-The source derives Proposition D.4 from Proposition D.2 and Theorem 1 of Richardson (2003).
-The latter is proved here, for arbitrary DMGs, in the form `undirSep_augmented_iff`.
+The source derives Proposition D.4 from Proposition D.2 and Theorem 1 of Richardson (2003),
+after removing loops, and the proof of `muSep_iff_undirSep_augmented` follows these steps.
+Theorem 1 of Richardson (2003) is not available in Mathlib and is proved here for DMGs, as
+`mSep_iff_undirSep_augmented`.
 -/
 
 namespace Papers.arxiv_1802_10163
@@ -275,10 +278,11 @@ private theorem interiorFrom_of_mInterior {C : Set V} {a b : V} {w : G.Walk a b}
     exact (Walk.interiorFrom_cons s w).2
       ⟨fun hh => hh.1.elim, fun _ => ha, (Walk.mInterior_cons s w).1 hw⟩
 
-/-- The augmentation criterion for `m`-separation (Richardson (2003), Theorem 1, for DMGs).
-Let `A` and `B` be disjoint from `C`. Then `A` and `B` are separated by `C` in the augmented
-graph of the subgraph induced by `An(A ∪ B ∪ C)` if and only if there is no walk between `A`
-and `B` on which every collider is in `An(C)` and no noncollider is in `C`. -/
+/-- The augmentation criterion in walk form, from which Theorem 1 of Richardson (2003) is
+derived below (`mSep_iff_undirSep_augmented`). Let `A` and `B` be disjoint from `C`. Then `A`
+and `B` are separated by `C` in the augmented graph of the subgraph induced by `An(A ∪ B ∪ C)`
+if and only if there is no walk between `A` and `B` on which every collider is in `An(C)` and
+no noncollider is in `C`. -/
 theorem undirSep_augmented_iff (G : DMG V) {A B C : Set V} (hA : Disjoint A C)
     (hB : Disjoint B C) :
     UndirSep (G.induce (G.An (A ∪ B ∪ C))).augmented (Subtype.val ⁻¹' A) (Subtype.val ⁻¹' B)
@@ -321,9 +325,253 @@ theorem undirSep_augmented_iff (G : DMG V) {A B C : Set V} (hA : Disjoint A C)
     · exact hno a.1 ha y' hy' w'' (Walk.mInterior_of_interiorFrom hw'')
     · exact hno a' ha' y' hy' w'' (Walk.mInterior_of_interiorFrom hw'')
 
+/-- **Theorem 1 of Richardson (2003)**, for DMGs. Let `A` and `B` be disjoint from `C`. Then
+`A` and `B` are `m`-separated by `C` in `G` if and only if `A` and `B` are separated by `C` in
+the augmented graph of `G_{An(A ∪ B ∪ C)}`.
+
+The source cites this theorem, which is stated for acyclic directed mixed graphs, and notes
+that its proof does not use acyclicity. Here it is proved for an arbitrary DMG; the proof uses
+neither acyclicity nor the absence of loops. It rests on the walk form of the criterion
+(`undirSep_augmented_iff`) and on the fact that a walk on which every collider is in `An(C)`
+and no noncollider is in `C` can be trimmed down to an `m`-connecting path
+(`Walk.exists_nodup_support_interiorFrom`). -/
+theorem mSep_iff_undirSep_augmented (G : DMG V) {A B C : Set V} (hA : Disjoint A C)
+    (hB : Disjoint B C) :
+    G.MSep A B C ↔
+      UndirSep (G.induce (G.An (A ∪ B ∪ C))).augmented (Subtype.val ⁻¹' A)
+        (Subtype.val ⁻¹' B) (Subtype.val ⁻¹' C) := by
+  rw [undirSep_augmented_iff G hA hB, mSep_iff]
+  constructor
+  · intro h a ha b hb w hw
+    obtain ⟨p, hp, hpath⟩ := Walk.exists_nodup_support_interiorFrom w False
+      (interiorFrom_of_mInterior hw (Set.disjoint_left.1 hA ha))
+    exact h a ha b hb p (Walk.mConnecting_iff.2
+      ⟨(Walk.isPath_iff p).2 hpath, Walk.mInterior_of_interiorFrom hp⟩)
+  · intro h a ha b hb w hw
+    exact h a ha b hb w (Walk.mConnecting_iff.1 hw).2
+
+/-! ### Removing loops
+
+The proof of Proposition D.4 in the source passes to the DMG obtained by removing all loops.
+The auxiliary results are stated for a pair of graphs `H'`, `H` such that `H'` is `H` with its
+loops removed, so that they apply to `G.removeLoops` and `G`, and to induced subgraphs of
+these. -/
+
+/-- The DMG obtained from `G` by removing all loops. -/
+def removeLoops (G : DMG V) : DMG V :=
+  ofRel (fun a b => G.dir a b ∧ a ≠ b) (fun a b => G.bi a b ∧ a ≠ b)
+    (fun _ _ h => ⟨G.bi_symm h.1, h.2.symm⟩)
+
+theorem removeLoops_dir_iff {a b : V} : G.removeLoops.dir a b ↔ G.dir a b ∧ a ≠ b := Iff.rfl
+
+theorem removeLoops_bi_iff {a b : V} : G.removeLoops.bi a b ↔ G.bi a b ∧ a ≠ b := Iff.rfl
+
+/-- Removing loops does not change ancestry. -/
+private theorem An_eq_of_loops_removed {H H' : DMG V}
+    (hd : ∀ a b : V, H'.dir a b ↔ H.dir a b ∧ a ≠ b) (C : Set V) : H'.An C = H.An C := by
+  have up : ∀ {x c : V}, Relation.ReflTransGen H'.dir x c →
+      Relation.ReflTransGen H.dir x c := by
+    intro x c h
+    induction h with
+    | refl => exact .refl
+    | tail _ hbc ih => exact ih.tail ((hd _ _).1 hbc).1
+  have down : ∀ {x c : V}, Relation.ReflTransGen H.dir x c →
+      Relation.ReflTransGen H'.dir x c := by
+    intro x c h
+    induction h with
+    | refl => exact .refl
+    | @tail b c _ hbc ih =>
+      by_cases hne : b = c
+      · exact hne ▸ ih
+      · exact ih.tail ((hd _ _).2 ⟨hbc, hne⟩)
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨c, hc, hxc⟩ := mem_An.1 hx
+    exact mem_An.2 ⟨c, hc, up hxc⟩
+  · intro hx
+    obtain ⟨c, hc, hxc⟩ := mem_An.1 hx
+    exact mem_An.2 ⟨c, hc, down hxc⟩
+
+/-- An edge between distinct nodes is an edge of the graph with loops removed. -/
+private theorem exists_step_of_ne {H H' : DMG V}
+    (dd : ∀ a b : V, H.dir a b → a ≠ b → H'.dir a b)
+    (db : ∀ a b : V, H.bi a b → a ≠ b → H'.bi a b) {a b : V} (t : H.Step a b) (hab : a ≠ b) :
+    ∃ t' : H'.Step a b, (t'.HeadAtSource ↔ t.HeadAtSource) ∧
+      (t'.HeadAtTarget ↔ t.HeadAtTarget) := by
+  cases t with
+  | fwd h => exact ⟨.fwd (dd _ _ h hab), by simp, by simp⟩
+  | bwd h => exact ⟨.bwd (dd _ _ h hab.symm), by simp, by simp⟩
+  | bi h => exact ⟨.bi (db _ _ h hab), by simp, by simp⟩
+
+/-- A path has no loops, and is therefore a path in the graph with loops removed. -/
+private theorem exists_map_eq_of_nodup {H H' : DMG V}
+    (ud : ∀ a b : V, H'.dir a b → H.dir a b) (ub : ∀ a b : V, H'.bi a b → H.bi a b)
+    (dd : ∀ a b : V, H.dir a b → a ≠ b → H'.dir a b)
+    (db : ∀ a b : V, H.bi a b → a ≠ b → H'.bi a b) :
+    ∀ {a b : V} (w : H.Walk a b), w.support.Nodup → ∃ w' : H'.Walk a b, w'.map ud ub = w := by
+  intro a b w
+  induction w with
+  | nil _ => exact fun _ => ⟨.nil _, Walk.map_nil ud ub _⟩
+  | @cons a y b t w ih =>
+    intro hnd
+    rw [Walk.support_cons, List.nodup_cons] at hnd
+    have hay : a ≠ y := fun h => hnd.1 (h.symm ▸ w.start_mem_support)
+    obtain ⟨w', hw'⟩ := ih hnd.2
+    obtain ⟨t', ht'⟩ : ∃ t' : H'.Step a y, t'.map ud ub = t := by
+      cases t with
+      | fwd h => exact ⟨.fwd (dd _ _ h hay), rfl⟩
+      | bwd h => exact ⟨.bwd (dd _ _ h hay.symm), rfl⟩
+      | bi h => exact ⟨.bi (db _ _ h hay), rfl⟩
+    exact ⟨.cons t' w', by rw [Walk.map_cons, ht', hw']⟩
+
+private theorem map_support {H H' : DMG V} (ud : ∀ a b : V, H'.dir a b → H.dir a b)
+    (ub : ∀ a b : V, H'.bi a b → H.bi a b) {a b : V} (w : H'.Walk a b) :
+    (w.map ud ub).support = w.support := by
+  rw [Walk.support_eq_sources_append, Walk.support_eq_sources_append, Walk.map_sources]
+
+private theorem map_mInterior {H H' : DMG V} (ud : ∀ a b : V, H'.dir a b → H.dir a b)
+    (ub : ∀ a b : V, H'.bi a b → H.bi a b) {C : Set V} (hAn : H'.An C = H.An C) {a b : V}
+    (w : H'.Walk a b) : (w.map ud ub).MInterior C ↔ w.MInterior C := by
+  cases w with
+  | nil =>
+    exact ⟨fun _ => Walk.mInterior_of_interiorFrom (Walk.interiorFrom_nil.2 trivial),
+      fun _ => Walk.mInterior_of_interiorFrom (Walk.interiorFrom_nil.2 trivial)⟩
+  | cons s w =>
+    rw [Walk.map_cons, Walk.mInterior_cons, Walk.mInterior_cons, Walk.map_interiorFrom,
+      Step.map_headAtTarget, hAn]
+
+/-- Removing loops does not change `m`-separation. -/
+private theorem mSep_iff_of_loops_removed {H H' : DMG V}
+    (ud : ∀ a b : V, H'.dir a b → H.dir a b) (ub : ∀ a b : V, H'.bi a b → H.bi a b)
+    (dd : ∀ a b : V, H.dir a b → a ≠ b → H'.dir a b)
+    (db : ∀ a b : V, H.bi a b → a ≠ b → H'.bi a b) (hAn : ∀ C : Set V, H'.An C = H.An C)
+    (A B C : Set V) : H'.MSep A B C ↔ H.MSep A B C := by
+  rw [mSep_iff, mSep_iff]
+  constructor
+  · intro h a ha b hb w hw
+    rw [Walk.mConnecting_iff] at hw
+    obtain ⟨w', rfl⟩ := exists_map_eq_of_nodup ud ub dd db w ((Walk.isPath_iff w).1 hw.1)
+    refine h a ha b hb w' (Walk.mConnecting_iff.2
+      ⟨?_, (map_mInterior ud ub (hAn C) w').1 hw.2⟩)
+    rw [Walk.isPath_iff, ← map_support ud ub w']
+    exact (Walk.isPath_iff _).1 hw.1
+  · intro h a ha b hb w hw
+    rw [Walk.mConnecting_iff] at hw
+    refine h a ha b hb (w.map ud ub) (Walk.mConnecting_iff.2
+      ⟨?_, (map_mInterior ud ub (hAn C) w).2 hw.2⟩)
+    rw [Walk.isPath_iff, map_support]
+    exact (Walk.isPath_iff _).1 hw.1
+
+private theorem collFrom_of_collFrom {H : DMG V} {a b : V} {m h : Prop} (w : H.Walk a b)
+    (hw : w.CollFrom m) (hh : h) : w.CollFrom h := by
+  cases w with
+  | nil => exact Walk.collFrom_nil.2 trivial
+  | cons t w =>
+    rw [Walk.collFrom_cons] at hw ⊢
+    exact ⟨⟨hh, hw.1.2⟩, hw.2⟩
+
+/-- Loops can be removed from a walk on which every node except the final one is a
+collider. -/
+private theorem exists_collFrom_of_loops_removed {H H' : DMG V}
+    (dd : ∀ a b : V, H.dir a b → a ≠ b → H'.dir a b)
+    (db : ∀ a b : V, H.bi a b → a ≠ b → H'.bi a b) :
+    ∀ {a b : V} (w : H.Walk a b) (h : Prop), w.CollFrom h →
+      ∃ w' : H'.Walk a b, w'.CollFrom h := by
+  intro a b w
+  induction w with
+  | nil _ => exact fun _ _ => ⟨.nil _, Walk.collFrom_nil.2 trivial⟩
+  | @cons a y b t w ih =>
+    intro h hw
+    rw [Walk.collFrom_cons] at hw
+    obtain ⟨w', hw'⟩ := ih _ hw.2
+    by_cases hay : a = y
+    · subst hay
+      exact ⟨w', collFrom_of_collFrom w' hw' hw.1.1⟩
+    · obtain ⟨t', hs, ht⟩ := exists_step_of_ne dd db t hay
+      exact ⟨.cons t' w', (Walk.collFrom_cons t' w').2
+        ⟨⟨hw.1.1, hs.2 hw.1.2⟩, by rw [propext ht]; exact hw'⟩⟩
+
+/-- Loops can be removed from a walk between distinct nodes on which every non-endpoint node
+is a collider. -/
+private theorem exists_noNoncolliders_of_loops_removed {H H' : DMG V}
+    (dd : ∀ a b : V, H.dir a b → a ≠ b → H'.dir a b)
+    (db : ∀ a b : V, H.bi a b → a ≠ b → H'.bi a b) :
+    ∀ {a b : V} (w : H.Walk a b), a ≠ b → w.NoNoncolliders →
+      ∃ w' : H'.Walk a b, 0 < w'.length ∧ w'.NoNoncolliders := by
+  intro a b w
+  induction w with
+  | nil _ => exact fun hab _ => absurd rfl hab
+  | @cons a y b s w ih =>
+    intro hab hw
+    rw [Walk.noNoncolliders_cons] at hw
+    by_cases hay : a = y
+    · subst hay
+      refine ih hab ?_
+      cases w with
+      | nil => exact Walk.noNoncolliders_nil.2 trivial
+      | cons s₂ w₂ =>
+        exact (Walk.noNoncolliders_cons s₂ w₂).2 ((Walk.collFrom_cons s₂ w₂).1 hw).2
+    · obtain ⟨w', hw'⟩ := exists_collFrom_of_loops_removed (H' := H') dd db w _ hw
+      obtain ⟨t', -, ht⟩ := exists_step_of_ne dd db s hay
+      exact ⟨.cons t' w', by simp, (Walk.noNoncolliders_cons t' w').2
+        (by rw [propext ht]; exact hw')⟩
+
+/-- Removing loops does not change the augmented graph. -/
+private theorem augmented_eq_of_loops_removed {H H' : DMG V}
+    (ud : ∀ a b : V, H'.dir a b → H.dir a b) (ub : ∀ a b : V, H'.bi a b → H.bi a b)
+    (dd : ∀ a b : V, H.dir a b → a ≠ b → H'.dir a b)
+    (db : ∀ a b : V, H.bi a b → a ≠ b → H'.bi a b) : H'.augmented = H.augmented := by
+  ext a b
+  rw [augmented_adj, augmented_adj]
+  constructor
+  · rintro ⟨hne, w, hpos, hw⟩
+    refine ⟨hne, w.map ud ub, by rw [Walk.map_length]; exact hpos, ?_⟩
+    cases w with
+    | nil => simp at hpos
+    | cons s w₀ =>
+      rw [Walk.map_cons, Walk.noNoncolliders_cons, Step.map_headAtTarget,
+        collFrom_iff_interiorFrom, Walk.map_interiorFrom, ← collFrom_iff_interiorFrom]
+      exact (Walk.noNoncolliders_cons s w₀).1 hw
+  · rintro ⟨hne, w, -, hw⟩
+    exact ⟨hne, exists_noNoncolliders_of_loops_removed dd db w hne hw⟩
+
+/-- Removing all loops from `G` does not change ancestry. -/
+theorem An_removeLoops (G : DMG V) (C : Set V) : G.removeLoops.An C = G.An C :=
+  An_eq_of_loops_removed (fun _ _ => removeLoops_dir_iff) C
+
+/-- Removing all loops from `G` does not change `m`-separation: an `m`-connecting path has no
+loops, and ancestry is not changed. -/
+theorem mSep_removeLoops (G : DMG V) (A B C : Set V) :
+    G.removeLoops.MSep A B C ↔ G.MSep A B C :=
+  mSep_iff_of_loops_removed (fun _ _ h => (removeLoops_dir_iff.1 h).1)
+    (fun _ _ h => (removeLoops_bi_iff.1 h).1) (fun _ _ h hne => removeLoops_dir_iff.2 ⟨h, hne⟩)
+    (fun _ _ h hne => removeLoops_bi_iff.2 ⟨h, hne⟩) (An_removeLoops G) A B C
+
+/-- Removing all loops from `G` does not change the augmented graph of an induced subgraph:
+distinct nodes are collider-connected in `(G')_S` if and only if they are collider-connected in
+`G_S`, where `G'` is `G` with all loops removed. -/
+theorem augmented_induce_removeLoops (G : DMG V) (S : Set V) :
+    (G.removeLoops.induce S).augmented = (G.induce S).augmented :=
+  augmented_eq_of_loops_removed
+    (fun _ _ h => induce_dir_iff.2 (removeLoops_dir_iff.1 (induce_dir_iff.1 h)).1)
+    (fun _ _ h => induce_bi_iff.2 (removeLoops_bi_iff.1 (induce_bi_iff.1 h)).1)
+    (fun _ _ h hne => induce_dir_iff.2
+      (removeLoops_dir_iff.2 ⟨induce_dir_iff.1 h, fun h' => hne (Subtype.ext h')⟩))
+    (fun _ _ h hne => induce_bi_iff.2
+      (removeLoops_bi_iff.2 ⟨induce_bi_iff.1 h, fun h' => hne (Subtype.ext h')⟩))
+
 /-- **Proposition D.4.** Let `G` be a DMG and `A, B, C ⊆ V`. Then `B` is `μ`-separated from
 `A` given `C` in `G` if and only if `A \ C` and `B^p` are separated by `C` in the augmented
-graph of `G(B)_{An(A ∪ B^p ∪ C)}`. -/
+graph of `G(B)_{An(A ∪ B^p ∪ C)}`.
+
+The proof follows the source. By Proposition D.2, `μ`-separation in `G` is `m`-separation of
+`A \ C` and `B^p` by `C` in `G(B)`. Let `G(B)'` be the DMG obtained from `G(B)` by removing all
+loops; this does not change the `m`-separation (`mSep_removeLoops`). By Theorem 1 of
+Richardson (2003), which is proved here as `mSep_iff_undirSep_augmented`, the `m`-separation in
+`G(B)'` is separation in the augmented graph of the ancestral subgraph of `G(B)'`, which is
+the augmented graph of the ancestral subgraph of `G(B)` (`An_removeLoops` and
+`augmented_induce_removeLoops`). -/
 theorem muSep_iff_undirSep_augmented (G : DMG V) (A B C : Set V) :
     G.MuSep A B C ↔
       UndirSep ((G.historyVersion B).induce
@@ -353,8 +601,16 @@ theorem muSep_iff_undirSep_augmented (G : DMG V) (A B C : Set V) :
     rw [Set.disjoint_left]
     rintro _ ⟨b, rfl⟩ ⟨c, hc, hcb⟩
     exact Sum.inl_ne_inr hcb
-  rw [hS, undirSep_augmented_iff _ hA hB]
-  exact muSep_iff_forall_not_mInterior G A B C
+  -- `An(A ∪ B^p ∪ C) = An((A \ C) ∪ B^p ∪ C)`
+  rw [hS]
+  -- Proposition D.2
+  rw [muSep_iff_mSep_historyVersion]
+  -- removing all loops from `G(B)` does not change `m`-separation
+  rw [← mSep_removeLoops]
+  -- Theorem 1 of Richardson (2003), applied to `G(B)'`
+  rw [mSep_iff_undirSep_augmented _ hA hB]
+  -- the augmented graphs of the ancestral subgraphs of `G(B)'` and `G(B)` are equal
+  rw [An_removeLoops, augmented_induce_removeLoops]
 
 end DMG
 

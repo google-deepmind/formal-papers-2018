@@ -314,36 +314,6 @@ theorem exists_walk_of_segments {G G' : DMG V} {O : Set V}
     rw [Walk.lastHead_append_walk, propext hl]
     exact hL2
 
-/-- Under the hypothesis of `exists_walk_of_segments`, every directed edge of the latent
-projection of `G'` is in the latent projection of `G`. -/
-theorem latentProjection_dir_of_segments {G G' : DMG V} {O : Set V}
-    (hseg : ∀ (a b : V) (T : G'.Step a b), ∃ (x : V) (s0 : G.Step a x) (u : G.Walk x b),
-      u.NoCollFrom O s0.HeadAtTarget ∧ (s0.HeadAtSource ↔ T.HeadAtSource) ∧
-        (u.LastHead s0.HeadAtTarget ↔ T.HeadAtTarget))
-    {a b : O} (h : (G'.latentProjection O).dir a b) : (G.latentProjection O).dir a b := by
-  obtain ⟨x, s, w, hs, hw, hl⟩ := latentProjection_dir_iff.1 h
-  obtain ⟨x', s0, u, hu, hs0, hl0⟩ := hseg _ _ s
-  obtain ⟨W', hW', hL'⟩ := exists_walk_of_segments hseg _ w hw
-  refine latentProjection_dir_iff.2 ⟨x', s0, u.append W', fun hh => hs (hs0.1 hh),
-    Walk.noCollFrom_append_walk _ u W' hu (by rw [propext hl0]; exact hW'), ?_⟩
-  rw [Walk.lastHead_append_walk, propext hl0]
-  exact hL'.2 hl
-
-/-- Under the hypothesis of `exists_walk_of_segments`, every bidirected edge of the latent
-projection of `G'` is in the latent projection of `G`. -/
-theorem latentProjection_bi_of_segments {G G' : DMG V} {O : Set V}
-    (hseg : ∀ (a b : V) (T : G'.Step a b), ∃ (x : V) (s0 : G.Step a x) (u : G.Walk x b),
-      u.NoCollFrom O s0.HeadAtTarget ∧ (s0.HeadAtSource ↔ T.HeadAtSource) ∧
-        (u.LastHead s0.HeadAtTarget ↔ T.HeadAtTarget))
-    {a b : O} (h : (G'.latentProjection O).bi a b) : (G.latentProjection O).bi a b := by
-  obtain ⟨x, s, w, hs, hw, hl⟩ := latentProjection_bi_iff.1 h
-  obtain ⟨x', s0, u, hu, hs0, hl0⟩ := hseg _ _ s
-  obtain ⟨W', hW', hL'⟩ := exists_walk_of_segments hseg _ w hw
-  refine latentProjection_bi_iff.2 ⟨x', s0, u.append W', hs0.2 hs,
-    Walk.noCollFrom_append_walk _ u W' hu (by rw [propext hl0]; exact hW'), ?_⟩
-  rw [Walk.lastHead_append_walk, propext hl0]
-  exact hL'.2 hl
-
 /-- Equation (3.1) for the latent projection: `I(m(G, O)) = (I(G))^O`, where subsets of `O`
 are identified with their images in `V`. -/
 theorem mem_indepModel_latentProjection_iff (G : DMG V) (O : Set V) (A B C : Set O) :

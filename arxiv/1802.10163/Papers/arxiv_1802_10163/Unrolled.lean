@@ -5,10 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Papers.arxiv_1802_10163.Augmentation
-public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Finite.Prod
-public import Mathlib.Data.Set.Finite.Lattice
-public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Data.Set.Card
 
 /-!
 # Unrolled graphs
@@ -172,119 +170,217 @@ theorem mSep_unrolled_of_muSep (G : DMG V) (T : ℕ) (A B C : Set V) (h : G.MuSe
     rw [Walk.openFrom_iff_interiorFrom_lastHead, propext ht]
     exact ⟨hW', hl.2 hlast⟩
 
-/-- A directed path in `G` is unrolled forward in time. -/
-private theorem exists_chain_unrolled {b c : V} (hbc : Relation.ReflTransGen G.dir b c) :
-    ∃ d : ℕ, ∀ (T t : ℕ) (ht : t + d ≤ T), ∃ k : Fin (T + 1), (k : ℕ) = t + d ∧
-      Relation.ReflTransGen (G.unrolled T).dir (⟨t, by omega⟩, b) (k, c) := by
-  induction hbc using Relation.ReflTransGen.head_induction_on with
-  | refl => exact ⟨0, fun T t ht => ⟨⟨t, by omega⟩, rfl, .refl⟩⟩
+/-- A directed path in `G`, given by its nodes `f 0, …, f n`. -/
+private theorem exists_dirPath {b c : V} (h : Relation.ReflTransGen G.dir b c) :
+    ∃ (n : ℕ) (f : ℕ → V), f 0 = b ∧ f n = c ∧ ∀ i < n, G.dir (f i) (f (i + 1)) := by
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨0, fun _ => c, rfl, rfl, fun i hi => absurd hi (Nat.not_lt_zero i)⟩
   | @head b b₁ hbb₁ _ ih =>
-    obtain ⟨d, hd⟩ := ih
-    refine ⟨d + 1, fun T t ht => ?_⟩
-    obtain ⟨k, hk, hch⟩ := hd T (t + 1) (by omega)
-    refine ⟨k, by omega, .head ?_ hch⟩
-    exact unrolled_dir_iff.2 ⟨hbb₁, Fin.mk_lt_mk.2 (Nat.lt_succ_self t)⟩
+    obtain ⟨n, f, h0, hn, hf⟩ := ih
+    refine ⟨n + 1, fun k => if k = 0 then b else f (k - 1), by simp, by simpa using hn, ?_⟩
+    intro i hi
+    cases i with
+    | zero => simpa [h0] using hbb₁
+    | succ j => simpa using hf j (by omega)
 
-private theorem exists_mem_An_unrolled {C : Set V} {b : V} (hb : b ∈ G.An C) :
-    ∃ d : ℕ, ∀ (T t : ℕ) (ht : t + d < T),
-      ((⟨t, by omega⟩ : Fin (T + 1)), b) ∈ (G.unrolled T).An (slicesBelow T C) := by
-  obtain ⟨c, hc, hbc⟩ := mem_An.1 hb
-  obtain ⟨d, hd⟩ := exists_chain_unrolled hbc
-  refine ⟨d, fun T t ht => ?_⟩
-  obtain ⟨k, hk, hch⟩ := hd T t (by omega)
-  exact mem_An.2 ⟨(k, c), ⟨hc, by
-    change (k : ℕ) < T
+/-- In a finite graph, a directed path between two nodes can be chosen with at most `|E|`
+edges: a directed path of minimal length does not use an edge twice. -/
+private theorem exists_short_dirPath [Finite V] {b c : V}
+    (h : Relation.ReflTransGen G.dir b c) :
+    ∃ (n : ℕ) (f : ℕ → V), n ≤ G.dirSet.ncard ∧ f 0 = b ∧ f n = c ∧
+      ∀ i < n, G.dir (f i) (f (i + 1)) := by
+  classical
+  have hex := exists_dirPath h
+  obtain ⟨n, ⟨f, h0, hn, hf⟩, hmin⟩ : ∃ n : ℕ,
+      (∃ f : ℕ → V, f 0 = b ∧ f n = c ∧ ∀ i < n, G.dir (f i) (f (i + 1))) ∧
+      ∀ m < n, ¬ ∃ f : ℕ → V, f 0 = b ∧ f m = c ∧ ∀ i < m, G.dir (f i) (f (i + 1)) :=
+    ⟨Nat.find hex, Nat.find_spec hex, fun m hm => Nat.find_min hex hm⟩
+  refine ⟨n, f, ?_, h0, hn, hf⟩
+  by_contra hlt
+  rw [not_le] at hlt
+  -- if `f i = f j` with `i < j < n`, the path can be shortened
+  have key : ∀ i j : ℕ, i < j → j < n → f i = f j → False := by
+    intro i j hij hj hfij
+    refine hmin (n - (j - i)) (by omega)
+      ⟨fun k => if k ≤ i then f k else f (k + (j - i)), ?_, ?_, ?_⟩
+    · dsimp only
+      rw [ite_eq_left (Nat.zero_le i)]
+      exact h0
+    · dsimp only
+      rw [ite_eq_right (by omega), Nat.sub_add_cancel (by omega)]
+      exact hn
+    · intro k hk
+      dsimp only
+      by_cases hki : k + 1 ≤ i
+      · rw [ite_eq_left (by omega), ite_eq_left hki]
+        exact hf k (by omega)
+      · by_cases hk' : k ≤ i
+        · have hk_eq : k = i := by omega
+          rw [ite_eq_left hk', ite_eq_right hki, hk_eq, hfij,
+            show i + 1 + (j - i) = j + 1 by omega]
+          exact hf j hj
+        · rw [ite_eq_right hk', ite_eq_right hki, show k + 1 + (j - i) = k + (j - i) + 1 by omega]
+          exact hf _ (by omega)
+  obtain ⟨i, hi, j, hj, hij, heq⟩ := Set.exists_ne_map_eq_of_ncard_lt_of_maps_to
+    (s := ((Finset.range n : Finset ℕ) : Set ℕ)) (t := G.dirSet)
+    (f := fun i => (f i, f (i + 1)))
+    (by rw [Set.ncard_coe_finset, Finset.card_range]; exact hlt)
+    (fun i hi => hf i (Finset.mem_range.1 (Finset.mem_coe.1 hi)))
+  have hi' := Finset.mem_range.1 (Finset.mem_coe.1 hi)
+  have hj' := Finset.mem_range.1 (Finset.mem_coe.1 hj)
+  have hfij : f i = f j := (Prod.mk.inj heq).1
+  rcases Nat.lt_or_gt_of_ne hij with hlt' | hlt'
+  · exact key i j hlt' hj' hfij
+  · exact key j i hlt' hi' hfij.symm
+
+/-- A directed path in `G` with nodes `f 0, …, f n` is unrolled forward in time, starting at
+time `t`. -/
+private theorem reflTransGen_unrolled {T : ℕ} (f : ℕ → V) :
+    ∀ (n t : ℕ) (_ : ∀ i < n, G.dir (f i) (f (i + 1))) (ht : t + n ≤ T),
+      Relation.ReflTransGen (G.unrolled T).dir
+        ((⟨t, by omega⟩ : Fin (T + 1)), f 0) ((⟨t + n, by omega⟩ : Fin (T + 1)), f n)
+  | 0, _, _, _ => .refl
+  | n + 1, t, hf, ht =>
+    (reflTransGen_unrolled f n t (fun i hi => hf i (by omega)) (by omega)).tail
+      (unrolled_dir_iff.2 ⟨hf n (by omega), Fin.mk_lt_mk.2 (by omega)⟩)
+
+/-- The nodes `b` of `G` such that `x_t^b` is an ancestor of `C_{0:(T-1)}` in `D_T(G)`
+whenever `t + d < T`. -/
+private def lateAn (G : DMG V) (C : Set V) (d : ℕ) : Set V :=
+  {b | ∀ (T t : ℕ) (ht : t + d < T),
+    ((⟨t, by omega⟩ : Fin (T + 1)), b) ∈ (G.unrolled T).An (slicesBelow T C)}
+
+private theorem mem_lateAn {C : Set V} {d : ℕ} {b : V} :
+    b ∈ G.lateAn C d ↔ ∀ (T t : ℕ) (ht : t + d < T),
+      ((⟨t, by omega⟩ : Fin (T + 1)), b) ∈ (G.unrolled T).An (slicesBelow T C) := Iff.rfl
+
+private theorem lateAn_mono {C : Set V} {d d' : ℕ} (h : d ≤ d') :
+    G.lateAn C d ⊆ G.lateAn C d' :=
+  fun _ hb => mem_lateAn.2 fun T t _ => mem_lateAn.1 hb T t (by omega)
+
+private theorem mem_lateAn_of_dirPath {C : Set V} {b c : V} (hc : c ∈ C) (n : ℕ) (f : ℕ → V)
+    (h0 : f 0 = b) (hn : f n = c) (hf : ∀ i < n, G.dir (f i) (f (i + 1))) :
+    b ∈ G.lateAn C n := by
+  refine mem_lateAn.2 fun T t ht => ?_
+  have hch := reflTransGen_unrolled (T := T) f n t hf (by omega)
+  rw [h0, hn] at hch
+  exact mem_An.2 ⟨(⟨t + n, by omega⟩, c), ⟨hc, by
+    change t + n < T
     omega⟩, hch⟩
 
-/-- Unrolling an open walk in a directed graph: the walk starts at time `t`, every edge
-except the last moves one step forward or backward in time, and the last edge jumps to
-time `T`. -/
-private theorem exists_lift (hG : G.IsDG) {C : Set V} :
-    ∀ {b c : V} (w : G.Walk b c) (h : Prop), 0 < w.length → w.OpenFrom (G.An C) C h →
-      ∃ D : ℕ, ∀ (T t : ℕ) (_ : w.length ≤ t) (hhi : t + w.length + D < T),
-        ∃ W : (G.unrolled T).Walk (⟨t, by omega⟩, b) (Fin.last T, c),
-          W.OpenFrom ((G.unrolled T).An (slicesBelow T C)) (slicesBelow T C) h ∧
-            ∀ x ∈ W.sources, (x.1 : ℕ) < T
+/-- In a finite graph, an ancestor `b` of `C` has a directed path to `C` with at most `|E|`
+edges, and so `x_t^b` is an ancestor of `C_{0:(T-1)}` in `D_T(G)` when `t + |E| < T`. -/
+private theorem An_subset_lateAn [Finite V] (C : Set V) :
+    G.An C ⊆ G.lateAn C G.dirSet.ncard := by
+  intro b hb
+  obtain ⟨c, hc, hbc⟩ := mem_An.1 hb
+  obtain ⟨n, f, hn, h0, hfn, hf⟩ := exists_short_dirPath hbc
+  exact lateAn_mono hn (mem_lateAn_of_dirPath hc n f h0 hfn hf)
+
+/-- For a single open walk there is a `d` such that all its colliders `b` satisfy that `x_t^b`
+is an ancestor of `C_{0:(T-1)}` in `D_T(G)` when `t + d < T`, without finiteness assumptions on
+the graph. -/
+private theorem exists_openFrom_lateAn {C : Set V} :
+    ∀ {b c : V} (w : G.Walk b c) (h : Prop), w.OpenFrom (G.An C) C h →
+      ∃ d : ℕ, w.OpenFrom (G.lateAn C d) C h
+  | _, _, .nil _, _, hw => ⟨0, Walk.openFrom_nil.2 (Walk.openFrom_nil.1 hw)⟩
+  | _, _, .cons t w, h, hw => by
+    rw [Walk.openFrom_cons] at hw
+    obtain ⟨d₁, hd₁⟩ := exists_openFrom_lateAn w _ hw.2.2
+    by_cases hcol : h ∧ t.HeadAtSource
+    · obtain ⟨c, hc, hbc⟩ := mem_An.1 (hw.1 hcol)
+      obtain ⟨n, f, h0, hn, hf⟩ := exists_dirPath hbc
+      exact ⟨d₁ + n, (Walk.openFrom_cons _ _).2
+        ⟨fun _ => lateAn_mono (Nat.le_add_left _ _) (mem_lateAn_of_dirPath hc n f h0 hn hf),
+          hw.2.1, hd₁.mono (lateAn_mono (Nat.le_add_right _ _))⟩⟩
+    · exact ⟨d₁, (Walk.openFrom_cons _ _).2 ⟨fun hh => absurd hh hcol, hw.2.1, hd₁⟩⟩
+
+/-- The construction in the proof of Lemma C.3. Let `w` be an open walk
+`α_1 ∼ ⋯ ∼ α_{l-1} → α_l` in a directed graph. Starting from `x_T^{α_l}`, the edge between
+`x_s^{α_{l-1}}` and `x_T^{α_l}` is chosen, and for the remaining edges `α_k ∼ α_{k+1}` the
+edge `x_{s_k - 1}^{α_k} → x_{s_k}^{α_{k+1}}` is chosen if `α_k → α_{k+1}`, and
+`x_{s_k}^{α_{k+1}} → x_{s_k + 1}^{α_k}` if `α_k ← α_{k+1}`, where `s_k` is determined by the
+previous edge. The first node of the resulting walk is `x_t^{α_1}`, and every node but the
+last is in a time slice between `s - (l - 2)` and `s + (l - 2)`. No noncollider is in
+`C_{0:(T-1)}`, and every collider is in `An(C_{0:(T-1)})` when `s + l + d ≤ T`, where `d` is
+such that `x_t^b ∈ An(C_{0:(T-1)})` for the colliders `b` of `w` when `t + d < T`. -/
+private theorem exists_lift (hG : G.IsDG) {C : Set V} (d : ℕ) :
+    ∀ {b c : V} (w : G.Walk b c) (h : Prop), 0 < w.length → w.OpenFrom (G.lateAn C d) C h →
+      ∀ (T s : ℕ), w.length ≤ s + 1 → s + w.length + d ≤ T →
+        ∃ (t : ℕ) (ht : t < T + 1), s + 1 ≤ t + w.length ∧ t + 1 ≤ s + w.length ∧
+          ∃ W : (G.unrolled T).Walk (⟨t, ht⟩, b) (Fin.last T, c),
+            W.OpenFrom ((G.unrolled T).An (slicesBelow T C)) (slicesBelow T C) h ∧
+              ∀ x ∈ W.sources, (x.1 : ℕ) < T
   | _, _, .nil _, _, hpos, _ => by simp at hpos
   | b, c, .cons u (.nil _), h, _, hw => by
+    intro T s hlo hhi
     rw [Walk.openFrom_cons, Walk.openFrom_nil] at hw
+    simp only [Walk.length_cons, Walk.length_nil] at hlo hhi ⊢
     cases u with
     | fwd hd =>
-      refine ⟨0, fun T t hlo hhi => ?_⟩
-      have hlt : (⟨t, by omega⟩ : Fin (T + 1)) < Fin.last T := by
-        change t < T
+      have hlt : (⟨s, by omega⟩ : Fin (T + 1)) < Fin.last T := by
+        change s < T
         omega
-      refine ⟨.cons (.fwd (unrolled_dir_iff.2 ⟨hd, hlt⟩)) (.nil _), ?_, ?_⟩
+      refine ⟨s, by omega, by omega, by omega,
+        .cons (.fwd (unrolled_dir_iff.2 ⟨hd, hlt⟩)) (.nil _), ?_, ?_⟩
       · rw [Walk.openFrom_cons, Walk.openFrom_nil]
         exact ⟨fun hh => absurd hh.2 (by simp), fun _ hx => hw.2.1 (by simp) hx.1,
           by simp⟩
       · intro x hx
         obtain rfl : x = _ := by simpa using hx
-        change t < T
+        change s < T
         omega
     | bwd hd => simp at hw
     | bi hb => exact (isDG_iff.1 hG _ _ hb).elim
   | b, c, .cons (b := b') u (.cons u' w'), h, _, hw => by
+    intro T s hlo hhi
     rw [Walk.openFrom_cons] at hw
-    obtain ⟨D', hD'⟩ := exists_lift hG (.cons u' w') u.HeadAtTarget (by simp) hw.2.2
-    obtain ⟨d, hd⟩ : ∃ d : ℕ, (h ∧ u.HeadAtSource) → ∀ (T t : ℕ) (ht : t + d < T),
-        ((⟨t, by omega⟩ : Fin (T + 1)), b) ∈ (G.unrolled T).An (slicesBelow T C) := by
-      by_cases hcol : h ∧ u.HeadAtSource
-      · obtain ⟨d, hd⟩ := exists_mem_An_unrolled (hw.1 hcol)
-        exact ⟨d, fun _ => hd⟩
-      · exact ⟨0, fun hh => absurd hh hcol⟩
-    refine ⟨D' + d, fun T t hlo hhi => ?_⟩
-    simp only [Walk.length_cons] at hlo hhi
+    simp only [Walk.length_cons] at hlo hhi ⊢
+    obtain ⟨t', ht', b1, b2, W', hW', hsrc⟩ := exists_lift hG d (.cons u' w') u.HeadAtTarget
+      (by simp) hw.2.2 T s (by simp only [Walk.length_cons]; omega)
+      (by simp only [Walk.length_cons]; omega)
+    simp only [Walk.length_cons] at b1 b2
     cases u with
     | fwd hdir =>
-      obtain ⟨W', hW', hsrc⟩ := hD' T (t + 1) (by simp only [Walk.length_cons]; omega)
-        (by simp only [Walk.length_cons]; omega)
-      refine ⟨.cons (.fwd (unrolled_dir_iff.2 ⟨hdir, Fin.mk_lt_mk.2 (Nat.lt_succ_self t)⟩)) W',
-        ?_, ?_⟩
+      have hlt : (⟨t' - 1, by omega⟩ : Fin (T + 1)) < ⟨t', ht'⟩ := Fin.mk_lt_mk.2 (by omega)
+      refine ⟨t' - 1, by omega, by omega, by omega,
+        .cons (.fwd (unrolled_dir_iff.2 ⟨hdir, hlt⟩)) W', ?_, ?_⟩
       · rw [Walk.openFrom_cons]
         exact ⟨fun hh => absurd hh.2 (by simp), fun _ hx => hw.2.1 (by simp) hx.1,
           by simpa using hW'⟩
       · intro x hx
         rw [Walk.sources_cons, List.mem_cons] at hx
         rcases hx with rfl | hx
-        · change t < T
+        · change t' - 1 < T
           omega
         · exact hsrc x hx
     | bwd hdir =>
-      obtain ⟨W', hW', hsrc⟩ := hD' T (t - 1) (by simp only [Walk.length_cons]; omega)
-        (by simp only [Walk.length_cons]; omega)
-      have hlt : (⟨t - 1, by omega⟩ : Fin (T + 1)) < ⟨t, by omega⟩ :=
-        Fin.mk_lt_mk.2 (Nat.sub_lt (by omega) Nat.one_pos)
-      refine ⟨.cons (.bwd (unrolled_dir_iff.2 ⟨hdir, hlt⟩)) W', ?_, ?_⟩
+      have hlt : (⟨t', ht'⟩ : Fin (T + 1)) < ⟨t' + 1, by omega⟩ := Fin.mk_lt_mk.2 (by omega)
+      refine ⟨t' + 1, by omega, by omega, by omega,
+        .cons (.bwd (unrolled_dir_iff.2 ⟨hdir, hlt⟩)) W', ?_, ?_⟩
       · rw [Walk.openFrom_cons]
-        exact ⟨fun hh => hd ⟨hh.1, by simp⟩ T t (by omega),
+        exact ⟨fun hh => mem_lateAn.1 (hw.1 ⟨hh.1, by simp⟩) T (t' + 1) (by omega),
           fun hn hx => hw.2.1 (fun hh => hn ⟨hh.1, by simp⟩) hx.1, by simpa using hW'⟩
       · intro x hx
         rw [Walk.sources_cons, List.mem_cons] at hx
         rcases hx with rfl | hx
-        · change t < T
+        · change t' + 1 < T
           omega
         · exact hsrc x hx
     | bi hb => exact (isDG_iff.1 hG _ _ hb).elim
 
-/-- A `μ`-connecting walk in a directed graph gives, for all large `T`, a `d`-connecting path
-in the unrolled graph from a node before time `T` to the final node at time `T`. -/
-private theorem exists_mConnecting_unrolled (hG : G.IsDG) {C : Set V} {α β : V}
-    (w : G.Walk α β) (hw : w.MuConnecting C) :
-    ∃ T₀ : ℕ, ∀ T ≥ T₀, ∃ (x : Fin (T + 1) × V), x.2 = α ∧ (x.1 : ℕ) < T ∧
+/-- The `d`-connecting walk of `exists_lift` can be trimmed down to a `d`-connecting path in
+the unrolled graph from a node before time `T` to the final node at time `T`. -/
+private theorem exists_mConnecting_unrolled (hG : G.IsDG) {C : Set V} {α β : V} (d : ℕ)
+    (w : G.Walk α β) (hpos : 0 < w.length) (hw : w.OpenFrom (G.lateAn C d) C False)
+    {T s : ℕ} (hlo : w.length ≤ s + 1) (hhi : s + w.length + d ≤ T) :
+    ∃ (x : Fin (T + 1) × V), x.2 = α ∧ (x.1 : ℕ) < T ∧
       ∃ W : (G.unrolled T).Walk x (Fin.last T, β), W.MConnecting (slicesBelow T C) := by
-  have hpos : 0 < w.length := by
-    cases w with
-    | nil => exact (Walk.not_muConnecting_nil hw).elim
-    | cons s w => simp
-  rw [Walk.muConnecting_iff_interiorFrom] at hw
-  obtain ⟨D, hD⟩ := exists_lift hG w False hpos (Walk.openFrom_iff_interiorFrom_lastHead.2 hw)
-  refine ⟨w.length + w.length + D + 1, fun T hT => ?_⟩
-  obtain ⟨W, hW, hsrc⟩ := hD T w.length le_rfl (by omega)
+  obtain ⟨t, ht, -, b2, W, hW, hsrc⟩ := exists_lift hG d w False hpos hw T s hlo hhi
   obtain ⟨ρ, h1, h2, h3, -⟩ := Walk.exists_nodup_openFrom _ W False le_rfl hW
   refine ⟨_, rfl, ?_, ρ, Walk.mConnecting_iff.2 ⟨?_, Walk.mInterior_of_interiorFrom
     (Walk.openFrom_iff_interiorFrom_lastHead.1 h1).1⟩⟩
-  · change w.length < T
+  · change t < T
     omega
   · rw [Walk.isPath_iff, Walk.support_eq_sources_append]
     refine List.nodup_append.2 ⟨h2, List.nodup_singleton _, ?_⟩
@@ -294,9 +390,98 @@ private theorem exists_mConnecting_unrolled (hG : G.IsDG) {C : Set V} {α β : V
     rw [hxy] at hlt
     exact absurd hlt (by simp)
 
-/-- **Lemma C.3**, second claim for fixed sets. Let `G` be a DG. For large enough `T`,
-`d`-separation of `(A \ C)_{0:(T-1)}` and `B_T` by `C_{0:(T-1)}` in `D_T(G)` implies that `B`
-is `μ`-separated from `A` given `C` in `G`. -/
+/-- A walk in a finite directed graph on which no node occurs twice as the starting node of an
+edge, in particular a route, has length at most `|E| + 1`: its edges are distinct, except that
+the last edge can be equal to the edge before it. -/
+private theorem length_le_of_nodup_sources [Finite V] (hG : G.IsDG) {a b : V} (w : G.Walk a b)
+    (hnd : w.sources.Nodup) : w.length ≤ G.dirSet.ncard + 1 := by
+  have key : ∀ {a b : V} (w : G.Walk a b), w.sources.Nodup →
+      ∃ S : Set (V × V), S ⊆ G.dirSet ∧ (∀ e ∈ S, e.1 ∈ w.support ∧ e.2 ∈ w.support) ∧
+        (b ∉ w.sources → w.length ≤ S.ncard) ∧ w.length ≤ S.ncard + 1 := by
+    intro a b w
+    induction w with
+    | nil _ =>
+      exact fun _ => ⟨∅, Set.empty_subset _, fun e he => absurd he (Set.notMem_empty e),
+        fun _ => by simp, by simp⟩
+    | @cons a b' b t w ih =>
+      intro hnd
+      rw [Walk.sources_cons, List.nodup_cons] at hnd
+      obtain ⟨S, hS, hsupp, h1, h2⟩ := ih hnd.2
+      obtain ⟨e, he, hea⟩ : ∃ e : V × V, e ∈ G.dirSet ∧
+          ((e.1 = a ∧ e.2 = b') ∨ (e.1 = b' ∧ e.2 = a)) := by
+        cases t with
+        | fwd h => exact ⟨(a, b'), h, .inl ⟨rfl, rfl⟩⟩
+        | bwd h => exact ⟨(b', a), h, .inr ⟨rfl, rfl⟩⟩
+        | bi h => exact (isDG_iff.1 hG _ _ h).elim
+      have hb' : b' ∈ w.support := w.start_mem_support
+      have hnew : a ∉ w.support → e ∉ S := fun ha heS => by
+        rcases hea with ⟨h, -⟩ | ⟨-, h⟩
+        · exact ha (h ▸ (hsupp e heS).1)
+        · exact ha (h ▸ (hsupp e heS).2)
+      have hsup : a ≠ b → a ∉ w.support := fun hab ha => by
+        rw [Walk.support_eq_sources_append, List.mem_append, List.mem_singleton] at ha
+        exact ha.elim hnd.1 hab
+      refine ⟨insert e S, Set.insert_subset he hS, ?_, ?_, ?_⟩
+      · intro e' he'
+        rw [Walk.support_cons]
+        rcases Set.mem_insert_iff.1 he' with rfl | he'
+        · rcases hea with ⟨h1', h2'⟩ | ⟨h1', h2'⟩
+          · exact ⟨by simp [h1'], by simp [h2', hb']⟩
+          · exact ⟨by simp [h1', hb'], by simp [h2']⟩
+        · exact ⟨List.mem_cons_of_mem _ (hsupp e' he').1,
+            List.mem_cons_of_mem _ (hsupp e' he').2⟩
+      · intro hb
+        rw [Walk.sources_cons, List.mem_cons, not_or] at hb
+        rw [Walk.length_cons, Set.ncard_insert_of_notMem (hnew (hsup (Ne.symm hb.1)))]
+        exact Nat.succ_le_succ (h1 hb.2)
+      · rw [Walk.length_cons]
+        by_cases hb : b ∈ w.sources
+        · have hab : a ≠ b := fun h => hnd.1 (h ▸ hb)
+          rw [Set.ncard_insert_of_notMem (hnew (hsup hab))]
+          omega
+        · have h3 := Set.ncard_le_ncard_insert e S
+          have h4 := h1 hb
+          omega
+  obtain ⟨S, hS, -, -, h2⟩ := key w hnd
+  exact h2.trans (Nat.succ_le_succ (Set.ncard_le_ncard hS))
+
+/-- **Lemma C.3**, second claim, with the bound from the proof in the source. Let `G` be a DG
+on a finite node set with edge set `E`, and let `T ≥ 3(|E| + 1) + 1`. If `(A \ C)_{0:(T-1)}`
+and `B_T` are `d`-separated by `C_{0:(T-1)}` in `D_T(G)`, then `B` is `μ`-separated from `A`
+given `C` in `G`.
+
+The proof follows the source. A `μ`-connecting walk `ω` from `A` to `B` given `C` can be
+assumed to be a route (Proposition 3.5), which has length at most `|E| + 1`. A `d`-connecting
+walk in `D_T(G)` is constructed from `ω` with its last edge from time `|E| + 1` to time `T`
+(`exists_lift`). Its colliders are in time slices `0` to `2(|E| + 1)` and are therefore
+ancestors of `C_{0:(T-1)}`. The walk is trimmed down to a `d`-connecting path. -/
+theorem muSep_of_mSep_unrolled [Finite V] (hG : G.IsDG) {T : ℕ}
+    (hT : 3 * (G.dirSet.ncard + 1) + 1 ≤ T) (A B C : Set V)
+    (hsep : (G.unrolled T).MSep (slicesBelow T (A \ C)) (sliceAt T B) (slicesBelow T C)) :
+    G.MuSep A B C := by
+  rw [muSep_iff]
+  intro α hα β hβ ω hω
+  have hαC : α ∉ C := by
+    cases ω with
+    | nil => exact (Walk.not_muConnecting_nil hω).elim
+    | cons s w₀ => exact ((Walk.muConnecting_cons s w₀).1 hω).1
+  rw [Walk.muConnecting_iff_interiorFrom] at hω
+  obtain ⟨ρ, h1, h2, -, -⟩ := Walk.exists_nodup_openFrom _ ω False le_rfl
+    (Walk.openFrom_iff_interiorFrom_lastHead.2 hω)
+  have hpos : 0 < ρ.length := by
+    cases ρ with
+    | nil => exact (Walk.openFrom_nil.1 h1).elim
+    | cons s ρ₀ => simp
+  have hlen := length_le_of_nodup_sources hG ρ h2
+  obtain ⟨x, hxα, hxT, W, hW⟩ := exists_mConnecting_unrolled hG G.dirSet.ncard ρ hpos
+    (h1.mono (An_subset_lateAn C)) (T := T) (s := G.dirSet.ncard + 1) (by omega) (by omega)
+  exact mSep_iff.1 hsep x ⟨⟨hxα ▸ hα, hxα ▸ hαC⟩, hxT⟩ (Fin.last T, β) ⟨hβ, rfl⟩ W hW
+
+/-- A version of the second claim of Lemma C.3 for fixed sets `A, B, C`, without finiteness
+assumptions on `G`: for large enough `T`, `d`-separation of `(A \ C)_{0:(T-1)}` and `B_T` by
+`C_{0:(T-1)}` in `D_T(G)` implies that `B` is `μ`-separated from `A` given `C` in `G`. Here
+`T` is large relative to a `μ`-connecting walk and directed paths from its colliders to
+`C`. This version is not in the source. -/
 theorem exists_forall_muSep_of_mSep_unrolled (hG : G.IsDG) (A B C : Set V) :
     ∃ T₀ : ℕ, ∀ T ≥ T₀,
       (G.unrolled T).MSep (slicesBelow T (A \ C)) (sliceAt T B) (slicesBelow T C) →
@@ -310,22 +495,27 @@ theorem exists_forall_muSep_of_mSep_unrolled (hG : G.IsDG) (A B C : Set V) :
       cases w with
       | nil => exact (Walk.not_muConnecting_nil hw).elim
       | cons s w₀ => exact ((Walk.muConnecting_cons s w₀).1 hw).1
-    obtain ⟨T₀, hT₀⟩ := exists_mConnecting_unrolled hG w hw
-    refine ⟨T₀, fun T hT hsep => ?_⟩
-    obtain ⟨x, hxα, hxT, W, hW⟩ := hT₀ T hT
+    have hpos : 0 < w.length := by
+      cases w with
+      | nil => exact (Walk.not_muConnecting_nil hw).elim
+      | cons s w₀ => simp
+    rw [Walk.muConnecting_iff_interiorFrom] at hw
+    obtain ⟨d, hd⟩ := exists_openFrom_lateAn w False
+      (Walk.openFrom_iff_interiorFrom_lastHead.2 hw)
+    refine ⟨w.length + w.length + d, fun T hT hsep => ?_⟩
+    obtain ⟨x, hxα, hxT, W, hW⟩ := exists_mConnecting_unrolled hG d w hpos hd (T := T)
+      (s := w.length) (by omega) (by omega)
     exact (mSep_iff.1 hsep x ⟨⟨hxα ▸ hα, hxα ▸ hαC⟩, hxT⟩ (Fin.last T, β) ⟨hβ, rfl⟩ W hW).elim
 
 /-- **Lemma C.3**, second claim. Let `G` be a DG on a finite node set. For large enough `T`,
-the implication of the first claim can be reversed, for all `A, B, C ⊆ V`. -/
+namely `T ≥ 3(|E| + 1) + 1`, the implication of the first claim can be reversed, for all
+`A, B, C ⊆ V`. -/
 theorem exists_forall_muSep_iff_mSep_unrolled [Finite V] (hG : G.IsDG) :
     ∃ T₀ : ℕ, ∀ T ≥ T₀, ∀ A B C : Set V,
       G.MuSep A B C ↔
-        (G.unrolled T).MSep (slicesBelow T (A \ C)) (sliceAt T B) (slicesBelow T C) := by
-  choose f hf using fun p : Set V × Set V × Set V =>
-    exists_forall_muSep_of_mSep_unrolled hG p.1 p.2.1 p.2.2
-  obtain ⟨N, hN⟩ := (Set.finite_range f).bddAbove
-  exact ⟨N, fun T hT A B C => ⟨mSep_unrolled_of_muSep G T A B C,
-    hf (A, B, C) T (le_trans (hN (Set.mem_range_self _)) hT)⟩⟩
+        (G.unrolled T).MSep (slicesBelow T (A \ C)) (sliceAt T B) (slicesBelow T C) :=
+  ⟨3 * (G.dirSet.ncard + 1) + 1, fun T hT A B C =>
+    ⟨mSep_unrolled_of_muSep G T A B C, muSep_of_mSep_unrolled hG hT A B C⟩⟩
 
 end DMG
 
