@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Scott Morrison, David Penneys, Julia
-   Plavnik, "Completion for braided enriched monoidal categories", arXiv:1809.09782,
-   https://arxiv.org/abs/1809.09782. Original paper copyright (c) 2018 the author(s), licensed
+   Plavnik, "Completion for braided enriched monoidal categories", arXiv:1809.09782v1,
+   https://arxiv.org/abs/1809.09782v1. Original paper copyright (c) 2018 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,8 +26,11 @@ This module formalizes Section 4 and Theorems 1.4 and 1.5 of Morrison–Penneys�
    classes) between oplax tensored `V`-categories and strongly unital oplax right `V`-modules
    with right adjoints.
 2. **Section 4.1 (`IsTensoredVFunctor`, Lemmas 4.3–4.4, Theorem 4.5, Corollary 4.6)**:
-   Under `[MonoidalClosed V]`, an underlying adjunction `L^V ⊣ R^V` between `V`-functors
-   lifts to a `V`-adjunction `L ⊣_V R` if and only if `L` is tensored.
+   An underlying adjunction `L^V ⊣ R^V` between `V`-functors lifts to a `V`-adjunction
+   `L ⊣_V R` if and only if `L` is tensored and the unit of `L^V ⊣ R^V` is `V`-natural
+   (`vAdjunction_iff_isTensoredVFunctor_and_unit_vNatural`; the paper omits the `V`-naturality
+   hypothesis, see `README.md`). Corollary 4.6 specializes this to tensored `V`-categories
+   under `[MonoidalClosed V]`.
 3. **Section 4.2 (Lemma 4.7, Proposition 4.8)**:
    For `V` closed, the right `V`-module structure on `V̂^V ≃ V` is `u ◁ v = u ⊗ v`, and for a
    tensored `V`-category `C`, `α_{a,u,v} = (μ^{L^a}_{u,v})⁻¹`, so `C^V` is a strong `V`-module.

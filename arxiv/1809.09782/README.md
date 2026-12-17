@@ -1,10 +1,12 @@
 # Formalization of `arXiv:1809.09782v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Scott Morrison, David Penneys, and Julia Plavnik, *"Completion for braided enriched monoidal categories"* (`arXiv:1809.09782v1`), proved under standard Lean axioms.
 
 ## Source & Attribution
 
-- **Source paper:** Scott Morrison, David Penneys, and Julia Plavnik, *"Completion for braided enriched monoidal categories"*, `arXiv:1809.09782v1` (<https://arxiv.org/abs/1809.09782>).
+- **Source paper:** Scott Morrison, David Penneys, and Julia Plavnik, *"Completion for braided enriched monoidal categories"*, `arXiv:1809.09782v1` (<https://arxiv.org/abs/1809.09782v1>).
 - **Original license:** Copyright (c) 2018 the author(s), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see [legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications & formalization license:** Mathematical definitions, statements, and proofs were translated and formalized in Lean 4 (with the hypothesis repairs and conventions documented under Formalization Notes, and formal counterexamples in `Counterexamples.lean`). No endorsement by the original authors is implied. This Lean 4 formalization is licensed under Apache-2.0.
 
