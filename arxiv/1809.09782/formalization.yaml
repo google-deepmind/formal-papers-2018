@@ -45,7 +45,7 @@ automation:
         - "Gemini 4"
 
 status:
-  scope: "Formalization of Sections 1–8 of arXiv:1809.09782v1 (Theorems 1.1 and 1.2 in sharp form, Theorems 1.4, 1.5, 1.6, 6.9, Corollary 1.7, and the supporting definitions, lemmas, propositions, and corollaries), the uniqueness assertions of Proposition 5.7 and Theorem 8.3 and the explicit formulas of Examples 5.13 and 8.8 and Definition 8.9 for rigid V from the revised version of the paper (except the V-functor [a ◀ u, -] and the isomorphism θ̄ of Definition 8.9 and Proposition 8.10), plus non-degenerate witnesses and formal counterexamples for three source discrepancies."
+  scope: "Formalization of Sections 1–8 of arXiv:1809.09782v1 (Theorems 1.1 and 1.2 in sharp form, Theorems 1.4, 1.5, 1.6, 6.9, Corollary 1.7, and the supporting definitions, lemmas, propositions, and corollaries), the uniqueness assertions of Proposition 5.7 and Theorem 8.3 and the explicit formulas of Examples 5.13 and 8.8 and Definition 8.9 for rigid V, including the V-functor [a ◀ u, -] and the V-adjunction via θ̄ of Definition 8.9 and Proposition 8.10, from the revised version of the paper, plus non-degenerate witnesses and formal counterexamples for three source discrepancies."
   axioms:
     - propext
     - Classical.choice
