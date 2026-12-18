@@ -159,7 +159,9 @@ private lemma leftFunctor_aux (u v w : V) {Z : V} (k : u ⊗ w ⟶ Z) :
         (u ◁ η_ (ᘁu : V) u ⊗≫ ε_ (ᘁu : V) u ▷ u) ▷ w ⊗≫ k := by monoidal
     _ = _ := by rw [ExactPairing.coevaluation_evaluation'']; monoidal
 
-private lemma uncurry_leftDualTensorIso_inv (u v : V) {Y T : V}
+/-- Uncurrying a morphism into `ᘁ(u ⊗ v) ⊗ T` that factors through `ᘁv ⊗ (ᘁu ⊗ T)` via
+`leftDualTensorIso`: the evaluation becomes the nested evaluation of `v` then `u`. -/
+lemma uncurry_leftDualTensorIso_inv (u v : V) {Y T : V}
     (X : Y ⟶ (ᘁv : V) ⊗ ((ᘁu : V) ⊗ T)) :
     (u ⊗ v) ◁ (X ≫ (α_ _ _ _).inv ≫ ((leftDualTensorIso u v).inv ▷ T)) ≫
         (α_ (u ⊗ v) (ᘁ(u ⊗ v) : V) T).inv ≫ (ε_ (ᘁ(u ⊗ v) : V) (u ⊗ v) ▷ T) ≫ (λ_ T).hom =
