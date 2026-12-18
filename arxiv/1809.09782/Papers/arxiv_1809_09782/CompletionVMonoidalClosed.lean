@@ -15,15 +15,18 @@ public import Papers.arxiv_1809_09782.CompletionVMonoidalInst
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
 /-!
-# Closure of `Completion V C` (Example 8.8, Definition 8.9, Proposition 8.10)
+# Closure of `Completion V C` (Proposition 8.10)
 
-This file formalizes Example 8.8, Definition 8.9, and Proposition 8.10 of
-Morrison–Penneys–Plavnik (`arXiv:1809.09782v1`):
+This file formalizes Proposition 8.10 of Morrison–Penneys–Plavnik (`arXiv:1809.09782v1`). The
+explicit formulas of Example 8.8 and Definition 8.9 (the `V`-functor `[a ◀ u, -]` and the
+isomorphism `θ̄`) are not formalized: the right `V`-adjoint of `(a ◀ u) ⊗ -` is instead obtained
+by composing the image under `completionMap` of `(a ⊗ -) ⊣_V [a, -]` with the `V`-adjunction
+given by the exact pairing `(1_C ◀ ᘁu, 1_C ◀ u)`.
 - `vAdjunctionComp`, `vAdjunctionOfVNatIsoLeft`: composition and transport of `V`-adjunctions.
 - `completionMap`, `completionMapVAdj`: functoriality of `Completion V` on `V`-functors and
   `V`-adjunctions.
 - `completionExactPairingOfExactPairing`: lifting exact pairings `(u, v)` in `V` to exact
-  pairings `(1_C ◀ u, 1_C ◀ v)` in `(Completion V C)^V` (Example 8.8 / Definition 8.9).
+  pairings `(1_C ◀ u, 1_C ◀ v)` in `(Completion V C)^V`.
 - **Proposition 8.10** (`completion_isClosedVMonoidal_of_leftRigid`,
   `completion_isRightClosedVMonoidal_of_rightRigid`, `completion_isBiclosedVMonoidal_of_rigid`):
   if `V` is left-rigid (resp. right-rigid, rigid) and `C` is closed (resp. right-closed,
@@ -39,7 +42,7 @@ universe vV uV uC uD uE
 
 public section
 
-/-! ### Part 3: Example 8.8, Definition 8.9, and Proposition 8.10 — Closure of `Completion V C` -/
+/-! ### Part 3: Proposition 8.10 — Closure of `Completion V C` -/
 
 section VAdjunctionTools
 
@@ -958,8 +961,9 @@ private lemma vTensorRight_iso_vNatIso {D : Type uD} [EnrichedCategory V D]
   simp only [Category.assoc]
   exact hstepL.trans hstepR.symm
 
-/-- Example 8.8 / Definition 8.9 (left dual in `Completion V C`): for any `u : V` admitting a
-left dual `ᘁu`, `(1_C ◀ ᘁu, 1_C ◀ u)` is an exact pairing in `(Completion V C)^V`. -/
+/-- Left duals in `Completion V C` (used for Proposition 8.10 in place of the explicit formulas
+of Definition 8.9): for any `u : V` admitting a left dual `ᘁu`, `(1_C ◀ ᘁu, 1_C ◀ u)` is an exact
+pairing in `(Completion V C)^V`. -/
 @[instance_reducible]
 noncomputable def completionExactPairingOfExactPairing {u v : V} [ExactPairing u v] :
     ExactPairing

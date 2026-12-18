@@ -41,12 +41,16 @@ section CentralClosed
 variable (V : Type uV) [Category.{vV} V] [MonoidalCategory V] [BraidedCategory V]
 variable (C : Type uC) [EnrichedCategory V C] [VMonoidalCategory V C]
 
-/-- The hypothesis of the corrected Theorem 1.1: `C` is closed (Definition 6.6), and for every
-left adjoint `F ⊣ R_{1_C}` the canonical morphisms `e_{a, F(v)} : a F(v) → F(v) a` of
-Section 6.4 (the mates of `η_v ≫ (- ⊗ a)_{1_C → F(v)}`) are invertible. Equivalently, each
-`V`-functor `- ⊗ a` preserves the copowers `1_C ◁ v`. Biclosed (in particular rigid) `V`-monoidal
-categories satisfy it (`IsBiclosedVMonoidal.isCentralClosed`), but one-sided closedness alone does
-not (`mono3_not_isCentralClosedVMonoidal`). -/
+/-- Central closedness, the extra hypothesis of the corrected Theorem 1.1: `C` is closed
+(Definition 6.6), and for every left adjoint `F ⊣ R_{1_C}` the canonical morphisms
+`e_{a, F(v)} : a F(v) → F(v) a` of Section 6.4 (the mates of `η_v ≫ (- ⊗ a)_{1_C → F(v)}`) are
+invertible. Equivalently, each `V`-functor `- ⊗ a` preserves the copowers `1_C ◁ v`.
+
+The invertibility condition quantifies over left adjoints, so it holds vacuously when `R_{1_C}`
+has none; Theorem 1.1 separately requires one to exist (`ClosedOplaxVMonoidalData.hasLeftAdj`).
+Biclosed (in particular rigid) `V`-monoidal categories are centrally closed
+(`IsBiclosedVMonoidal.isCentralClosed`), but one-sided closedness alone does not suffice
+(`mono3_not_isCentralClosedVMonoidal`). -/
 structure IsCentralClosedVMonoidal : Prop where
   /-- `C` is closed: every `a ⊗ -` has a right `V`-adjoint. -/
   left : IsClosedVMonoidal V C
@@ -101,8 +105,8 @@ theorem halfBraidingMate_isIso_transport (hcl : IsClosedVMonoidal V C)
   exact IsIso.of_isIso_comp_left (A ◁ φ.hom.app v) e'
 
 variable {V C} in
-/-- To check the hypothesis of the corrected Theorem 1.1 it suffices to check it for one left
-adjoint `F ⊣ R_{1_C}`. -/
+/-- To check central closedness of a closed `C` it suffices to check invertibility of the
+canonical half-braidings for one left adjoint `F ⊣ R_{1_C}`. -/
 theorem IsCentralClosedVMonoidal.of_adj (hcl : IsClosedVMonoidal V C)
     {F₀ : V ⥤ ForgetEnrichment V C} (adj₀ : F₀ ⊣ repFunctor V C (VMonoidalCategory.vUnit V))
     (h : ∀ (a : C) (v : V), IsIso (((closedAdjL adj₀ a (hcl a).choose_spec.some).homEquiv v
@@ -112,9 +116,10 @@ theorem IsCentralClosedVMonoidal.of_adj (hcl : IsClosedVMonoidal V C)
   isIso_halfBraiding _ adj1 a v := halfBraidingMate_isIso_transport hcl adj₀ adj1 a v (h a v)
 
 variable {V C} in
-/-- Biclosed `V`-monoidal categories satisfy the hypothesis of the corrected Theorem 1.1: the
-canonical half-braiding is the comparison isomorphism between the two left adjoints
-`F ⋙ tensorLeft a` and `F ⋙ tensorRight a` of `repFunctor V C a`. -/
+/-- Biclosed `V`-monoidal categories are centrally closed: the canonical half-braiding is the
+comparison isomorphism between the two left adjoints `F ⋙ tensorLeft a` and `F ⋙ tensorRight a`
+of `repFunctor V C a`. A biclosed `C` satisfies the hypotheses of the corrected Theorem 1.1 when
+in addition `R_{1_C}` has a left adjoint (`ClosedOplaxVMonoidalData.hasLeftAdj`). -/
 theorem IsBiclosedVMonoidal.isCentralClosed (h : IsBiclosedVMonoidal V C) :
     IsCentralClosedVMonoidal V C where
   left := h.left
@@ -132,7 +137,9 @@ theorem IsBiclosedVMonoidal.isCentralClosed (h : IsBiclosedVMonoidal V C) :
     infer_instance
 
 variable {V C} in
-/-- Rigid `V`-monoidal categories satisfy the hypothesis of the corrected Theorem 1.1. -/
+/-- Rigid `V`-monoidal categories are centrally closed (they are biclosed). A rigid `C` satisfies
+the hypotheses of the corrected Theorem 1.1 when in addition `R_{1_C}` has a left adjoint
+(`ClosedOplaxVMonoidalData.hasLeftAdj`). -/
 theorem rigid_isCentralClosedVMonoidal [RigidCategory (ForgetEnrichment V C)] :
     IsCentralClosedVMonoidal V C :=
   rigid_isBiclosedVMonoidal.isCentralClosed
