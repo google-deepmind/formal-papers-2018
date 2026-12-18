@@ -193,6 +193,13 @@ noncomputable def liftComparisonArrow
   completionUnitArrow x.obj x.act ≫
     G.map ((inclusionVFunctor V C).obj x.obj) x ≫ ePreComp (V := V) (s x.obj) (G.obj x)
 
+lemma liftComparisonArrow_def
+    (s : ∀ a : C, 𝟙_ V ⟶ (F.obj a ⟶[V] G.obj ((inclusionVFunctor V C).obj a)))
+    (x : Completion V C) :
+    liftComparisonArrow F s x = completionUnitArrow x.obj x.act ≫
+      G.map ((inclusionVFunctor V C).obj x.obj) x ≫ ePreComp (V := V) (s x.obj) (G.obj x) := by
+  rw [liftComparisonArrow]
+
 lemma tensor_liftComparisonArrow_eComp
     (s : ∀ a : C, 𝟙_ V ⟶ (F.obj a ⟶[V] G.obj ((inclusionVFunctor V C).obj a)))
     (hs : ∀ a b : C, F.map a b ≫ ePostComp (V := V) (F.obj a) (s b) =
