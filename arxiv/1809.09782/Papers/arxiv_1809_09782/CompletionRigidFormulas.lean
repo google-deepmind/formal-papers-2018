@@ -136,7 +136,9 @@ lemma leftDualTensorIso_inv_evaluation (u v : V) :
   change 𝟙 _ ⊗≫ u ◁ (ε_ (ᘁv : V) v ▷ (ᘁu : V)) ⊗≫ ε_ (ᘁu : V) u = _
   monoidal
 
-private lemma leftFunctor_aux (u v w : V) {Z : V} (k : u ⊗ w ⟶ Z) :
+/-- The zigzag identity behind `completionLeftVFunctor_map_eq_coevaluation`: whiskering by
+`coev_u` and then evaluating against `ᘁv ⊗ ᘁu` is evaluation against `ᘁv` alone. -/
+lemma coevaluation_nestedEvaluation (u v w : V) {Z : V} (k : u ⊗ w ⟶ Z) :
     (u ⊗ v) ◁ ((ᘁv : V) ◁ ((λ_ w).inv ≫ (η_ (ᘁu : V) u ▷ w) ≫ (α_ _ _ _).hom ≫
         ((ᘁu : V) ◁ k))) ≫ (u ⊗ v) ◁ (α_ (ᘁv : V) (ᘁu : V) Z).inv ≫
       (α_ (u ⊗ v) ((ᘁv : V) ⊗ (ᘁu : V)) Z).inv ≫
@@ -274,7 +276,7 @@ lemma completionLeftVFunctor_map_eq_coevaluation (a : C) (u v w : V) :
     (λ_ (u ⊗ w)).inv ≫ (eId V a ▷ (u ⊗ w)))) = _
   rw [uncurry_curry, rigid_ev_app]
   erw [rigid_uncurry]
-  exact (leftFunctor_aux u v w ((λ_ (u ⊗ w)).inv ≫ eId V a ▷ (u ⊗ w))).symm.trans
+  exact (coevaluation_nestedEvaluation u v w ((λ_ (u ⊗ w)).inv ≫ eId V a ▷ (u ⊗ w))).symm.trans
     (uncurry_leftDualTensorIso_inv u v _).symm
 
 /-- Example 5.13: the `V`-functor `I : C → C̄` is `I_{a → b} = id_{C(a → b)}`, under the
