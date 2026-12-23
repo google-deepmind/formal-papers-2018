@@ -45,8 +45,8 @@ non-vacuity of the main isomorphism theorems on non-degenerate finite UP-algebra
 ## Source correspondence
 
 - `main.tex` (`arXiv:1808.07370v1`, Section 1):
-  - Example 1.2: `PaperLib.Logic.UPAlgebra.powerType1`.
-  - Example 1.3: `PaperLib.Logic.UPAlgebra.powerType2`.
+  - Example 1.2: `UPAlgebra.powerType1`.
+  - Example 1.3: `UPAlgebra.powerType2`.
   - Example 1.4 (Eq. (1.1)): `FourElemUP`, `FourElemUP.instUPAlgebra`.
   - Example 1.8 (Eq. (1.2)): `FiveElemUP`, `FiveElemUP.instUPAlgebra`,
     `FiveElemUP.idealAB`, `FiveElemUP.idealAC`.
@@ -56,7 +56,7 @@ public section
 
 namespace Papers.arxiv_1808_07370
 
-open PaperLib.Logic PaperLib.Logic.UPAlgebra
+open UPAlgebra
 
 /-! ### Four-Element UP-Algebra (Example 1.4, Eq. (1.1)) -/
 

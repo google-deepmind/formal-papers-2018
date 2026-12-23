@@ -21,12 +21,12 @@ This module develops the ideal theory, congruence theory, and quotient construct
 introduced by Iampan (2017), formalized under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
-- UP-ideals (`PaperLib.Logic.UPAlgebra.Ideal`), fundamental closure properties (`mem_of_upOp_mem`,
+- UP-ideals (`UPAlgebra.Ideal`), fundamental closure properties (`mem_of_upOp_mem`,
   `subset_of_image_upOp_subset`, `upOp_mem_right`, `image_upOp_subset`, `upOp_double_mem`),
   the complete lattice of UP-ideals (`instCompleteLattice`), ideal generation (`span`), inclusion
   into UP-subalgebras (`image2_upOp_subset`, `toSubalgebra`), and the double-operation criterion
   for UP-ideals (`ofDoubleMem`, `Subalgebra.idealOfDoubleMem`).
-- Congruences on a UP-algebra (`PaperLib.Logic.UPAlgebra.Con`), congruence classes
+- Congruences on a UP-algebra (`UPAlgebra.Con`), congruence classes
   (`Con.classOf`), and the characterization of congruence classes forming UP-ideals or
   UP-subalgebras (`Con.zeroClassIdeal`, `Con.exists_ideal_eq_classOf_iff`,
   `Con.exists_subalgebra_eq_classOf_iff`).
@@ -36,35 +36,35 @@ introduced by Iampan (2017), formalized under standard Lean axioms (`propext`, `
 
 ## Main definitions
 
-- `PaperLib.Logic.UPAlgebra.Ideal`, `PaperLib.Logic.UPAlgebra.Ideal.instCompleteLattice`,
-  `PaperLib.Logic.UPAlgebra.Ideal.span`, `PaperLib.Logic.UPAlgebra.Ideal.toSubalgebra`,
-  `PaperLib.Logic.UPAlgebra.Ideal.ofDoubleMem`,
-  `PaperLib.Logic.UPAlgebra.Subalgebra.idealOfDoubleMem`: UP-ideals, their complete lattice,
+- `UPAlgebra.Ideal`, `UPAlgebra.Ideal.instCompleteLattice`,
+  `UPAlgebra.Ideal.span`, `UPAlgebra.Ideal.toSubalgebra`,
+  `UPAlgebra.Ideal.ofDoubleMem`,
+  `UPAlgebra.Subalgebra.idealOfDoubleMem`: UP-ideals, their complete lattice,
   generation, and double-operation construction.
-- `PaperLib.Logic.UPAlgebra.Con`, `PaperLib.Logic.UPAlgebra.Con.classOf`,
-  `PaperLib.Logic.UPAlgebra.Con.zeroClassIdeal`: congruences and zero congruence classes.
-- `PaperLib.Logic.UPAlgebra.Ideal.rel`, `PaperLib.Logic.UPAlgebra.Ideal.toCon`,
-  `PaperLib.Logic.UPAlgebra.Ideal.Quotient`, `PaperLib.Logic.UPAlgebra.Ideal.Quotient.mk`,
-  `PaperLib.Logic.UPAlgebra.Ideal.Quotient.instUPAlgebra`,
-  `PaperLib.Logic.UPAlgebra.Ideal.Quotient.lift`: ideal-induced congruences and quotients.
+- `UPAlgebra.Con`, `UPAlgebra.Con.classOf`,
+  `UPAlgebra.Con.zeroClassIdeal`: congruences and zero congruence classes.
+- `UPAlgebra.Ideal.rel`, `UPAlgebra.Ideal.toCon`,
+  `UPAlgebra.Ideal.Quotient`, `UPAlgebra.Ideal.Quotient.mk`,
+  `UPAlgebra.Ideal.Quotient.instUPAlgebra`,
+  `UPAlgebra.Ideal.Quotient.lift`: ideal-induced congruences and quotients.
 
 ## Main results
 
-- `PaperLib.Logic.UPAlgebra.Ideal.mem_of_upOp_mem`,
-  `PaperLib.Logic.UPAlgebra.Ideal.subset_of_image_upOp_subset`,
-  `PaperLib.Logic.UPAlgebra.Ideal.upOp_mem_right`,
-  `PaperLib.Logic.UPAlgebra.Ideal.image_upOp_subset`,
-  `PaperLib.Logic.UPAlgebra.Ideal.upOp_double_mem`,
-  `PaperLib.Logic.UPAlgebra.Ideal.image2_upOp_subset`: fundamental closure and absorption
+- `UPAlgebra.Ideal.mem_of_upOp_mem`,
+  `UPAlgebra.Ideal.subset_of_image_upOp_subset`,
+  `UPAlgebra.Ideal.upOp_mem_right`,
+  `UPAlgebra.Ideal.image_upOp_subset`,
+  `UPAlgebra.Ideal.upOp_double_mem`,
+  `UPAlgebra.Ideal.image2_upOp_subset`: fundamental closure and absorption
   properties of UP-ideals.
-- `PaperLib.Logic.UPAlgebra.Con.exists_ideal_eq_classOf_iff`,
-  `PaperLib.Logic.UPAlgebra.Con.exists_subalgebra_eq_classOf_iff`: characterization of congruence
+- `UPAlgebra.Con.exists_ideal_eq_classOf_iff`,
+  `UPAlgebra.Con.exists_subalgebra_eq_classOf_iff`: characterization of congruence
   classes forming UP-ideals or UP-subalgebras.
-- `PaperLib.Logic.UPAlgebra.Ideal.toCon_zero_iff`,
-  `PaperLib.Logic.UPAlgebra.Ideal.zeroClass_toCon_eq`,
-  `PaperLib.Logic.UPAlgebra.Ideal.zeroClassIdeal_toCon`,
-  `PaperLib.Logic.UPAlgebra.Ideal.exists_ideal_eq_classOf_toCon_iff`,
-  `PaperLib.Logic.UPAlgebra.Ideal.exists_subalgebra_eq_classOf_toCon_iff`: correspondence between
+- `UPAlgebra.Ideal.toCon_zero_iff`,
+  `UPAlgebra.Ideal.zeroClass_toCon_eq`,
+  `UPAlgebra.Ideal.zeroClassIdeal_toCon`,
+  `UPAlgebra.Ideal.exists_ideal_eq_classOf_toCon_iff`,
+  `UPAlgebra.Ideal.exists_subalgebra_eq_classOf_toCon_iff`: correspondence between
   UP-ideals and `~_B`-congruence classes.
 
 ## References
@@ -81,7 +81,7 @@ public section
 
 universe u
 
-namespace PaperLib.Logic
+namespace Papers.arxiv_1808_07370
 
 namespace UPAlgebra
 
@@ -734,4 +734,4 @@ end Ideal
 
 end UPAlgebra
 
-end PaperLib.Logic
+end Papers.arxiv_1808_07370

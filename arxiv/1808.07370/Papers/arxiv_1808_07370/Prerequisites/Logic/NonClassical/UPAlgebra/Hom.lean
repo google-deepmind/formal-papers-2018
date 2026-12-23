@@ -23,8 +23,8 @@ public import Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra
 This module develops morphisms and structural transfer theorems for UP-algebras following
 Iampan (2017):
 
-- Bundled UP-homomorphisms (`PaperLib.Logic.UPAlgebra.Hom`) and UP-isomorphisms
-  (`PaperLib.Logic.UPAlgebra.Equiv`), with identity, composition, inversion (`Equiv.refl`,
+- Bundled UP-homomorphisms (`UPAlgebra.Hom`) and UP-isomorphisms
+  (`UPAlgebra.Equiv`), with identity, composition, inversion (`Equiv.refl`,
   `Equiv.symm`, `Equiv.trans`), and construction from bijective homomorphisms
   (`Equiv.ofBijective`).
 - The canonical quotient epimorphism `Ideal.mkHom : Hom A B.Quotient` with kernel `B`.
@@ -39,35 +39,35 @@ All results are proved unconditionally under standard Lean axioms (`propext`, `C
 
 ## Main definitions
 
-* `PaperLib.Logic.UPAlgebra.Hom`: bundled UP-homomorphisms preserving `upOp`.
-* `PaperLib.Logic.UPAlgebra.Hom.id`, `PaperLib.Logic.UPAlgebra.Hom.comp`,
-  `PaperLib.Logic.UPAlgebra.Subalgebra.subtypeHom`: identity, composition, and subalgebra inclusion.
-* `PaperLib.Logic.UPAlgebra.Equiv`, `PaperLib.Logic.UPAlgebra.Equiv.toHom`,
-  `PaperLib.Logic.UPAlgebra.Equiv.refl`, `PaperLib.Logic.UPAlgebra.Equiv.symm`,
-  `PaperLib.Logic.UPAlgebra.Equiv.trans`, `PaperLib.Logic.UPAlgebra.Equiv.ofBijective`:
+* `UPAlgebra.Hom`: bundled UP-homomorphisms preserving `upOp`.
+* `UPAlgebra.Hom.id`, `UPAlgebra.Hom.comp`,
+  `UPAlgebra.Subalgebra.subtypeHom`: identity, composition, and subalgebra inclusion.
+* `UPAlgebra.Equiv`, `UPAlgebra.Equiv.toHom`,
+  `UPAlgebra.Equiv.refl`, `UPAlgebra.Equiv.symm`,
+  `UPAlgebra.Equiv.trans`, `UPAlgebra.Equiv.ofBijective`:
   UP-isomorphisms and their groupoid operations.
-* `PaperLib.Logic.UPAlgebra.Ideal.mkHom`: natural quotient epimorphism `A → A / ~_B`.
-* `PaperLib.Logic.UPAlgebra.Subalgebra.map`, `PaperLib.Logic.UPAlgebra.Hom.range`,
-  `PaperLib.Logic.UPAlgebra.Hom.rangeRestrict`, `PaperLib.Logic.UPAlgebra.Subalgebra.comap`,
-  `PaperLib.Logic.UPAlgebra.Hom.kerSubalgebra`: direct/inverse subalgebra images, range, and kernel
+* `UPAlgebra.Ideal.mkHom`: natural quotient epimorphism `A → A / ~_B`.
+* `UPAlgebra.Subalgebra.map`, `UPAlgebra.Hom.range`,
+  `UPAlgebra.Hom.rangeRestrict`, `UPAlgebra.Subalgebra.comap`,
+  `UPAlgebra.Hom.kerSubalgebra`: direct/inverse subalgebra images, range, and kernel
   subalgebra.
-* `PaperLib.Logic.UPAlgebra.Ideal.comap`, `PaperLib.Logic.UPAlgebra.Hom.ker`,
-  `PaperLib.Logic.UPAlgebra.Ideal.restrict`, `PaperLib.Logic.UPAlgebra.Ideal.mapRange`,
-  `PaperLib.Logic.UPAlgebra.Ideal.mapOfSurjective`: inverse/direct ideal images, kernel ideal, and
+* `UPAlgebra.Ideal.comap`, `UPAlgebra.Hom.ker`,
+  `UPAlgebra.Ideal.restrict`, `UPAlgebra.Ideal.mapRange`,
+  `UPAlgebra.Ideal.mapOfSurjective`: inverse/direct ideal images, kernel ideal, and
   restriction.
 
 ## Main results
 
-* `PaperLib.Logic.UPAlgebra.Hom.map_upZero`, `PaperLib.Logic.UPAlgebra.Hom.map_upLe`: preservation
+* `UPAlgebra.Hom.map_upZero`, `UPAlgebra.Hom.map_upLe`: preservation
   of `upZero` and `upLe`.
-* `PaperLib.Logic.UPAlgebra.Subalgebra.subtypeHom_injective`: injectivity of subalgebra inclusion.
-* `PaperLib.Logic.UPAlgebra.Ideal.mkHom_surjective`, `PaperLib.Logic.UPAlgebra.Ideal.ker_mkHom`:
+* `UPAlgebra.Subalgebra.subtypeHom_injective`: injectivity of subalgebra inclusion.
+* `UPAlgebra.Ideal.mkHom_surjective`, `UPAlgebra.Ideal.ker_mkHom`:
   surjectivity and kernel of the canonical quotient projection.
-* `PaperLib.Logic.UPAlgebra.Hom.rangeRestrict_surjective`,
-  `PaperLib.Logic.UPAlgebra.Hom.ker_toSubalgebra`, `PaperLib.Logic.UPAlgebra.Hom.ker_rangeRestrict`:
+* `UPAlgebra.Hom.rangeRestrict_surjective`,
+  `UPAlgebra.Hom.ker_toSubalgebra`, `UPAlgebra.Hom.ker_rangeRestrict`:
   surjectivity onto the range and kernel identities.
-* `PaperLib.Logic.UPAlgebra.Ideal.comap_mono`: monotonicity of inverse images of UP-ideals.
-* `PaperLib.Logic.UPAlgebra.Hom.ker_eq_bot_iff_injective`: a UP-homomorphism is injective iff its
+* `UPAlgebra.Ideal.comap_mono`: monotonicity of inverse images of UP-ideals.
+* `UPAlgebra.Hom.ker_eq_bot_iff_injective`: a UP-homomorphism is injective iff its
   kernel is `⊥`.
 
 ## References
@@ -84,7 +84,7 @@ public section
 
 universe u v w
 
-namespace PaperLib.Logic
+namespace Papers.arxiv_1808_07370
 
 namespace UPAlgebra
 
@@ -585,4 +585,4 @@ end MapComap
 
 end UPAlgebra
 
-end PaperLib.Logic
+end Papers.arxiv_1808_07370

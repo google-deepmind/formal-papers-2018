@@ -36,7 +36,7 @@ All declarations live in `namespace Papers.arxiv_1807_07159` and are re-exported
 | Definition 2: Flat domains (`main.tex:139-141`) | `Flat`, `Flat.instPartialOrder`, `hasHeightBound_flat` |
 | Definition 3: Lifted domains (`main.tex:153-155`) | `hasHeightBound_withBot`, `hasHeightBound_withBot_flat` |
 | Parallel OR & Figure 1 feedback loop (`main.tex:166-188`) | `liftedFlat_apply_eq_apply_bot`, `liftedFlat_apply_bot_eq_bot_of_two_fixedPoints`, `por`, `por_feedback_true_isLeast`, `porFeedbackTrace_witness` |
-| Remark 1: Constructive `ω`-cpo obstruction (`main.tex:190-192`) | `WLPO`, `LPO`, `MarkovPrinciple`, `wlpo_of_omegaSup_withBot_flat_punit`, `lpo_of_markov_of_omegaSup_withBot_flat_punit`, `omegaCompletePartialOrder_withBot_flat_punit_of_lpo` |
+| Remark 1: Constructive `ω`-cpo obstruction (`main.tex:190-192`) | `WLPO`, `LPO`, `MarkovPrinciple`, `wlpoOfOmegaSupWithBotFlatPUnit`, `lpoOfMarkovOfOmegaSupWithBotFlatPUnit`, `omegaCompletePartialOrderWithBotFlatPUnitOfLpo` |
 | Lemma 1: Cartesian product of domains (`main.tex:200-209`) | `hasHeightBound_prod`, `hasHeightBound_fin_fun` |
 | Hasegawa's Theorem 3.1 (`main.tex:220-226`) | `TracedMonoidalCategory`, `ConwayFixedPointCategory`, `TracedMonoidalCategory.ofConwayFixedPoint`, `ConwayFixedPointCategory.ofTracedMonoidal`, `hasegawaEquiv` |
 | Lemma 2: Local fixed-point property (`main.tex:229-239`) | `localFix`, `localFix_isLeast_fixedPoints`, `localFix_isLeast_preFixedPoints`, `localFix_eq`, `localFix_le_of_le` |

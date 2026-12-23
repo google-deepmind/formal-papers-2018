@@ -23,11 +23,11 @@ This module develops the foundational theory of UP-algebras introduced by Iampan
 generalization of KU-algebras and related logical algebras (in the tradition of Iorgulescu, 2008),
 formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-- Axiomatic definition (`PaperLib.Logic.UPAlgebra`) with binary operation `upOp` and distinguished
+- Axiomatic definition (`UPAlgebra`) with binary operation `upOp` and distinguished
   constant `upZero`, avoiding inheritance of `Mul`/`Zero`/`LE` so distinct UP-algebra structures on
   the same carrier (such as the type-1 and type-2 power-set constructions on `Set X`) coexist
   without typeclass diamonds, together with instance extensionality
-  (`PaperLib.Logic.UPAlgebra.ext_inst`).
+  (`UPAlgebra.ext_inst`).
 - Fundamental identities (`upOp_self`, `upOp_trans_zero`, `upOp_left_zero_of_eq_zero`,
   `upOp_right_zero_of_eq_zero`, `upOp_self_right`, `upOp_right_eq_zero_iff`, `upOp_upOp_self`,
   `upOp_comp_left_eq_zero`, `upOp_comp_right_eq_zero`, `upOp_upOp_upOp_right_eq_zero`,
@@ -35,7 +35,7 @@ formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
   three-axiom characterization (`ofThreeAxioms`, `threeAxioms_iff`).
 - The induced UP-ordering (`upLe`, `toPartialOrder`, `toOrderTop`) making every UP-algebra a
   partially ordered set with `upZero` as greatest element.
-- UP-subalgebras (`PaperLib.Logic.UPAlgebra.Subalgebra`), their nonempty closure characterization
+- UP-subalgebras (`UPAlgebra.Subalgebra`), their nonempty closure characterization
   (`ofNonemptyClosed`, `exists_subalgebra_eq_iff_closed`), inherited UP-algebra structure, and
   complete lattice of subalgebras closed under arbitrary intersections.
 - Canonical constructions: power UP-algebras of type 1 (`powerType1`, with set-complement
@@ -46,42 +46,42 @@ formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.soun
 
 ## Main definitions
 
-- `PaperLib.Logic.UPAlgebra`: typeclass of UP-algebras `(A, ·, 0)`.
-- `PaperLib.Logic.UPAlgebra.ofThreeAxioms`: construction of a UP-algebra from the reduced
+- `UPAlgebra`: typeclass of UP-algebras `(A, ·, 0)`.
+- `UPAlgebra.ofThreeAxioms`: construction of a UP-algebra from the reduced
   three-axiom system.
-- `PaperLib.Logic.UPAlgebra.upLe`, `PaperLib.Logic.UPAlgebra.toPartialOrder`,
-  `PaperLib.Logic.UPAlgebra.toOrderTop`: the induced partial order with greatest element `upZero`.
-- `PaperLib.Logic.UPAlgebra.Subalgebra`, `PaperLib.Logic.UPAlgebra.Subalgebra.instUPAlgebra`,
-  `PaperLib.Logic.UPAlgebra.Subalgebra.ofNonemptyClosed`,
-  `PaperLib.Logic.UPAlgebra.Subalgebra.instCompleteLattice`: UP-subalgebras, restriction structure,
+- `UPAlgebra.upLe`, `UPAlgebra.toPartialOrder`,
+  `UPAlgebra.toOrderTop`: the induced partial order with greatest element `upZero`.
+- `UPAlgebra.Subalgebra`, `UPAlgebra.Subalgebra.instUPAlgebra`,
+  `UPAlgebra.Subalgebra.ofNonemptyClosed`,
+  `UPAlgebra.Subalgebra.instCompleteLattice`: UP-subalgebras, restriction structure,
   and complete lattice.
-- `PaperLib.Logic.UPAlgebra.powerType1`, `PaperLib.Logic.UPAlgebra.powerType2`,
-  `PaperLib.Logic.UPAlgebra.ofOrderTop`, `PaperLib.Logic.UPAlgebra.ofSubsingleton`,
-  `PaperLib.Logic.UPAlgebra.instUPAlgebraPi`: canonical UP-algebra constructions.
+- `UPAlgebra.powerType1`, `UPAlgebra.powerType2`,
+  `UPAlgebra.ofOrderTop`, `UPAlgebra.ofSubsingleton`,
+  `UPAlgebra.instUPAlgebraPi`: canonical UP-algebra constructions.
 
 ## Main results
 
-- `PaperLib.Logic.UPAlgebra.ext_inst`: instance extensionality from `upOp`.
-- `PaperLib.Logic.UPAlgebra.upOp_self`, `PaperLib.Logic.UPAlgebra.upOp_trans_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_left_zero_of_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_right_zero_of_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_self_right`,
-  `PaperLib.Logic.UPAlgebra.upOp_right_eq_zero_iff`, `PaperLib.Logic.UPAlgebra.upOp_upOp_self`,
-  `PaperLib.Logic.UPAlgebra.upOp_comp_left_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_comp_right_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_upOp_upOp_right_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_upOp_of_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_assoc_eq_zero`,
-  `PaperLib.Logic.UPAlgebra.upOp_upOp_insert_eq_zero`: derived identities in UP-algebras.
-- `PaperLib.Logic.UPAlgebra.threeAxioms_iff`: equivalence between the four-axiom and
+- `UPAlgebra.ext_inst`: instance extensionality from `upOp`.
+- `UPAlgebra.upOp_self`, `UPAlgebra.upOp_trans_zero`,
+  `UPAlgebra.upOp_left_zero_of_eq_zero`,
+  `UPAlgebra.upOp_right_zero_of_eq_zero`,
+  `UPAlgebra.upOp_self_right`,
+  `UPAlgebra.upOp_right_eq_zero_iff`, `UPAlgebra.upOp_upOp_self`,
+  `UPAlgebra.upOp_comp_left_eq_zero`,
+  `UPAlgebra.upOp_comp_right_eq_zero`,
+  `UPAlgebra.upOp_upOp_upOp_right_eq_zero`,
+  `UPAlgebra.upOp_upOp_of_eq_zero`,
+  `UPAlgebra.upOp_assoc_eq_zero`,
+  `UPAlgebra.upOp_upOp_insert_eq_zero`: derived identities in UP-algebras.
+- `UPAlgebra.threeAxioms_iff`: equivalence between the four-axiom and
   three-axiom characterizations.
-- `PaperLib.Logic.UPAlgebra.Subalgebra.exists_subalgebra_eq_iff_closed`: closure criterion for
+- `UPAlgebra.Subalgebra.exists_subalgebra_eq_iff_closed`: closure criterion for
   nonempty subsets to form UP-subalgebras.
-- `PaperLib.Logic.UPAlgebra.powerType1_upOp_eq_compl_inter`,
-  `PaperLib.Logic.UPAlgebra.powerType2_upOp_eq_compl_union`: complement-intersection and
+- `UPAlgebra.powerType1_upOp_eq_compl_inter`,
+  `UPAlgebra.powerType2_upOp_eq_compl_union`: complement-intersection and
   complement-union presentations of type-1 and type-2 power UP-algebras.
-- `PaperLib.Logic.UPAlgebra.ofSubsingleton_upOp`,
-  `PaperLib.Logic.UPAlgebra.ofSubsingleton_upZero`: evaluation lemmas for pointed subsingleton
+- `UPAlgebra.ofSubsingleton_upOp`,
+  `UPAlgebra.ofSubsingleton_upZero`: evaluation lemmas for pointed subsingleton
   UP-algebras.
 
 ## References
@@ -100,7 +100,7 @@ public section
 
 universe u v
 
-namespace PaperLib.Logic
+namespace Papers.arxiv_1808_07370
 
 /-! ### Definition and Instance Extensionality -/
 
@@ -332,7 +332,7 @@ variable {A : Type u} [UPAlgebra A]
 def upLe (x y : A) : Prop :=
   upOp x y = upZero
 
-/-- Definitional expansion of `PaperLib.Logic.UPAlgebra.upLe`. -/
+/-- Definitional expansion of `UPAlgebra.upLe`. -/
 theorem upLe_def (x y : A) : upLe x y = (upOp x y = upZero) := by
   rfl
 
@@ -781,4 +781,4 @@ end Constructions
 
 end UPAlgebra
 
-end PaperLib.Logic
+end Papers.arxiv_1808_07370

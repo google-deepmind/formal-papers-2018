@@ -21,9 +21,9 @@ import Mathlib.Data.Set.Image
 # The Fundamental Theorem of UP-Homomorphisms and the Four UP-Isomorphism Theorems
 
 This module formalizes Section 2 (Main Results) of Aiyared Iampan, *The UP-Isomorphism Theorems
-for UP-algebras* (`arXiv:1808.07370v1`), on top of the canonical `PaperLib.Logic.UPAlgebra`
+for UP-algebras* (`arXiv:1808.07370v1`), on top of the canonical `UPAlgebra`
 carrier and foundational ideal/congruence/homomorphism API in
-`PaperLib.Logic.NonClassical.UPAlgebra`:
+`Papers.arxiv_1808_07370.Prerequisites.Logic.NonClassical.UPAlgebra`:
 
 - The Fundamental Theorem of UP-homomorphisms (`fundamentalHom`,
   `fundamental_theorem_of_up_homomorphisms`, `fundamentalEquivOfSurjective`), factoring every
@@ -84,7 +84,7 @@ universe u v
 
 namespace Papers.arxiv_1808_07370
 
-open PaperLib.Logic PaperLib.Logic.UPAlgebra
+open UPAlgebra
 
 /-! ### Helper Transport Across Equal Ideals -/
 

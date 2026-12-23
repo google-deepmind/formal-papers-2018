@@ -45,7 +45,7 @@ This module formalizes Section 1.1 ("Constructive domain semantics") of Arnaud S
   bound `b + 1` (Definition 3, `main.tex:153-155`).
 - `hasHeightBound_prod`: the Cartesian product of domains with height bounds `b₁` and `b₂` has
   height bounded by `b₁ * b₂` (Lemma 1, `main.tex:200-209`).
-- `wlpo_of_omegaSup_withBot_flat_punit` and `lpo_of_markov_of_omegaSup_withBot_flat_punit`:
+- `wlpoOfOmegaSupWithBotFlatPUnit` and `lpoOfMarkovOfOmegaSupWithBotFlatPUnit`:
   constructive non-`ω`-cpo characterization of `WithBot (Flat PUnit)`
   (Remark 1, `main.tex:190-192`).
 -/
@@ -552,7 +552,7 @@ private theorem boolSeqToChain_all_bot_iff (f : ℕ → Bool) :
 
 /-- **Remark 1 (`main.tex:190-192`, footnote)**: Constructively, equipping `WithBot (Flat PUnit)`
 with an `ω`-chain supremum operation implies `WLPO`. -/
-def wlpo_of_omegaSup_withBot_flat_punit
+def wlpoOfOmegaSupWithBotFlatPUnit
     (hω : ∀ c : OmegaCompletePartialOrder.Chain (WithBot (Flat PUnit)),
       {u : WithBot (Flat PUnit) // IsLUB (Set.range c) u}) : WLPO := by
   intro f
@@ -571,19 +571,19 @@ def wlpo_of_omegaSup_withBot_flat_punit
 
 /-- **Remark 1 (`main.tex:190-192`)**: Together with Markov's principle, equipping
 `WithBot (Flat PUnit)` with an `ω`-chain supremum operation implies `LPO`. -/
-def lpo_of_markov_of_omegaSup_withBot_flat_punit
+def lpoOfMarkovOfOmegaSupWithBotFlatPUnit
     (hMP : MarkovPrinciple)
     (hω : ∀ c : OmegaCompletePartialOrder.Chain (WithBot (Flat PUnit)),
       {u : WithBot (Flat PUnit) // IsLUB (Set.range c) u}) : LPO := by
   intro f
-  match wlpo_of_omegaSup_withBot_flat_punit hω f with
+  match wlpoOfOmegaSupWithBotFlatPUnit hω f with
   | PSum.inl hall => exact PSum.inl hall
   | PSum.inr hnot => exact PSum.inr (hMP f hnot)
 
 /-- Constructive converse of Remark 1: `LPO` suffices to equip `WithBot (Flat PUnit)` with an
 `OmegaCompletePartialOrder` structure extending its canonical partial order. -/
 @[instance_reducible]
-def omegaCompletePartialOrder_withBot_flat_punit_of_lpo
+def omegaCompletePartialOrderWithBotFlatPUnitOfLpo
     (hLPO : LPO) : OmegaCompletePartialOrder (WithBot (Flat PUnit)) where
   ωSup c :=
     let f : ℕ → Bool := fun n ↦ match c n with
