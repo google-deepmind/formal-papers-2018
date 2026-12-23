@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1802.10163"
+  description: "Lean 4 formalization of arxiv:1802.10163."
+  authors:
+    - "Niels Richard Hansen"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Markov equivalence of marginalized local independence graphs"
+    authors:
+      - "Søren Wengel Mogensen"
+      - "Niels Richard Hansen"
+    id: "arxiv:1802.10163"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "participated"
+    year: 2018
+    url: "https://arxiv.org/abs/1802.10163v2"
+    source_category: "arxiv"
+    arxiv: "1802.10163"
+    arxiv_version: "v2"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude Fable 5.2"
+  notes: "Lean code written by an AI coding agent directed by one of the authors of the paper."
+
+status:
+  scope: "Every numbered definition, theorem, proposition, lemma and corollary of the paper and of its supplementary material (Sections A-F), including Proposition E.1, and the arguments given in the text of the supplementary material without a numbered statement (equation (A.1), DMGs with all loops, Markov property and faithfulness for time series, the innovation theorem). Not formalized: the examples and the remarks that rest on them, a number of statements made in the running text (listed in README.md, Formalization Notes, Scope), and the results cited from the literature (existence of compensators, Markov properties for point processes and DAGs, existence of faithful distributions)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_1802_10163.DMG.muSep_latentProjection_iff"
+      file: "Papers/arxiv_1802_10163/LatentProjection.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.algStep_output"
+      file: "Papers/arxiv_1802_10163/Marginalization.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.indepModel_addBi_of_potentialSiblings"
+      file: "Papers/arxiv_1802_10163/PotentialSiblings.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.indepModel_addDir_of_potentialParent"
+      file: "Papers/arxiv_1802_10163/PotentialParents.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.markovEquiv_maximalGraph"
+      file: "Papers/arxiv_1802_10163/Maximal.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.IsMaximal.markovEquiv_delDir_iff"
+      file: "Papers/arxiv_1802_10163/EdgeRemoval.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.IsMaximal.markovEquiv_delBi_iff"
+      file: "Papers/arxiv_1802_10163/EdgeRemoval.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.IsMaximal.mem_dashed_iff"
+      file: "Papers/arxiv_1802_10163/DMEG.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.exists_forall_muSep_iff_mSep_unrolled"
+      file: "Papers/arxiv_1802_10163/Unrolled.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.muSep_iff_undirSep_augmented"
+      file: "Papers/arxiv_1802_10163/AugmentedGraph.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.muSep_union_iff_deltaSep"
+      file: "Papers/arxiv_1802_10163/DeltaSeparation.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.DMG.indepModel_inter_triplesS_eq_iff"
+      file: "Papers/arxiv_1802_10163/MarkovProperties.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.faithful_localIndepModelTS"
+      file: "Papers/arxiv_1802_10163/TimeSeries.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1802_10163.locallyIndependent_of_condExp_density"
+      file: "Papers/arxiv_1802_10163/Compensators.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "Proposition 3.13: loops at nodes of M on the walk are skipped in the first inclusion of the correctness proof (repairs a gap in the written proof; statement unaffected). Lemma C.3: large enough T is uniform in A, B, C on a finite node set (T >= 3(|E|+1)+1 as in the written proof). Proposition D.4: the cited Theorem 1 of Richardson (2003) is proved in the package, for DMGs with loops allowed. Equation (A.1): the written proof has a gap (a collider on the subwalk need not be an ancestor of C in the bereaved graph), repaired by rerouting along a directed path into B; stated for DMGs and disjoint A, B. Section B: the unproved claim on DMGs with all loops is proved. Section C: global Markov property and faithfulness of the finite-dimensional distributions with respect to the unrolled graphs are hypotheses; faithfulness is applied per coordinate of B. Section 2.1 and Proposition E.1: time index [0, infinity) instead of [0, T]; finite and integrable variation is stated as domination of the total variation by an integrable random variable; an F^C-adapted version of the optional projection is read as a right-continuous F^C-adapted process m with m_t = E(lambda_t | F_t^{A u C}) a.s. for all t; the source gives no proof of Proposition E.1. See README.md, Formalization Notes."
+
+review:
+  status: "agent-reviewed"
